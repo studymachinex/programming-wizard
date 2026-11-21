@@ -1,5 +1,9 @@
 # Redis — progresso e próximos passos
 
+> Este arquivo acompanha o **seu** progresso no curso original do desafios (clone externo).
+> A versão completa do desafio na plataforma está em [`challenges/redis`](../../challenges/redis)
+> (referência 124/124) e [`content/desafios/redis`](../../content/desafios/redis).
+
 **Status:** 🟡 3/124 stages · próximo: **#zu2 — Handle concurrent clients**.
 
 - Desafio original: <https://example.com>
