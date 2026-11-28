@@ -767,6 +767,371 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "dockerfile",
+      "title": "Dockerfile de produção",
+      "description": "Como o build funciona (contexto, camadas e cache), ARG, ENV e usuário não-root, PID 1 e sinais, HEALTHCHECK, multi-stage para Java com jlink e JAR em camadas, e tags, digests e registry para deploys reprodutíveis.",
+      "estimatedHours": 5,
+      "exercises": [
+        "exercises/docker-cache-de-build.json"
+      ],
+      "lessons": [
+        {
+          "slug": "build-contexto-e-cache",
+          "title": "Como o build funciona: contexto, camadas e cache",
+          "summary": "O contexto enviado ao BuildKit, a chave de cache de cada instrução, a invalidação em cascata, o RUN que não olha a rede e os cache e secret mounts.",
+          "minutes": 55,
+          "file": "lessons/13-build-contexto-e-cache.md",
+          "takeaways": [
+            "Explicar o que é o contexto de build e o papel do .dockerignore",
+            "Dizer o que entra na chave de cache de RUN, COPY e ADD",
+            "Prever quais passos são refeitos depois de uma mudança, lembrando da cascata",
+            "Usar --mount=type=cache e --mount=type=secret sem gravar nada na imagem"
+          ],
+          "quiz": [
+            {
+              "question": "Qual dos itens NÃO entra na chave de cache de uma instrução `COPY src ./src`?",
+              "options": [
+                "O texto da instrução",
+                "A chave do passo anterior",
+                "O horário em que o build foi iniciado",
+                "O conteúdo dos arquivos copiados"
+              ],
+              "answer": 2,
+              "explanation": "A chave combina o texto, a chave do passo anterior e o conteúdo (checksum) dos arquivos copiados. O horário do build não participa: por isso um segundo build idêntico é todo `CACHED`."
+            },
+            {
+              "question": "Um Dockerfile tem `RUN apt-get update && apt-get install -y curl`. O texto não muda por seis meses. O que o BuildKit faz?",
+              "options": [
+                "Reaproveita a camada antiga, com índices de pacotes de seis meses atrás, porque a chave de um RUN é só o texto",
+                "Refaz o passo, porque olha se o repositório de pacotes mudou",
+                "Refaz o passo, porque o tempo passou",
+                "Falha, pedindo `--no-cache`"
+              ],
+              "answer": 0,
+              "explanation": "O RUN não consulta a rede nem o relógio. Para renovar, use `--no-cache` e `--pull`, ou mude o texto. Por isso `update` e `install` devem ficar no mesmo RUN."
+            },
+            {
+              "question": "O Dockerfile faz `COPY pom.xml .`, `RUN mvn dependency:go-offline`, `COPY src ./src` e `RUN mvn package`. Você altera um arquivo em `src/`. Quais passos são refeitos?",
+              "options": [
+                "Os quatro",
+                "Só o `RUN mvn package`",
+                "O `COPY pom.xml` e o `go-offline`",
+                "O `COPY src ./src` e o `RUN mvn package`"
+              ],
+              "answer": 3,
+              "explanation": "O `COPY src` muda de chave porque o conteúdo mudou, e como a chave de cada passo inclui a do anterior, o `mvn package` também muda. Os passos acima, que vêm antes, continuam em cache."
+            },
+            {
+              "question": "Para que serve `RUN --mount=type=cache,target=/root/.m2`?",
+              "options": [
+                "Para gravar o repositório Maven em uma camada da imagem final",
+                "Para manter o diretório entre builds, fora das camadas da imagem, de modo que só o que falta seja baixado",
+                "Para esconder o diretório do `docker history`",
+                "Para compartilhar o cache entre máquinas do CI automaticamente"
+              ],
+              "answer": 1,
+              "explanation": "O cache mount persiste entre builds na máquina do BuildKit e não faz parte das camadas. Em outra máquina ele não existe, a menos que o CI o exporte com `--cache-to`."
+            }
+          ]
+        },
+        {
+          "slug": "env-arg-e-usuario-nao-root",
+          "title": "ENV, ARG e usuário não-root",
+          "summary": "O escopo de ARG e de ENV, o valor do ARG que vaza no docker history, secrets de build com --mount=type=secret e USER com UID numérico.",
+          "minutes": 50,
+          "file": "lessons/14-env-arg-e-usuario-nao-root.md",
+          "takeaways": [
+            "Mostrar com docker history por que um ARG com segredo vaza",
+            "Diferenciar o escopo de ARG e ENV, inclusive o ARG antes do FROM",
+            "Passar um token de build com --mount=type=secret sem deixá-lo em nenhuma camada",
+            "Criar um usuário com UID numérico e acertar o dono dos diretórios gravados"
+          ],
+          "quiz": [
+            {
+              "question": "Você constrói com `docker build --build-arg TOKEN=abc123` e a imagem usa o `ARG TOKEN` em um `RUN`. Onde `abc123` aparece depois?",
+              "options": [
+                "Em lugar nenhum: ARG some depois do build",
+                "No `docker history` da imagem, em texto puro",
+                "Só no ambiente dos containers criados da imagem",
+                "Em `Config.Env`, mas nunca no `history`"
+              ],
+              "answer": 1,
+              "explanation": "O BuildKit grava o valor do ARG na instrução do histórico. O ARG não aparece no ambiente do container (isso é do ENV), mas o histórico é legível por quem baixa a imagem."
+            },
+            {
+              "question": "Qual é a forma correta de usar um token para baixar uma dependência privada durante o build?",
+              "options": [
+                "`ARG TOKEN` e `RUN ... $TOKEN`, apagando o arquivo em um `RUN` seguinte",
+                "`ENV TOKEN=...` no Dockerfile",
+                "Copiar um `.npmrc` com o token e removê-lo depois",
+                "`RUN --mount=type=secret,id=tok ...` com `docker build --secret id=tok,src=arquivo`"
+              ],
+              "answer": 3,
+              "explanation": "O secret mount expõe o arquivo em `/run/secrets` apenas durante aquele RUN e não o grava em camada. Apagar depois só adiciona um whiteout, e o arquivo continua na camada anterior."
+            },
+            {
+              "question": "Por que usar `USER 10001:10001` em vez de `USER app`?",
+              "options": [
+                "O Kubernetes não consegue verificar `runAsNonRoot` com um nome, só com número",
+                "O Docker não aceita nomes em `USER`",
+                "Nomes fazem a imagem ficar maior",
+                "UIDs numéricos dão mais permissões que nomes"
+              ],
+              "answer": 0,
+              "explanation": "O nome depende de `/etc/passwd` da imagem; a checagem de não-root do Kubernetes precisa de um UID numérico. Na JVM sem entrada no passwd, o `user.name` nem aparece (`?`): o que vale é o número."
+            },
+            {
+              "question": "Qual afirmação sobre `ARG` declarado antes do `FROM` é correta?",
+              "options": [
+                "Ele vale em todos os estágios do Dockerfile",
+                "Ele vira `ENV` automaticamente",
+                "Ele vale só para a própria linha `FROM`; para usar dentro do estágio é preciso redeclarar",
+                "Ele é ignorado pelo BuildKit"
+              ],
+              "answer": 2,
+              "explanation": "É o ARG global: serve para parametrizar a base (`FROM temurin:${VERSAO}-jre`). Dentro do estágio, é preciso repetir `ARG VERSAO` para enxergá-lo."
+            }
+          ]
+        },
+        {
+          "slug": "entrypoint-cmd-e-sinais",
+          "title": "ENTRYPOINT, CMD, PID 1 e sinais",
+          "summary": "A forma exec e a forma shell, o PID 1 que recebe o SIGTERM do docker stop, o prazo de 10 segundos, os códigos 143 e 137, o entrypoint com exec e o shutdown hook em Java.",
+          "minutes": 55,
+          "file": "lessons/15-entrypoint-cmd-e-sinais.md",
+          "takeaways": [
+            "Diferenciar a forma exec da forma shell e dizer quem vira o PID 1",
+            "Explicar por que um sh -c como PID 1 leva a 10 s de espera e exit 137",
+            "Escrever um entrypoint script com exec \"$@\"",
+            "Escrever um shutdown hook em Java e interpretar os códigos 143 e 137"
+          ],
+          "quiz": [
+            {
+              "question": "Um Dockerfile termina em `CMD java -jar app.jar; echo fim`. O que acontece no `docker stop`?",
+              "options": [
+                "A JVM recebe o SIGTERM e roda o shutdown hook",
+                "O Docker envia SIGINT em vez de SIGTERM",
+                "O container sai imediatamente com 0",
+                "O `sh` é o PID 1 e não repassa o sinal: o stop espera 10 s e termina com SIGKILL (137)"
+              ],
+              "answer": 3,
+              "explanation": "A forma shell executa `/bin/sh -c`, e com `;` ou `&&` o shell fica como PID 1 e engole o SIGTERM. A JVM só é encerrada pelo SIGKILL, sem hooks."
+            },
+            {
+              "question": "Qual a função de `exec \"$@\"` no fim de um entrypoint script?",
+              "options": [
+                "Executar o comando em segundo plano",
+                "Substituir o shell pelo programa do CMD, que assume o PID 1 e recebe os sinais",
+                "Repetir o comando se ele falhar",
+                "Passar as variáveis de ambiente ao filho"
+              ],
+              "answer": 1,
+              "explanation": "O `exec` troca o processo do shell pelo comando, sem criar um filho. Sem ele, o shell fica no meio e retém o sinal: volta o 137."
+            },
+            {
+              "question": "Um container Java com a JVM como PID 1 trata o SIGTERM, roda os shutdown hooks e sai. Qual é o código de saída?",
+              "options": [
+                "0",
+                "137",
+                "143",
+                "1"
+              ],
+              "answer": 2,
+              "explanation": "143 = 128 + 15 (SIGTERM). Já 137 = 128 + 9 (SIGKILL: timeout do stop, `docker kill` ou OOM killer)."
+            },
+            {
+              "question": "O que o `--init` (tini) resolve, e o que NÃO resolve?",
+              "options": [
+                "Resolve o PID 1 e os zumbis, mas não atravessa um `sh` intermediário: a JVM continua sem receber o sinal",
+                "Resolve tudo, inclusive o `sh -c` intermediário",
+                "Só aumenta o prazo do `stop`",
+                "Substitui o shutdown hook"
+              ],
+              "answer": 0,
+              "explanation": "O tini vira o PID 1, repassa sinais ao filho e colhe zumbis. Se o filho é um `sh` que não repassa, a JVM neta é encerrada sem tratar o SIGTERM. A solução completa é a JVM ser o filho direto."
+            }
+          ]
+        },
+        {
+          "slug": "healthcheck-e-dockerignore",
+          "title": "HEALTHCHECK e .dockerignore",
+          "summary": "Os estados starting, healthy e unhealthy e as opções do HEALTHCHECK, por que o Docker não reinicia um container doente, uma sonda em Java e o .dockerignore.",
+          "minutes": 50,
+          "file": "lessons/16-healthcheck-e-dockerignore.md",
+          "takeaways": [
+            "Descrever os estados do HEALTHCHECK e as quatro opções",
+            "Explicar por que o Docker sozinho não reinicia um container unhealthy e quem consome o estado",
+            "Escrever uma sonda de saúde em Java para uma imagem sem curl",
+            "Montar um .dockerignore com exceções e medir o efeito no contexto"
+          ],
+          "quiz": [
+            {
+              "question": "Um container está `unhealthy` há uma hora, com `restart: always`. O que o Docker Engine faz?",
+              "options": [
+                "Nada: o estado é informação, e a política de restart só reage ao processo que termina",
+                "Reinicia o container no primeiro `unhealthy`",
+                "Remove o container e cria outro",
+                "Reinicia depois de `--retries` falhas"
+              ],
+              "answer": 0,
+              "explanation": "O Engine não age sobre `unhealthy`. Quem usa o estado é o Swarm, o Compose com `service_healthy`, proxies e ferramentas de autoheal. O Kubernetes ignora o HEALTHCHECK da imagem."
+            },
+            {
+              "question": "Para que serve `--start-period` no HEALTHCHECK?",
+              "options": [
+                "Para definir o intervalo entre as sondas",
+                "Para limitar o tempo de cada sonda",
+                "Para dar uma carência: as falhas nesse período não contam, enquanto a aplicação sobe",
+                "Para reiniciar o container depois de um tempo"
+              ],
+              "answer": 2,
+              "explanation": "Uma JVM com Spring leva dezenas de segundos para subir. Sem carência, o container viraria `unhealthy` antes de ficar pronto."
+            },
+            {
+              "question": "Qual é o contrato do comando de um HEALTHCHECK?",
+              "options": [
+                "Imprimir `OK` na saída padrão",
+                "Terminar com código 0 (saudável) ou 1 (não saudável)",
+                "Terminar sempre com 0 e escrever o estado em um arquivo",
+                "Abrir uma porta TCP"
+              ],
+              "answer": 1,
+              "explanation": "O código de saída decide: 0 é saudável, 1 é não saudável (2 é reservado). Um comando ausente (127) deixa o container `unhealthy` para sempre."
+            },
+            {
+              "question": "O que o `.dockerignore` protege, e o que ele NÃO protege?",
+              "options": [
+                "Protege a imagem inteira, inclusive de segredos copiados por outros caminhos",
+                "Protege só os logs do container",
+                "Protege o registry de pushs indevidos",
+                "Reduz o contexto e impede que o `COPY` leve arquivos como o `.env`, mas não protege um segredo que chegue à imagem por outro caminho"
+              ],
+              "answer": 3,
+              "explanation": "Ele corta o contexto enviado ao BuildKit. Um segredo que entra por um ARG, por um COPY de outro lugar ou por um RUN continua vazando."
+            }
+          ]
+        },
+        {
+          "slug": "multi-stage-para-java",
+          "title": "Multi-stage para Java: JDK no build, JRE no runtime",
+          "summary": "Dois estágios, a JRE e o jlink com jdeps, o JAR do Spring Boot em camadas, os números de tamanho e a configuração de memória da JVM em container.",
+          "minutes": 60,
+          "file": "lessons/17-multi-stage-para-java.md",
+          "takeaways": [
+            "Escrever um Dockerfile multi-stage em que só JRE, JAR e usuário sem privilégio chegam ao runtime",
+            "Explicar a queda de tamanho entre JDK, JRE e jlink e o que se perde em cada degrau",
+            "Usar jdeps e jlink e saber por que a lista de módulos precisa de revisão",
+            "Extrair um Spring Boot em camadas e explicar o ganho no cache e no pull"
+          ],
+          "quiz": [
+            {
+              "question": "No multi-stage, o que compõe a imagem enviada ao registry?",
+              "options": [
+                "Todos os estágios, em camadas separadas",
+                "O primeiro estágio, porque é o que compila",
+                "Apenas o último estágio (ou o indicado por `--target`)",
+                "Só os arquivos copiados com `COPY --from`, sem a base"
+              ],
+              "answer": 2,
+              "explanation": "Os estágios anteriores ficam no cache de build e não vão para o registry. Por isso o JDK, o Maven e o `~/.m2` do estágio de build não pesam na imagem final."
+            },
+            {
+              "question": "Por que um JAR do Spring Boot extraído em camadas melhora o `docker pull` de uma nova release?",
+              "options": [
+                "Porque o JAR fica menor que o fat jar",
+                "Porque só a camada `application/` (poucos KB) é nova; as dependências têm o mesmo digest e os nós não as baixam de novo",
+                "Porque o Docker comprime melhor camadas pequenas",
+                "Porque as dependências deixam de ser necessárias"
+              ],
+              "answer": 1,
+              "explanation": "Num fat jar, qualquer commit gera 60 MB novos. Em camadas, as dependências (que mudam pouco) são uma camada própria e compartilhada entre releases."
+            },
+            {
+              "question": "Qual o risco de montar a JRE com `jlink` a partir da saída do `jdeps`?",
+              "options": [
+                "O `jlink` não funciona com Java 21",
+                "A JRE gerada não roda em containers",
+                "A aplicação fica mais lenta por padrão",
+                "O `jdeps` não enxerga reflexão nem `ServiceLoader`: módulos como `jdk.crypto.ec` podem faltar e quebrar TLS ou JDBC só em runtime"
+              ],
+              "answer": 3,
+              "explanation": "Revise a lista de módulos e teste a imagem com o fluxo real. E lembre que a atualização de segurança da JVM passa a ser um rebuild da sua imagem."
+            },
+            {
+              "question": "Com `docker run -m 512m` e sem flags de memória, qual é o heap máximo padrão de uma JVM 21 em container?",
+              "options": [
+                "Cerca de 25% do limite (aprox. 128 MB)",
+                "Os 512 MB inteiros",
+                "75% do limite",
+                "O dobro do limite, usando swap"
+              ],
+              "answer": 0,
+              "explanation": "O padrão é 25% da memória disponível. Para usar mais, `-XX:MaxRAMPercentage=75`, deixando margem para metaspace, pilhas e memória nativa; senão o OOM killer (137) age antes de um `OutOfMemoryError`."
+            }
+          ]
+        },
+        {
+          "slug": "tags-digests-e-registry",
+          "title": "Tags, digests e distribuição",
+          "summary": "A referência completa de uma imagem, a tag como ponteiro mutável e o latest como nome padrão, o digest imutável, a política de tags, a promoção sem reconstruir e o registry.",
+          "minutes": 50,
+          "file": "lessons/18-tags-digests-e-registry.md",
+          "takeaways": [
+            "Decompor registry/repositório:tag@digest e conhecer os padrões de cada parte",
+            "Explicar por que latest não significa mais recente e por que tags são mutáveis",
+            "Referenciar uma imagem por digest e saber o que acontece com tag e digest juntos",
+            "Definir uma política de tags com promoção sem reconstruir"
+          ],
+          "quiz": [
+            {
+              "question": "O que `latest` significa em `docker pull loja/api`?",
+              "options": [
+                "A versão mais recente publicada no repositório",
+                "A imagem com o maior número de versão",
+                "O nome da tag usada quando nenhuma é informada, apontando para o que alguém marcou com esse nome (ou nada)",
+                "A imagem mais baixada"
+              ],
+              "answer": 2,
+              "explanation": "`latest` é só a tag padrão. Não tem relação com data nem com versão, e é reapontada manualmente (ou por script) como qualquer outra."
+            },
+            {
+              "question": "Os nós 1 a 3 rodam `loja/api:1.0`; alguém reenvia a tag `1.0` com outro conteúdo e o autoscaler cria o nó 4. O que acontece?",
+              "options": [
+                "O nó 4 roda a mesma imagem dos demais, porque a tag é igual",
+                "O Docker bloqueia o pull da tag alterada",
+                "Os nós 1 a 3 são atualizados automaticamente",
+                "O nó 4 baixa o conteúdo novo, e o cluster passa a ter duas versões sob a mesma tag"
+              ],
+              "answer": 3,
+              "explanation": "A tag é um ponteiro mutável: o push troca o digest para o qual ela aponta. Os nós antigos não sabem da troca. A cura é referenciar por digest ou tornar as tags de versão imutáveis."
+            },
+            {
+              "question": "Em `docker pull loja/api:1.0@sha256:a1b2...`, qual valor o Docker usa?",
+              "options": [
+                "A tag `1.0`, ignorando o digest",
+                "O digest, e a tag fica só como comentário legível",
+                "O mais recente dos dois",
+                "Falha, porque os dois não podem coexistir"
+              ],
+              "answer": 1,
+              "explanation": "Com digest presente, o pull pede aquele conteúdo exato. É o que torna o deploy reprodutível."
+            },
+            {
+              "question": "Qual é a forma recomendada de levar uma imagem de staging para produção?",
+              "options": [
+                "Dar à mesma imagem (mesmo digest) a tag de produção, sem reconstruir",
+                "Reconstruir com o mesmo Dockerfile e a tag de produção",
+                "Reenviar a tag `latest`",
+                "Exportar a imagem com `docker save` e importar em produção"
+              ],
+              "answer": 0,
+              "explanation": "Reconstruir \"a mesma versão\" produz outra imagem. Uma nova tag sobre o mesmo digest (`imagetools create`) garante que o que foi testado é o que roda."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

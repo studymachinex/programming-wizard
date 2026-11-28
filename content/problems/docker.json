@@ -108,5 +108,38 @@
     "topic": "Snapshots",
     "moduleSlug": "storage",
     "description": "Implemente um vetor que tira snapshots e consulta valores de versões antigas com busca binária: a ideia por trás do snapshot de um volume, que guarda só o que mudou em cada versão."
+  },
+  {
+    "slug": "docker-lru-cache",
+    "title": "LRU Cache",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/lru-cache/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Caches",
+    "moduleSlug": "dockerfile",
+    "description": "Projete um cache com capacidade limitada que descarta o menos recentemente usado, com get e put em O(1): o mesmo desenho de um cache de camadas que precisa decidir o que apagar quando o disco enche."
+  },
+  {
+    "slug": "docker-longest-common-prefix",
+    "title": "Longest Common Prefix",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/longest-common-prefix/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Prefixos e cascata",
+    "moduleSlug": "dockerfile",
+    "description": "Ache o maior prefixo comum entre várias strings: é a pergunta que o BuildKit responde sem saber, o prefixo de passos idênticos entre dois builds, que é o que vem do cache antes da primeira diferença."
+  },
+  {
+    "slug": "docker-design-hashmap",
+    "title": "Design HashMap",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/design-hashmap/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Chaves de cache",
+    "moduleSlug": "dockerfile",
+    "description": "Implemente um mapa de chaves para valores sem usar a biblioteca pronta: a estrutura por trás de um cache de build, que associa a chave de cada instrução ao resultado já calculado."
   }
 ]

@@ -57,6 +57,12 @@ const LOADERS: Record<string, Loader> = {
   "docker/portas-iptables-e-macvlan": () => import("./docker/redes").then((m) => m.portasIptablesMacvlan),
   "docker/volumes-bind-mounts-tmpfs": () => import("./docker/storage").then((m) => m.volumesBindMountsTmpfs),
   "docker/persistencia-permissoes-e-backup": () => import("./docker/storage").then((m) => m.persistenciaPermissoesBackup),
+  "docker/build-contexto-e-cache": () => import("./docker/dockerfile").then((m) => m.buildContextoECache),
+  "docker/env-arg-e-usuario-nao-root": () => import("./docker/dockerfile").then((m) => m.argSegredoEUsuario),
+  "docker/entrypoint-cmd-e-sinais": () => import("./docker/dockerfile-runtime").then((m) => m.entrypointCmdSinais),
+  "docker/healthcheck-e-dockerignore": () => import("./docker/dockerfile-runtime").then((m) => m.healthcheckDockerignore),
+  "docker/multi-stage-para-java": () => import("./docker/dockerfile").then((m) => m.multiStageParaJava),
+  "docker/tags-digests-e-registry": () => import("./docker/dockerfile-runtime").then((m) => m.tagsDigestsRegistry),
 };
 
 export function hasScene(track: string, lesson: string): boolean {
