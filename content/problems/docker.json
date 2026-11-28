@@ -141,5 +141,38 @@
     "topic": "Chaves de cache",
     "moduleSlug": "dockerfile",
     "description": "Implemente um mapa de chaves para valores sem usar a biblioteca pronta: a estrutura por trás de um cache de build, que associa a chave de cada instrução ao resultado já calculado."
+  },
+  {
+    "slug": "docker-design-underground-system",
+    "title": "Design Underground System",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/design-underground-system/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Eventos e estatísticas",
+    "moduleSlug": "operacao",
+    "description": "Registre eventos de entrada e saída de passageiros e calcule o tempo médio por trajeto: o mesmo processamento de um fluxo de eventos de início e fim, como os start e die do docker events que alimentam uma duração média."
+  },
+  {
+    "slug": "docker-exclusive-time-of-functions",
+    "title": "Exclusive Time of Functions",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/exclusive-time-of-functions/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Eventos e estatísticas",
+    "moduleSlug": "operacao",
+    "description": "Dado um log de eventos de início e fim de funções, calcule o tempo exclusivo de cada uma com uma pilha: é o mesmo raciocínio de medir quanto cada execução de um container durou entre um start e um die."
+  },
+  {
+    "slug": "docker-dota2-senate",
+    "title": "Dota2 Senate",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/dota2-senate/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Simulação",
+    "moduleSlug": "operacao",
+    "description": "Simule rodadas de uma votação com duas filas ordenadas por índice, em que cada membro bane um adversário: um problema de simulação com filas, parente da fila de reinícios que o daemon administra por container."
   }
 ]

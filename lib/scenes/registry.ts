@@ -63,6 +63,8 @@ const LOADERS: Record<string, Loader> = {
   "docker/healthcheck-e-dockerignore": () => import("./docker/dockerfile-runtime").then((m) => m.healthcheckDockerignore),
   "docker/multi-stage-para-java": () => import("./docker/dockerfile").then((m) => m.multiStageParaJava),
   "docker/tags-digests-e-registry": () => import("./docker/dockerfile-runtime").then((m) => m.tagsDigestsRegistry),
+  "docker/restart-policies-e-eventos": () => import("./docker/operacao").then((m) => m.restartPoliciesEEventos),
+  "docker/docker-api-com-java": () => import("./docker/operacao").then((m) => m.dockerApiComJava),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

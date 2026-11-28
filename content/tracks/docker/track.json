@@ -1132,6 +1132,135 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "operacao",
+      "title": "Operação de containers",
+      "description": "Como o daemon reage quando um container cai (restart policies, backoff e limite de reinícios), o fluxo de eventos do docker events e um cliente Java da Docker Engine API que monitora containers pelo socket Unix.",
+      "estimatedHours": 3,
+      "exercises": [
+        "exercises/docker-politica-de-restart.json"
+      ],
+      "lessons": [
+        {
+          "slug": "restart-policies-e-eventos",
+          "title": "Restart policies e eventos",
+          "summary": "As quatro políticas, o backoff de 100 ms a 1 minuto com reset depois de 10 segundos, o limite do on-failure, o efeito de stop e de reboot e o docker events com filtros.",
+          "minutes": 55,
+          "file": "lessons/19-restart-policies-e-eventos.md",
+          "takeaways": [
+            "Descrever as quatro políticas, inclusive o efeito de um docker stop e de um reinício do daemon",
+            "Explicar o backoff: 100 ms, dobrando até 1 minuto, com reset depois de 10 s rodando",
+            "Ler o RestartCount e interpretar um crash loop",
+            "Filtrar o docker events e ler o exitCode e o execDuration de um die"
+          ],
+          "quiz": [
+            {
+              "question": "Um container roda com `--restart always`. Você faz `docker stop` nele. O que acontece?",
+              "options": [
+                "O daemon o reinicia em 100 ms",
+                "Ele fica parado enquanto o daemon estiver de pé e volta quando o daemon reiniciar",
+                "Ele é removido",
+                "Ele fica parado para sempre, mesmo depois de um reboot"
+              ],
+              "answer": 1,
+              "explanation": "Parar à mão cancela o reinício. Mas o `always` volta na próxima vez que o daemon subir (reboot, atualização do Docker). O `unless-stopped` é a política que respeita a parada manual também depois do reboot."
+            },
+            {
+              "question": "Qual é o comportamento de `--restart on-failure:3` para um processo que sempre sai com código 1?",
+              "options": [
+                "Reinicia sem parar, com espera de 1 minuto",
+                "Roda uma vez e não reinicia",
+                "Reinicia três vezes (quatro execuções) e fica `Exited`, com `RestartCount=3`",
+                "Reinicia três vezes e depois muda para `always`"
+              ],
+              "answer": 2,
+              "explanation": "O limite conta reinícios, não execuções, e é acumulado: mesmo com execuções longas, depois do terceiro reinício o container fica parado."
+            },
+            {
+              "question": "Como se comporta a espera entre os reinícios automáticos?",
+              "options": [
+                "É fixa, de 1 segundo",
+                "Começa em 100 ms, dobra a cada falha seguida até 1 minuto e volta a 100 ms depois de uma execução de 10 s ou mais",
+                "É aleatória, entre 0 e 10 segundos",
+                "Dobra sem limite"
+              ],
+              "answer": 0,
+              "explanation": "Esse backoff impede que um processo que cai na hora consuma o nó. O reset por estabilidade zera a espera, mas não a contagem do `on-failure:N`."
+            },
+            {
+              "question": "Um container `unhealthy` com `--restart always` e a JVM travada (viva). O que a política faz?",
+              "options": [
+                "Reinicia o container no primeiro `unhealthy`",
+                "Reinicia depois de `--retries` falhas",
+                "Nada: a política só reage ao processo que termina, e o estado de saúde é só informação",
+                "Troca o container por um novo"
+              ],
+              "answer": 2,
+              "explanation": "Um processo vivo e doente não termina, então a política não age. É preciso um consumidor do estado de saúde (Swarm, autoheal, monitoramento) ou das métricas da aplicação."
+            }
+          ]
+        },
+        {
+          "slug": "docker-api-com-java",
+          "title": "Docker Engine API com Java: monitorando containers",
+          "summary": "A API REST no docker.sock com a versão no caminho, um cliente com UnixDomainSocketAddress, o fluxo chunked de /events, o bug do read bloqueante e o risco do socket montado.",
+          "minutes": 60,
+          "file": "lessons/20-docker-api-com-java.md",
+          "takeaways": [
+            "Repetir as chamadas do CLI com curl --unix-socket e explicar a versão no caminho",
+            "Conectar a um socket Unix em Java com UnixDomainSocketAddress e escrever um GET HTTP/1.1",
+            "Consumir o /events com filtros, entendendo o chunked e o bloqueio do read",
+            "Explicar o risco de montar o docker.sock em um container"
+          ],
+          "quiz": [
+            {
+              "question": "Por que o `java.net.http.HttpClient` do JDK não serve para falar com o `docker.sock`?",
+              "options": [
+                "Porque o Docker só aceita HTTP/2",
+                "Porque ele não suporta sockets Unix: é preciso abrir um `SocketChannel` com `UnixDomainSocketAddress` e escrever o HTTP à mão",
+                "Porque o socket exige TLS",
+                "Porque o JDK bloqueia caminhos fora do `/tmp`"
+              ],
+              "answer": 1,
+              "explanation": "O `HttpClient` só fala TCP. A partir do Java 16, `StandardProtocolFamily.UNIX` e `UnixDomainSocketAddress` conectam ao socket, mas o HTTP (pedido, cabeçalhos, chunked) fica por conta do cliente."
+            },
+            {
+              "question": "Um cliente pede `GET /v1.99/containers/json` a um daemon cuja API máxima é 1.54. O que acontece?",
+              "options": [
+                "O daemon usa a versão 1.54 sem avisar",
+                "O daemon recusa com 400: `client version 1.99 is too new`",
+                "O daemon retorna a lista vazia",
+                "O pedido trava"
+              ],
+              "answer": 1,
+              "explanation": "A versão fica no caminho e é validada: acima do máximo ou abaixo do mínimo (`MinAPIVersion`) o daemon devolve 400 com uma mensagem. Por isso o cliente lê `ApiVersion` em `/version`."
+            },
+            {
+              "question": "O alerta do monitor nunca dispara, embora a listagem de containers funcione. A causa mais provável?",
+              "options": [
+                "O `/events` exige autenticação",
+                "Os eventos `die` não existem",
+                "O decodificador chunked não sobrescreve `read(byte[], int, int)`: o `read` herdado bloqueia até encher o buffer, e o evento fica preso",
+                "O socket Unix fecha depois da primeira resposta"
+              ],
+              "answer": 2,
+              "explanation": "A resposta de `/events` é chunked e nunca termina. Sem devolver o que já chegou do chunk atual, o evento só aparece quando o próximo chegar."
+            },
+            {
+              "question": "Por que montar `-v /var/run/docker.sock:/var/run/docker.sock:ro` em um container ainda é perigoso?",
+              "options": [
+                "Porque o `:ro` é ignorado pelo Docker Desktop",
+                "Porque o socket fica visível a outros containers",
+                "Porque o `ro` impede apenas escrever no arquivo do socket, não os pedidos HTTP feitos por ele; quem o alcança pode criar um container privilegiado com o disco do host",
+                "Porque o container perde acesso à rede"
+              ],
+              "answer": 2,
+              "explanation": "A API não tem níveis de acesso. Acesso ao socket é acesso de root ao host. Se só leitura basta, use um proxy que filtre os endpoints ou um daemon rootless."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
