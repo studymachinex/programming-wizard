@@ -174,5 +174,38 @@
     "topic": "Simulação",
     "moduleSlug": "operacao",
     "description": "Simule rodadas de uma votação com duas filas ordenadas por índice, em que cada membro bane um adversário: um problema de simulação com filas, parente da fila de reinícios que o daemon administra por container."
+  },
+  {
+    "slug": "docker-course-schedule",
+    "title": "Course Schedule",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/course-schedule/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Grafos e ordenação topológica",
+    "moduleSlug": "compose",
+    "description": "Diga se é possível concluir todos os cursos dadas as dependências entre eles: detectar um ciclo no grafo, exatamente o que o Compose faz ao recusar um depends_on circular."
+  },
+  {
+    "slug": "docker-course-schedule-ii",
+    "title": "Course Schedule II",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/course-schedule-ii/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Grafos e ordenação topológica",
+    "moduleSlug": "compose",
+    "description": "Devolva uma ordem válida para fazer os cursos respeitando os pré-requisitos: a ordenação topológica que decide qual serviço do compose.yaml sobe primeiro."
+  },
+  {
+    "slug": "docker-parallel-courses-iii",
+    "title": "Parallel Courses III",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/parallel-courses-iii/",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Grafos e ordenação topológica",
+    "moduleSlug": "compose",
+    "description": "Calcule o tempo mínimo para concluir cursos em paralelo, com a duração de cada um: o mesmo cálculo do instante de início de cada serviço, que espera o healthcheck ou o job da dependência mais lenta."
   }
 ]

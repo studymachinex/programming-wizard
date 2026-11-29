@@ -15,7 +15,9 @@
     "Operar o ciclo de vida de um container e interpretar sinais e códigos de saída como 143 e 137",
     "Configurar logs em stdout com rotação e coleta, evitando o disco cheio causado pelo json-file",
     "Projetar redes com bridge, host, none, redes de usuário com DNS embutido, publicação de portas e macvlan",
-    "Diagnosticar problemas de container com docker inspect, iptables, nsenter e os arquivos do cgroup"
+    "Diagnosticar problemas de container com docker inspect, iptables, nsenter e os arquivos do cgroup",
+    "Descrever um projeto Compose: serviços, rede padrão com DNS por nome de serviço, volumes prefixados e profiles",
+    "Controlar a ordem de subida com depends_on e condition (service_healthy, service_completed_successfully) e tolerar quedas com retry e backoff na aplicação"
   ],
   "modules": [
     {
@@ -1257,6 +1259,135 @@
               ],
               "answer": 2,
               "explanation": "A API não tem níveis de acesso. Acesso ao socket é acesso de root ao host. Se só leitura basta, use um proxy que filtre os endpoints ou um daemon rootless."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "compose",
+      "title": "Docker Compose",
+      "description": "Descrever uma aplicação de vários containers em um arquivo: serviços, rede do projeto com DNS por nome, volumes, profiles, e a ordem de subida com healthchecks, condições do depends_on e retry na aplicação.",
+      "estimatedHours": 3,
+      "exercises": [
+        "exercises/docker-ordem-de-subida.json"
+      ],
+      "lessons": [
+        {
+          "slug": "compose-multi-container",
+          "title": "Compose: serviços, redes e volumes",
+          "summary": "O compose.yaml, o nome do projeto e o que ele prefixa, a rede padrão com DNS pelo nome do serviço, volumes nomeados que sobrevivem ao down, interpolação com .env, profiles e override.",
+          "minutes": 55,
+          "file": "lessons/21-compose-multi-container.md",
+          "takeaways": [
+            "Explicar o que é um projeto Compose e como o nome vira prefixo da rede, dos volumes e dos containers",
+            "Usar o nome do serviço como endereço (db:5432) e saber por que localhost não serve dentro do container",
+            "Diferenciar down de down -v e declarar volumes nomeados que preservam os dados",
+            "Aplicar interpolação com .env, profiles e compose.override.yaml, e conferir tudo com docker compose config"
+          ],
+          "quiz": [
+            {
+              "question": "Um arquivo antigo começa com `version: \"3.8\"`. O que o Compose v2 (`docker compose`) faz com essa chave?",
+              "options": [
+                "Exige a chave para validar o arquivo, e recusa um arquivo sem ela",
+                "Ignora a chave e avisa que ela é obsoleta",
+                "Usa a versão para escolher qual daemon do Docker executar",
+                "Converte o arquivo para o formato do Swarm"
+              ],
+              "answer": 1,
+              "explanation": "A chave `version:` é obsoleta: o Compose atual segue a Compose Specification e a ignora, com um aviso. O nome preferido do arquivo é `compose.yaml`."
+            },
+            {
+              "question": "No Compose, a API recebe `jdbc:postgresql://localhost:5432/loja` e falha com `Connection refused`, apesar de o serviço `db` estar saudável. Qual é a correção?",
+              "options": [
+                "Usar o IP do container `db`, lido do `docker inspect`, porque muda pouco",
+                "Declarar `links: [db]` na API, porque sem isso o nome não resolve",
+                "Publicar a porta 5432 do `db` no host e manter o `localhost`",
+                "Trocar o host da URL pelo nome do serviço: `jdbc:postgresql://db:5432/loja`"
+              ],
+              "answer": 3,
+              "explanation": "Dentro do container da API, `localhost` é o próprio container. A rede do projeto tem DNS pelo nome do serviço, então `db` resolve para o IP atual do container do banco. `links` é obsoleto e o IP muda a cada recriação."
+            },
+            {
+              "question": "O projeto `loja` tem o volume nomeado `pgdata` montado no Postgres. O que acontece com os dados depois de `docker compose down`?",
+              "options": [
+                "Permanecem no volume `loja_pgdata`; só `down -v` os removeria",
+                "São apagados, porque o `down` remove tudo o que o projeto criou",
+                "São copiados para o diretório do projeto antes da remoção",
+                "Permanecem apenas se o container tiver `restart: always`"
+              ],
+              "answer": 0,
+              "explanation": "O `down` remove containers e a rede, mas preserva os volumes nomeados. Com `-v` os volumes declarados também são removidos, e o banco inteiro vai junto."
+            },
+            {
+              "question": "Para o projeto `loja`, qual é a rede criada por padrão e o que ela oferece?",
+              "options": [
+                "`docker0`, a bridge padrão, em que os containers se falam só por IP",
+                "`host`, em que os containers compartilham a pilha do host",
+                "`loja_default`, uma bridge definida pelo usuário, com DNS pelo nome do serviço",
+                "`loja_overlay`, uma rede overlay entre vários hosts"
+              ],
+              "answer": 2,
+              "explanation": "O Compose cria `<projeto>_default`, uma bridge de usuário. Por isso o DNS embutido resolve o nome do serviço. Uma overlay exige o Swarm."
+            }
+          ]
+        },
+        {
+          "slug": "ordem-de-subida-e-healthchecks",
+          "title": "Ordem de subida, healthchecks e o ECONNREFUSED clássico",
+          "summary": "Por que depends_on curto não espera o banco, as condições service_started, service_healthy e service_completed_successfully, um healthcheck honesto para o Postgres, up --wait e o retry com backoff e jitter em Java.",
+          "minutes": 60,
+          "file": "lessons/22-ordem-de-subida-e-healthchecks.md",
+          "takeaways": [
+            "Distinguir um container iniciado de um serviço pronto, e explicar o que o depends_on curto garante",
+            "Escolher entre service_started, service_healthy e service_completed_successfully",
+            "Escrever um healthcheck de Postgres pela porta TCP, com start_period, e usar docker compose up --wait",
+            "Implementar ou configurar retry com backoff exponencial e jitter, mesmo com a ordem de subida correta"
+          ],
+          "quiz": [
+            {
+              "question": "A API deve iniciar só depois de o healthcheck do Postgres passar. Qual é a forma correta no `depends_on`?",
+              "options": [
+                "`condition: service_started`",
+                "`condition: service_ready`",
+                "`condition: service_healthy`",
+                "`condition: service_completed_successfully`"
+              ],
+              "answer": 2,
+              "explanation": "`service_healthy` espera o estado `healthy` do serviço. `service_started` só garante que o processo iniciou, e `service_completed_successfully` é para jobs que terminam com código 0. `service_ready` não existe."
+            },
+            {
+              "question": "Um serviço `migra` executa a migração do schema e sai com código 0. Como a API passa a depender dele?",
+              "options": [
+                "`condition: service_completed_successfully`",
+                "`condition: service_healthy`, com um healthcheck no `migra`",
+                "`restart: always` na API até a migração terminar",
+                "`condition: service_started`, porque o job é rápido"
+              ],
+              "answer": 0,
+              "explanation": "`service_completed_successfully` espera o container terminar com sucesso. Um job que termina não tem um estado `healthy` útil, e `service_started` não garante que a migração acabou."
+            },
+            {
+              "question": "Com `service_healthy` configurado, por que a aplicação ainda precisa de retry com backoff?",
+              "options": [
+                "Porque `service_healthy` não funciona com o Postgres",
+                "Porque o Compose ignora healthchecks fora do desenvolvimento",
+                "Porque o healthcheck só roda uma vez, na subida",
+                "Porque o banco pode cair e voltar depois da subida, e em produção a ordem de subida nem existe"
+              ],
+              "answer": 3,
+              "explanation": "O Compose cuida só da subida. Reinícios do banco, falhas de rede e orquestradores que iniciam tudo ao mesmo tempo exigem que a aplicação tolere a indisponibilidade, com espera crescente e jitter."
+            },
+            {
+              "question": "Por que o healthcheck do Postgres usa `pg_isready -h 127.0.0.1`, em vez de apenas `pg_isready`?",
+              "options": [
+                "Para forçar IPv6, que é mais rápido",
+                "Para testar pela porta TCP, a que a aplicação usa, e não pelo socket Unix que o servidor temporário da inicialização também atende",
+                "Porque sem `-h` o comando não existe na imagem",
+                "Para reduzir o consumo de CPU do teste"
+              ],
+              "answer": 1,
+              "explanation": "Na primeira inicialização, a imagem sobe um servidor temporário que só escuta no socket Unix. Testar pela TCP garante que o healthcheck passa apenas quando o servidor definitivo abre a porta."
             }
           ]
         }

@@ -64,6 +64,8 @@ const LOADERS: Record<string, Loader> = {
   "docker/multi-stage-para-java": () => import("./docker/dockerfile").then((m) => m.multiStageParaJava),
   "docker/tags-digests-e-registry": () => import("./docker/dockerfile-runtime").then((m) => m.tagsDigestsRegistry),
   "docker/restart-policies-e-eventos": () => import("./docker/operacao").then((m) => m.restartPoliciesEEventos),
+  "docker/compose-multi-container": () => import("./docker/compose").then((m) => m.composeMultiContainer),
+  "docker/ordem-de-subida-e-healthchecks": () => import("./docker/compose").then((m) => m.ordemDeSubidaEHealthchecks),
   "docker/docker-api-com-java": () => import("./docker/operacao").then((m) => m.dockerApiComJava),
 };
 
