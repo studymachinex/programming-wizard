@@ -78,13 +78,13 @@ export const entrypointCmdSinais: SceneDef = {
       nav: "Quem é o PID 1",
       title: "Com CMD em forma shell, o PID 1 é um sh",
       body: [
-        "`CMD java -jar app.jar` (forma **shell**) é executado como `/bin/sh -c \"java -jar app.jar\"`. O `sh` vira o **PID 1** do container, e a JVM é filha dele, com PID 7.",
+        "`CMD java -jar app.jar; echo \"api encerrada\"` (forma **shell**) é executado como `/bin/sh -c \"...\"`. O `sh` vira o **PID 1** do container, e a JVM é filha dele, com PID 7. (Com um único comando, alguns shells fazem `exec` implícito; o `;`, um `&&` ou um pipe garantem que o `sh` fique.)",
         "O `docker stop api` fala com o PID 1. É ele quem precisa tratar o sinal.",
       ],
       metrics: m15("sh -c", "-"),
       cmd: "docker stop api",
-      terminal: { suggest: [CMDLINE], outputs: { [CMDLINE]: "sh -c java /app/Servico.java; echo fim " } },
-      stage: seq([], { notes: [nota("pid1", 1, "sh -c java -jar ...", "info")], laneState: { pid1: st("sh", "warn"), filho: st("java (PID 7)", "info") } }),
+      terminal: { suggest: [CMDLINE], outputs: { [CMDLINE]: "/bin/sh -c java -jar app.jar; echo \"api encerrada\" " } },
+      stage: seq([], { notes: [nota("pid1", 1, "sh -c 'java ...; echo'", "info")], laneState: { pid1: st("sh", "warn"), filho: st("java (PID 7)", "info") } }),
     },
     // 2
     {

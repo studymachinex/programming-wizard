@@ -130,7 +130,7 @@ export const restartPoliciesEEventos: SceneDef = {
       nav: "A espera dobra",
       title: "A cada falha seguida, a espera dobra",
       body: [
-        "Falhou de novo logo depois de iniciar: a espera passa a **200 ms**, depois **400 ms**, e assim por diante até um **teto de 1 minuto**. Nos meus testes, os intervalos medidos entre o `die` e o `start` seguinte foram de 0,15 s, 0,2 s, 0,4 s, 0,8 s e 1,6 s.",
+        "Falhou de novo logo depois de iniciar: a espera passa a **200 ms**, depois **400 ms**, e assim por diante até um **teto de 1 minuto**. Num teste real, os intervalos medidos entre o `die` e o `start` seguinte foram de 0,15 s, 0,2 s, 0,4 s, 0,8 s e 1,6 s.",
         "Depois de uns dez reinícios, o container é tentado só uma vez por minuto. É assim que um *crash loop* não derruba o nó.",
       ],
       callout: { kind: "chave", text: "100 ms, 200, 400, 800, ... até 60 s. A espera só dobra se a execução durou menos de 10 s." },
