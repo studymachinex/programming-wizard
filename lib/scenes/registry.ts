@@ -98,6 +98,9 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/ingress-controller-e-regras": () => import("./kubernetes/ingress").then((m) => m.ingressControllerERegras),
   "kubernetes/ingress-tls-rewrite-e-503": () => import("./kubernetes/ingress").then((m) => m.ingressTlsRewriteE503),
   "kubernetes/gateway-api": () => import("./kubernetes/ingress").then((m) => m.gatewayApi),
+  "kubernetes/configmaps-e-secrets": () => import("./kubernetes/armazenamento").then((m) => m.configMapsESecrets),
+  "kubernetes/pv-pvc-e-storageclass": () => import("./kubernetes/armazenamento").then((m) => m.pvPvcEStorageClass),
+  "kubernetes/access-modes-e-reclaim-policy": () => import("./kubernetes/armazenamento").then((m) => m.accessModesEReclaim),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

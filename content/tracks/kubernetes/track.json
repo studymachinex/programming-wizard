@@ -1625,6 +1625,192 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "config-e-storage",
+      "title": "Configuração e armazenamento",
+      "description": "Como o ConfigMap e o Secret chegam ao pod (variável, volume, subPath, projected), o que o Secret realmente protege, e o armazenamento persistente com PV, PVC e StorageClass, access modes e reclaim policy.",
+      "estimatedHours": 3,
+      "exercises": [],
+      "lessons": [
+        {
+          "slug": "configmaps-e-secrets",
+          "title": "ConfigMaps e Secrets: como chegam ao pod",
+          "summary": "Variável de ambiente lida uma vez contra volume atualizado pelo kubelet (72 s no laboratório), o subPath que nunca atualiza, a troca atômica do ..data e um reload em Java, Secret em base64, immutable, o limite de 1 MiB e os projected volumes.",
+          "minutes": 60,
+          "file": "lessons/27-configmaps-e-secrets.md",
+          "takeaways": [
+            "Diferenciar variável de ambiente (lida na criação do container) de volume (atualizado pelo kubelet) e saber que o subPath nunca atualiza",
+            "Explicar a troca atômica do ..data e observar o diretório, e não o arquivo, em Java",
+            "Demonstrar que o Secret é base64 e listar o que o protege: RBAC, criptografia em repouso, cofre externo e volume tmpfs",
+            "Usar immutable: true, o limite de 1 MiB e volumes projetados"
+          ],
+          "quiz": [
+            {
+              "question": "Você muda um ConfigMap que um pod consome como variável de ambiente e como volume (sem subPath). Passado cerca de um minuto, o que o pod enxerga?",
+              "options": [
+                "As duas formas atualizadas",
+                "A variável antiga e o arquivo do volume novo",
+                "Nada mudou em nenhuma delas, porque o pod precisa ser recriado",
+                "A variável nova e o arquivo antigo"
+              ],
+              "answer": 1,
+              "explanation": "A variável é copiada na criação do container e não muda; o volume é atualizado pelo kubelet, com atraso de até cerca de um minuto (72 s no laboratório). A aplicação precisa reler o arquivo."
+            },
+            {
+              "question": "Por que um `WatchService` do Java registrado no arquivo montado de um ConfigMap não dispara quando o ConfigMap muda?",
+              "options": [
+                "Porque o kubelet não atualiza arquivos em volumes de ConfigMap",
+                "Porque o ConfigMap é imutável por padrão",
+                "Porque o Java não suporta links simbólicos",
+                "Porque o kubelet troca o link simbólico ..data para uma pasta nova, e o arquivo em si nunca é modificado"
+              ],
+              "answer": 3,
+              "explanation": "A atualização é um rename atômico do link `..data`. É preciso observar o diretório e reagir à criação do `..data`."
+            },
+            {
+              "question": "Qual é a afirmação correta sobre um Secret do tipo Opaque?",
+              "options": [
+                "O valor é criptografado com a chave do cluster assim que é criado",
+                "O valor fica em base64, que qualquer pessoa com `get secrets` decodifica; a proteção vem de RBAC, criptografia em repouso e cofre externo",
+                "O `stringData` é gravado em texto claro no etcd, e o `data`, em base64 criptografado",
+                "Montar o Secret como volume o grava em disco no node, em texto claro"
+              ],
+              "answer": 1,
+              "explanation": "Base64 é codificação. A criptografia em repouso é uma configuração do API server, e o volume de Secret usa tmpfs (memória)."
+            },
+            {
+              "question": "Um ConfigMap com `immutable: true` precisa de um valor novo. Qual é o caminho?",
+              "options": [
+                "Fazer `kubectl patch` do `immutable` para `false` e alterar",
+                "Esperar o kubelet liberar o objeto após 24 horas",
+                "Criar um ConfigMap com outro nome, apontar o Deployment para ele e deixar o rollout trocar os pods",
+                "Usar `subPath` para sobrescrever o arquivo"
+              ],
+              "answer": 2,
+              "explanation": "Não dá nem para voltar `immutable` para `false`. O padrão é versionar o nome (`app-config-v2`) e deixar o rollout aplicar a mudança."
+            }
+          ]
+        },
+        {
+          "slug": "pv-pvc-e-storageclass",
+          "title": "PV, PVC e StorageClass",
+          "summary": "O pedido (PVC), o volume (PV) e a receita (StorageClass), o provisionamento dinâmico pelo driver CSI, o PVC Pending com WaitForFirstConsumer, o binding 1:1 e o menor PV que atende, a expansão e o local-path do k3s.",
+          "minutes": 55,
+          "file": "lessons/28-pv-pvc-e-storageclass.md",
+          "takeaways": [
+            "Diferenciar PV, PVC e StorageClass e quem escreve cada um",
+            "Explicar por que o PVC fica Pending com WaitForFirstConsumer e confirmar nos eventos",
+            "Descrever o binding 1:1 e a escolha do menor PV que atende",
+            "Reconhecer os limites do local-path (preso a um node, sem expansão) e escolher a classe pela necessidade"
+          ],
+          "quiz": [
+            {
+              "question": "O PVC `dados` está `Pending` há dois minutos, e o `describe` mostra `waiting for first consumer to be created before binding`. Nenhum pod usa o PVC. O que fazer?",
+              "options": [
+                "Recriar o PVC com `volumeBindingMode: Immediate`",
+                "Reiniciar o provisionador do cluster",
+                "Nada: com `WaitForFirstConsumer`, o volume só é criado depois que um pod que o usa for agendado",
+                "Apagar a StorageClass padrão"
+              ],
+              "answer": 2,
+              "explanation": "É o comportamento esperado: o volume nasce no node e na zona escolhidos para o pod, e só depois o PVC fica Bound. Só investigue se existe um pod usando o PVC e ele continua Pending."
+            },
+            {
+              "question": "Um PVC pede 4 GiB. Há PVs livres, da mesma classe e com os modos certos, de 3, 5 e 10 GiB. A qual o PVC é ligado?",
+              "options": [
+                "Ao de 10 GiB, o maior, para dar folga",
+                "Ao de 5 GiB, o menor que atende",
+                "Aos de 5 e 10 GiB, repartindo o uso",
+                "Ao de 3 GiB, e a aplicação precisa se virar"
+              ],
+              "answer": 1,
+              "explanation": "O controller escolhe o menor PV com capacidade igual ou maior ao pedido. O binding é 1:1: o 1 GiB que sobra do PV de 5 GiB não serve a mais ninguém."
+            },
+            {
+              "question": "Qual afirmação sobre a StorageClass `local-path` do k3s está correta?",
+              "options": [
+                "Cria discos replicados entre os nodes",
+                "Permite que um PVC cresça com `allowVolumeExpansion`",
+                "Cria o volume antes de existir um pod, com `Immediate`",
+                "Cria uma pasta no disco do node, com nodeAffinity para ele, e não permite expansão"
+              ],
+              "answer": 3,
+              "explanation": "O local-path cria uma pasta no node e um PV preso a ele (nodeAffinity); `allowVolumeExpansion` é `false` e o `volumeBindingMode` é `WaitForFirstConsumer`. É solução de laboratório."
+            },
+            {
+              "question": "Por que um Deployment com três réplicas compartilhando um PVC `ReadWriteOnce` costuma dar problema?",
+              "options": [
+                "Porque réplicas em nodes diferentes não conseguem montar um volume RWO já anexado a outro node",
+                "Porque o PVC só aceita um pod por vez, mesmo no mesmo node",
+                "Porque o Deployment recusa volumes persistentes",
+                "Porque o RWO só funciona com StatefulSet em qualquer cenário"
+              ],
+              "answer": 0,
+              "explanation": "O RWO vale por node: pods no mesmo node compartilham, mas pods em outros nodes ficam em ContainerCreating. Use StatefulSet com `volumeClaimTemplates`, um PVC por réplica."
+            }
+          ]
+        },
+        {
+          "slug": "access-modes-e-reclaim-policy",
+          "title": "Access modes, reclaim policy e projected volumes",
+          "summary": "RWO por node, ROX, RWX e RWOP (um pod, estável no 1.29), Delete contra Retain, o PV Released que só volta com o claimRef limpo, e onde emptyDir, hostPath e volumes projetados entram.",
+          "minutes": 55,
+          "file": "lessons/29-access-modes-e-reclaim-policy.md",
+          "takeaways": [
+            "Descrever os quatro access modes e por que o RWO limita por node, e não por pod",
+            "Escolher RWOP quando dois escritores corromperiam o dado",
+            "Diferenciar Delete e Retain e mudar a política de um PV existente",
+            "Explicar por que um PV Released não é reaproveitado e como liberar o claimRef"
+          ],
+          "quiz": [
+            {
+              "question": "Qual é a diferença prática entre `ReadWriteOnce` e `ReadWriteOncePod`?",
+              "options": [
+                "Nenhuma: os dois limitam a um pod",
+                "O RWOP permite vários nodes; o RWO, só um",
+                "O RWO só aceita leitura; o RWOP aceita leitura e escrita",
+                "O RWO limita a um node (vários pods do mesmo node montam); o RWOP limita a um único pod no cluster todo"
+              ],
+              "answer": 3,
+              "explanation": "O RWO é por node. O RWOP, estável desde o 1.29 e só com CSI, impede um segundo pod mesmo que seja no mesmo node: ele fica Pending com o evento do scheduler."
+            },
+            {
+              "question": "Você apaga um PVC cujo PV tem `persistentVolumeReclaimPolicy: Retain`. Qual é o resultado?",
+              "options": [
+                "O PV é removido, e o disco apagado",
+                "O PV volta a Available e liga ao próximo PVC",
+                "O PV fica Released, com os dados, e só será reaproveitado depois que o claimRef for limpo",
+                "O PV é convertido em Delete"
+              ],
+              "answer": 2,
+              "explanation": "O Released guarda os dados e o `claimRef` antigo. Um PVC novo não o reaproveita; é uma decisão manual (limpar o claimRef, e em geral o conteúdo)."
+            },
+            {
+              "question": "Um volume dinâmico foi criado sem nenhuma configuração extra de política. O que acontece ao apagar o PVC?",
+              "options": [
+                "O PV é apagado, e o disco por trás também (a reclaimPolicy padrão dos volumes dinâmicos é Delete)",
+                "O PV fica Released",
+                "O PV passa a Retain automaticamente",
+                "Nada: o PVC não pode ser apagado enquanto existir o PV"
+              ],
+              "answer": 0,
+              "explanation": "Volumes provisionados dinamicamente herdam `Delete` da StorageClass. Antes de apagar um PVC, confira a coluna RECLAIM POLICY."
+            },
+            {
+              "question": "Qual dos tipos de volume abaixo NÃO guarda dado além da vida do pod?",
+              "options": [
+                "`persistentVolumeClaim` com PV de nuvem",
+                "PVC `ReadWriteMany` em NFS",
+                "`emptyDir`",
+                "PVC com `Retain`"
+              ],
+              "answer": 2,
+              "explanation": "O `emptyDir` nasce e morre com o pod (com `medium: Memory` ainda conta no limite de memória). Só o PVC guarda dado além da vida do pod."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

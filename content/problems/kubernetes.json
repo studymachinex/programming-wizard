@@ -207,5 +207,27 @@
     "topic": "Trie com valores",
     "moduleSlug": "ingress",
     "description": "Guarde pares chave-valor e some os valores de todas as chaves que começam por um prefixo. É um trie com um dado em cada nó, uma estrutura comum em roteadores para guardar o destino de cada caminho."
+  },
+  {
+    "slug": "kubernetes-assign-cookies",
+    "title": "Assign Cookies",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/assign-cookies/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Guloso e ordenação",
+    "moduleSlug": "config-e-storage",
+    "description": "Dê a cada criança o menor biscoito que a satisfaz, ordenando os dois lados. É o raciocínio do binding de um PVC: entre os PVs livres, o controller escolhe o menor com capacidade suficiente, para não desperdiçar um volume grande em um pedido pequeno."
+  },
+  {
+    "slug": "kubernetes-flatten-nested-list-iterator",
+    "title": "Flatten Nested List Iterator",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/flatten-nested-list-iterator/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Iterador e pilha",
+    "moduleSlug": "config-e-storage",
+    "description": "Percorra uma lista aninhada de inteiros como se fosse uma lista simples, com uma pilha. É a ideia de um volume projetado, que junta ConfigMap, Secret, downwardAPI e token (cada um com suas pastas) em um diretório único que a aplicação lê em sequência."
   }
 ]
