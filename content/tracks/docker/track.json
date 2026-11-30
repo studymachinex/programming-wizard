@@ -17,7 +17,8 @@
     "Projetar redes com bridge, host, none, redes de usuário com DNS embutido, publicação de portas e macvlan",
     "Diagnosticar problemas de container com docker inspect, iptables, nsenter e os arquivos do cgroup",
     "Descrever um projeto Compose (rede com DNS por serviço, volumes, profiles), controlar a ordem de subida com service_healthy e tolerar quedas com retry e backoff",
-    "Operar um cluster Swarm (quórum do Raft, services, routing mesh, rolling update) e escolher entre VIP e dnsrr em uma rede overlay"
+    "Operar um cluster Swarm (quórum do Raft, services, routing mesh, rolling update) e escolher entre VIP e dnsrr em uma rede overlay",
+    "Endurecer containers (capabilities, seccomp, rootfs somente leitura, rootless) e proteger a cadeia da imagem: SBOM, assinatura com cosign, segredos em arquivo e docker context"
   ],
   "modules": [
     {
@@ -1515,6 +1516,133 @@
               ],
               "answer": 3,
               "explanation": "A JVM guarda as respostas em cache (networkaddress.cache.ttl, 30 s por padrão sem SecurityManager). Reduza o valor ou renove a lista explicitamente."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "seguranca",
+      "title": "Segurança de containers",
+      "description": "O que contém o root de um container (capabilities, seccomp, AppArmor, no-new-privileges, rootfs somente leitura), userns-remap e rootless, e a cadeia de suprimentos da imagem: SBOM, provenance, scan, assinatura com cosign, segredos em arquivo e docker context.",
+      "estimatedHours": 3,
+      "exercises": [],
+      "lessons": [
+        {
+          "slug": "capabilities-seccomp-e-rootless",
+          "title": "Capabilities, seccomp e rootless",
+          "summary": "Por que o root do container é o root do host sem user namespace, as 14 capabilities padrão e --cap-drop ALL, o perfil seccomp, AppArmor e SELinux, no-new-privileges, rootfs somente leitura, userns-remap e rootless.",
+          "minutes": 60,
+          "file": "lessons/25-capabilities-seccomp-e-rootless.md",
+          "takeaways": [
+            "Explicar por que o UID 0 do container é o UID 0 do host sem user namespace e o que o contém",
+            "Reduzir capabilities com --cap-drop ALL e entender o que --privileged concede",
+            "Descrever seccomp, AppArmor e SELinux, e aplicar no-new-privileges, user não-root e rootfs somente leitura",
+            "Comparar userns-remap e rootless e reconhecer o risco de montar o docker.sock"
+          ],
+          "quiz": [
+            {
+              "question": "Sem user namespace, a qual UID do host corresponde o UID 0 de um processo dentro do container?",
+              "options": [
+                "Ao UID 100000, uma faixa reservada pelo Docker",
+                "Ao próprio UID 0 do host: o kernel não traduz o UID",
+                "Ao UID 65534 (nobody), por segurança",
+                "A nenhum UID: o kernel bloqueia o root em containers"
+              ],
+              "answer": 1,
+              "explanation": "Sem userns, o UID é o mesmo. O que contém o processo são as capabilities, o seccomp, o AppArmor ou SELinux e os namespaces. Com userns-remap ou rootless, o UID 0 do container passa a ser um UID sem privilégios no host."
+            },
+            {
+              "question": "Uma API Java escuta em uma porta alta e conversa com um banco. Qual é a configuração de capabilities de menor privilégio?",
+              "options": [
+                "`--privileged`, para evitar erros de permissão",
+                "`--cap-add ALL --cap-drop NET_ADMIN`",
+                "`--security-opt seccomp=unconfined`",
+                "`--cap-drop ALL`, acrescentando só o que um erro concreto exigir"
+              ],
+              "answer": 3,
+              "explanation": "A API não precisa de nenhuma capability. Comece sem nada (`--cap-drop ALL`) e devolva só a necessária, como `NET_BIND_SERVICE`. `--privileged` concede todas e desliga o seccomp."
+            },
+            {
+              "question": "Por que montar `/var/run/docker.sock` em um container equivale a dar root no host?",
+              "options": [
+                "Quem controla o socket pode criar um container privilegiado com o `/` do host montado",
+                "Porque o socket contém a senha do root do host",
+                "Porque o container passa a usar a rede do host",
+                "Porque o Docker desliga o seccomp para containers com o socket"
+              ],
+              "answer": 0,
+              "explanation": "O socket é a API do daemon, que roda como root. Um processo com acesso a ele cria containers à vontade, inclusive com `--privileged -v /:/host`. Use um proxy de socket com permissões limitadas ou o modo rootless."
+            },
+            {
+              "question": "Qual é a diferença principal entre userns-remap e o modo rootless?",
+              "options": [
+                "O userns-remap só funciona em Windows",
+                "Não há diferença: são dois nomes para a mesma opção",
+                "No userns-remap o daemon segue como root e mapeia o UID 0 do container para um UID sem privilégios; no rootless, o próprio dockerd roda sem root",
+                "O rootless mantém o root do container igual ao root do host"
+              ],
+              "answer": 2,
+              "explanation": "Nos dois, uma fuga do container deixa o atacante sem privilégios. No rootless, uma falha no próprio dockerd também não dá root, ao custo de limitações (portas baixas, rede, storage, cgroup v2)."
+            }
+          ]
+        },
+        {
+          "slug": "assinatura-sbom-secrets-e-contexto",
+          "title": "Assinatura de imagens, SBOM, secrets e docker context",
+          "summary": "Assinar o digest com o cosign (com chave e keyless: OIDC, Fulcio, Rekor), verificar no deploy, Content Trust como histórico, SBOM e provenance do BuildKit, scan, segredos em arquivo com Java e docker context por SSH.",
+          "minutes": 60,
+          "file": "lessons/26-assinatura-sbom-secrets-e-contexto.md",
+          "takeaways": [
+            "Assinar o digest com o cosign (com chave e keyless) e verificar a assinatura no deploy",
+            "Gerar SBOM e provenance com docker buildx build e definir uma política de scan",
+            "Entregar segredos como arquivo (convenção NOME_FILE) e ler em Java, sem usar variável de ambiente",
+            "Operar daemons remotos com docker context por SSH, sem expor o daemon em TCP"
+          ],
+          "quiz": [
+            {
+              "question": "Qual é o objeto correto a ser assinado com o cosign?",
+              "options": [
+                "A tag `:1.4.2`, que é fácil de lembrar",
+                "O nome do repositório",
+                "O Dockerfile usado no build",
+                "O digest da imagem (`@sha256:...`)"
+              ],
+              "answer": 3,
+              "explanation": "A tag é mutável: pode apontar para outra imagem depois da assinatura. O digest identifica o conteúdo exato. Assine e verifique sempre o digest."
+            },
+            {
+              "question": "Por que entregar a senha em `DB_PASSWORD_FILE`, apontando para `/run/secrets/db_password`, é melhor que `-e DB_PASSWORD=...`?",
+              "options": [
+                "A variável aparece em `docker inspect` e em `/proc/<pid>/environ` e é herdada pelos filhos; com o arquivo, o ambiente só carrega o caminho",
+                "Porque o arquivo é sempre criptografado em disco no host",
+                "Porque variáveis de ambiente não funcionam em Java",
+                "Porque o arquivo dispensa permissões de leitura"
+              ],
+              "answer": 0,
+              "explanation": "Variáveis vazam em inspeção, dumps, logs e processos filhos. O arquivo, montado em /run/secrets (tmpfs no Swarm, bind mount no Compose), mantém o valor fora do ambiente. A proteção do arquivo de origem continua sendo sua."
+            },
+            {
+              "question": "O que faz `docker buildx build --sbom=true --provenance=mode=max`?",
+              "options": [
+                "Escaneia a imagem e bloqueia o build se houver CVEs",
+                "Assina a imagem com o cosign automaticamente",
+                "Anexa à imagem attestations: o SBOM (lista do conteúdo) e o provenance SLSA (como e de onde foi construída)",
+                "Remove da imagem os pacotes sem uso"
+              ],
+              "answer": 2,
+              "explanation": "O BuildKit gera duas attestations, anexadas ao índice OCI: um SBOM (por exemplo em SPDX) e um provenance no formato SLSA. Scan e assinatura são etapas separadas."
+            },
+            {
+              "question": "Qual afirmação sobre o Docker Content Trust é a mais adequada hoje?",
+              "options": [
+                "É o único jeito de assinar imagens e deve ser usado em projetos novos",
+                "É o mecanismo histórico, baseado no Notary v1, hoje tratado como legado; o caminho atual é o cosign (Sigstore)",
+                "Substitui o digest e o scan de vulnerabilidades",
+                "Funciona só em Swarm"
+              ],
+              "answer": 1,
+              "explanation": "O Content Trust (DOCKER_CONTENT_TRUST=1) usa o Notary v1. O ecossistema migrou para o Sigstore e para o Notation. Reconhecer o nome ajuda a ler documentação antiga."
             }
           ]
         }

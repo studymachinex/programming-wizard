@@ -68,6 +68,8 @@ const LOADERS: Record<string, Loader> = {
   "docker/ordem-de-subida-e-healthchecks": () => import("./docker/compose").then((m) => m.ordemDeSubidaEHealthchecks),
   "docker/swarm-services-e-routing-mesh": () => import("./docker/swarm").then((m) => m.swarmServicesERoutingMesh),
   "docker/overlay-vip-e-dnsrr": () => import("./docker/swarm").then((m) => m.overlayVipEDnsrr),
+  "docker/capabilities-seccomp-e-rootless": () => import("./docker/seguranca").then((m) => m.capabilitiesSeccompERootless),
+  "docker/assinatura-sbom-secrets-e-contexto": () => import("./docker/seguranca").then((m) => m.assinaturaSbomSecretsEContexto),
   "docker/docker-api-com-java": () => import("./docker/operacao").then((m) => m.dockerApiComJava),
 };
 

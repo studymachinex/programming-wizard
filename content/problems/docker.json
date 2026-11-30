@@ -240,5 +240,38 @@
     "topic": "Round robin circular",
     "moduleSlug": "swarm",
     "description": "Implemente uma fila circular de capacidade fixa com ponteiros de início e fim: a estrutura por trás de um round robin sobre uma lista de backends que entram e saem."
+  },
+  {
+    "slug": "docker-design-authentication-manager",
+    "title": "Design Authentication Manager",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/design-authentication-manager/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Tokens com expiração",
+    "moduleSlug": "seguranca",
+    "description": "Gerencie tokens que expiram depois de um tempo e podem ser renovados: o mesmo controle de validade que vale para um certificado de vida curta, como o que a Fulcio emite para uma assinatura keyless."
+  },
+  {
+    "slug": "docker-validate-ip-address",
+    "title": "Validate IP Address",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/validate-ip-address/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Validação e parsing",
+    "moduleSlug": "seguranca",
+    "description": "Valide se uma string é um IPv4 ou IPv6 bem formado: a disciplina de validar entrada antes de confiar nela, a mesma de checar o formato de um digest, de um caminho de segredo ou de uma regra de rede."
+  },
+  {
+    "slug": "docker-encode-and-decode-tinyurl",
+    "title": "Encode and Decode TinyURL",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/encode-and-decode-tinyurl/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Hash e mapeamento",
+    "moduleSlug": "seguranca",
+    "description": "Projete a codificação de URLs longas em códigos curtos e a decodificação inversa: o mapeamento de um identificador estável para um conteúdo, a ideia por trás de um digest que identifica uma imagem."
   }
 ]
