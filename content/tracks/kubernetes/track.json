@@ -1811,6 +1811,135 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "autoscaling",
+      "title": "Autoscaling",
+      "description": "O HorizontalPodAutoscaler v2 (metrics-server, fórmula, tolerância, utilização relativa aos requests e min/max), a janela de estabilização e as policies de behavior, e o que o HPA não faz: o VPA para os requests e o Cluster Autoscaler para os nodes.",
+      "estimatedHours": 3,
+      "exercises": [
+        "exercises/k8s-algoritmo-do-hpa.json"
+      ],
+      "lessons": [
+        {
+          "slug": "hpa-e-o-algoritmo",
+          "title": "HPA: metrics-server e o algoritmo de réplicas",
+          "summary": "A cadeia kubelet, metrics-server e HPA (15 s), a fórmula ceil(atuais x atual / alvo) com 10% de tolerância, a utilização relativa aos requests, pods sem métrica tratados com conservadorismo, o teto de réplicas e a simulação em Java.",
+          "minutes": 60,
+          "file": "lessons/30-hpa-e-o-algoritmo.md",
+          "takeaways": [
+            "Aplicar a fórmula ceil(atuais × atual ÷ alvo) e a tolerância de 10%",
+            "Explicar por que a utilização é relativa aos requests e o que acontece sem eles",
+            "Descrever a cadeia kubelet, metrics-server (~15 s) e laço do HPA (15 s) e o tratamento de pods sem métrica",
+            "Diagnosticar <unknown>, ScalingLimited e a subida em degraus"
+          ],
+          "quiz": [
+            {
+              "question": "Um HPA tem alvo de CPU de 70%. Com 3 réplicas a 90% de utilização, quantas réplicas ele pede?",
+              "options": [
+                "3, porque está dentro da tolerância",
+                "5",
+                "6",
+                "4"
+              ],
+              "answer": 3,
+              "explanation": "ceil(3 × 90 ÷ 70) = ceil(3,86) = 4. A razão é 1,29, bem fora da tolerância de 10%, e o ceil arredonda sempre para cima."
+            },
+            {
+              "question": "O `kubectl get hpa` mostra `cpu: <unknown>/70%` e o serviço está a 90% de CPU. Qual é a causa mais provável?",
+              "options": [
+                "O `maxReplicas` está baixo demais",
+                "O tipo Utilization exige requests, e o Deployment não declara `requests.cpu` (ou o metrics-server está fora do ar)",
+                "O HPA só funciona com memória",
+                "O pod precisa de uma liveness probe"
+              ],
+              "answer": 1,
+              "explanation": "A utilização é consumo ÷ request. Sem request não há denominador, e o evento é `missing request for cpu`. Se os requests existem, confira o metrics-server."
+            },
+            {
+              "question": "4 réplicas estão a 54% de utilização, com alvo de 50%. O que o HPA faz?",
+              "options": [
+                "Sobe para 5, porque está acima do alvo",
+                "Desce para 3",
+                "Nada: a razão 1,08 está dentro da tolerância de 10%",
+                "Reinicia o metrics-server"
+              ],
+              "answer": 2,
+              "explanation": "A tolerância (`--horizontal-pod-autoscaler-tolerance`, padrão 0,1) ignora diferenças de até 10% em relação ao alvo, para não mexer nas réplicas por ruído. A 56% (razão 1,12) o resultado seria ceil(4 × 1,12) = 5."
+            },
+            {
+              "question": "Por que a subida de 1 para 6 réplicas, no laboratório, aconteceu em degraus (1 → 4 → 5 → 6) e não de uma vez?",
+              "options": [
+                "Porque o HPA só pode criar 1 pod por vez",
+                "Porque o metrics-server envia as métricas de um pod por rodada",
+                "Porque o Deployment recusa mais de 4 pods",
+                "Porque pods novos ainda sem métrica são tratados como 0% do alvo na subida, o que amortece a decisão"
+              ],
+              "answer": 3,
+              "explanation": "Na subida, pods sem métrica ou ainda não prontos entram na conta como se consumissem 0% do alvo (na descida, 100%). Isso evita superdimensionar com dados incompletos."
+            }
+          ]
+        },
+        {
+          "slug": "stabilization-vpa-e-cluster-autoscaler",
+          "title": "Stabilization window, VPA e cluster autoscaler",
+          "summary": "A janela de 300 s da descida e as policies de behavior, a medição de 5 minutos no laboratório, o que o HPA não resolve (pods Pending e requests errados), o Cluster Autoscaler e o Karpenter, o VPA e o in-place resize, e uma simulação da janela em Java.",
+          "minutes": 60,
+          "file": "lessons/31-stabilization-vpa-e-cluster-autoscaler.md",
+          "takeaways": [
+            "Explicar a janela de estabilização (300 s na descida, 0 s na subida) como o maior valor recomendado na janela",
+            "Ler e escrever behavior com policies de Pods e Percent e selectPolicy",
+            "Diagnosticar pods Pending depois de uma subida do HPA e distinguir HPA, Cluster Autoscaler e Karpenter",
+            "Usar o VPA (recomendação, atualização) sem combiná-lo com o HPA na mesma métrica"
+          ],
+          "quiz": [
+            {
+              "question": "A demanda alterna entre pico e vale a cada 30 s. Com `stabilizationWindowSeconds: 300` na descida, o que acontece com as réplicas?",
+              "options": [
+                "Sobem e descem a cada 30 s, acompanhando a demanda",
+                "Sobem na hora no pico, mas só descem até a maior recomendação dos últimos 300 s",
+                "Ficam fixas no mínimo",
+                "Sobem só depois de 300 s"
+              ],
+              "answer": 1,
+              "explanation": "A janela vale para a descida: o HPA só reduz até a maior recomendação recente, então um pico que se repete segura as réplicas. A subida usa janela 0 s e é imediata."
+            },
+            {
+              "question": "Depois de uma subida do HPA, três pods ficam `Pending` com `0/2 nodes are available: 2 Insufficient cpu`. Qual peça resolve o problema de fundo?",
+              "options": [
+                "Um segundo HPA",
+                "O VPA em modo Auto",
+                "O kube-proxy",
+                "O Cluster Autoscaler (ou o Karpenter), que cria um node quando há pods Pending por falta de recursos"
+              ],
+              "answer": 3,
+              "explanation": "O HPA muda o número de pods, e não de nodes. O Cluster Autoscaler observa pods Pending por falta de recursos e aumenta o grupo de nodes; o Karpenter cria as instâncias diretamente."
+            },
+            {
+              "question": "Qual é o uso mais seguro do VPA ao lado de um HPA que escala por CPU?",
+              "options": [
+                "VPA em modo Auto para CPU e memória, com o HPA também em CPU",
+                "O VPA no lugar do HPA, em modo Off",
+                "VPA em modo Off, só para recomendar requests, enquanto o HPA cuida das réplicas",
+                "Os dois no mesmo recurso, para dobrar a velocidade"
+              ],
+              "answer": 2,
+              "explanation": "VPA e HPA não devem controlar a mesma métrica de CPU ou memória, porque um muda o denominador do outro. O modo Off só recomenda, e serve para ajustar os requests."
+            },
+            {
+              "question": "O que o `behavior.scaleDown.policies` com `{type: Pods, value: 1, periodSeconds: 30}` limita?",
+              "options": [
+                "A velocidade da descida: no máximo 1 pod removido a cada 30 s",
+                "O número máximo de réplicas",
+                "A janela de estabilização da subida",
+                "O intervalo entre as leituras do metrics-server"
+              ],
+              "answer": 0,
+              "explanation": "As policies limitam o ritmo de mudança (Pods ou Percent por periodSeconds), e o selectPolicy escolhe entre elas (Max por padrão). A janela é um campo à parte."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

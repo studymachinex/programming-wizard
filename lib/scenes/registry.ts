@@ -101,6 +101,8 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/configmaps-e-secrets": () => import("./kubernetes/armazenamento").then((m) => m.configMapsESecrets),
   "kubernetes/pv-pvc-e-storageclass": () => import("./kubernetes/armazenamento").then((m) => m.pvPvcEStorageClass),
   "kubernetes/access-modes-e-reclaim-policy": () => import("./kubernetes/armazenamento").then((m) => m.accessModesEReclaim),
+  "kubernetes/hpa-e-o-algoritmo": () => import("./kubernetes/autoscaling").then((m) => m.hpaEOAlgoritmo),
+  "kubernetes/stabilization-vpa-e-cluster-autoscaler": () => import("./kubernetes/autoscaling").then((m) => m.stabilizationVpaEClusterAutoscaler),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

@@ -229,5 +229,38 @@
     "topic": "Iterador e pilha",
     "moduleSlug": "config-e-storage",
     "description": "Percorra uma lista aninhada de inteiros como se fosse uma lista simples, com uma pilha. É a ideia de um volume projetado, que junta ConfigMap, Secret, downwardAPI e token (cada um com suas pastas) em um diretório único que a aplicação lê em sequência."
+  },
+  {
+    "slug": "kubernetes-find-the-smallest-divisor-given-a-threshold",
+    "title": "Find the Smallest Divisor Given a Threshold",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Busca binária sobre a resposta",
+    "moduleSlug": "autoscaling",
+    "description": "Ache o menor divisor para o qual a soma dos tetos de cada elemento fica abaixo de um limite. Usa o mesmo teto (ceil) da fórmula do HPA e uma busca binária sobre a resposta: o mesmo raciocínio acha o menor número de réplicas que mantém a utilização abaixo de um limite."
+  },
+  {
+    "slug": "kubernetes-longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit",
+    "title": "Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Janela deslizante com deques",
+    "moduleSlug": "autoscaling",
+    "description": "Mantenha o máximo e o mínimo de uma janela deslizante com duas deques monotônicas. É a estrutura por trás da janela de estabilização do HPA, que guarda as recomendações dos últimos 300 s e usa o maior valor como piso da descida."
+  },
+  {
+    "slug": "kubernetes-online-stock-span",
+    "title": "Online Stock Span",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/online-stock-span/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Pilha monotônica",
+    "moduleSlug": "autoscaling",
+    "description": "A cada novo preço, conte quantos dias seguidos (incluindo hoje) ele foi o maior. Treina a pilha monotônica para processar um fluxo de métricas em tempo constante amortizado, como um autoscaler que decide a cada 15 s olhando o histórico recente."
   }
 ]
