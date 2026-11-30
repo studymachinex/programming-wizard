@@ -207,5 +207,38 @@
     "topic": "Grafos e ordenação topológica",
     "moduleSlug": "compose",
     "description": "Calcule o tempo mínimo para concluir cursos em paralelo, com a duração de cada um: o mesmo cálculo do instante de início de cada serviço, que espera o healthcheck ou o job da dependência mais lenta."
+  },
+  {
+    "slug": "docker-random-pick-with-weight",
+    "title": "Random Pick with Weight",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/random-pick-with-weight/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Balanceamento ponderado",
+    "moduleSlug": "swarm",
+    "description": "Sorteie um índice com probabilidade proporcional ao peso usando somas prefixadas e busca binária: o mesmo mecanismo de um balanceador ponderado que escolhe backends de pesos diferentes."
+  },
+  {
+    "slug": "docker-find-the-winner-of-the-circular-game",
+    "title": "Find the Winner of the Circular Game",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-the-winner-of-the-circular-game/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Round robin circular",
+    "moduleSlug": "swarm",
+    "description": "Percorra um círculo de participantes eliminando um a cada k passos: pratique o índice circular com módulo, a base do round robin que alterna entre as tasks de um serviço."
+  },
+  {
+    "slug": "docker-design-circular-queue",
+    "title": "Design Circular Queue",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/design-circular-queue/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Round robin circular",
+    "moduleSlug": "swarm",
+    "description": "Implemente uma fila circular de capacidade fixa com ponteiros de início e fim: a estrutura por trás de um round robin sobre uma lista de backends que entram e saem."
   }
 ]

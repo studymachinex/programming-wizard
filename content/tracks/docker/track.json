@@ -16,8 +16,8 @@
     "Configurar logs em stdout com rotação e coleta, evitando o disco cheio causado pelo json-file",
     "Projetar redes com bridge, host, none, redes de usuário com DNS embutido, publicação de portas e macvlan",
     "Diagnosticar problemas de container com docker inspect, iptables, nsenter e os arquivos do cgroup",
-    "Descrever um projeto Compose: serviços, rede padrão com DNS por nome de serviço, volumes prefixados e profiles",
-    "Controlar a ordem de subida com depends_on e condition (service_healthy, service_completed_successfully) e tolerar quedas com retry e backoff na aplicação"
+    "Descrever um projeto Compose (rede com DNS por serviço, volumes, profiles), controlar a ordem de subida com service_healthy e tolerar quedas com retry e backoff",
+    "Operar um cluster Swarm (quórum do Raft, services, routing mesh, rolling update) e escolher entre VIP e dnsrr em uma rede overlay"
   ],
   "modules": [
     {
@@ -1388,6 +1388,133 @@
               ],
               "answer": 1,
               "explanation": "Na primeira inicialização, a imagem sobe um servidor temporário que só escuta no socket Unix. Testar pela TCP garante que o healthcheck passa apenas quando o servidor definitivo abre a porta."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "swarm",
+      "title": "Orquestração com Swarm: a ponte para o Kubernetes",
+      "description": "O modo Swarm do Docker como primeiro orquestrador: managers e Raft, services e tasks, routing mesh, rolling update, redes overlay em VXLAN e a escolha entre VIP e DNS round robin, com o mapa para os conceitos do Kubernetes.",
+      "estimatedHours": 3,
+      "exercises": [],
+      "lessons": [
+        {
+          "slug": "swarm-services-e-routing-mesh",
+          "title": "Swarm: services, réplicas e routing mesh",
+          "summary": "Managers, workers e o quórum do Raft, service e task, replicated e global, routing mesh em ingress e mode=host, rolling update com start-first, stacks e secrets, e o mapa para o Kubernetes.",
+          "minutes": 60,
+          "file": "lessons/23-swarm-services-e-routing-mesh.md",
+          "takeaways": [
+            "Explicar managers, workers e o quórum do Raft, e escolher 3 ou 5 managers",
+            "Distinguir service de task e replicated de global, e descrever o laço de reconciliação",
+            "Descrever o routing mesh (IPVS) e quando usar publish mode=host",
+            "Configurar rolling update com parallelism, delay, failure_action e start-first"
+          ],
+          "quiz": [
+            {
+              "question": "Um cluster Swarm tem 4 managers. Quantos podem falhar sem que o cluster perca o quórum?",
+              "options": [
+                "Nenhum, porque 4 é par",
+                "1, o mesmo que um cluster de 3 managers",
+                "2, a metade dos managers",
+                "3, todos menos um"
+              ],
+              "answer": 1,
+              "explanation": "O quórum é a maioria: com 4 managers são necessários 3, então só 1 pode falhar, o mesmo que com 3. Por isso se usa um número ímpar (3 ou 5)."
+            },
+            {
+              "question": "Um serviço foi publicado com `-p 8080:80` (ingress) e roda em 2 dos 3 nós. O que acontece com uma conexão ao nó sem réplica, na porta 8080?",
+              "options": [
+                "É recusada, porque o nó não tem uma task",
+                "É aceita, mas só se o nó for um manager",
+                "Fica pendente até uma réplica ser criada nesse nó",
+                "É aceita e encaminhada, pelo routing mesh, a uma task viva em outro nó"
+              ],
+              "answer": 3,
+              "explanation": "No modo ingress, a porta abre em todos os nós do cluster, e o IPVS encaminha a conexão por uma rede overlay até uma task. Em mode=host, a porta só abre nos nós que têm a task."
+            },
+            {
+              "question": "Uma aplicação atrás do Swarm precisa enxergar o IP real do cliente, para aplicar limites por IP. Qual publicação serve?",
+              "options": [
+                "`mode=ingress`, que preserva o IP de origem",
+                "`--endpoint-mode dnsrr` junto com `-p`",
+                "`--publish mode=host`, que dispensa o NAT do ingress",
+                "Nenhuma: o Swarm sempre substitui o IP de origem"
+              ],
+              "answer": 2,
+              "explanation": "O ingress faz NAT e a aplicação vê o IP do nó. Com mode=host, a porta fica no próprio nó da task e o IP do cliente chega intacto (é comum usar junto com o modo global)."
+            },
+            {
+              "question": "Qual a diferença entre `stop-first` (padrão) e `start-first` em um rolling update?",
+              "options": [
+                "Em `start-first`, a nova task inicia antes de a antiga parar, e a capacidade se mantém ao custo de recursos extras",
+                "Em `start-first`, todas as tasks trocam de uma vez só",
+                "Em `stop-first`, o rollback é automático",
+                "Não há diferença: só muda o nome do campo"
+              ],
+              "answer": 0,
+              "explanation": "Com stop-first, a task antiga para antes da nova iniciar, e a capacidade cai por instantes. Com start-first, a nova sobe primeiro. O rollback automático é controlado por failure_action."
+            }
+          ]
+        },
+        {
+          "slug": "overlay-vip-e-dnsrr",
+          "title": "Rede overlay, VIP e DNS round robin",
+          "summary": "A rede overlay em VXLAN (4789/udp, 7946, 2377, MTU 1450), o VIP balanceado por IPVS por conexão, tasks.<serviço>, endpoint_mode dnsrr, o cache do InetAddress e um cliente Java com round robin.",
+          "minutes": 60,
+          "file": "lessons/24-overlay-vip-e-dnsrr.md",
+          "takeaways": [
+            "Explicar a overlay: VXLAN em 4789/udp, gossip em 7946, gestão em 2377 e o MTU de 1450",
+            "Descrever o VIP, o IPVS e por que conexões longas ficam presas a uma task",
+            "Usar tasks.<serviço> e entender o que o dnsrr devolve e o que ele impede",
+            "Escrever um cliente Java que renova a lista de IPs e conhece o cache de DNS da JVM"
+          ],
+          "quiz": [
+            {
+              "question": "Um cliente gRPC abre uma conexão com o VIP de um serviço de 3 tasks e a reutiliza por horas. O que se observa?",
+              "options": [
+                "As chamadas se distribuem por igual entre as 3 tasks",
+                "Cada chamada gera um novo IP no DNS",
+                "As chamadas vão para a mesma task, porque o VIP balanceia por conexão e não por requisição",
+                "O Swarm fecha a conexão a cada minuto para redistribuir"
+              ],
+              "answer": 2,
+              "explanation": "O IPVS opera na camada 4 e decide uma vez, na abertura da conexão. Para distribuir requisições, use dnsrr com balanceamento no cliente ou um proxy L7."
+            },
+            {
+              "question": "O que acontece ao criar `docker service create --endpoint-mode dnsrr -p 9090:80 nginx`?",
+              "options": [
+                "O Swarm recusa: porta publicada em ingress não pode ser usada com dnsrr",
+                "Funciona, e a porta abre em todos os nós",
+                "Funciona, mas sem balanceamento",
+                "O serviço é criado em modo global"
+              ],
+              "answer": 0,
+              "explanation": "O ingress depende do VIP e do IPVS, que o dnsrr não cria. Só a publicação em mode=host é compatível com dnsrr."
+            },
+            {
+              "question": "Por que a interface de um container em uma rede overlay tem MTU 1450?",
+              "options": [
+                "Porque o Swarm limita o tamanho dos pacotes por segurança",
+                "Porque o encapsulamento VXLAN acrescenta cerca de 50 bytes a cada pacote",
+                "Porque o 4789/udp só aceita datagramas menores",
+                "Porque a criptografia IPsec está sempre ligada"
+              ],
+              "answer": 1,
+              "explanation": "O VXLAN encapsula o quadro original em UDP, o que acrescenta cabeçalhos (cerca de 50 bytes). O container reduz o MTU para que o pacote encapsulado caiba nos 1500 do caminho físico."
+            },
+            {
+              "question": "Um cliente Java usa dnsrr e depois de uma troca de tasks ainda tenta IPs que não existem mais. Qual é uma causa provável?",
+              "options": [
+                "O Swarm não atualiza o DNS interno",
+                "O dnsrr devolve sempre os mesmos IPs",
+                "O VIP foi removido pelo Swarm",
+                "O cache de DNS do InetAddress (por padrão 30 s) mantém a resposta antiga"
+              ],
+              "answer": 3,
+              "explanation": "A JVM guarda as respostas em cache (networkaddress.cache.ttl, 30 s por padrão sem SecurityManager). Reduza o valor ou renove a lista explicitamente."
             }
           ]
         }

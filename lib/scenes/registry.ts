@@ -66,6 +66,8 @@ const LOADERS: Record<string, Loader> = {
   "docker/restart-policies-e-eventos": () => import("./docker/operacao").then((m) => m.restartPoliciesEEventos),
   "docker/compose-multi-container": () => import("./docker/compose").then((m) => m.composeMultiContainer),
   "docker/ordem-de-subida-e-healthchecks": () => import("./docker/compose").then((m) => m.ordemDeSubidaEHealthchecks),
+  "docker/swarm-services-e-routing-mesh": () => import("./docker/swarm").then((m) => m.swarmServicesERoutingMesh),
+  "docker/overlay-vip-e-dnsrr": () => import("./docker/swarm").then((m) => m.overlayVipEDnsrr),
   "docker/docker-api-com-java": () => import("./docker/operacao").then((m) => m.dockerApiComJava),
 };
 
