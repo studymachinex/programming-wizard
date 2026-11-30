@@ -507,7 +507,7 @@ export const ingressTlsRewriteE503: SceneDef = {
       title: "O status diz onde a cadeia quebrou",
       body: [
         "404: nenhuma regra. 503: regra casou, sem endpoint pronto. 502: endereços que recusam. 504: o pod não respondeu a tempo.",
-        "Um cliente Java repete o 503 (com espera crescente) e o 502 só em operação idempotente; o 404 e o 504 em escrita, não.",
+        "No cliente Java: o 503 e o 502 podem ser repetidos com espera crescente, desde que a operação seja idempotente; o 404 nunca se repete, e o 504 em uma escrita também não, porque o pod pode ter executado o pedido.",
       ],
       metrics: m25("4 códigos", "4 causas"),
       extra: [
