@@ -827,7 +827,7 @@ export const probesDeSaude: SceneDef = {
       title: "Sem startup, a liveness mata a JVM antes de ela subir",
       body: [
         "A `livenessProbe` começa logo (`periodSeconds: 3`, `failureThreshold: 3`). Aos 9 s, a aplicação ainda está subindo: **3 falhas seguidas** (`connection refused`) e o kubelet decide que o container está travado e o **reinicia**.",
-        "No teste, o `restart` aconteceu aos ~40 s de vida, antes de a aplicação ficar pronta uma única vez.",
+        "O ciclo começa antes de a aplicação ficar pronta uma única vez: o container nunca chega a atender.",
       ],
       changes: ["liveness: connection refused x3", "container reiniciado"],
       metrics: m16("liveness", "falhou x3", "bad"),
