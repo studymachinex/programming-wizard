@@ -1,16 +1,5 @@
 [
   {
-    "slug": "cloud-docker-multistage",
-    "title": "Multi-stage builds — Docker Docs",
-    "platform": "Outro",
-    "url": "https://docs.docker.com/build/building/multi-stage/",
-    "difficulty": "facil",
-    "level": 1,
-    "topic": "Imagens",
-    "moduleSlug": "docker",
-    "description": "Converta um Dockerfile de uma API Quarkus em multi-stage com imagem final JRE slim, usuário non-root e healthcheck em /q/health/ready. Compare tamanho, tempo de build e superfície de ataque antes e depois. Rode um scan de vulnerabilidades e explique cada CVE relevante."
-  },
-  {
     "slug": "cloud-k8s-probes",
     "title": "Liveness, Readiness and Startup Probes — Kubernetes",
     "platform": "Outro",

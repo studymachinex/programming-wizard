@@ -273,5 +273,16 @@
     "topic": "Hash e mapeamento",
     "moduleSlug": "seguranca",
     "description": "Projete a codificação de URLs longas em códigos curtos e a decodificação inversa: o mapeamento de um identificador estável para um conteúdo, a ideia por trás de um digest que identifica uma imagem."
+  },
+  {
+    "slug": "cloud-docker-multistage",
+    "title": "Multi-stage builds — Docker Docs",
+    "platform": "Outro",
+    "url": "https://docs.docker.com/build/building/multi-stage/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Imagens",
+    "moduleSlug": "dockerfile",
+    "description": "Converta um Dockerfile de uma API Quarkus em multi-stage com imagem final JRE slim, usuário non-root e healthcheck em /q/health/ready. Compare tamanho, tempo de build e superfície de ataque antes e depois. Rode um scan de vulnerabilidades e explique cada CVE relevante."
   }
 ]

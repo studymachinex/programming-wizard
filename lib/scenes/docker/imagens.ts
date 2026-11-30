@@ -1,7 +1,7 @@
 /**
  * Cenas do módulo "Imagens e containers" da trilha Docker.
  * imagemContainerRegistry: isométrico, shell docker (imagem-container-e-registry).
- * camadasEOverlayfs: modo camadas, shell docker (camadas-e-overlayfs; também registrada em cloud-devops até a remoção do módulo antigo).
+ * camadasEOverlayfs: modo camadas, shell docker (camadas-e-overlayfs).
  * cicloDeVida: isométrico, shell docker (ciclo-de-vida-do-container).
  * logsEmContainers: isométrico + tabela, shell docker (logs-em-containers).
  */
