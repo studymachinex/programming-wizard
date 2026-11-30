@@ -1004,6 +1004,192 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "workloads",
+      "title": "Outros workloads",
+      "description": "DaemonSet para um pod por node, StatefulSet com identidade e volume estáveis e o PodDisruptionBudget que protege o drain, e Jobs e CronJobs para tarefas com começo e fim, com retries, prazos e idempotência.",
+      "estimatedHours": 3,
+      "lessons": [
+        {
+          "slug": "daemonsets",
+          "title": "DaemonSet",
+          "summary": "Um pod por node elegível (inclusive nodes novos), como o pod chega ao node, taints e tolerations, nodeSelector, rolling update com maxUnavailable e maxSurge e o agente que descobre o próprio node em Java.",
+          "minutes": 50,
+          "file": "lessons/17-daemonsets.md",
+          "takeaways": [
+            "Explicar por que o DESIRED de um DaemonSet acompanha o número de nodes elegíveis",
+            "Escrever a toleration para cobrir o control plane e restringir nodes com nodeSelector",
+            "Comparar maxUnavailable, maxSurge e OnDelete no rolling update",
+            "Usar a Downward API e o hostPath para um agente saber em qual node roda"
+          ],
+          "quiz": [
+            {
+              "question": "Um cluster tem 3 workers e 1 node de control plane com o taint `node-role.kubernetes.io/control-plane:NoSchedule`. Quantos pods tem um DaemonSet sem nenhuma toleration?",
+              "options": [
+                "4, um por node",
+                "3, só os workers",
+                "1, só o control plane",
+                "0, o DaemonSet espera os taints saírem"
+              ],
+              "answer": 1,
+              "explanation": "O taint `NoSchedule` impede o pod no control plane, e o DaemonSet comum não o tolera. O `DESIRED` conta só os nodes elegíveis. Com a toleration para `node-role.kubernetes.io/control-plane`, o quarto pod aparece."
+            },
+            {
+              "question": "Um node novo entra no cluster. O que acontece com um DaemonSet já existente que o abrange?",
+              "options": [
+                "Nada: é preciso rodar `kubectl scale` para aumentar o número de pods",
+                "O DaemonSet precisa ser apagado e criado de novo",
+                "O `kube-proxy` cria o pod do agente",
+                "O controller cria o pod no node novo sozinho, e o `DESIRED` sobe em um"
+              ],
+              "answer": 3,
+              "explanation": "O `daemonset-controller` observa a lista de nodes. Node elegível sem pod ganha um, sem nenhum comando. Não existe `replicas` em um DaemonSet."
+            },
+            {
+              "question": "Qual combinação o API server recusa em um DaemonSet?",
+              "options": [
+                "`maxSurge: 1` com `maxUnavailable: 1`",
+                "`maxSurge: 1` com `maxUnavailable: 0`",
+                "`maxSurge: 0` com `maxUnavailable: 1`",
+                "`type: OnDelete` sem nenhum outro campo"
+              ],
+              "answer": 0,
+              "explanation": "O `maxSurge` só pode ser usado com `maxUnavailable: 0`; a combinação com os dois diferentes de zero foi recusada com `may not be set when maxUnavailable is non-zero`. O `maxSurge` é estável desde a 1.25."
+            },
+            {
+              "question": "Por que `kubectl drain node-4` falha em um node que roda pods de DaemonSet, se você não passa nenhuma opção a mais?",
+              "options": [
+                "Porque o node ainda está `Ready`",
+                "Porque o DaemonSet recria o pod no mesmo node, em ciclo",
+                "Porque o drain recusa pods gerenciados por DaemonSet sem `--ignore-daemonsets`",
+                "Porque o PodDisruptionBudget do DaemonSet está em 0"
+              ],
+              "answer": 2,
+              "explanation": "O erro é `cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore)`. Com a opção, os pods ficam no node, o que é o comportamento certo: o controller os recriaria na hora."
+            }
+          ]
+        },
+        {
+          "slug": "statefulsets-e-pdb",
+          "title": "StatefulSet, identidade estável e PodDisruptionBudget",
+          "summary": "Nomes ordinais, Service headless e DNS por pod, PVC por ordinal e persistentVolumeClaimRetentionPolicy, OrderedReady, partition no rolling update, PDB contra o drain e um cliente Java que usa o primário db-0.",
+          "minutes": 60,
+          "file": "lessons/18-statefulsets-e-pdb.md",
+          "takeaways": [
+            "Descrever as garantias do StatefulSet (nome, volume e ordem) e o papel do Service headless",
+            "Explicar o que acontece com o PVC ao apagar o pod, escalar para baixo ou apagar o StatefulSet",
+            "Usar partition para um canário e saber que a atualização vai do maior ordinal ao menor",
+            "Diferenciar o que o PDB protege (drain) do que ele não protege (falha de node)"
+          ],
+          "quiz": [
+            {
+              "question": "Você roda `kubectl delete pod db-1` em um StatefulSet com `volumeClaimTemplates`. O que acontece?",
+              "options": [
+                "O StatefulSet recria o pod com outro nome e um volume novo",
+                "O pod some e o StatefulSet reduz as réplicas para 2",
+                "O StatefulSet recria o `db-1` com o mesmo nome, remontando o PVC `dados-db-1`",
+                "O PVC `dados-db-1` é apagado junto com o pod"
+              ],
+              "answer": 2,
+              "explanation": "A identidade (nome, DNS e volume) sobrevive. O PVC não é apagado com o pod; só `persistentVolumeClaimRetentionPolicy` mudaria isso, e apenas em escala para baixo ou na remoção do StatefulSet. O IP pode mudar."
+            },
+            {
+              "question": "Um PDB com `minAvailable: 2` protege um StatefulSet de 3 pods. Qual das situações ele **não** impede?",
+              "options": [
+                "O node de `db-0` quebra (falha de hardware) e o pod some de uma vez",
+                "Um `kubectl drain` do node que roda `db-0` e `db-1`",
+                "O cluster autoscaler reduzindo o node de `db-2`",
+                "Um upgrade de node gerenciado que evacua os nodes um a um"
+              ],
+              "answer": 0,
+              "explanation": "O PDB só vale para disrupções voluntárias que passam pela Eviction API (drain, autoscaler, upgrades). Falha de node, OOM e `kubectl delete pod` não passam por ele."
+            },
+            {
+              "question": "Um StatefulSet de 3 pods (`db-0` a `db-2`) tem `updateStrategy.rollingUpdate.partition: 2`. Você muda a imagem. Quais pods são atualizados?",
+              "options": [
+                "Todos, em ordem de 0 a 2",
+                "Nenhum: a `partition` bloqueia toda atualização",
+                "`db-0` e `db-1`, que têm ordinal menor que 2",
+                "Só o `db-2`"
+              ],
+              "answer": 3,
+              "explanation": "Pods com ordinal maior ou igual à `partition` são atualizados; os menores ficam na versão antiga. Baixar a partition para 0 libera `db-1` e depois `db-0`, nessa ordem, do maior ordinal ao menor."
+            },
+            {
+              "question": "Depois de um `kubectl drain` que passou pelo PDB, o pod `db-0` ficou `Pending` com `didn't match PersistentVolume's node affinity`. Qual é a causa?",
+              "options": [
+                "O PDB ainda está bloqueando o pod",
+                "O PV do tipo `local-path` está fisicamente no node drenado, e o pod só pode rodar lá",
+                "O StatefulSet em `OrderedReady` espera o `db-1`",
+                "O pod não tem `requests` de CPU"
+              ],
+              "answer": 1,
+              "explanation": "Volumes locais prendem o pod ao node. Com armazenamento de rede (EBS, Persistent Disk, Ceph), o pod migra para outro node da mesma zona. Aqui, o pod voltou depois do `kubectl uncordon`."
+            }
+          ]
+        },
+        {
+          "slug": "jobs-e-cronjobs",
+          "title": "Jobs e CronJobs",
+          "summary": "completions, parallelism e Indexed Jobs, backoffLimit com atraso exponencial, activeDeadlineSeconds, ttlSecondsAfterFinished, podFailurePolicy e backoffLimitPerIndex, CronJob com timeZone e concurrencyPolicy, e um worker idempotente em Java.",
+          "minutes": 60,
+          "file": "lessons/19-jobs-e-cronjobs.md",
+          "takeaways": [
+            "Explicar completions, parallelism e o modo Indexed com JOB_COMPLETION_INDEX",
+            "Descrever o atraso do backoffLimit e o papel do activeDeadlineSeconds e do ttlSecondsAfterFinished",
+            "Usar podFailurePolicy para falhar rápido e escrever um worker idempotente em Java",
+            "Escolher concurrencyPolicy, timeZone e startingDeadlineSeconds e conhecer a regra dos 100 agendamentos perdidos"
+          ],
+          "quiz": [
+            {
+              "question": "Um Job tem `backoffLimit: 3` e um comando que sempre falha, com `restartPolicy: Never`. Quantos pods ele cria no total?",
+              "options": [
+                "3",
+                "4, a execução inicial e mais 3 novas tentativas",
+                "6, o padrão do Kubernetes",
+                "Um só, que é reiniciado 3 vezes"
+              ],
+              "answer": 1,
+              "explanation": "Com `Never`, cada falha vira um pod novo: 1 inicial mais 3 tentativas. O atraso entre elas foi de cerca de 10, 20 e 40 segundos. O Job termina com `BackoffLimitExceeded`."
+            },
+            {
+              "question": "Um Job `Indexed` com `completions: 6` roda seis pods. Como cada pod sabe qual fatia do trabalho é a dele?",
+              "options": [
+                "Pela variável de ambiente `JOB_COMPLETION_INDEX`, de 0 a 5",
+                "Pelo hostname do node",
+                "Pelo `pod-template-hash`",
+                "O pod não sabe: todos fazem o mesmo trabalho"
+              ],
+              "answer": 0,
+              "explanation": "No modo `Indexed`, cada pod recebe `JOB_COMPLETION_INDEX` (e a anotação `batch.kubernetes.io/job-completion-index`). O Job só termina quando todos os índices têm um sucesso. O total de índices não vem por variável: passe-o no manifesto."
+            },
+            {
+              "question": "Um CronJob com `concurrencyPolicy: Forbid` chega ao horário e a execução anterior ainda roda. O que acontece?",
+              "options": [
+                "As duas rodam ao mesmo tempo",
+                "A execução antiga é apagada e a nova começa",
+                "O CronJob é suspenso",
+                "O horário é pulado, com o evento `JobAlreadyActive`, a menos que a anterior termine dentro do `startingDeadlineSeconds`"
+              ],
+              "answer": 3,
+              "explanation": "`Forbid` impede a sobreposição. `Allow` deixaria as duas rodarem e `Replace` apagaria a antiga. Na prática, o horário perdido ainda pode ser iniciado se a execução anterior terminar dentro do `startingDeadlineSeconds`."
+            },
+            {
+              "question": "Um pod do Job sai com o código 42, que casa com uma regra `FailJob` do `podFailurePolicy`. Qual é o efeito?",
+              "options": [
+                "O pod é repetido, depois de 10 segundos",
+                "O `backoffLimit` é reduzido em 1",
+                "O Job falha imediatamente, sem consumir as tentativas e o atraso",
+                "O Job ignora a falha e continua"
+              ],
+              "answer": 2,
+              "explanation": "A ação `FailJob` derruba o Job na hora, útil para erros de configuração que repetir não resolve. `Ignore` é a ação que não conta a falha. Exige `restartPolicy: Never`."
+            }
+          ]
+        }
+      ],
+      "exercises": []
     }
   ]
 }

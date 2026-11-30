@@ -88,6 +88,9 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/rolling-update-surge-unavailable": () => import("./kubernetes/deployments").then((m) => m.rollingUpdate),
   "kubernetes/requests-limits-e-oom": () => import("./kubernetes/deployments").then((m) => m.requestsLimitsEOom),
   "kubernetes/probes-readiness-liveness-startup": () => import("./kubernetes/deployments").then((m) => m.probesDeSaude),
+  "kubernetes/daemonsets": () => import("./kubernetes/workloads").then((m) => m.daemonSets),
+  "kubernetes/statefulsets-e-pdb": () => import("./kubernetes/workloads").then((m) => m.statefulSetEPdb),
+  "kubernetes/jobs-e-cronjobs": () => import("./kubernetes/workloads").then((m) => m.jobsECronjobs),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

@@ -108,5 +108,38 @@
     "topic": "Menor capacidade que cumpre o prazo",
     "moduleSlug": "deployments",
     "description": "Ache a menor velocidade k que termina todas as pilhas em H horas, com busca binária sobre k: dimensionar um limite (de CPU, por exemplo) para que a carga caiba no prazo sem desperdiçar recursos."
+  },
+  {
+    "slug": "kubernetes-non-overlapping-intervals",
+    "title": "Non-overlapping Intervals",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Intervalos e escolha gulosa",
+    "moduleSlug": "workloads",
+    "description": "Dados intervalos, remova o mínimo para que nenhum se sobreponha: ordenar pelo fim e escolher gulosamente é o raciocínio de um CronJob com concurrencyPolicy Forbid, que pula a execução que se sobreporia à anterior.",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/non-overlapping-intervals/"
+  },
+  {
+    "slug": "kubernetes-course-schedule-iii",
+    "title": "Course Schedule III",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Prazos e heap de duração",
+    "moduleSlug": "workloads",
+    "description": "Cursos com duração e prazo final, e o objetivo é fazer o máximo deles: ordenar por prazo e descartar o mais longo com um heap, como decidir quais Jobs cabem antes do activeDeadlineSeconds sem estourar o tempo total.",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/course-schedule-iii/"
+  },
+  {
+    "slug": "kubernetes-meeting-rooms-iii",
+    "title": "Meeting Rooms III",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Dois heaps: salas livres e ocupadas",
+    "moduleSlug": "workloads",
+    "description": "Reuniões disputam salas numeradas, e a menor sala livre fica com a próxima: dois heaps (livres e ocupadas por horário de término), como o paralelismo de um Job que reaproveita o menor índice de worker liberado.",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/meeting-rooms-iii/"
   }
 ]
