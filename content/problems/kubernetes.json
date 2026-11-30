@@ -174,5 +174,38 @@
     "description": "Construa um sorteio uniforme de 1 a 10 a partir de um de 1 a 7, descartando as amostras que enviesariam o resultado: uma boa conversa sobre por que um balanceamento aleatório só é uniforme se cada sorteio for independente e imparcial.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/implement-rand10-using-rand7/"
+  },
+  {
+    "slug": "kubernetes-replace-words",
+    "title": "Replace Words",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/replace-words/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Trie e prefixos",
+    "moduleSlug": "ingress",
+    "description": "Substitua cada palavra pela menor raiz do dicionário que for prefixo dela, com um trie. É o raciocínio do roteador de Ingress: achar, entre vários prefixos declarados, o que casa com a requisição (aqui, o mais curto; no Ingress, o mais longo)."
+  },
+  {
+    "slug": "kubernetes-search-suggestions-system",
+    "title": "Search Suggestions System",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/search-suggestions-system/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Trie e busca binária",
+    "moduleSlug": "ingress",
+    "description": "A cada letra digitada, liste até três produtos que começam pelo prefixo atual, em ordem lexicográfica. Treina o casamento por prefixo com ordenação e busca binária, a base de uma tabela de rotas com milhares de caminhos."
+  },
+  {
+    "slug": "kubernetes-map-sum-pairs",
+    "title": "Map Sum Pairs",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/map-sum-pairs/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Trie com valores",
+    "moduleSlug": "ingress",
+    "description": "Guarde pares chave-valor e some os valores de todas as chaves que começam por um prefixo. É um trie com um dado em cada nó, uma estrutura comum em roteadores para guardar o destino de cada caminho."
   }
 ]

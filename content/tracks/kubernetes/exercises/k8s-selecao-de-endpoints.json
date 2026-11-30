@@ -1,6 +1,6 @@
 {
   "slug": "k8s-selecao-de-endpoints",
-  "title": "SeleÃ§Ã£o de endpoints: labels, expressÃµes e readiness",
+  "title": "Seleção de endpoints: labels, expressões e readiness",
   "difficulty": "medio",
   "tags": [
     "kubernetes",

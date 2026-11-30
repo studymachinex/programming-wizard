@@ -95,6 +95,9 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/como-a-requisicao-chega-ao-pod": () => import("./kubernetes/servicos").then((m) => m.comoARequisicaoChega),
   "kubernetes/headless-externalname-e-traffic-policy": () => import("./kubernetes/servicos").then((m) => m.headlessExternalNameETrafficPolicy),
   "kubernetes/canary-e-blue-green-com-services": () => import("./kubernetes/servicos").then((m) => m.canaryEBlueGreen),
+  "kubernetes/ingress-controller-e-regras": () => import("./kubernetes/ingress").then((m) => m.ingressControllerERegras),
+  "kubernetes/ingress-tls-rewrite-e-503": () => import("./kubernetes/ingress").then((m) => m.ingressTlsRewriteE503),
+  "kubernetes/gateway-api": () => import("./kubernetes/ingress").then((m) => m.gatewayApi),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

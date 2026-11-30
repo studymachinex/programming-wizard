@@ -1437,6 +1437,194 @@
       "exercises": [
         "exercises/k8s-selecao-de-endpoints.json"
       ]
+    },
+    {
+      "slug": "ingress",
+      "title": "Ingress e Gateway API",
+      "description": "O Ingress como API de roteamento HTTP e o controller que a executa (IngressClass, host, pathType e precedência), TLS com SNI, reescrita e os erros 404, 503 e 502, e a Gateway API com GatewayClass, Gateway, HTTPRoute, pesos e ReferenceGrant.",
+      "estimatedHours": 3,
+      "exercises": [
+        "exercises/k8s-roteador-de-ingress.json"
+      ],
+      "lessons": [
+        {
+          "slug": "ingress-controller-e-regras",
+          "title": "Ingress controller e regras de host e path",
+          "summary": "O Ingress é só a API, o controller a executa (IngressClass), host exato e curinga de um nível, Exact, Prefix por segmento e prefixo mais longo, defaultBackend, o aviso de aposentadoria do ingress-nginx e um roteador em Java.",
+          "minutes": 60,
+          "file": "lessons/24-ingress-controller-e-regras.md",
+          "takeaways": [
+            "Explicar por que um Ingress sem controller não faz nada e o que a IngressClass resolve",
+            "Aplicar Exact, Prefix por segmento, prefixo mais longo, host curinga de um nível e defaultBackend",
+            "Testar a precedência no controller real, que pode divergir do contrato (Traefik compara o Prefix por caractere por padrão)",
+            "Situar o aviso de aposentadoria do ingress-nginx e as alternativas mantidas"
+          ],
+          "quiz": [
+            {
+              "question": "Você aplica um Ingress em um cluster sem nenhum controller instalado. O que `kubectl get ingress` mostra, e o que acontece com as requisições?",
+              "options": [
+                "O Ingress é recusado pelo API server por falta de controller",
+                "O objeto existe, o `ADDRESS` fica vazio e ninguém atende as requisições",
+                "O kube-proxy passa a rotear por host e caminho",
+                "O Service mais antigo do namespace assume as regras"
+              ],
+              "answer": 1,
+              "explanation": "O Ingress é só a API: o Kubernetes guarda o objeto, mas quem lê e executa as regras é o controller. Sem ele, o `ADDRESS` fica vazio e nada responde."
+            },
+            {
+              "question": "Pela especificação, o que acontece com a requisição `GET /apix` quando só existem os caminhos `Prefix /` (Service `web`) e `Prefix /api` (Service `api`)?",
+              "options": [
+                "Vai para o `api`, porque `/apix` começa com `/api`",
+                "Dá 404, porque nenhum prefixo é igual ao caminho",
+                "Vai para os dois Services em paralelo",
+                "Vai para o `web`: o `Prefix` casa por segmento, e `/apix` só casa com `/`"
+              ],
+              "answer": 3,
+              "explanation": "O `Prefix` compara elementos separados por `/`: `/api` casa com `/api` e `/api/x`, mas não com `/apix`. Por isso só o prefixo `/` casa. Atenção: o Traefik, por padrão, compara por caractere e mandaria a requisição ao `api`."
+            },
+            {
+              "question": "`*.exemplo.com` é o host de uma regra. Qual host NÃO casa com ela?",
+              "options": [
+                "`a.b.exemplo.com`, porque o curinga cobre um nível só",
+                "`api.exemplo.com`",
+                "`LOJA.exemplo.com`",
+                "`loja.exemplo.com:8443`, porque a porta é descartada antes de comparar"
+              ],
+              "answer": 0,
+              "explanation": "O curinga cobre exatamente um rótulo: `a.b.exemplo.com` e o próprio `exemplo.com` ficam de fora. A comparação ignora maiúsculas, e a porta do cabeçalho `Host` não participa."
+            },
+            {
+              "question": "Qual é a regra de precedência entre caminhos do mesmo Ingress que casam com a requisição?",
+              "options": [
+                "Vence o primeiro declarado no YAML",
+                "Vence o caminho mais longo, e em empate o Exact vence o Prefix",
+                "Vence sempre o Prefix, por ser mais genérico",
+                "Vence o caminho com mais barras, mesmo que seja Prefix"
+              ],
+              "answer": 1,
+              "explanation": "O contrato é o caminho mais longo primeiro, e o `Exact` na frente do `Prefix` em empate. A ordem do YAML não conta. O controller real pode divergir, então teste com `curl -H \"Host: ...\"`."
+            }
+          ]
+        },
+        {
+          "slug": "ingress-tls-rewrite-e-503",
+          "title": "TLS, rewrite e o erro 503",
+          "summary": "O Secret kubernetes.io/tls no mesmo namespace e o SNI escolhendo o certificado, a reescrita como anotação do controller, e o que significam 404, 503, 502 e 504, com o diagnóstico da EndpointSlice vazia e um cliente Java com retry.",
+          "minutes": 60,
+          "file": "lessons/25-ingress-tls-rewrite-e-503.md",
+          "takeaways": [
+            "Criar um Secret kubernetes.io/tls e ligá-lo ao Ingress, sabendo que o SNI escolhe o certificado",
+            "Explicar por que um erro de configuração cai no certificado de fábrica do controller",
+            "Reconhecer a reescrita como anotação específica (ingress-nginx e Traefik não se parecem)",
+            "Diferenciar 404, 503, 502 e 504 e dizer o primeiro comando de cada diagnóstico"
+          ],
+          "quiz": [
+            {
+              "question": "O navegador mostra o certificado de fábrica do controller em vez do seu. Qual das causas abaixo é plausível?",
+              "options": [
+                "O Pod do aplicativo não tem readiness probe",
+                "O Service é do tipo ClusterIP",
+                "O Secret TLS está em outro namespace, ou o certificado não cobre o host",
+                "O Ingress usa `pathType: Prefix`"
+              ],
+              "answer": 2,
+              "explanation": "O Secret precisa estar no mesmo namespace do Ingress e o certificado precisa cobrir o host. Se algo falha, o controller não dá erro: serve o certificado padrão dele."
+            },
+            {
+              "question": "O `describe ingress` mostra `vazio:80 ()` e o `curl` devolve 503. Qual é o diagnóstico mais provável?",
+              "options": [
+                "O Service não tem endpoints prontos (selector errado ou readiness falhando)",
+                "O certificado expirou",
+                "O `targetPort` aponta para uma porta fechada",
+                "Não existe regra para o host"
+              ],
+              "answer": 0,
+              "explanation": "Os parênteses vazios são a lista de IPs de pod do Service. Sem endpoints, o controller não tem para quem enviar e devolve 503. Um `targetPort` errado dá 502, e host sem regra dá 404."
+            },
+            {
+              "question": "Um Service tem endpoints (`10.42.0.14:9999`), mas o container escuta na 8080. Qual resposta o cliente recebe?",
+              "options": [
+                "404 do controller",
+                "503, porque a lista está vazia",
+                "200, porque o Service redireciona sozinho",
+                "502 Bad Gateway: o controller abre a conexão e o pod a recusa"
+              ],
+              "answer": 3,
+              "explanation": "Há endereços, mas nenhum aceita a conexão: é o 502. O 503 é a lista vazia. O ajuste é o `targetPort` do Service."
+            },
+            {
+              "question": "Qual é a forma portável de tirar o prefixo `/api` antes de chegar ao Service usando apenas a API Ingress?",
+              "options": [
+                "O campo `rewrite` do `spec.rules`",
+                "O `pathType: Rewrite`",
+                "Não existe: a reescrita é uma anotação ou um objeto específico de cada controller",
+                "A IngressClass com o parâmetro `prefix`"
+              ],
+              "answer": 2,
+              "explanation": "A API Ingress não tem reescrita. No ingress-nginx é a anotação `rewrite-target`; no Traefik, um Middleware `stripPrefix`. Trocar de controller exige reescrever. Na Gateway API, `URLRewrite` é um filtro do HTTPRoute."
+            }
+          ]
+        },
+        {
+          "slug": "gateway-api",
+          "title": "Gateway API: o sucessor do Ingress",
+          "summary": "GatewayClass, Gateway e HTTPRoute como papéis separados (provedor, plataforma, time), parentRefs e allowedRoutes, backendRefs com weight, match por cabeçalho e método, ReferenceGrant e um sorteio por peso em Java.",
+          "minutes": 55,
+          "file": "lessons/26-gateway-api.md",
+          "takeaways": [
+            "Separar GatewayClass, Gateway e HTTPRoute e dizer quem opera cada um",
+            "Escrever um HTTPRoute com parentRefs, matches por cabeçalho e método e backendRefs com weight",
+            "Explicar o ReferenceGrant e em qual namespace ele fica",
+            "Escolher entre Ingress e Gateway API para um caso concreto"
+          ],
+          "quiz": [
+            {
+              "question": "Quem normalmente cria e mantém o objeto `Gateway`?",
+              "options": [
+                "O time de cada aplicação, no namespace dela",
+                "O provedor da nuvem, automaticamente",
+                "O Kubernetes, ao criar o primeiro HTTPRoute",
+                "O operador da plataforma, que define portas, hosts, TLS e quem pode anexar rotas"
+              ],
+              "answer": 3,
+              "explanation": "O Gateway é do operador da plataforma; o HTTPRoute é do time; a GatewayClass é do provedor. Essa separação de papéis é o que o Ingress não tinha."
+            },
+            {
+              "question": "Um HTTPRoute tem dois `backendRefs`, `api-v1` com `weight: 3` e `api-v2` com `weight: 1`. Que fração das requisições vai para a `api-v2`?",
+              "options": [
+                "1%",
+                "25%",
+                "33%",
+                "50%"
+              ],
+              "answer": 1,
+              "explanation": "O peso é proporção sobre a soma: 1 / (3 + 1) = 25%. Não é porcentagem, e vale por requisição em um proxy L7."
+            },
+            {
+              "question": "Uma rota do namespace `loja` referencia um Service do namespace `catalogo`, e a condição `ResolvedRefs` aparece como `False`. O que falta?",
+              "options": [
+                "Um `allowedRoutes` no HTTPRoute",
+                "Um segundo Gateway no namespace `catalogo`",
+                "Um ReferenceGrant no namespace `catalogo`, autorizando a referência",
+                "Um Service do tipo ExternalName"
+              ],
+              "answer": 2,
+              "explanation": "Referências entre namespaces não são permitidas por padrão. Quem recebe a referência concede com um ReferenceGrant, criado no namespace de destino."
+            },
+            {
+              "question": "Qual afirmação sobre a Gateway API e o Ingress está correta?",
+              "options": [
+                "Os CRDs da Gateway API fazem parte do Kubernetes e já vêm instalados",
+                "O Ingress foi removido do Kubernetes quando a Gateway API chegou a GA",
+                "A Gateway API não tem como dividir tráfego por peso sem anotações",
+                "O Ingress está congelado, e a Gateway API (GA na v1.0, de outubro de 2023) recebe as funcionalidades novas"
+              ],
+              "answer": 3,
+              "explanation": "O Ingress segue funcionando, mas sem funcionalidades novas. A Gateway API tem os CRDs instalados à parte, e traz peso, cabeçalho, filtros e ReferenceGrant no contrato."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
