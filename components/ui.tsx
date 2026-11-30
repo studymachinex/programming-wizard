@@ -12,6 +12,7 @@ import {
   Network,
   Radio,
   Server,
+  Ship,
   Sparkles,
   Target,
   Waypoints,
@@ -35,6 +36,7 @@ const icons: Record<string, LucideIcon> = {
   sparkles: Sparkles,
   waypoints: Waypoints,
   container: Container,
+  ship: Ship,
 };
 
 export function TrackIcon({ icon, className }: { icon: string; className?: string }) {

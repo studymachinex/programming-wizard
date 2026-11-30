@@ -1,0 +1,515 @@
+{
+  "slug": "kubernetes",
+  "title": "Kubernetes do Básico ao Avançado",
+  "subtitle": "Do estado desejado ao cluster em produção: control plane, pods, rede, segurança e operação",
+  "description": "Uma trilha de Kubernetes para quem escreve serviços Java e vai operá-los: como o cluster funciona por dentro (API server, etcd, scheduler, controllers, kubelet e runtime), como montar um cluster local com kind, objetos e namespaces, pods e Deployments, Services, Ingress, configuração e armazenamento, autoscaling, rede do cluster, RBAC e segurança, scheduling, upgrades e troubleshooting. Cada aula abre com uma cena interativa e aprofunda com comandos reais, código Java que roda e armadilhas de produção, em sequência à trilha Docker.",
+  "level": "avancado",
+  "icon": "ship",
+  "accent": "arcane",
+  "estimatedHours": 40,
+  "isCore": true,
+  "outcomes": [
+    "Explicar o modelo declarativo do Kubernetes e o laço de reconciliação dos controllers",
+    "Descrever o caminho de um kubectl apply até o container rodando, componente por componente",
+    "Montar um cluster local com kind e entender o que o kubeadm gera: certificados, pods estáticos e addons",
+    "Operar a API com kubectl, kubeconfig e requisições REST, e diagnosticar 401, 403 e 409",
+    "Fazer e restaurar o backup do etcd e calcular o quórum para o tamanho do cluster",
+    "Projetar namespaces com ResourceQuota e LimitRange, sabendo o que eles não isolam",
+    "Publicar aplicações com Deployments, Services, Ingress e probes, com rollouts seguros",
+    "Proteger o cluster com RBAC, NetworkPolicy e Pod Security, e diagnosticar Pending, CrashLoopBackOff e Service sem endpoints"
+  ],
+  "modules": [
+    {
+      "slug": "arquitetura",
+      "title": "Arquitetura e primeiro cluster",
+      "description": "Por que o Kubernetes existe, como o control plane e o data plane se dividem o trabalho, como montar um cluster local com kind, como falar com a API e como proteger o etcd com backup e restore.",
+      "estimatedHours": 5,
+      "exercises": [
+        "exercises/k8s-loop-de-reconciliacao.json"
+      ],
+      "lessons": [
+        {
+          "slug": "por-que-kubernetes",
+          "title": "Por que Kubernetes: estado desejado e reconciliação",
+          "summary": "Do docker run ao cluster que se corrige sozinho: spec contra status, o laço de um controller e por que comparar estados (level-triggered) é mais robusto do que reagir a eventos.",
+          "minutes": 45,
+          "file": "lessons/01-por-que-kubernetes.md",
+          "takeaways": [
+            "Explicar o modelo declarativo: spec é o desejado, status é o observado",
+            "Descrever o laço de um controller (observar, comparar, agir) e por que ele é idempotente",
+            "Diferenciar sistemas level-triggered de edge-triggered e o efeito de um evento perdido",
+            "Avaliar quando o custo de operar um cluster não compensa"
+          ],
+          "quiz": [
+            {
+              "question": "Um controller perde um evento de \"pod apagado\" porque estava reiniciando. Por que o Kubernetes ainda converge para o estado desejado?",
+              "options": [
+                "Porque o API server reenvia todos os eventos perdidos quando o controller volta",
+                "Porque o etcd desfaz a remoção do pod automaticamente",
+                "Porque o controller decide comparando o estado desejado com o atual, e não reagindo a um evento isolado",
+                "Porque o scheduler recria os pods que somem"
+              ],
+              "answer": 2,
+              "explanation": "O laço é level-triggered: a cada rodada o controller lê o estado e calcula a diferença. O evento só o acorda mais cedo; a decisão não depende dele, então perdê-lo não impede a convergência."
+            },
+            {
+              "question": "Qual afirmação descreve corretamente `spec` e `status` de um objeto?",
+              "options": [
+                "O spec é o estado desejado, escrito pelo usuário; o status é o estado observado, escrito pelos controllers",
+                "O spec é escrito pelos controllers e o status, pelo usuário",
+                "Os dois são escritos pelo usuário, e o status é só um comentário",
+                "O spec existe apenas em Pods, e o status, só em Deployments"
+              ],
+              "answer": 0,
+              "explanation": "Você declara o spec; o sistema escreve o status de volta. É essa diferença que o laço de reconciliação tenta fechar."
+            },
+            {
+              "question": "Rodar o laço de reconciliação duas vezes seguidas, sem nenhuma mudança no mundo, deve:",
+              "options": [
+                "Criar o dobro de réplicas na segunda rodada",
+                "Apagar e recriar todos os objetos para garantir a consistência",
+                "Falhar, porque o estado já foi reconciliado",
+                "Não fazer nada na segunda rodada, porque o laço é idempotente"
+              ],
+              "answer": 3,
+              "explanation": "Se o estado atual já é igual ao desejado, a diferença é vazia e não há ação. Idempotência é o que permite repetir o laço quantas vezes for preciso."
+            },
+            {
+              "question": "Para duas aplicações em uma única máquina, sem necessidade de autocura entre nós, qual é a recomendação mais sensata?",
+              "options": [
+                "Adotar Kubernetes de qualquer forma, porque é o padrão do mercado",
+                "Avaliar uma opção mais simples, como o Compose, porque operar o cluster tem custo fixo alto",
+                "Montar um cluster de 5 nós para ter alta disponibilidade",
+                "Usar apenas pods soltos com `kubectl run` para evitar controllers"
+              ],
+              "answer": 1,
+              "explanation": "O Kubernetes compensa com muitos serviços, vários times e deploys frequentes. Para cenários pequenos, o custo de operar o control plane, as versões e a rede costuma superar o ganho."
+            }
+          ]
+        },
+        {
+          "slug": "control-plane",
+          "title": "Control plane: API server, etcd, scheduler e controllers",
+          "summary": "Quem faz o quê entre o kubectl apply e o pod rodando: a esteira do API server, o watch, os informers e a fila de trabalho, o scheduler que só escreve spec.nodeName e a eleição de líder por Lease.",
+          "minutes": 55,
+          "file": "lessons/02-control-plane.md",
+          "takeaways": [
+            "Nomear o componente responsável por cada passo entre o apply e o container em execução",
+            "Explicar por que só o API server fala com o etcd e como controllers observam por watch",
+            "Descrever informer, fila de trabalho e a deduplicação de eventos",
+            "Saber que o scheduler apenas escreve spec.nodeName e que a criação é do kubelet"
+          ],
+          "quiz": [
+            {
+              "question": "Qual componente do control plane é o único que lê e escreve diretamente no etcd?",
+              "options": [
+                "O kube-scheduler",
+                "O kube-apiserver",
+                "O kube-controller-manager",
+                "O kubelet"
+              ],
+              "answer": 1,
+              "explanation": "Todos os outros componentes conversam com o API server, que valida, aplica admission e persiste no etcd. Escrever no etcd por fora pula todas as regras."
+            },
+            {
+              "question": "O que o kube-scheduler escreve ao decidir onde um pod vai rodar?",
+              "options": [
+                "Ele cria os containers no nó escolhido",
+                "Ele envia um comando direto ao kubelet do nó",
+                "Ele grava o status `Running` no pod",
+                "Ele preenche `spec.nodeName` do pod por meio de um binding"
+              ],
+              "answer": 3,
+              "explanation": "O scheduler só decide e registra a decisão em `spec.nodeName`. Quem cria os containers é o kubelet do nó, ao observar um pod destinado a ele."
+            },
+            {
+              "question": "Dez eventos MODIFIED do mesmo pod chegam enquanto o controller ainda processa o anterior. O que acontece com a fila de trabalho?",
+              "options": [
+                "A chave `namespace/nome` aparece uma vez na fila, e o controller relê o estado atual",
+                "Os dez eventos são processados em ordem, um por um",
+                "Apenas o primeiro é guardado, e os outros são perdidos sem aviso",
+                "O controller é reiniciado para limpar a fila"
+              ],
+              "answer": 0,
+              "explanation": "A fila deduplica por chave: o evento só diz \"olhe para este objeto\". O trabalho fica limitado ao número de objetos, e a decisão vem do estado atual."
+            },
+            {
+              "question": "Por que o scheduler e o controller-manager usam eleição de líder, e o API server não?",
+              "options": [
+                "Porque o API server é sempre uma única instância por cluster",
+                "Porque o etcd escolhe o líder do API server automaticamente",
+                "Porque o API server não guarda estado e pode atender em todas as réplicas, enquanto dois schedulers ou controllers decidindo ao mesmo tempo causariam conflitos",
+                "Porque o scheduler e o controller-manager não têm acesso ao etcd"
+              ],
+              "answer": 2,
+              "explanation": "O API server é stateless e escala horizontalmente atrás de um balanceador. Scheduler e controller-manager disputam uma Lease para garantir um único decisor ativo."
+            }
+          ]
+        },
+        {
+          "slug": "data-plane",
+          "title": "Data plane: kubelet, container runtime e kube-proxy",
+          "summary": "O que roda em cada nó: o kubelet e seu laço, a CRI com containerd e runc (a ponte com a trilha Docker), a remoção do dockershim na 1.24 e o kube-proxy programando iptables, IPVS ou nftables.",
+          "minutes": 50,
+          "file": "lessons/03-data-plane.md",
+          "takeaways": [
+            "Descrever as responsabilidades do kubelet, do container runtime e do kube-proxy",
+            "Traçar o caminho kubelet, CRI, containerd, shim e runc e explicar a saída do dockerd",
+            "Explicar a remoção do dockershim na 1.24 e quando o cri-dockerd é necessário",
+            "Saber que o kube-proxy programa o kernel e não encaminha pacotes nos modos iptables e nftables"
+          ],
+          "quiz": [
+            {
+              "question": "Em um nó de um cluster moderno, qual comando enxerga os containers dos pods quando o runtime é o containerd?",
+              "options": [
+                "`docker ps`, sempre",
+                "`kubectl docker ps`",
+                "`systemctl list-containers`",
+                "`crictl ps`"
+              ],
+              "answer": 3,
+              "explanation": "O kubelet fala com o runtime pela CRI, e o `crictl` é o cliente dessa interface. O Docker Engine geralmente nem está instalado no nó."
+            },
+            {
+              "question": "O que foi removido do kubelet na versão 1.24?",
+              "options": [
+                "O suporte a imagens no formato OCI",
+                "O dockershim, a camada que traduzia a CRI para a API do Docker",
+                "O suporte a containerd",
+                "O kube-proxy"
+              ],
+              "answer": 1,
+              "explanation": "O dockershim era uma adaptação interna. Quem ainda quer o Docker Engine como runtime usa o `cri-dockerd`. Imagens construídas com `docker build` continuam funcionando."
+            },
+            {
+              "question": "Com o kube-proxy no modo iptables, o processo `kube-proxy` morre. O que acontece com o tráfego dos Services?",
+              "options": [
+                "O tráfego continua com as regras já instaladas, mas as atualizações (pods novos) deixam de ser aplicadas",
+                "Todo o tráfego para, porque os pacotes passam pelo processo",
+                "O kubelet assume o encaminhamento",
+                "O API server passa a encaminhar os pacotes"
+              ],
+              "answer": 0,
+              "explanation": "O kube-proxy só escreve as regras; quem encaminha é o kernel. Por isso as conexões continuam, mas mudanças nos endpoints não chegam às regras."
+            },
+            {
+              "question": "Um pod fica preso em `ContainerCreating` com o evento `failed to setup network for sandbox`. Qual componente do nó é o suspeito principal?",
+              "options": [
+                "O scheduler",
+                "O etcd",
+                "O plugin CNI, responsável por configurar a rede do pod",
+                "O controller-manager"
+              ],
+              "answer": 2,
+              "explanation": "O kubelet cria o sandbox e chama o CNI para a rede. O pod já foi agendado, então o problema está no nó, na configuração da rede."
+            }
+          ]
+        },
+        {
+          "slug": "cluster-local-com-kind",
+          "title": "Cluster local com kind e o que o kubeadm faz",
+          "summary": "Nós como containers Docker, o fluxo do kubeadm init e join (certificados, kubeconfigs, pods estáticos do control plane e addons) e como carregar imagens locais em um cluster descartável.",
+          "minutes": 45,
+          "file": "lessons/04-cluster-local-com-kind.md",
+          "takeaways": [
+            "Explicar como um nó do kind é um container com systemd, containerd e kubelet",
+            "Enumerar as fases do kubeadm init e o papel de /etc/kubernetes/pki e /etc/kubernetes/manifests",
+            "Descrever como o control plane sobe como pods estáticos antes de existir um API server",
+            "Carregar imagens locais em um cluster kind e evitar o ErrImagePull"
+          ],
+          "quiz": [
+            {
+              "question": "Como o control plane de um cluster `kubeadm` sobe se o API server ainda não existe para o kubelet consultar?",
+              "options": [
+                "O kubelet baixa os componentes de um registry central",
+                "O etcd inicia os outros componentes",
+                "O kubelet lê manifestos de pods estáticos em `/etc/kubernetes/manifests` e os inicia",
+                "O kubectl envia os pods diretamente ao containerd"
+              ],
+              "answer": 2,
+              "explanation": "Pods estáticos são arquivos locais que o kubelet observa. O kubeadm escreve ali os manifestos do apiserver, do etcd, do scheduler e do controller-manager."
+            },
+            {
+              "question": "Um pod no kind fica em `ErrImagePull` com a imagem `loja-api:dev`, que aparece no `docker images` do host. Qual é a causa mais provável?",
+              "options": [
+                "A imagem do host não existe para o containerd de dentro dos nós; falta o `kind load docker-image`",
+                "O host não tem internet",
+                "O kind não suporta imagens locais",
+                "A tag `dev` é reservada pelo Kubernetes"
+              ],
+              "answer": 0,
+              "explanation": "Cada nó do kind tem seu próprio containerd e armazenamento. O `kind load docker-image` exporta a imagem do Docker e a importa em cada nó."
+            },
+            {
+              "question": "Para que serve o `--discovery-token-ca-cert-hash` no `kubeadm join`?",
+              "options": [
+                "Para criptografar o tráfego entre pods",
+                "Para renovar os certificados do control plane",
+                "Para identificar o worker no scheduler",
+                "Para o nó confirmar que está falando com o API server correto, validando o hash da CA"
+              ],
+              "answer": 3,
+              "explanation": "O token prova que o nó foi autorizado a entrar; o hash da CA impede que ele confie em um API server falso."
+            },
+            {
+              "question": "Qual afirmação sobre os certificados de um cluster `kubeadm` é correta?",
+              "options": [
+                "Os certificados nunca vencem",
+                "Os certificados dos componentes valem 1 ano por padrão e precisam ser renovados, por exemplo em um upgrade",
+                "Os certificados são gerados pelo kubelet de cada worker",
+                "Só a CA vence, e os demais são renovados sozinhos"
+              ],
+              "answer": 1,
+              "explanation": "Sem renovação, o API server para de aceitar o kubelet quando o prazo acaba. `kubeadm certs check-expiration` mostra as datas."
+            }
+          ]
+        },
+        {
+          "slug": "kubectl-kubeconfig-e-api",
+          "title": "kubectl, kubeconfig e a API REST",
+          "summary": "O kubeconfig como clusters, users e contexts, a organização da API em grupos e verbos, o kubectl -v=8 mostrando o HTTP e um cliente Java que chama o cluster com token e a CA.",
+          "minutes": 50,
+          "file": "lessons/05-kubectl-kubeconfig-e-api.md",
+          "takeaways": [
+            "Descrever clusters, users e contexts e trocar de contexto e namespace com segurança",
+            "Montar o caminho REST de recursos do grupo núcleo e de grupos nomeados, e mapear os verbos",
+            "Usar kubectl -v=8 e get --raw para ver o HTTP real; distinguir 401 de 403",
+            "Chamar a API de um programa Java com um token de portador e a CA do cluster"
+          ],
+          "quiz": [
+            {
+              "question": "Qual é o caminho REST do Deployment `web` no namespace `time-b`?",
+              "options": [
+                "/api/v1/namespaces/time-b/deployments/web",
+                "/apis/apps/v1/namespaces/time-b/deployments/web",
+                "/apis/v1/deployments/time-b/web",
+                "/api/apps/v1/time-b/web"
+              ],
+              "answer": 1,
+              "explanation": "Deployments pertencem ao grupo `apps`, então ficam sob `/apis/apps/v1`. Só o grupo núcleo (pods, services, namespaces) usa `/api/v1`."
+            },
+            {
+              "question": "Uma chamada à API devolve `403 Forbidden` com a mensagem `cannot list resource \"secrets\"`. O que isso indica?",
+              "options": [
+                "O token é inválido ou venceu, e o servidor não sabe quem você é",
+                "O recurso não existe no cluster",
+                "O certificado do servidor não é confiável",
+                "O servidor identificou você, mas o RBAC não permite a ação"
+              ],
+              "answer": 3,
+              "explanation": "401 é identidade (autenticação); 403 é permissão (autorização). `kubectl auth can-i` e `auth whoami` ajudam a diagnosticar."
+            },
+            {
+              "question": "Para ver as requisições HTTP que o `kubectl get pods` realmente envia, qual opção usar?",
+              "options": [
+                "`kubectl get pods -v=8`",
+                "`kubectl get pods --debug`",
+                "`kubectl get pods -o http`",
+                "`kubectl get pods --trace-http`"
+              ],
+              "answer": 0,
+              "explanation": "`-v=6` mostra cada requisição com o status e `-v=8` inclui cabeçalhos e corpo. É a forma de ver o que o kubectl faz por baixo."
+            },
+            {
+              "question": "No cliente Java da aula, o que o `SSLContext` com a CA do cluster garante?",
+              "options": [
+                "Que o token é válido",
+                "Que a requisição é um watch",
+                "Que o cliente confia só em servidores com certificado assinado pela CA do cluster, em vez de desligar a verificação TLS",
+                "Que o namespace é `default`"
+              ],
+              "answer": 2,
+              "explanation": "É o equivalente ao `certificate-authority-data` do kubeconfig. Desligar a verificação (insecure-skip-tls-verify) permitiria a um intermediário se passar pelo API server."
+            }
+          ]
+        },
+        {
+          "slug": "etcd-backup-e-restore",
+          "title": "etcd: backup e restore",
+          "summary": "Raft e quórum (3 toleram 1 falha, 5 toleram 2), o snapshot com endpoint e certificados, o restore em um diretório novo com etcdutl e o que o backup do etcd não cobre.",
+          "minutes": 50,
+          "file": "lessons/06-etcd-backup-e-restore.md",
+          "takeaways": [
+            "Calcular o quórum e a tolerância a falhas para 1 a 7 membros e explicar por que número par não ajuda",
+            "Executar um snapshot com etcdctl e validar com etcdutl snapshot status",
+            "Descrever o restore em um novo data-dir e o ajuste do manifesto do pod estático",
+            "Saber o que o backup do etcd não inclui, como volumes persistentes e certificados"
+          ],
+          "quiz": [
+            {
+              "question": "Um cluster etcd tem 5 membros. Quantos podem falhar sem que o cluster perca o quórum?",
+              "options": [
+                "1",
+                "3",
+                "4",
+                "2"
+              ],
+              "answer": 3,
+              "explanation": "O quórum é 3 (`5 / 2 + 1`), então 2 membros podem falhar. Com 3 membros, a tolerância é 1."
+            },
+            {
+              "question": "Por que 4 membros de etcd não são melhores que 3?",
+              "options": [
+                "Porque o etcd não aceita mais de 3 membros",
+                "Porque o quórum de 4 é 3, então a tolerância continua sendo 1, e há uma máquina a mais que pode falhar",
+                "Porque o Raft exige um número de membros que seja potência de 2",
+                "Porque o quórum de 4 é 2"
+              ],
+              "answer": 1,
+              "explanation": "O quórum de 4 é 3, e a tolerância é 1, a mesma de 3 membros. Um membro extra aumenta custo e latência sem aumentar a resiliência."
+            },
+            {
+              "question": "Qual comando atual restaura um snapshot do etcd em um diretório de dados novo?",
+              "options": [
+                "`etcdutl snapshot restore <arquivo> --data-dir <novo-diretório>`",
+                "`etcdctl snapshot save`",
+                "`kubectl restore etcd`",
+                "`etcdctl member restore`"
+              ],
+              "answer": 0,
+              "explanation": "O restore cria um novo data-dir e uma nova identidade de cluster. O `etcdctl snapshot restore` está depreciado em favor do `etcdutl`."
+            },
+            {
+              "question": "O que um restore do etcd NÃO recupera?",
+              "options": [
+                "Os Deployments e Services existentes no momento do snapshot",
+                "Os Secrets e ConfigMaps do momento do snapshot",
+                "O conteúdo dos volumes persistentes (os dados dos discos)",
+                "Os objetos de RBAC"
+              ],
+              "answer": 2,
+              "explanation": "O etcd guarda os objetos (inclusive PV e PVC), mas não os dados dentro dos volumes. Esses precisam de snapshots de volume ou de ferramentas como o Velero."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "objetos",
+      "title": "YAML, objetos e namespaces",
+      "description": "A anatomia de um objeto (spec, status, metadata), o controle de concorrência por resourceVersion, labels e annotations, e a divisão do cluster em namespaces com quotas e limites por container.",
+      "estimatedHours": 2,
+      "exercises": [],
+      "lessons": [
+        {
+          "slug": "yaml-spec-e-status",
+          "title": "YAML, spec, status e kubectl explain",
+          "summary": "As cinco partes de um objeto, metadata.generation contra status.observedGeneration, resourceVersion e o 409 Conflict, labels contra annotations, kubectl explain e uma menção ao server-side apply.",
+          "minutes": 50,
+          "file": "lessons/07-yaml-spec-e-status.md",
+          "takeaways": [
+            "Descrever apiVersion, kind, metadata, spec e status e quem escreve cada parte",
+            "Usar generation e observedGeneration para saber se o controller já viu a sua mudança",
+            "Explicar o controle otimista de concorrência com resourceVersion e o erro 409 Conflict",
+            "Escolher entre label e annotation e consultar o esquema com kubectl explain"
+          ],
+          "quiz": [
+            {
+              "question": "Você aplica uma mudança e o `status` mostra todas as réplicas prontas. Por que isso pode enganar?",
+              "options": [
+                "Porque o status só é atualizado a cada hora",
+                "Porque o status é escrito pelo usuário",
+                "Porque o `status.observedGeneration` pode ser menor que `metadata.generation`, e o status ainda descreve a versão anterior do spec",
+                "Porque o status não existe em Deployments"
+              ],
+              "answer": 2,
+              "explanation": "Enquanto o controller não processou o novo spec, o status é o da geração antiga. Scripts de deploy devem comparar as duas gerações (como o `kubectl rollout status` faz)."
+            },
+            {
+              "question": "O que significa a mensagem `the object has been modified; please apply your changes to the latest version`?",
+              "options": [
+                "Seu update usou uma `resourceVersion` antiga: outra escrita aconteceu depois da sua leitura (409 Conflict)",
+                "O objeto foi apagado por outro usuário",
+                "O YAML tem um campo desconhecido",
+                "O RBAC negou a operação"
+              ],
+              "answer": 0,
+              "explanation": "É o controle otimista de concorrência. O padrão correto é reler o objeto, reaplicar a alteração e tentar de novo."
+            },
+            {
+              "question": "Qual critério decide se um metadado vai em `labels` ou em `annotations`?",
+              "options": [
+                "Labels são para valores longos, e annotations, para valores curtos",
+                "Annotations são lidas pelo scheduler, e labels, só pelo kubectl",
+                "Não há diferença prática",
+                "Labels servem para selecionar objetos (seletores); annotations guardam informação que nenhum seletor consulta"
+              ],
+              "answer": 3,
+              "explanation": "Services, Deployments e `kubectl -l` selecionam por labels. Annotations são para ferramentas e pessoas, e comportam valores arbitrários e maiores."
+            },
+            {
+              "question": "Como saber, no seu cluster, quais campos existem em `deployment.spec.strategy`?",
+              "options": [
+                "Consultando só a documentação online, porque o cluster não tem essa informação",
+                "Com `kubectl explain deployment.spec.strategy`, que lê o esquema OpenAPI do próprio API server",
+                "Com `kubectl describe strategy`",
+                "Com `kubectl get strategy -o yaml`"
+              ],
+              "answer": 1,
+              "explanation": "O `explain` usa o esquema do servidor, então mostra os campos e as versões que realmente existem, inclusive os de CRDs instalados."
+            }
+          ]
+        },
+        {
+          "slug": "namespaces-quotas-e-limits",
+          "title": "Namespaces, ResourceQuota e LimitRange",
+          "summary": "O que o namespace isola e o que não isola, quotas de computação e de contagem recusadas no admission com 403, LimitRange com defaults e o Deployment em 0/N cujo erro aparece no ReplicaSet.",
+          "minutes": 50,
+          "file": "lessons/08-namespaces-quotas-e-limits.md",
+          "takeaways": [
+            "Diferenciar o que um namespace isola (nomes, RBAC, quotas) do que ele não isola (rede e nós)",
+            "Escrever ResourceQuota de computação e de contagem e interpretar o describe quota",
+            "Explicar por que um pod sem requests é recusado e como o LimitRange preenche os defaults",
+            "Diagnosticar um Deployment em 0/N por quota nos eventos do ReplicaSet"
+          ],
+          "quiz": [
+            {
+              "question": "Dois pods em namespaces diferentes, sem nenhuma NetworkPolicy no cluster. O que acontece com o tráfego entre eles?",
+              "options": [
+                "É bloqueado, porque namespaces isolam a rede",
+                "É permitido, porque o namespace não isola a rede por padrão",
+                "Só funciona com um Service do tipo LoadBalancer",
+                "Só funciona dentro do mesmo node"
+              ],
+              "answer": 1,
+              "explanation": "A rede do cluster é plana: qualquer pod fala com qualquer pod. Para restringir, é preciso uma NetworkPolicy (aula 34)."
+            },
+            {
+              "question": "Um namespace tem ResourceQuota de `requests.cpu` e `requests.memory` e nenhum LimitRange. O que ocorre ao criar um pod sem `requests`?",
+              "options": [
+                "O pod é criado com requests zero",
+                "O scheduler escolhe os valores automaticamente",
+                "O pod é criado e despejado depois",
+                "O API server recusa com `failed quota ... must specify requests.cpu ...`"
+              ],
+              "answer": 3,
+              "explanation": "Com quota de CPU ou memória, todo pod precisa declarar os valores. O LimitRange com `defaultRequest` e `default` preenche o que faltar antes da conferência da quota."
+            },
+            {
+              "question": "Num LimitRange, qual campo define os `limits` aplicados a containers que não declararam nenhum?",
+              "options": [
+                "`default`",
+                "`defaultRequest`",
+                "`max`",
+                "`min`"
+              ],
+              "answer": 0,
+              "explanation": "`defaultRequest` é o `requests` padrão; `default` é o `limits` padrão; `min` e `max` apenas validam."
+            },
+            {
+              "question": "Você aplica um Deployment de 2 réplicas em um namespace com a quota de pods esgotada. O `kubectl apply` termina com sucesso, mas o Deployment mostra `0/2`. Onde está o erro?",
+              "options": [
+                "Nos logs do container",
+                "No etcd",
+                "Nos eventos do ReplicaSet (`FailedCreate ... exceeded quota`)",
+                "Na saída do próprio `apply`, que mentiu"
+              ],
+              "answer": 2,
+              "explanation": "O Deployment é aceito; é o ReplicaSet que não consegue criar os pods, e o erro de admission aparece nos eventos dele. `describe rs` e `describe quota` mostram a causa."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

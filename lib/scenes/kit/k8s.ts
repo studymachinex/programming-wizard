@@ -78,3 +78,11 @@ export function service(
 export function ingress(id: string, x: number, y: number, o: { badges?: Badge[]; status?: Status; label?: string } = {}): IsoBox {
   return box(id, x, y, "router", o.label ?? "Ingress controller", { size: "md", tone: "ember", status: o.status, badges: o.badges });
 }
+
+/** (u, v) em colunas e linhas da TELA -> (x, y) da grade isométrica. u = x - y; v = x + y. */
+export const at = (u: number, v: number): [number, number] => [(v + u) / 2, (v - u) / 2];
+
+/** Resource de pod com os campos que o terminal usa (`kubectl get pods -o wide`). */
+export function podRes(name: string, ip: string, node: string, o: Partial<Resource> = {}): Omit<Resource, "kind"> {
+  return { name, ip, node, ready: "1/1", status: "Running", restarts: 0, age: "5m", ...o };
+}

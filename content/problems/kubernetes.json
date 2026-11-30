@@ -1,0 +1,57 @@
+[
+  {
+    "slug": "kubernetes-find-the-difference-of-two-arrays",
+    "title": "Find the Difference of Two Arrays",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-the-difference-of-two-arrays/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Diferença entre conjuntos",
+    "moduleSlug": "arquitetura",
+    "description": "Dadas duas listas, devolva o que existe só na primeira e o que existe só na segunda: é o coração do laço de reconciliação, que compara o estado desejado com o atual para decidir o que criar e o que apagar."
+  },
+  {
+    "slug": "kubernetes-time-based-key-value-store",
+    "title": "Time Based Key-Value Store",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/time-based-key-value-store/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Revisões e busca binária",
+    "moduleSlug": "arquitetura",
+    "description": "Guarde vários valores por chave, cada um com um instante, e consulte o valor vigente em um momento qualquer com busca binária: o mesmo desenho do etcd, que mantém um histórico de revisões por chave."
+  },
+  {
+    "slug": "kubernetes-snapshot-array",
+    "title": "Snapshot Array",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/snapshot-array/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Snapshots e versões",
+    "moduleSlug": "arquitetura",
+    "description": "Implemente um array com snapshots e leitura de qualquer versão antiga sem copiar tudo: pratique a ideia de guardar só as mudanças por revisão, como o snapshot e o histórico do etcd."
+  },
+  {
+    "slug": "kubernetes-decode-string",
+    "title": "Decode String",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/decode-string/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Parsing de estruturas aninhadas",
+    "moduleSlug": "objetos",
+    "description": "Interprete uma expressão com repetições aninhadas usando uma pilha: o mesmo raciocínio de ler um YAML com blocos dentro de blocos, em que o contexto da indentação decide o significado de cada linha."
+  },
+  {
+    "slug": "kubernetes-capacity-to-ship-packages-within-d-days",
+    "title": "Capacity To Ship Packages Within D Days",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Capacidade mínima e limites",
+    "moduleSlug": "objetos",
+    "description": "Encontre a menor capacidade que permite entregar todos os pacotes em D dias, com busca binária sobre a resposta: um exercício de dimensionar limites, como escolher a quota de um namespace que comporte a carga sem desperdiçar o cluster."
+  }
+]

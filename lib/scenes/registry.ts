@@ -70,6 +70,11 @@ const LOADERS: Record<string, Loader> = {
   "docker/capabilities-seccomp-e-rootless": () => import("./docker/seguranca").then((m) => m.capabilitiesSeccompERootless),
   "docker/assinatura-sbom-secrets-e-contexto": () => import("./docker/seguranca").then((m) => m.assinaturaSbomSecretsEContexto),
   "docker/docker-api-com-java": () => import("./docker/operacao").then((m) => m.dockerApiComJava),
+
+  // Fase 3: trilha Kubernetes do Básico ao Avançado.
+  "kubernetes/por-que-kubernetes": () => import("./kubernetes/arquitetura").then((m) => m.porQueKubernetes),
+  "kubernetes/control-plane": () => import("./kubernetes/arquitetura").then((m) => m.controlPlane2),
+  "kubernetes/data-plane": () => import("./kubernetes/arquitetura").then((m) => m.dataPlane),
 };
 
 export function hasScene(track: string, lesson: string): boolean {
