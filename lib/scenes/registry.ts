@@ -78,6 +78,8 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/cluster-local-com-kind": () => import("./kubernetes/cluster").then((m) => m.clusterLocalComKind),
   "kubernetes/kubectl-kubeconfig-e-api": () => import("./kubernetes/cluster").then((m) => m.kubectlKubeconfigEApi),
   "kubernetes/etcd-backup-e-restore": () => import("./kubernetes/cluster").then((m) => m.etcdBackupERestore),
+  "kubernetes/yaml-spec-e-status": () => import("./kubernetes/objetos").then((m) => m.yamlSpecEStatus),
+  "kubernetes/namespaces-quotas-e-limits": () => import("./kubernetes/objetos").then((m) => m.namespacesQuotasELimits),
 };
 
 export function hasScene(track: string, lesson: string): boolean {
