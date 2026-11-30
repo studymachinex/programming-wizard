@@ -75,6 +75,9 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/por-que-kubernetes": () => import("./kubernetes/arquitetura").then((m) => m.porQueKubernetes),
   "kubernetes/control-plane": () => import("./kubernetes/arquitetura").then((m) => m.controlPlane2),
   "kubernetes/data-plane": () => import("./kubernetes/arquitetura").then((m) => m.dataPlane),
+  "kubernetes/cluster-local-com-kind": () => import("./kubernetes/cluster").then((m) => m.clusterLocalComKind),
+  "kubernetes/kubectl-kubeconfig-e-api": () => import("./kubernetes/cluster").then((m) => m.kubectlKubeconfigEApi),
+  "kubernetes/etcd-backup-e-restore": () => import("./kubernetes/cluster").then((m) => m.etcdBackupERestore),
 };
 
 export function hasScene(track: string, lesson: string): boolean {
