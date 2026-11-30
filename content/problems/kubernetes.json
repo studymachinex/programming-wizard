@@ -75,5 +75,38 @@
     "topic": "Prazos e heap de menor deadline",
     "moduleSlug": "pods",
     "description": "Cada evento tem um intervalo de dias e você assiste a no máximo um por dia: a cada dia, escolha o que vence primeiro com um heap de fins de prazo, a mesma lógica de priorizar quem tem o grace period mais curto antes do SIGKILL."
+  },
+  {
+    "slug": "kubernetes-minimum-time-to-complete-trips",
+    "title": "Minimum Time to Complete Trips",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/minimum-time-to-complete-trips/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Busca binária na resposta",
+    "moduleSlug": "deployments",
+    "description": "Vários ônibus fazem viagens em tempos diferentes e você precisa do menor tempo para completar um total de viagens: busca binária sobre o tempo, como estimar quanto tempo um conjunto de réplicas de ritmos distintos leva para absorver uma carga."
+  },
+  {
+    "slug": "kubernetes-max-consecutive-ones-iii",
+    "title": "Max Consecutive Ones III",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Janela deslizante com tolerância",
+    "moduleSlug": "deployments",
+    "description": "Encontre a maior sequência de uns permitindo virar até k zeros, com uma janela deslizante: o mesmo raciocínio de uma probe que tolera falhas consecutivas até o failureThreshold antes de reiniciar o container."
+  },
+  {
+    "slug": "kubernetes-koko-eating-bananas",
+    "title": "Koko Eating Bananas",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/koko-eating-bananas/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Menor capacidade que cumpre o prazo",
+    "moduleSlug": "deployments",
+    "description": "Ache a menor velocidade k que termina todas as pilhas em H horas, com busca binária sobre k: dimensionar um limite (de CPU, por exemplo) para que a carga caiba no prazo sem desperdiçar recursos."
   }
 ]

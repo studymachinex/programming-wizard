@@ -757,6 +757,253 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "deployments",
+      "title": "Deployments",
+      "description": "Deployment, ReplicaSet e Pod como três níveis de controller, rolling update com maxSurge e maxUnavailable, requests, limits, QoS e OOMKilled, e as probes de startup, readiness e liveness.",
+      "estimatedHours": 4,
+      "exercises": [
+        "exercises/k8s-simulador-de-rollout.json"
+      ],
+      "lessons": [
+        {
+          "slug": "deployment-replicaset-pod",
+          "title": "Deployment, ReplicaSet e Pod",
+          "summary": "Os três níveis de controller, o pod-template-hash, a reposição de pods pelo ReplicaSet, o rollout por template, o histórico (revisionHistoryLimit 10) e o rollback.",
+          "minutes": 50,
+          "file": "lessons/13-deployment-replicaset-pod.md",
+          "takeaways": [
+            "Explicar os três níveis (Deployment, ReplicaSet, Pod) e as ownerReferences",
+            "Ler o pod-template-hash e saber que só mudar o spec.template cria um ReplicaSet novo",
+            "Usar rollout status, history, undo e restart, e entender a renumeração das revisões",
+            "Explicar o revisionHistoryLimit e por que editar um ReplicaSet à mão é revertido"
+          ],
+          "quiz": [
+            {
+              "question": "Você muda `spec.replicas` de 3 para 5 em um Deployment. O que acontece com os ReplicaSets?",
+              "options": [
+                "Um ReplicaSet novo é criado, com 5 pods",
+                "O ReplicaSet atual é escalado para 5, e nenhum ReplicaSet novo é criado",
+                "Todos os pods são recriados",
+                "O Deployment recusa a mudança"
+              ],
+              "answer": 1,
+              "explanation": "Só mudanças em `spec.template` mudam o `pod-template-hash` e criam um ReplicaSet novo. Mudar `replicas` apenas escala o ReplicaSet atual."
+            },
+            {
+              "question": "Alguém roda `kubectl scale rs web-79ffc79c64 --replicas=5` em um ReplicaSet gerenciado por um Deployment de 3 réplicas. O que acontece?",
+              "options": [
+                "O ReplicaSet fica com 5 pods",
+                "O Deployment cria um ReplicaSet extra",
+                "O comando falha com Forbidden",
+                "O deployment-controller reverte o ReplicaSet para 3"
+              ],
+              "answer": 3,
+              "explanation": "O Deployment zela pelo próprio ReplicaSet. Quem tem dono obedece ao dono: para mudar o número de pods, mude o Deployment."
+            },
+            {
+              "question": "Depois de um `kubectl rollout undo`, por que o rollback é rápido?",
+              "options": [
+                "Ele reaproveita o ReplicaSet antigo, que ficou guardado com 0 réplicas",
+                "Ele baixa a imagem antiga de novo, mas em paralelo",
+                "Ele restaura um backup do etcd",
+                "Ele reinicia todos os nodes"
+              ],
+              "answer": 0,
+              "explanation": "Os ReplicaSets antigos ficam com 0 réplicas (até `revisionHistoryLimit`, padrão 10). O undo os escala de volta, sem criar nada do zero, e a revisão ganha um número novo."
+            },
+            {
+              "question": "Você usa a tag `latest` e publica uma imagem nova com o mesmo nome. O que acontece com o Deployment?",
+              "options": [
+                "Um rollout é disparado automaticamente",
+                "O Deployment reinicia os pods um a um",
+                "Nada: o template não mudou, então o hash é o mesmo e não há rollout",
+                "O API server recusa a tag"
+              ],
+              "answer": 2,
+              "explanation": "A tag não muda o `spec.template`. Use tags imutáveis ou digests, para o template mudar e o rollout acontecer."
+            }
+          ]
+        },
+        {
+          "slug": "rolling-update-surge-unavailable",
+          "title": "Rolling update: maxSurge e maxUnavailable",
+          "summary": "Como maxSurge e maxUnavailable (absolutos ou percentuais) viram ondas, o arredondamento, o papel da readiness, do minReadySeconds e do progressDeadlineSeconds, e o rollback manual.",
+          "minutes": 55,
+          "file": "lessons/14-rolling-update-surge-unavailable.md",
+          "takeaways": [
+            "Calcular maxSurge (para cima) e maxUnavailable (para baixo) a partir de percentuais",
+            "Descrever as ondas de um rollout: teto de replicas + surge e piso de replicas - unavailable",
+            "Explicar o papel da readiness, do minReadySeconds e do progressDeadlineSeconds (600 s)",
+            "Escolher maxSurge e maxUnavailable para um serviço que não pode perder capacidade"
+          ],
+          "quiz": [
+            {
+              "question": "Um Deployment tem 10 réplicas e os valores padrão (25% e 25%). Quantos pods a mais e quantos a menos o rollout aceita?",
+              "options": [
+                "3 a mais e 2 a menos",
+                "2 a mais e 3 a menos",
+                "2 a mais e 2 a menos",
+                "3 a mais e 3 a menos"
+              ],
+              "answer": 0,
+              "explanation": "O `maxSurge` arredonda para cima (`ceil(2,5) = 3`) e o `maxUnavailable` para baixo (`floor(2,5) = 2`): teto de 13 pods e piso de 8 disponíveis."
+            },
+            {
+              "question": "Por que `maxSurge: 0` e `maxUnavailable: 0` ao mesmo tempo é recusado?",
+              "options": [
+                "Porque o rollout seria rápido demais",
+                "Porque o rollout nunca andaria: não pode criar nem apagar pods",
+                "Porque o Kubernetes exige pelo menos 25%",
+                "Porque dobraria o custo"
+              ],
+              "answer": 1,
+              "explanation": "Sem surge, não se cria um pod novo antes de apagar um antigo; sem unavailable, não se apaga nenhum. A API recusa os dois em 0."
+            },
+            {
+              "question": "Uma versão nova usa uma imagem inexistente. O que acontece com o serviço durante o rollout?",
+              "options": [
+                "Todos os pods são trocados e o serviço cai",
+                "O Kubernetes reverte para a versão anterior sozinho",
+                "O rollout trava na primeira onda: os pods antigos seguem atendendo, e depois do progressDeadlineSeconds o status marca ProgressDeadlineExceeded",
+                "O Deployment é apagado"
+              ],
+              "answer": 2,
+              "explanation": "Os pods novos nunca ficam prontos, então o Deployment não avança. O Kubernetes só marca a falha (600 s por padrão); o `rollout undo` é uma ação sua."
+            },
+            {
+              "question": "Um Deployment de 3 réplicas com 25% e 25%. O que o rollout faz com a capacidade?",
+              "options": [
+                "Cai a 67%, porque um pod sai antes",
+                "Sobe 1 pod novo e só apaga um antigo quando o novo fica pronto, sem reduzir a capacidade",
+                "Sobe os 3 pods novos de uma vez",
+                "Apaga os 3 pods antigos primeiro"
+              ],
+              "answer": 1,
+              "explanation": "Com 3 réplicas, o surge é `ceil(0,75) = 1` e o unavailable é `floor(0,75) = 0`: nunca há menos de 3 pods prontos."
+            }
+          ]
+        },
+        {
+          "slug": "requests-limits-e-oom",
+          "title": "Requests, limits, QoS e OOMKilled",
+          "summary": "Requests no scheduler e limits no kernel (cpu.max e memory.max), throttling, OOMKilled com exit 137, classes de QoS e o dimensionamento da JVM com MaxRAMPercentage.",
+          "minutes": 55,
+          "file": "lessons/15-requests-limits-e-oom.md",
+          "takeaways": [
+            "Diferenciar requests (scheduler, cpu.weight) de limits (cpu.max, memory.max)",
+            "Explicar throttling de CPU e OOMKilled (137) e a diferença para OutOfMemoryError e Evicted",
+            "Classificar pods em Guaranteed, Burstable e BestEffort e a ordem de despejo",
+            "Dimensionar MaxRAMPercentage considerando a memória fora do heap"
+          ],
+          "quiz": [
+            {
+              "question": "O container de uma JVM sai com código 137 e o `describe` mostra `OOMKilled`, sem nenhum `OutOfMemoryError` no log. O que aconteceu?",
+              "options": [
+                "O heap chegou ao -Xmx",
+                "O kernel matou o processo ao passar do memory.max do cgroup",
+                "O scheduler despejou o pod por falta de CPU",
+                "A liveness probe falhou"
+              ],
+              "answer": 1,
+              "explanation": "O `OutOfMemoryError` é do heap, dentro da JVM. O `OOMKilled` é do kernel, quando o processo inteiro (heap, metaspace, pilhas, buffers diretos) passa do limite do container."
+            },
+            {
+              "question": "Um pod tem `requests` iguais aos `limits` em CPU e memória em todos os containers. Qual é a sua classe de QoS?",
+              "options": [
+                "BestEffort",
+                "Burstable",
+                "Guaranteed",
+                "Depende do node"
+              ],
+              "answer": 2,
+              "explanation": "Guaranteed: requests = limits em CPU e memória. É a última classe a ser despejada quando o node fica sem memória."
+            },
+            {
+              "question": "Com `limits.cpu: 200m`, a aplicação não passa de 20% de um núcleo, mas o node tem CPU livre. O que o kernel faz?",
+              "options": [
+                "Nada: o limite só vale quando há disputa",
+                "Mata o container ao passar do limite",
+                "Aplica throttling: as threads param ao esgotar a cota de 20 ms por período de 100 ms",
+                "Move o pod para outro node"
+              ],
+              "answer": 2,
+              "explanation": "O `cpu.max` é uma cota por período. Esgotada, todas as threads esperam o próximo período, mesmo com CPU sobrando no node."
+            },
+            {
+              "question": "Um container Java com limite de 512 Mi roda sem flags de memória. Qual é o teto do heap, e o que isso sugere?",
+              "options": [
+                "Cerca de 128 MiB (25%): muita memória do container fica sem uso, e o ajuste do MaxRAMPercentage é uma opção",
+                "512 MiB: o heap usa tudo",
+                "256 MiB, sempre",
+                "Ilimitado, porque a JVM ignora o cgroup"
+              ],
+              "answer": 0,
+              "explanation": "Em um teste, o padrão de 25% deu um heap máximo de 123 MiB. Subir para 50 a 75% aproveita melhor, desde que sobre espaço para metaspace, pilhas e buffers diretos."
+            }
+          ]
+        },
+        {
+          "slug": "probes-readiness-liveness-startup",
+          "title": "Probes: readiness, liveness e startup",
+          "summary": "As três probes e suas consequências, os mecanismos httpGet, tcpSocket, exec e grpc, failureThreshold × periodSeconds, a liveness que reinicia pods saudáveis e os endpoints de health em Java.",
+          "minutes": 55,
+          "file": "lessons/16-probes-readiness-liveness-startup.md",
+          "takeaways": [
+            "Diferenciar startup, readiness e liveness pela pergunta e pela consequência",
+            "Calcular o tempo até a ação com failureThreshold × periodSeconds e dimensionar a startup",
+            "Explicar por que a liveness nunca consulta o banco",
+            "Escrever em Java endpoints de startup, liveness e readiness"
+          ],
+          "quiz": [
+            {
+              "question": "A readiness probe de um pod falha. O que o kubelet faz?",
+              "options": [
+                "Reinicia o container",
+                "Apaga o pod",
+                "Marca o pod como não pronto: ele sai dos endpoints do Service, sem reiniciar",
+                "Aumenta o limite de memória"
+              ],
+              "answer": 2,
+              "explanation": "A readiness só decide se o pod recebe tráfego. Quando passa de novo, o pod volta aos endpoints. Quem reinicia é a liveness (ou a startup, ao estourar o limite)."
+            },
+            {
+              "question": "Uma JVM leva 30 s para subir, e a `livenessProbe` (`periodSeconds: 5`, `failureThreshold: 3`) começa logo. Qual é o efeito mais provável, e o conserto?",
+              "options": [
+                "Nenhum: a liveness espera a aplicação",
+                "O container é morto antes de ficar pronto, em ciclo; o conserto é uma startupProbe com orçamento maior que 30 s",
+                "O pod fica sempre Pending",
+                "O Service para de funcionar"
+              ],
+              "answer": 1,
+              "explanation": "Em cerca de 15 s de falhas, o kubelet reinicia o container. Com `startupProbe`, a liveness e a readiness ficam desligadas até a startup passar."
+            },
+            {
+              "question": "Por que a liveness não deve consultar o banco de dados?",
+              "options": [
+                "Porque o banco não aceita conexões do kubelet",
+                "Porque o Kubernetes proíbe consultas SQL",
+                "Porque o `timeoutSeconds` nunca pode ser maior que 1 s",
+                "Porque, se o banco ficar lento, todas as réplicas falham juntas e são reiniciadas em cascata, piorando o problema"
+              ],
+              "answer": 3,
+              "explanation": "A liveness existe para o caso em que só reiniciar ajuda, e reiniciar a aplicação não conserta o banco. A dependência vai, no máximo, na readiness, com cautela."
+            },
+            {
+              "question": "Uma `startupProbe` com `periodSeconds: 5` e `failureThreshold: 30` dá qual orçamento de partida?",
+              "options": [
+                "30 s",
+                "5 s",
+                "150 s",
+                "10 min"
+              ],
+              "answer": 2,
+              "explanation": "O tempo até a ação é aproximadamente `failureThreshold × periodSeconds`: 30 × 5 = 150 s. A startup passa na primeira tentativa que funcionar, então uma aplicação rápida não espera tudo isso."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

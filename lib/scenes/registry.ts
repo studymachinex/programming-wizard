@@ -84,6 +84,10 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/init-containers-e-sidecars": () => import("./kubernetes/pods").then((m) => m.initContainersESidecars),
   "kubernetes/static-pods-e-debug": () => import("./kubernetes/pods").then((m) => m.staticPodsEDebug),
   "kubernetes/terminacao-de-pods": () => import("./kubernetes/pods").then((m) => m.terminacaoDePods),
+  "kubernetes/deployment-replicaset-pod": () => import("./kubernetes/deployments").then((m) => m.deploymentReplicasetPod),
+  "kubernetes/rolling-update-surge-unavailable": () => import("./kubernetes/deployments").then((m) => m.rollingUpdate),
+  "kubernetes/requests-limits-e-oom": () => import("./kubernetes/deployments").then((m) => m.requestsLimitsEOom),
+  "kubernetes/probes-readiness-liveness-startup": () => import("./kubernetes/deployments").then((m) => m.probesDeSaude),
 };
 
 export function hasScene(track: string, lesson: string): boolean {
