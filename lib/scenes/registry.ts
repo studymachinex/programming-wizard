@@ -91,6 +91,10 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/daemonsets": () => import("./kubernetes/workloads").then((m) => m.daemonSets),
   "kubernetes/statefulsets-e-pdb": () => import("./kubernetes/workloads").then((m) => m.statefulSetEPdb),
   "kubernetes/jobs-e-cronjobs": () => import("./kubernetes/workloads").then((m) => m.jobsECronjobs),
+  "kubernetes/services-clusterip-nodeport-lb": () => import("./kubernetes/services").then((m) => m.serviceEIngress),
+  "kubernetes/como-a-requisicao-chega-ao-pod": () => import("./kubernetes/servicos").then((m) => m.comoARequisicaoChega),
+  "kubernetes/headless-externalname-e-traffic-policy": () => import("./kubernetes/servicos").then((m) => m.headlessExternalNameETrafficPolicy),
+  "kubernetes/canary-e-blue-green-com-services": () => import("./kubernetes/servicos").then((m) => m.canaryEBlueGreen),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

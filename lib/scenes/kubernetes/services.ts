@@ -1,6 +1,6 @@
 /**
  * Cena: Service e Ingress (modo isométrico, shell kubectl).
- * Chave de registro na Fase 0: cloud-devops/services-ingress-dns; definitiva: kubernetes/services-clusterip-nodeport-lb.
+ * Registrada como kubernetes/services-clusterip-nodeport-lb (aula 20) e, até o lote de encerramento, também como cloud-devops/services-ingress-dns.
  */
 import type { Badge, IsoBox, IsoEntity, IsoFlow, IsoLink, Metric, Resource, SceneDef, SceneStep, Status } from "../types";
 import { flow, link, users } from "../kit/common";
@@ -263,7 +263,7 @@ export const serviceEIngress: SceneDef = {
       nav: "De fora do cluster",
       title: "NodePort: uma porta em todo node",
       body: [
-        "O `api-2` voltou a passar na readiness e entrou de novo nos Endpoints. Até aqui só pods do cluster alcançam o Service. Para receber usuários de fora, mudamos o tipo para **NodePort**: o Kubernetes abre a porta `30080` em todos os nodes.",
+        "O `api-2` voltou a passar na readiness e entrou de novo nos Endpoints. Até aqui só pods do cluster alcançam o Service. Para receber usuários de fora, o tipo muda para **NodePort**: o Kubernetes abre a porta `30080` em todos os nodes.",
         "O usuário acessa `IP-do-node:30080`, o `kube-proxy` daquele node reescreve o destino e o pacote chega a um pod, mesmo que ele esteja em outro node.",
       ],
       callout: { kind: "bom-saber", text: "NodePort expõe uma porta alta em todo node. LoadBalancer vai além: pede um IP público ao provedor de nuvem e aponta para os nodes." },
@@ -304,7 +304,7 @@ export const serviceEIngress: SceneDef = {
     {
       kind: "resumo",
       nav: "Resumo",
-      title: "O que você viu",
+      title: "O que ficou",
       body: [
         "Pods mudam de IP o tempo todo. O **Service** dá um nome e um ClusterIP estáveis e usa labels para escolher os pods; o `kube-proxy` implementa a ideia com regras em cada node.",
         "A readiness probe decide quem fica nos Endpoints. Para receber tráfego de fora, NodePort e LoadBalancer abrem portas e IPs; o Ingress roteia HTTP por host e caminho.",

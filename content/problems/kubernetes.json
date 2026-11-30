@@ -141,5 +141,38 @@
     "description": "Reuniões disputam salas numeradas, e a menor sala livre fica com a próxima: dois heaps (livres e ocupadas por horário de término), como o paralelismo de um Job que reaproveita o menor índice de worker liberado.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/meeting-rooms-iii/"
+  },
+  {
+    "slug": "kubernetes-random-pick-index",
+    "title": "Random Pick Index",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Reservoir sampling",
+    "moduleSlug": "services",
+    "description": "Sorteie, com probabilidade igual, um dos índices de um valor sem guardar todos eles: o reservoir sampling usa a mesma cascata 1/n, 1/(n-1)... das regras KUBE-SEP, em que cada endpoint acaba com a mesma fatia.",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/random-pick-index/"
+  },
+  {
+    "slug": "kubernetes-random-pick-with-blacklist",
+    "title": "Random Pick with Blacklist",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Sorteio uniforme com valores proibidos",
+    "moduleSlug": "services",
+    "description": "Sorteie um inteiro de 0 a n-1 que não esteja em uma lista proibida, em tempo constante, remapeando as posições: é escolher entre os endpoints prontos sem sortear os que estão fora da lista, como um Service que ignora pods NotReady.",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/random-pick-with-blacklist/"
+  },
+  {
+    "slug": "kubernetes-implement-rand10-using-rand7",
+    "title": "Implement Rand10() Using Rand7()",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Amostragem por rejeição",
+    "moduleSlug": "services",
+    "description": "Construa um sorteio uniforme de 1 a 10 a partir de um de 1 a 7, descartando as amostras que enviesariam o resultado: uma boa conversa sobre por que um balanceamento aleatório só é uniforme se cada sorteio for independente e imparcial.",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/implement-rand10-using-rand7/"
   }
 ]

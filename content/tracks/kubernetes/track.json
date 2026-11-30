@@ -1190,6 +1190,253 @@
         }
       ],
       "exercises": []
+    },
+    {
+      "slug": "services",
+      "title": "Services e kube-proxy",
+      "description": "Services (ClusterIP, NodePort, LoadBalancer e Ingress), como o kube-proxy leva a requisição ao pod com iptables e DNAT, Services headless, ExternalName e traffic policies, e canário e blue-green só com Services.",
+      "estimatedHours": 4,
+      "lessons": [
+        {
+          "slug": "services-clusterip-nodeport-lb",
+          "title": "Services: ClusterIP, NodePort, LoadBalancer e Ingress",
+          "summary": "Selector e EndpointSlices, o ClusterIP virtual, port, targetPort e nodePort, os quatro tipos de Service, o que no LoadBalancer é do provedor e o que é do k3s, o Ingress e um cliente Java com retry.",
+          "minutes": 60,
+          "file": "lessons/20-services-clusterip-nodeport-lb.md",
+          "takeaways": [
+            "Explicar como o Service escolhe os pods e por que só os prontos recebem tráfego",
+            "Diferenciar port, targetPort e nodePort e relacionar ClusterIP, NodePort e LoadBalancer",
+            "Separar o que é genérico do que é específico do k3s (ServiceLB, Traefik, faixa de IPs)",
+            "Escrever um cliente Java com timeouts e retry idempotente para chamar um Service"
+          ],
+          "quiz": [
+            {
+              "question": "Um pod do Service `api` está `Running`, mas a readiness probe falha. O que acontece com o tráfego do Service?",
+              "options": [
+                "O pod é reiniciado pelo Service",
+                "O pod é apagado e recriado",
+                "O endpoint fica com `ready=false` e deixa de receber conexões novas, com o pod continuando vivo",
+                "Nada: o Service ignora a readiness"
+              ],
+              "answer": 2,
+              "explanation": "A readiness manda na lista de endpoints. O pod fica fora da distribuição e volta sozinho quando a probe passa; quem reinicia containers é a liveness."
+            },
+            {
+              "question": "Qual é a relação correta entre os tipos de Service?",
+              "options": [
+                "`LoadBalancer` = `NodePort` + um balanceador externo, e `NodePort` = `ClusterIP` + uma porta em cada node",
+                "`NodePort` = `LoadBalancer` + um IP interno",
+                "`ClusterIP` = `NodePort` + um CNAME",
+                "Os três são independentes e não se combinam"
+              ],
+              "answer": 0,
+              "explanation": "Cada tipo estende o anterior: o NodePort cria também um ClusterIP, e o LoadBalancer cria também um NodePort. O ExternalName é a exceção, só um CNAME."
+            },
+            {
+              "question": "Em um Service `api` de porta 80, um `curl 10.43.12.235:81` fica pendurado, enquanto o `:80` responde. Por quê?",
+              "options": [
+                "O kube-proxy está desligado",
+                "O DNS não resolve a porta 81",
+                "O pod escuta só na 80",
+                "O ClusterIP é virtual: só as portas declaradas no Service têm regra, e nada responde nas outras"
+              ],
+              "answer": 3,
+              "explanation": "Não há processo no ClusterIP. A regra do kube-proxy casa destino e porta do Service; qualquer outra porta não é reescrita. Por isso o teste correto é na porta do Service, não um `ping`."
+            },
+            {
+              "question": "No laboratório com k3s, um Service `LoadBalancer` ficou com `EXTERNAL-IP` igual à lista de IPs dos nodes. O que explica isso?",
+              "options": [
+                "É assim que toda nuvem funciona",
+                "O ServiceLB do k3s cria um DaemonSet `svclb-*` e usa os IPs dos nodes; na nuvem, o IP vem do provedor",
+                "O Traefik aloca os IPs",
+                "O NodePort sempre preenche o EXTERNAL-IP"
+              ],
+              "answer": 1,
+              "explanation": "O ServiceLB (klipper) é específico do k3s. Em um cluster na nuvem, o cloud-controller-manager cria um balanceador e grava um único IP ou DNS, normalmente cobrado por Service."
+            }
+          ]
+        },
+        {
+          "slug": "como-a-requisicao-chega-ao-pod",
+          "title": "Como a requisição chega ao pod: iptables vs IPVS",
+          "summary": "O kube-proxy em cada node, as cadeias KUBE-SERVICES, KUBE-SVC e KUBE-SEP, as probabilidades 1/3, 1/2 e 1, o DNAT e o conntrack, o balanceamento por conexão (e o problema do gRPC) e o estado de iptables, IPVS e nftables.",
+          "minutes": 60,
+          "file": "lessons/21-como-a-requisicao-chega-ao-pod.md",
+          "takeaways": [
+            "Descrever a cadeia KUBE-SERVICES, KUBE-SVC e KUBE-SEP e o papel de DNAT e conntrack",
+            "Explicar as probabilidades 1/3, 1/2 e 1 e por que o balanceamento é estatístico",
+            "Dizer por que HTTP/2 e gRPC ficam presos a um pod e citar soluções",
+            "Comparar iptables, IPVS e nftables, incluindo o estado de cada um"
+          ],
+          "quiz": [
+            {
+              "question": "Um Service tem 3 endpoints e o kube-proxy usa o modo iptables. Quais são as probabilidades das três regras `KUBE-SEP`, na ordem?",
+              "options": [
+                "1/3, 1/3, 1/3",
+                "1/3, 1/2 e a última sem condição",
+                "1/2, 1/3 e 1/6",
+                "1/3, 2/3 e 1"
+              ],
+              "answer": 1,
+              "explanation": "As regras são avaliadas em ordem: a primeira pega 1/3; das conexões que sobram, a segunda pega 1/2 (1/3 do total); a última fica com o resto sem precisar sortear. Resultado: 1/3 para cada pod."
+            },
+            {
+              "question": "Um cliente gRPC abre uma conexão com o ClusterIP e faz milhares de chamadas. Como elas se distribuem entre os 3 pods?",
+              "options": [
+                "Todas vão para o mesmo pod, porque o sorteio acontece por conexão",
+                "Divididas igualmente, por requisição",
+                "Em round robin entre os pods",
+                "Divididas pela carga de CPU de cada pod"
+              ],
+              "answer": 0,
+              "explanation": "O DNAT e o conntrack fixam a conexão no pod sorteado na abertura. HTTP/2 multiplexa tudo em uma conexão: o balanceamento por requisição exige cliente com balanceamento próprio, limite de vida da conexão ou um proxy L7."
+            },
+            {
+              "question": "No laboratório, 30 conexões novas a um Service de 3 pods deram 13, 4 e 13. O que isso indica?",
+              "options": [
+                "Um defeito do kube-proxy",
+                "O sorteio é estatístico por conexão e só se aproxima de um terço para cada pod com muitas conexões",
+                "O Service favorece os pods mais novos",
+                "O conntrack reaproveitou conexões antigas"
+              ],
+              "answer": 1,
+              "explanation": "Cada conexão sorteia de forma independente. Com amostras pequenas, a variação é normal; com milhares de conexões, a distribuição fica perto do uniforme."
+            },
+            {
+              "question": "Qual é o estado do modo IPVS do kube-proxy nas versões atuais?",
+              "options": [
+                "É o padrão desde a 1.20",
+                "É o único modo com suporte a Windows",
+                "Foi substituído pelo iptables, que usa tabelas de hash",
+                "Está descontinuado desde a 1.35; o nftables (estável na 1.33) é o substituto recomendado"
+              ],
+              "answer": 3,
+              "explanation": "O IPVS tinha tabelas de hash e vários algoritmos (`rr`, `lc`, `sh`...), mas foi descontinuado. O nftables, que exige kernel 5.13 ou mais, entrega o desempenho com a API moderna do netfilter."
+            }
+          ]
+        },
+        {
+          "slug": "headless-externalname-e-traffic-policy",
+          "title": "Headless, ExternalName e traffic policies",
+          "summary": "O Service headless que devolve os IPs dos pods ao DNS, o ExternalName como CNAME sem proxy e o problema do Host, externalTrafficPolicy Cluster e Local (IP de origem, saltos e health check), internalTrafficPolicy e trafficDistribution, e um cliente Java que re-resolve o headless.",
+          "minutes": 60,
+          "file": "lessons/22-headless-externalname-e-traffic-policy.md",
+          "takeaways": [
+            "Comparar ClusterIP e headless (o que o DNS devolve e quem escolhe o pod) e ligar a escolha ao VIP e ao dnsrr do Swarm",
+            "Explicar o que o ExternalName faz e por que o Host e o TLS dão problema",
+            "Comparar externalTrafficPolicy Cluster e Local (IP de origem, saltos, health check e desbalanceamento)",
+            "Usar internalTrafficPolicy e trafficDistribution e escrever um cliente Java que re-resolve um headless"
+          ],
+          "quiz": [
+            {
+              "question": "O que o DNS do cluster devolve para o nome de um Service headless (`clusterIP: None`) com três pods prontos?",
+              "options": [
+                "Um único IP virtual, o ClusterIP",
+                "Um CNAME para o primeiro pod",
+                "Nada: o headless não tem registro DNS",
+                "Um registro A para cada pod pronto, e o cliente escolhe a qual conectar"
+              ],
+              "answer": 3,
+              "explanation": "No headless não existe IP virtual nem regra do kube-proxy. O DNS devolve os IPs dos pods, e a escolha (e a renovação da lista) fica com o cliente: é o `dnsrr` do Swarm."
+            },
+            {
+              "question": "Um Service `ExternalName` aponta para `example.com`. Um `curl http://ext/` de dentro do cluster responde 403, e com `-H 'Host: example.com'` responde 200. Qual é a causa?",
+              "options": [
+                "O kube-proxy bloqueia o ExternalName",
+                "O ExternalName é só um CNAME, sem proxy: a requisição sai com `Host: ext`, que o destino recusa",
+                "O Service precisa de `targetPort`",
+                "O CoreDNS devolveu o IP errado"
+              ],
+              "answer": 1,
+              "explanation": "Sem proxy, o cabeçalho Host (e o SNI, no HTTPS) continua sendo o nome interno. Por isso o ExternalName costuma exigir o nome real na URL."
+            },
+            {
+              "question": "Com `externalTrafficPolicy: Local` em um NodePort, um node **sem** pod do Service recebe uma conexão. O que acontece?",
+              "options": [
+                "Ela é encaminhada para um pod de outro node, com SNAT",
+                "O kube-proxy cria um pod no node",
+                "A conexão é descartada, e por isso o balanceador usa o `healthCheckNodePort` para só enviar tráfego aos nodes com pod",
+                "O Service muda para `Cluster` automaticamente"
+              ],
+              "answer": 2,
+              "explanation": "O `Local` só envia ao que é local, sem segundo salto e preservando o IP de origem. Nodes sem pod não respondem; em um LoadBalancer, o health check mantém esses nodes fora do balanceador."
+            },
+            {
+              "question": "Qual é a principal diferença entre `internalTrafficPolicy: Local` e `trafficDistribution`?",
+              "options": [
+                "`Local` é uma regra rígida (sem endpoint local, a conexão é descartada); `trafficDistribution` é uma preferência que usa os distantes na falta de próximos",
+                "São o mesmo campo com nomes diferentes",
+                "`trafficDistribution` só vale para tráfego externo",
+                "`Local` é uma preferência e `trafficDistribution` é uma regra rígida"
+              ],
+              "answer": 0,
+              "explanation": "O `Local` garante o endpoint do mesmo node ou nada. O `trafficDistribution` (`PreferSameZone`, `PreferSameNode`) só sugere a proximidade e continua funcionando se não houver endpoint próximo."
+            }
+          ]
+        },
+        {
+          "slug": "canary-e-blue-green-com-services",
+          "title": "Canário e blue-green só com Services",
+          "summary": "Canário por número de réplicas sob o mesmo selector (fatia por conexão, não por requisição, e a granularidade 1/N), blue-green trocando o selector do Service, as conexões abertas que não migram e os limites que levam a Gateway API, mesh e Argo Rollouts.",
+          "minutes": 55,
+          "file": "lessons/23-canary-e-blue-green-com-services.md",
+          "takeaways": [
+            "Explicar como nove pods v1 e um v2 sob o mesmo selector dão cerca de 10% das conexões à v2",
+            "Listar as limitações do canário por réplicas (granularidade, conexão, autoscaler, critério e análise)",
+            "Fazer um blue-green trocando o selector e explicar por que conexões existentes não migram",
+            "Escolher entre Ingress, Gateway API, mesh e Argo Rollouts conforme a necessidade"
+          ],
+          "quiz": [
+            {
+              "question": "Um Service seleciona `app=web`. Há 9 pods `web-v1` e 1 pod `web-v2`, todos com `app=web`. Qual fatia das conexões **novas** vai para a `v2`?",
+              "options": [
+                "Cerca de 10%, por sorteio entre os 10 endpoints",
+                "Exatamente 10%, por requisição",
+                "0%: o Service só envia para a primeira versão",
+                "50%: cada Deployment recebe metade"
+              ],
+              "answer": 0,
+              "explanation": "Todos os pods são endpoints, e cada conexão nova sorteia um dos dez. A fatia é `novos / (antigos + novos)`, estatística, e por conexão (no laboratório: 22 de 300)."
+            },
+            {
+              "question": "Por que um canário de 10% por réplicas pode, na prática, mandar 0% ou 100% das requisições de um cliente HTTP/2 para a `v2`?",
+              "options": [
+                "Porque o Service usa hash do IP do cliente",
+                "Porque o HTTP/2 desativa o kube-proxy",
+                "Porque o sorteio é por conexão: uma conexão longa cai inteira em um pod",
+                "Porque o `v2` tem prioridade"
+              ],
+              "answer": 2,
+              "explanation": "O DNAT e o conntrack fixam a conexão no pod sorteado na abertura. Com multiplexação, todas as requisições seguem o mesmo caminho."
+            },
+            {
+              "question": "Em um blue-green com `selector: {app: web, versao: v1}`, como se vira o tráfego para a `v2`?",
+              "options": [
+                "Escalando o Deployment da `v2` a zero",
+                "Apagando o Service e recriando",
+                "Trocando o `selector` para `versao: v2`: o EndpointSlice passa a ter só os pods da `v2`",
+                "Mudando a `port` do Service"
+              ],
+              "answer": 2,
+              "explanation": "A troca de selector é a chave: o tráfego novo passa à `v2` de uma vez, e o rollback é o mesmo patch ao contrário. As conexões abertas continuam na `v1` até fechar."
+            },
+            {
+              "question": "Quantos pods são necessários, no mínimo, para um canário que receba 5% das conexões novas só com réplicas, com um pod na versão nova?",
+              "options": [
+                "5",
+                "10",
+                "100",
+                "20 (19 da versão antiga e 1 da nova)"
+              ],
+              "answer": 3,
+              "explanation": "A fatia é 1/N: para 5%, `1 / 20`. Por isso, fatias pequenas exigem muitas réplicas, e o peso fino pede Ingress, Gateway API ou um mesh."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/k8s-selecao-de-endpoints.json"
+      ]
     }
   ]
 }
