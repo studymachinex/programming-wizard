@@ -160,7 +160,7 @@ export const composeMultiContainer: SceneDef = {
       title: "Só a API publica porta; o resto fica na rede interna",
       body: [
         "`ports: \"8080:8080\"` na API abre o acesso do navegador. O `db` e o `cache` não têm `ports:`: os dois só são alcançáveis **de dentro** da rede do projeto, e uma conexão de fora é recusada.",
-        "Publicar `5432:5432` \"só para olhar\" abre o banco para a máquina inteira. Para inspecionar, prefira `docker compose exec db psql` ou publique em `127.0.0.1:5432:5432`.",
+        "Publicar `5432:5432` \"só para olhar\" abre o banco em todas as interfaces do host, para qualquer um que alcance a máquina (e, como na aula 10, passando por cima do UFW). Para inspecionar, prefira `docker compose exec db psql` ou publique em `127.0.0.1:5432:5432`.",
       ],
       callout: { kind: "atencao", text: "`expose:` só documenta a porta. Quem abre o acesso externo é o `ports:`." },
       changes: ["+ navegador → api:8080", "db e cache inacessíveis de fora"],
