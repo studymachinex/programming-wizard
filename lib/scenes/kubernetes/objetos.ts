@@ -461,7 +461,7 @@ export const namespacesQuotasELimits: SceneDef = {
       nav: "Deployment em 0/2",
       title: "O erro de quota de um Deployment aparece no ReplicaSet",
       body: [
-        "Se você aplica um **Deployment** em um namespace sem cota, o `kubectl apply` **funciona**: o Deployment é aceito. É o ReplicaSet que não consegue criar os pods, e o sintoma é `READY 0/2` sem nenhum pod listado.",
+        "Se você aplica um **Deployment** em um namespace com a cota esgotada, o `kubectl apply` **funciona**: o Deployment é aceito. É o ReplicaSet que não consegue criar os pods, e o sintoma é `READY 0/2` sem nenhum pod listado.",
         "O erro está nos **eventos do ReplicaSet** (`FailedCreate ... exceeded quota`), não nos do Deployment. Diagnóstico: `get deploy`, `describe rs`, `describe quota`.",
       ],
       callout: { kind: "atencao", text: "Quota esgotada não derruba o apply: o sintoma é 0/N e a causa está no ReplicaSet." },
@@ -503,7 +503,7 @@ export const namespacesQuotasELimits: SceneDef = {
       title: "O que você viu",
       body: [
         "O **namespace** separa nomes, RBAC e quotas. O **ResourceQuota** põe um teto por namespace (computação e contagem) e recusa a criação além dele com `403 exceeded quota`. O **LimitRange** preenche os padrões por container, e é o par da quota.",
-        "Nada disso isola rede ou nodes: para isso, NetworkPolicy e outras camadas. E um Deployment sem cota fica em `0/N`, com o erro nos eventos do ReplicaSet.",
+        "Nada disso isola rede ou nodes: para isso, NetworkPolicy e outras camadas. E um Deployment num namespace com a cota esgotada fica em `0/N`, com o erro nos eventos do ReplicaSet.",
       ],
       metrics: m8("teto de 4 pods", "teto de 4 pods", "ok"),
       focus: ["quotaA", "quotaB", "lr"],

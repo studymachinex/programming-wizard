@@ -102,7 +102,7 @@ Uma decisão operacional importante é a **versão do kubelet**: ele pode ficar 
 - **Esperar que o `docker build` do nó afete o cluster.** Imagens construídas no daemon do Docker do nó não existem para o containerd (outro armazenamento). Publique no registry, ou, em um cluster `kind`, use `kind load docker-image`.
 - **Achar que reiniciar o kube-proxy "limpa" um problema de rede.** Ele só reescreve as regras; se o problema está nos endpoints, no CNI ou no DNS, reiniciar não muda nada.
 - **Ignorar as condições do nó.** `DiskPressure=True` faz o kubelet despejar pods e impede novos agendamentos. O `describe node` mostra isso, e o `get pods` sozinho, não.
-- **Esquecer que o nó sem Lease renovado não é detectado na hora.** Um nó que perde a rede continua `Ready` por até 40 segundos por padrão, e os pods só saem dele depois de mais 5 minutos (tolerations padrão), a não ser que você ajuste.
+- **Esquecer que o nó sem Lease renovado não é detectado na hora.** Um nó que perde a rede continua `Ready` por até 50 segundos por padrão (40 antes da 1.32), e os pods só saem dele depois de mais 5 minutos (tolerations padrão), a não ser que você ajuste.
 - **Misturar versões fora da política.** Um kubelet mais novo que o API server não é suportado e quebra de formas sutis.
 
 ## Checklist de domínio

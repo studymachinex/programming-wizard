@@ -260,7 +260,7 @@
                 "Só a CA vence, e os demais são renovados sozinhos"
               ],
               "answer": 1,
-              "explanation": "Sem renovação, o API server para de aceitar o kubelet quando o prazo acaba. `kubeadm certs check-expiration` mostra as datas."
+              "explanation": "Sem renovação, o control plane para quando o prazo acaba (só o certificado de cliente do kubelet se renova sozinho). `kubeadm certs check-expiration` mostra as datas."
             }
           ]
         },

@@ -201,7 +201,7 @@ export const porQueKubernetes: SceneDef = {
         "O `node-2` perde a energia e leva consigo dois pods: `api-2` e `api-4`. O atual cai para 1, bem longe dos 3 desejados.",
         "O control plane percebe que o node parou de dar sinal de vida (o kubelet para de renovar a Lease) e, depois de um prazo de tolerância, o marca como `NotReady`.",
       ],
-      callout: { kind: "bom-saber", text: "O prazo padrão para marcar um node como NotReady é de 40 s, e para despejar os pods dele, de 5 minutos. O reagendamento não é instantâneo." },
+      callout: { kind: "bom-saber", text: "O prazo padrão para marcar um node como NotReady é de 50 s (40 s antes da 1.32), e para despejar os pods dele, de 5 minutos. O reagendamento não é instantâneo." },
       metrics: m1("3", "1", "bad", "33%", "bad"),
       focus: ["n2", "api-2", "api-4"],
       terminal: { suggest: ["kubectl get nodes"], outputs: { "kubectl get nodes": NODES_OUT("NotReady") } },

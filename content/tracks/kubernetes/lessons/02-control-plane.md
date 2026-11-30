@@ -125,7 +125,7 @@ O `/readyz?verbose` lista as verificações do API server, entre elas a do etcd 
 - **Acessar o etcd diretamente para "consertar" algo.** Só o API server deve escrever lá: é ele que valida, aplica admission e gera as revisões. Escrever no etcd por fora corrompe objetos e pula todas as regras.
 - **Esperar atualização instantânea.** Cada elo da cadeia é assíncrono. Um Deployment recém-criado sem pods por 1 segundo não está quebrado.
 - **Tratar o API server como banco de dados de aplicação.** Cada leitura sem cache pesa no etcd; um controller mal escrito que lista todos os pods em laço apertado derruba clusters grandes. Use informers.
-- **Ignorar a latência do control plane nas falhas.** Se o nó morre, o node controller só marca o nó como `NotReady` depois de um período de tolerância (40 s por padrão), e os pods só são despejados depois de outro prazo (5 minutos por padrão, via tolerations). A recriação não é instantânea.
+- **Ignorar a latência do control plane nas falhas.** Se o nó morre, o node controller só marca o nó como `NotReady` depois de um período de tolerância (50 s por padrão desde a 1.32; antes, 40 s), e os pods só são despejados depois de outro prazo (5 minutos por padrão, via tolerations). A recriação não é instantânea.
 
 ## Checklist de domínio
 

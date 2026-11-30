@@ -95,7 +95,7 @@ Nenhuma delas é produção. Em produção, o `kubeadm` roda direto em máquinas
 - **Esquecer de carregar a imagem.** O pod fica em `ErrImagePull` com uma imagem que "existe" no seu `docker images`. Use `kind load docker-image` ou um registry local.
 - **Deixar o cluster consumir a máquina inteira.** Cada nó é um container com kubelet e containerd; três nós já ocupam algo na casa de 1 a 2 GB. No Docker Desktop, confira a memória da VM.
 - **Confundir contextos.** Um `kind create cluster` troca o contexto atual do kubeconfig. Rode `kubectl config current-context` antes de aplicar qualquer coisa, para não mirar no cluster errado.
-- **Certificados vencidos em um cluster `kubeadm` de longa vida.** Os certificados dos componentes valem **1 ano** e a CA, 10. Sem uma atualização do cluster no período, o API server para de aceitar o kubelet. `kubeadm certs check-expiration` mostra os prazos, e o upgrade renova os certificados.
+- **Certificados vencidos em um cluster `kubeadm` de longa vida.** Os certificados dos componentes valem **1 ano** e a CA, 10. Sem uma atualização do cluster no período, o control plane para: o API server, o scheduler, o controller-manager e o `admin.conf` passam a usar certificados vencidos (o certificado de cliente do kubelet se renova sozinho). `kubeadm certs check-expiration` mostra os prazos, e o upgrade renova os certificados.
 - **Tratar o kind como produção.** Um nó é um container de um host só: se o Docker cai, o "cluster" inteiro cai, e não há alta disponibilidade real nem discos de verdade.
 - **Editar manifestos de pods estáticos sem cuidado.** Salvar um `kube-apiserver.yaml` com erro derruba o API server; o kubelet reinicia o pod a cada alteração do arquivo.
 

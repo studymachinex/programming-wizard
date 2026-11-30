@@ -183,7 +183,7 @@ export const clusterLocalComKind: SceneDef = {
       title: "O kubeadm init gera certificados e manifestos",
       body: [
         "O `kubeadm init` roda em **fases**. Depois do preflight, cria uma CA e os certificados em `/etc/kubernetes/pki` (apiserver, etcd, clientes do kubelet), os kubeconfigs (`admin.conf`, `kubelet.conf`...) e escreve os manifestos do control plane em `/etc/kubernetes/manifests`.",
-        "Os certificados dos componentes valem **1 ano** e a CA, 10. Sem renovar (um upgrade renova), o API server para de aceitar o kubelet quando o prazo acaba.",
+        "Os certificados dos componentes valem **1 ano** e a CA, 10. Sem renovar (um upgrade renova), o control plane para quando o prazo acaba: API server, scheduler e controller-manager passam a usar certificados vencidos (o certificado de cliente do kubelet, esse, se renova sozinho).",
       ],
       callout: { kind: "atencao", text: "`kubeadm certs check-expiration` mostra os prazos. Um cluster esquecido por um ano para de funcionar." },
       changes: ["+ kubeadm", "+ /etc/kubernetes/pki", "+ /etc/kubernetes/manifests"],
