@@ -510,6 +510,253 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "pods",
+      "title": "Pods",
+      "description": "O pod por dentro (pause, rede e volumes compartilhados), init containers e sidecars nativos, static pods e depuração com containers efêmeros, e a sequência de terminação com SIGTERM, preStop e grace period.",
+      "estimatedHours": 4,
+      "exercises": [
+        "exercises/k8s-ciclo-de-vida-do-pod.json"
+      ],
+      "lessons": [
+        {
+          "slug": "pod-por-dentro",
+          "title": "Pod por dentro: pause container, rede e volumes compartilhados",
+          "summary": "O container pause que segura os namespaces, o que os containers do pod dividem (IP, localhost) e o que não dividem (arquivos, processos), a fase do pod contra o estado do container e o backoff do CrashLoopBackOff.",
+          "minutes": 50,
+          "file": "lessons/09-pod-por-dentro.md",
+          "takeaways": [
+            "Explicar o papel do container pause e por que o IP do pod sobrevive ao restart de um container",
+            "Listar o que os containers do pod compartilham (rede, IPC, UTS) e o que não (mount, pid)",
+            "Compartilhar arquivos entre containers com um volume emptyDir",
+            "Diferenciar a fase do pod do estado do container e descrever o backoff do CrashLoopBackOff"
+          ],
+          "quiz": [
+            {
+              "question": "Dois containers do mesmo pod precisam se falar. Qual é a forma mais direta?",
+              "options": [
+                "Por `localhost`, porque dividem o namespace de rede do pod",
+                "Pelo nome DNS do outro container, resolvido pelo CoreDNS",
+                "Por um Service ClusterIP criado só para o pod",
+                "Pelo IP do node, na porta publicada"
+              ],
+              "answer": 0,
+              "explanation": "Os containers entram no namespace de rede segurado pelo pause: têm o mesmo IP e o mesmo `localhost`. Não há Service nem DNS no caminho."
+            },
+            {
+              "question": "O sidecar tenta ler `/dados/arquivo`, que a aplicação gravou em seu próprio sistema de arquivos. O que acontece?",
+              "options": [
+                "Funciona, porque o pod tem um disco único",
+                "Funciona só se os dois estiverem no mesmo node",
+                "Falha: o diretório não existe, a menos que haja um volume montado nos dois containers",
+                "Falha só na primeira leitura e depois sincroniza"
+              ],
+              "answer": 2,
+              "explanation": "Cada container tem o seu namespace `mnt` e a sua camada gravável. Para compartilhar arquivos, declare um volume (como o `emptyDir`) e monte-o nos dois."
+            },
+            {
+              "question": "`kubectl get pods` mostra `CrashLoopBackOff` na coluna STATUS. O que isso significa?",
+              "options": [
+                "A fase do pod é CrashLoopBackOff",
+                "O pod foi removido pelo scheduler",
+                "Um container está em Waiting com esse motivo, esperando o backoff antes do próximo restart; a fase do pod continua Running",
+                "O node ficou sem memória"
+              ],
+              "answer": 2,
+              "explanation": "CrashLoopBackOff é o `reason` de um container em `Waiting`, não uma fase. O backoff começa em 10 s e dobra até 5 min, e zera depois que o container roda 10 minutos sem problemas."
+            },
+            {
+              "question": "Um container do pod é reiniciado pelo kubelet. O que acontece com o IP do pod e com um `emptyDir` do pod?",
+              "options": [
+                "O IP muda e o emptyDir é apagado",
+                "O IP muda, mas o emptyDir permanece",
+                "O IP e o emptyDir permanecem, porque o pod e o sandbox não foram recriados",
+                "O IP permanece, mas o emptyDir é apagado"
+              ],
+              "answer": 2,
+              "explanation": "O pause segura a rede e o volume pertence ao pod. Só a recriação do pod (um pod novo) traz outro IP e um `emptyDir` vazio."
+            }
+          ]
+        },
+        {
+          "slug": "init-containers-e-sidecars",
+          "title": "Init containers e sidecars",
+          "summary": "Init containers que rodam em sequência até terminar, o Init:N/M, o sidecar nativo (init com restartPolicy Always) com início antes e término depois da aplicação e a espera por dependência em Java.",
+          "minutes": 45,
+          "file": "lessons/10-init-containers-e-sidecars.md",
+          "takeaways": [
+            "Descrever a ordem dos init containers e interpretar o Init:N/M",
+            "Escolher entre init container, sidecar nativo e retry na aplicação",
+            "Declarar um sidecar nativo (restartPolicy Always em initContainers) e citar as versões beta e estável",
+            "Explicar a ordem de início e de encerramento de um sidecar nativo"
+          ],
+          "quiz": [
+            {
+              "question": "O pod tem dois init containers. O primeiro fica rodando em laço esperando o banco. O que o `kubectl get pod` mostra?",
+              "options": [
+                "Running, com a aplicação já iniciada",
+                "Init:0/2, e o segundo init e a aplicação ainda não começaram",
+                "Pending, porque o scheduler não o aceitou",
+                "CrashLoopBackOff"
+              ],
+              "answer": 1,
+              "explanation": "Os init containers rodam um por vez, e o próximo só começa quando o anterior termina com 0. Até lá, a aplicação nem existe e o STATUS é `Init:N/M`."
+            },
+            {
+              "question": "Como se declara um sidecar nativo?",
+              "options": [
+                "Em `containers`, com o campo `sidecar: true`",
+                "Em `initContainers`, com `restartPolicy: Always`",
+                "Com a anotação `kubernetes.io/sidecar` no pod",
+                "Em um segundo pod com o mesmo `hostNetwork`"
+              ],
+              "answer": 1,
+              "explanation": "O sidecar nativo é um init container com `restartPolicy: Always`: beta ligado por padrão na 1.29 e estável na 1.33."
+            },
+            {
+              "question": "Na terminação de um pod com uma aplicação e um sidecar nativo, qual é a ordem dos SIGTERM?",
+              "options": [
+                "Os dois ao mesmo tempo",
+                "Sidecar primeiro, aplicação depois",
+                "Ordem arbitrária, como em containers comuns",
+                "A aplicação primeiro, e o sidecar só depois que a aplicação sai"
+              ],
+              "answer": 3,
+              "explanation": "O kubelet adia o término dos sidecars até os containers principais saírem, e os desliga na ordem inversa da declaração. O proxy segue entregando respostas enquanto a aplicação drena."
+            },
+            {
+              "question": "Por que um init container de migração precisa ser idempotente?",
+              "options": [
+                "Porque o init roda de novo a cada recriação do pod, e várias réplicas podem rodá-lo",
+                "Porque o Kubernetes proíbe init containers com escrita em disco",
+                "Porque ele roda uma única vez na vida do Deployment",
+                "Porque o kubelet o executa em paralelo com a aplicação"
+              ],
+              "answer": 0,
+              "explanation": "Cada pod novo executa seus init containers de novo. Com várias réplicas subindo juntas, a migração precisa tolerar repetição e concorrência (um lock, como o do Flyway)."
+            }
+          ]
+        },
+        {
+          "slug": "static-pods-e-debug",
+          "title": "Static pods e debug com ephemeral containers",
+          "summary": "Pods lidos pelo kubelet de um diretório do node e o mirror pod que a API mostra, e o kubectl debug com containers efêmeros: --target, perfis, --copy-to e debug no node.",
+          "minutes": 45,
+          "file": "lessons/11-static-pods-e-debug.md",
+          "takeaways": [
+            "Explicar o staticPodPath e como o kubelet trata criação, mudança e remoção de arquivos",
+            "Reconhecer um mirror pod e saber por que kubectl delete não o remove de verdade",
+            "Anexar um container efêmero com kubectl debug e explicar o efeito do --target",
+            "Escolher entre container efêmero, --copy-to e debug de node"
+          ],
+          "quiz": [
+            {
+              "question": "Você roda `kubectl delete pod kube-apiserver-cp-1` e o pod volta em segundos. Por quê?",
+              "options": [
+                "O ReplicaSet do control plane o recria",
+                "É um static pod: o kubelet recria o mirror enquanto o arquivo de manifesto existir no node",
+                "O scheduler agenda um pod novo no mesmo node",
+                "O etcd restaura o objeto apagado"
+              ],
+              "answer": 1,
+              "explanation": "O objeto na API é só um espelho. O dono é o kubelet, que lê o arquivo em `staticPodPath`; para parar o pod, é preciso remover o arquivo."
+            },
+            {
+              "question": "A imagem do pod não tem shell. Qual comando permite investigar o pod em execução sem recriá-lo?",
+              "options": [
+                "`kubectl exec -it pod -- bash`",
+                "`kubectl debug -it pod --image=busybox --target=<container>`",
+                "`kubectl logs pod --previous`",
+                "`kubectl rollout restart`"
+              ],
+              "answer": 1,
+              "explanation": "O `kubectl debug` adiciona um container efêmero (GA na 1.25) com as ferramentas escolhidas. O `--target` o coloca no namespace de processos do container alvo."
+            },
+            {
+              "question": "O que o `--target` muda em um `kubectl debug`?",
+              "options": [
+                "O container de debug passa a ver os processos do container alvo",
+                "O container de debug roda em outro node",
+                "O pod é recriado com a imagem de debug",
+                "O container de debug ganha as portas do alvo"
+              ],
+              "answer": 0,
+              "explanation": "Com `--target`, o debugger entra no namespace de PID do alvo (se o runtime suportar): o `ps` lista os processos dele, e ferramentas como `jcmd` alcançam a JVM."
+            },
+            {
+              "question": "Qual afirmação sobre containers efêmeros está correta?",
+              "options": [
+                "Podem ser removidos com `kubectl delete container`",
+                "Aceitam probes e portas, como qualquer container",
+                "Não podem ser removidos nem reiniciados, e ficam em `spec.ephemeralContainers`",
+                "Só existem em static pods"
+              ],
+              "answer": 2,
+              "explanation": "Eles servem só para depuração: sem portas, probes ou resources, e sem remoção nem restart. Ficam registrados no pod até ele terminar."
+            }
+          ]
+        },
+        {
+          "slug": "terminacao-de-pods",
+          "title": "Como um pod termina: SIGTERM, preStop e grace period",
+          "summary": "A sequência de terminação, a corrida entre a remoção do endpoint e o SIGTERM, o preStop com sleep, o terminationGracePeriodSeconds, o SIGKILL com código 137 e o shutdown gracioso em Java.",
+          "minutes": 50,
+          "file": "lessons/12-terminacao-de-pods.md",
+          "takeaways": [
+            "Descrever a terminação do pod e o que roda em paralelo (kubelet e remoção do endpoint)",
+            "Resolver a corrida do deploy com preStop com sleep e dimensionar o grace period",
+            "Diagnosticar o SIGTERM que não chega à JVM por causa do shell no PID 1",
+            "Escrever um shutdown hook em Java que troca a readiness e drena as requisições"
+          ],
+          "quiz": [
+            {
+              "question": "Um deploy produz uma rajada curta de `502`, embora a aplicação trate o SIGTERM. Qual é a causa mais provável?",
+              "options": [
+                "O SIGTERM chega enquanto o kube-proxy ainda roteia requisições para o pod",
+                "O scheduler escolheu o node errado",
+                "A imagem é grande demais",
+                "O etcd está lento"
+              ],
+              "answer": 0,
+              "explanation": "A remoção do endpoint e o SIGTERM acontecem em paralelo. Um `preStop` com `sleep` mantém a aplicação servindo enquanto os proxies atualizam as regras."
+            },
+            {
+              "question": "`terminationGracePeriodSeconds` é 30, o `preStop` leva 10 s e a aplicação precisa de 25 s para drenar. O que acontece?",
+              "options": [
+                "A aplicação ganha 25 s após o preStop, porque o prazo recomeça",
+                "O kubelet aumenta o prazo automaticamente",
+                "O preStop é ignorado",
+                "O SIGKILL chega 30 s após o início da terminação, cortando a drenagem, e o container sai com 137"
+              ],
+              "answer": 3,
+              "explanation": "O prazo é único e inclui o `preStop`: sobram 20 s para a aplicação. Passado o prazo, vem o SIGKILL (128 + 9 = 137)."
+            },
+            {
+              "question": "O `kubectl delete pod` leva exatamente 30 s e o container sai com 137, embora a aplicação tenha um shutdown hook. O que verificar primeiro?",
+              "options": [
+                "Se o PID 1 do container é um shell que não repassa o SIGTERM à JVM",
+                "Se o Service tem sessionAffinity",
+                "Se o node tem memória livre",
+                "Se a imagem usa Alpine"
+              ],
+              "answer": 0,
+              "explanation": "Com `CMD java ...` em forma de shell, o `sh` é o PID 1 e ignora o SIGTERM. Use a forma exec ou `exec java`."
+            },
+            {
+              "question": "Qual é a vantagem da ação `sleep` nativa do `preStop` sobre `exec: [\"sleep\", \"10\"]`?",
+              "options": [
+                "Ela termina mais rápido",
+                "Ela ignora o grace period",
+                "Não exige o binário `sleep` na imagem, o que serve a imagens distroless",
+                "Ela envia o SIGTERM antes"
+              ],
+              "answer": 2,
+              "explanation": "A ação é executada pelo próprio kubelet (alfa na 1.29, beta na 1.30, estável na 1.34), então a imagem não precisa de nenhum utilitário."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

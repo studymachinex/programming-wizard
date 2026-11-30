@@ -53,5 +53,27 @@
     "topic": "Capacidade mínima e limites",
     "moduleSlug": "objetos",
     "description": "Encontre a menor capacidade que permite entregar todos os pacotes em D dias, com busca binária sobre a resposta: um exercício de dimensionar limites, como escolher a quota de um namespace que comporte a carga sem desperdiçar o cluster."
+  },
+  {
+    "slug": "kubernetes-the-number-of-the-smallest-unoccupied-chair",
+    "title": "The Number of the Smallest Unoccupied Chair",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Heap de lugares livres e de saídas",
+    "moduleSlug": "pods",
+    "description": "Cada pessoa chega, ocupa a menor cadeira livre e sai em um horário: use dois heaps (cadeiras livres e ocupações por horário de saída) para sempre devolver o menor número disponível, como um pod que ocupa e libera os slots de um node."
+  },
+  {
+    "slug": "kubernetes-maximum-number-of-events-that-can-be-attended",
+    "title": "Maximum Number of Events That Can Be Attended",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Prazos e heap de menor deadline",
+    "moduleSlug": "pods",
+    "description": "Cada evento tem um intervalo de dias e você assiste a no máximo um por dia: a cada dia, escolha o que vence primeiro com um heap de fins de prazo, a mesma lógica de priorizar quem tem o grace period mais curto antes do SIGKILL."
   }
 ]

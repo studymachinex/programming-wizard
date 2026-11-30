@@ -80,6 +80,10 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/etcd-backup-e-restore": () => import("./kubernetes/cluster").then((m) => m.etcdBackupERestore),
   "kubernetes/yaml-spec-e-status": () => import("./kubernetes/objetos").then((m) => m.yamlSpecEStatus),
   "kubernetes/namespaces-quotas-e-limits": () => import("./kubernetes/objetos").then((m) => m.namespacesQuotasELimits),
+  "kubernetes/pod-por-dentro": () => import("./kubernetes/pods").then((m) => m.podPorDentro),
+  "kubernetes/init-containers-e-sidecars": () => import("./kubernetes/pods").then((m) => m.initContainersESidecars),
+  "kubernetes/static-pods-e-debug": () => import("./kubernetes/pods").then((m) => m.staticPodsEDebug),
+  "kubernetes/terminacao-de-pods": () => import("./kubernetes/pods").then((m) => m.terminacaoDePods),
 };
 
 export function hasScene(track: string, lesson: string): boolean {
