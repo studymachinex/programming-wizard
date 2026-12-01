@@ -328,7 +328,7 @@ export const doordashRastreamento: SceneDef = {
     {
       kind: "conceito",
       nav: "Consumidores",
-      title: "Um tópico por entregador, três consumidores independentes",
+      title: "Partição por entregador, três consumidores independentes",
       body: [
         "O Kafka é particionado por `entregadorId`: preserva a ordem dos pontos de cada entregador, a única ordem que importa. Três consumidores leem o mesmo stream: **última posição** (Redis, TTL 60 s), **histórico** (Cassandra ou S3) e **fan-out**.",
         "O histórico guarda a trilha para suporte e disputas: 125 mil/s × 86.400 s × 100 B ≈ **1 TB por dia**, em armazenamento barato, particionado por entregador e dia.",
@@ -509,7 +509,7 @@ export const netflixStreaming: SceneDef = {
     {
       kind: "contexto",
       nav: "Os números",
-      title: "100 milhões de assistindo a 5 Mbps: 500 Tbps",
+      title: "100 milhões de pessoas assistindo a 5 Mbps: 500 Tbps",
       body: [
         "Com **200 milhões de assinantes** e 100 milhões assistindo ao mesmo tempo a ~5 Mbps, o pico passa de **500 Tbps**. Não existe datacenter central nem link de saída que aguente isso.",
         "A meta é começar a reproduzir em menos de 2 s, com buffering mínimo. A solução precisa levar o vídeo para perto do espectador, e não buscar tudo na nuvem.",
@@ -883,7 +883,7 @@ export const googleSearch: SceneDef = {
       title: "Cache de consultas: respostas rápidas com dado um pouco velho",
       body: [
         "Consultas populares repetem muito: o **cache** de resultados por consulta, invalidado por TTL, responde sem tocar nos shards. As **sugestões** vêm de uma trie ou FSM em memória, atualizada periodicamente.",
-        "O preço é a **frescor**: um resultado em cache ou um documento recém-publicado podem demorar a aparecer. Para notícias, o TTL é curto e há índice near-real-time; para o resto, vale o batch.",
+        "O preço é o **frescor**: um resultado em cache ou um documento recém-publicado podem demorar a aparecer. Para notícias, o TTL é curto e há índice near-real-time; para o resto, vale o batch.",
       ],
       changes: ["+ cache de consultas antes do roteador", "Consulta popular não chega aos shards"],
       metrics: m3(["Consulta popular", "responde do cache", "ok"], ["Invalidação", "TTL"], ["Frescor", "eventual", "warn"]),
