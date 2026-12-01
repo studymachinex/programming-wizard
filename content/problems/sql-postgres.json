@@ -48,7 +48,7 @@
     "title": "Employees Earning More Than Their Managers",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/employees-earning-more-than-their-managers/",
-    "difficulty": "medio",
+    "difficulty": "facil",
     "level": 2,
     "topic": "Self JOIN",
     "moduleSlug": "fundamentos-sql",

@@ -170,6 +170,7 @@ model ExternalProblem {
   topic       String
   trackId     String?
   moduleSlug  String?
+  pattern     String?
   order       Int     @default(0)
   description String? @db.Text
 
@@ -179,6 +180,7 @@ model ExternalProblem {
   @@index([trackId, order])
   @@index([platform])
   @@index([level, order])
+  @@index([pattern, order])
 }
 
 model LessonProgress {

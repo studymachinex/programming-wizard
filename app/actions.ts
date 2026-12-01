@@ -31,11 +31,11 @@ async function refresh(scope: RefreshScope = {}) {
       "pw:review-queue:v2",
       "pw:track-directory:v2",
       "pw:catalog:exercises:v2",
-      "pw:catalog:problems:v2",
+      "pw:catalog:problems:v3",
       "pw:catalog:projects:v2",
     ];
     if (scope.profile) keys.push("pw:profile:v2");
-    if (scope.trackSlug) keys.push(`pw:track-page:v2:${scope.trackSlug}`, `pw:outline:v2:${scope.trackSlug}`);
+    if (scope.trackSlug) keys.push(`pw:track-page:v3:${scope.trackSlug}`, `pw:outline:v2:${scope.trackSlug}`);
     if (scope.trackSlug && scope.lessonSlug) keys.push(`pw:lesson:v2:${scope.trackSlug}:${scope.lessonSlug}`);
     if (scope.exerciseSlug) keys.push(`pw:exercise:v2:${scope.exerciseSlug}`);
     if (scope.projectSlug) keys.push(`pw:project:v2:${scope.projectSlug}`);

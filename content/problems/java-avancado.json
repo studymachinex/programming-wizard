@@ -44,28 +44,6 @@
     "description": "Cinco filósofos, cinco garfos e a possibilidade clássica de deadlock. Implemente uma solução que funcione sob execução longa, prove ausência de deadlock por ordenação global ou limite de concorrência e discuta fairness versus throughput."
   },
   {
-    "slug": "lc-web-crawler-multithreaded",
-    "title": "Web Crawler Multithreaded",
-    "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/web-crawler-multithreaded/",
-    "difficulty": "medio",
-    "level": 4,
-    "topic": "Concorrência e I/O",
-    "moduleSlug": "concorrencia",
-    "description": "Crawle URLs a partir de um host com múltiplas threads, sem duplicar visitas e sem terminar antes que todas as URLs descobertas sejam processadas. É um problema de coordenação de tarefas dinâmicas: pense em concorrência de coleções, contadores de trabalho pendente e shutdown."
-  },
-  {
-    "slug": "lc-design-bounded-blocking-queue",
-    "title": "Design Bounded Blocking Queue",
-    "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/design-bounded-blocking-queue/",
-    "difficulty": "medio",
-    "level": 3,
-    "topic": "Concorrência e Collections",
-    "moduleSlug": "concorrencia",
-    "description": "Implemente uma fila limitada com enqueue e dequeue bloqueantes. Resolva sem ArrayBlockingQueue primeiro, com Condition, e depois compare com a implementação do JDK. Meça throughput com 1, 4 e 16 produtores e explique a diferença entre capacidade e contenção."
-  },
-  {
     "slug": "hr-java-varargs",
     "title": "Java Varargs - Simple Addition",
     "platform": "HackerRank",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PATTERN_SLUGS } from "./patterns";
 
 export const quizQuestionSchema = z.object({
   question: z.string().min(5),
@@ -98,6 +99,7 @@ export const problemSchema = z.object({
   level: z.number().int().min(1).max(5),
   topic: z.string().min(3),
   moduleSlug: z.string().optional(),
+  pattern: z.enum(PATTERN_SLUGS).optional(),
   description: z.string().optional(),
 });
 

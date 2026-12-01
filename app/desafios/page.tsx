@@ -16,6 +16,7 @@ import {
 import { getProblemCatalog, getTrackDirectory } from "@/lib/data";
 import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
 import { targetSecFor } from "@/lib/timer";
+import { PATTERNS, patternTitle } from "@/lib/patterns";
 import { PracticeTimer } from "@/components/practice-timer";
 import { ProblemTimeBadge } from "@/components/attempt-summary";
 import { cn, difficultyLabel, difficultyStyles, pct } from "@/lib/utils";
@@ -42,6 +43,7 @@ export default async function ProblemsPage({
     nivel?: string;
     status?: string;
     tempo?: string;
+    padrao?: string;
     q?: string;
     pagina?: string;
   }>;
@@ -64,6 +66,7 @@ export default async function ProblemsPage({
 
   const filtered = problems.filter((p) => {
     if (params.trilha && p.track?.slug !== params.trilha) return false;
+    if (params.padrao && p.pattern !== params.padrao) return false;
     if (params.plataforma && p.platform !== params.plataforma) return false;
     if (params.dificuldade && p.difficulty !== params.dificuldade) return false;
     if (params.nivel && p.level !== Number(params.nivel)) return false;
@@ -88,16 +91,93 @@ export default async function ProblemsPage({
     return `/desafios${qs ? `?${qs}` : ""}`;
   }
 
+  // com um padrão selecionado a lista segue a ordem do arquivo: do fácil ao difícil
+  const DIFF_RANK: Record<string, number> = { facil: 0, medio: 1, dificil: 2 };
+  const ordered = params.padrao
+    ? [...filtered].sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.order - b.order)
+    : filtered;
+  const startHereId = params.padrao
+    ? problems
+        .filter((p) => p.pattern === params.padrao)
+        .sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.order - b.order)
+        .find((p) => p.progress[0]?.status !== "solved")?.id
+    : undefined;
+  const patternChips = PATTERNS.map((pt) => {
+    const items = problems.filter((p) => p.pattern === pt.slug);
+    return { ...pt, total: items.length, done: items.filter((p) => p.progress[0]?.status === "solved").length };
+  }).filter((pt) => pt.total > 0);
+
   const PAGE_SIZE = 48;
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
   const currentPage = Math.min(Math.max(1, Number(params.pagina) || 1), totalPages);
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageItems = ordered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const platforms = [...new Set(problems.map((p) => p.platform))].sort();
   const hasFilters = Boolean(
-    params.trilha || params.plataforma || params.dificuldade || params.nivel || params.status || params.tempo || params.q
+    params.trilha || params.plataforma || params.dificuldade || params.nivel || params.status || params.tempo || params.padrao || params.q
   );
   const tracksWithProblems = tracks.filter((t) => problems.some((p) => p.track?.slug === t.slug));
+
+  const renderRow = (problem: (typeof problems)[number]) => {
+    const isSolved = problem.progress[0]?.status === "solved";
+    const a = problem.track ? accentOf(problem.track.accent) : null;
+    return (
+      <div key={problem.id} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.02]">
+        <ProblemToggle problemId={problem.id} solved={isSolved} compact />
+        <div className="min-w-0 flex-1">
+          <a
+            href={problem.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex items-center gap-1.5 text-[12.5px] transition-colors hover:text-white",
+              isSolved ? "text-zinc-500" : "text-zinc-200"
+            )}
+          >
+            <span className="truncate">{problem.title}</span>
+            <ExternalLink className="h-2.5 w-2.5 shrink-0 text-zinc-700" />
+          </a>
+          <div className="mt-0.5 flex flex-wrap items-center gap-2">
+            {problem.id === startHereId && (
+              <span className="rounded border border-arcane-400/30 bg-arcane-500/15 px-1.5 py-px font-mono text-[8px] uppercase tracking-wider text-arcane-200">
+                Comece por aqui
+              </span>
+            )}
+            <span className="font-mono text-[8.5px] uppercase tracking-wider text-zinc-600">
+              {problem.platform}
+            </span>
+            <span className="text-zinc-800">·</span>
+            <span className="font-mono text-[8.5px] text-zinc-600">{problem.topic}</span>
+            {problem.track && a && (
+              <>
+                <span className="text-zinc-800">·</span>
+                <span className={cn("flex items-center gap-1 font-mono text-[8.5px]", a.text, "opacity-60")}>
+                  <TrackIcon icon={problem.track.icon} className="h-2 w-2" />
+                  {problem.track.title}
+                </span>
+              </>
+            )}
+          </div>
+          <PracticeTimer
+            className="mt-1.5"
+            compact
+            targetType="problem"
+            targetId={problem.id}
+            title={problem.title}
+            difficulty={problem.difficulty}
+            targetSec={targetSecFor(problem.difficulty, timerTargets)}
+            href="/desafios"
+            problemUrl={problem.url}
+          />
+        </div>
+        <ProblemTimeBadge bestSec={statsOf(problem.id).bestSec} lastOver={lastOver(problem.id)} />
+        <span className={cn("hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[8px] uppercase sm:block", difficultyStyles[problem.difficulty])}>
+          {difficultyLabel(problem.difficulty)}
+        </span>
+        {isSolved && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
+      </div>
+    );
+  };
 
   return (
     <div>
@@ -239,6 +319,32 @@ export default async function ProblemsPage({
           </form>
         </div>
 
+        {patternChips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-zinc-600">
+              <Layers className="h-3 w-3" /> padrão
+            </span>
+            {patternChips.map((pt) => (
+              <Link
+                key={pt.slug}
+                href={hrefWith({ padrao: params.padrao === pt.slug ? undefined : pt.slug })}
+                title={pt.short}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-[11px]",
+                  params.padrao === pt.slug
+                    ? "border-arcane-400/30 bg-arcane-500/15 text-arcane-100"
+                    : "border-white/[0.07] bg-white/[0.02] text-zinc-500 hover:text-zinc-200"
+                )}
+              >
+                {pt.title}
+                <span className={cn("ml-1.5 font-mono text-[9px]", pt.done === pt.total ? "text-emerald-400" : "text-zinc-600")}>
+                  {pt.done}/{pt.total}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           <Link
             href={hrefWith({ trilha: undefined })}
@@ -284,6 +390,17 @@ export default async function ProblemsPage({
           }
         />
       ) : (
+        params.padrao ? (
+          <section>
+            <div className="mb-2.5 flex items-center gap-3">
+              <h2 className="text-[13px] font-medium text-white">{patternTitle(params.padrao) ?? params.padrao}</h2>
+              <span className="font-mono text-[9px] uppercase tracking-wider text-zinc-600">do fácil ao difícil</span>
+            </div>
+            <div className="panel divide-y divide-white/[0.04] overflow-hidden">
+              {pageItems.map((problem) => renderRow(problem))}
+            </div>
+          </section>
+        ) : (
         <div className="space-y-7">
           {levels.map((level) => {
             const items = pageItems.filter((p) => p.level === level.level);
@@ -306,66 +423,13 @@ export default async function ProblemsPage({
                   </div>
                 </div>
                 <div className="panel divide-y divide-white/[0.04] overflow-hidden">
-                  {items.map((problem) => {
-                    const isSolved = problem.progress[0]?.status === "solved";
-                    const a = problem.track ? accentOf(problem.track.accent) : null;
-                    return (
-                      <div key={problem.id} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.02]">
-                        <ProblemToggle problemId={problem.id} solved={isSolved} compact />
-                        <div className="min-w-0 flex-1">
-                          <a
-                            href={problem.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={cn(
-                              "inline-flex items-center gap-1.5 text-[12.5px] transition-colors hover:text-white",
-                              isSolved ? "text-zinc-500" : "text-zinc-200"
-                            )}
-                          >
-                            <span className="truncate">{problem.title}</span>
-                            <ExternalLink className="h-2.5 w-2.5 shrink-0 text-zinc-700" />
-                          </a>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-[8.5px] uppercase tracking-wider text-zinc-600">
-                              {problem.platform}
-                            </span>
-                            <span className="text-zinc-800">·</span>
-                            <span className="font-mono text-[8.5px] text-zinc-600">{problem.topic}</span>
-                            {problem.track && a && (
-                              <>
-                                <span className="text-zinc-800">·</span>
-                                <span className={cn("flex items-center gap-1 font-mono text-[8.5px]", a.text, "opacity-60")}>
-                                  <TrackIcon icon={problem.track.icon} className="h-2 w-2" />
-                                  {problem.track.title}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                          <PracticeTimer
-                            className="mt-1.5"
-                            compact
-                            targetType="problem"
-                            targetId={problem.id}
-                            title={problem.title}
-                            difficulty={problem.difficulty}
-                            targetSec={targetSecFor(problem.difficulty, timerTargets)}
-                            href="/desafios"
-                            problemUrl={problem.url}
-                          />
-                        </div>
-                        <ProblemTimeBadge bestSec={statsOf(problem.id).bestSec} lastOver={lastOver(problem.id)} />
-                        <span className={cn("hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[8px] uppercase sm:block", difficultyStyles[problem.difficulty])}>
-                          {difficultyLabel(problem.difficulty)}
-                        </span>
-                        {isSolved && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />}
-                      </div>
-                    );
-                  })}
+                  {items.map((problem) => renderRow(problem))}
                 </div>
               </section>
             );
           })}
         </div>
+        )
       )}
 
       {totalPages > 1 && (

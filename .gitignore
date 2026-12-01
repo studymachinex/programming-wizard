@@ -11,3 +11,6 @@ challenges/.workspaces
 
 # runner de exercícios (dependências baixadas e classes compiladas)
 .runner
+
+# cache de consultas ao LeetCode (scripts/check-problems.ts)
+scripts/.cache

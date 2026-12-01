@@ -17,6 +17,7 @@ import {
 import { getTrackPageData } from "@/lib/data";
 import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
 import { targetSecFor } from "@/lib/timer";
+import { PATTERNS } from "@/lib/patterns";
 import { PracticeTimer } from "@/components/practice-timer";
 import { ProblemTimeBadge } from "@/components/attempt-summary";
 import { cn, difficultyStyles, difficultyLabel, pct } from "@/lib/utils";
@@ -54,6 +55,52 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
   const exDone = exs.filter((e) => e.progress[0]?.status === "solved").length;
   const probDone = track.problems.filter((p) => p.progress[0]?.status === "solved").length;
   const a = accentOf(track.accent);
+
+  type TrackProblem = (typeof track.problems)[number];
+  const renderProblem = (problem: TrackProblem) => {
+      const solved = problem.progress[0]?.status === "solved";
+      const stats = attempts.get(problem.id) ?? EMPTY_STATS;
+      const last = stats.lastSolved;
+      return (
+        <div key={problem.id} className="flex items-center gap-2 px-4 py-2.5">
+          <ProblemToggle problemId={problem.id} solved={solved} compact />
+          <div className="min-w-0 flex-1">
+          <a
+            href={problem.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group block"
+          >
+            <p className="truncate text-[11.5px] text-zinc-300 group-hover:text-white">
+              {problem.title}
+            </p>
+            <p className="mt-0.5 font-mono text-[8.5px] uppercase tracking-wider text-zinc-600">
+              {problem.platform} · {problem.topic}
+            </p>
+          </a>
+          <PracticeTimer
+            className="mt-1.5"
+            compact
+            targetType="problem"
+            targetId={problem.id}
+            title={problem.title}
+            difficulty={problem.difficulty}
+            targetSec={targetSecFor(problem.difficulty, timerTargets)}
+            href={`/trilhas/${track.slug}`}
+            problemUrl={problem.url}
+          />
+          </div>
+          <ProblemTimeBadge bestSec={stats.bestSec} lastOver={Boolean(last && last.durationSec > last.targetSec)} />
+          <ExternalLink className="h-3 w-3 shrink-0 text-zinc-700" />
+        </div>
+      );
+  };
+  const patternGroups = PATTERNS.map((pt) => ({
+    slug: pt.slug,
+    title: pt.title,
+    problems: track.problems.filter((p) => p.pattern === pt.slug).sort((x, y) => x.order - y.order),
+  })).filter((g) => g.problems.length > 0);
+
 
   return (
     <div>
@@ -298,46 +345,39 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
                   ver todos
                 </Link>
               </div>
-              <div className="divide-y divide-white/[0.04]">
-                {track.problems.slice(0, 6).map((problem) => {
-                  const solved = problem.progress[0]?.status === "solved";
-                  const stats = attempts.get(problem.id) ?? EMPTY_STATS;
-                  const last = stats.lastSolved;
-                  return (
-                    <div key={problem.id} className="flex items-center gap-2 px-4 py-2.5">
-                      <ProblemToggle problemId={problem.id} solved={solved} compact />
-                      <div className="min-w-0 flex-1">
-                      <a
-                        href={problem.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group block"
-                      >
-                        <p className="truncate text-[11.5px] text-zinc-300 group-hover:text-white">
-                          {problem.title}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[8.5px] uppercase tracking-wider text-zinc-600">
-                          {problem.platform} · {problem.topic}
-                        </p>
-                      </a>
-                      <PracticeTimer
-                        className="mt-1.5"
-                        compact
-                        targetType="problem"
-                        targetId={problem.id}
-                        title={problem.title}
-                        difficulty={problem.difficulty}
-                        targetSec={targetSecFor(problem.difficulty, timerTargets)}
-                        href={`/trilhas/${track.slug}`}
-                        problemUrl={problem.url}
-                      />
+              {patternGroups.length > 0 ? (
+                <div className="divide-y divide-white/[0.06]">
+                  {patternGroups.map((group) => {
+                    const done = group.problems.filter((p) => p.progress[0]?.status === "solved").length;
+                    const firstPending = group.problems.findIndex((p) => p.progress[0]?.status !== "solved");
+                    const from = firstPending === -1 ? 0 : firstPending;
+                    return (
+                      <div key={group.slug}>
+                        <div className="flex items-center gap-2 bg-white/[0.015] px-4 py-2">
+                          <p className="min-w-0 flex-1 truncate text-[11px] font-medium text-zinc-200">{group.title}</p>
+                          <span className="font-mono text-[9px] text-zinc-500">{done}/{group.problems.length}</span>
+                          <div className="h-1 w-10 rounded-full bg-white/[0.06]">
+                            <div className="h-full rounded-full bg-arcane-400" style={{ width: `${pct(done, group.problems.length)}%` }} />
+                          </div>
+                          <Link
+                            href={`/desafios?padrao=${group.slug}`}
+                            className="shrink-0 text-[10px] text-zinc-600 hover:text-arcane-300"
+                          >
+                            ver todos
+                          </Link>
+                        </div>
+                        <div className="divide-y divide-white/[0.04]">
+                          {group.problems.slice(from, from + 3).map((problem) => renderProblem(problem))}
+                        </div>
                       </div>
-                      <ProblemTimeBadge bestSec={stats.bestSec} lastOver={Boolean(last && last.durationSec > last.targetSec)} />
-                      <ExternalLink className="h-3 w-3 shrink-0 text-zinc-700" />
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="divide-y divide-white/[0.04]">
+                  {track.problems.slice(0, 6).map((problem) => renderProblem(problem))}
+                </div>
+              )}
             </div>
           )}
 

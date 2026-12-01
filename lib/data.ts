@@ -498,7 +498,7 @@ export async function getLessonDetail(trackSlug: string, lessonSlug: string) {
 }
 
 export async function getTrackPageData(slug: string) {
-  return cached(`pw:track-page:v2:${slug}`, 300, async () => {
+  return cached(`pw:track-page:v3:${slug}`, 300, async () => {
     return prisma.track.findUnique({
       where: { slug },
       select: {
@@ -559,6 +559,8 @@ export async function getTrackPageData(slug: string) {
             difficulty: true,
             level: true,
             topic: true,
+            pattern: true,
+            order: true,
             progress: { where: { profileId: PROFILE_ID }, select: { status: true } },
           },
         },
@@ -592,7 +594,7 @@ export async function getExerciseCatalog() {
 }
 
 export async function getProblemCatalog() {
-  return cached("pw:catalog:problems:v2", 120, async () => {
+  return cached("pw:catalog:problems:v3", 120, async () => {
     return prisma.externalProblem.findMany({
       orderBy: [{ level: "asc" }, { order: "asc" }],
       select: {
@@ -604,6 +606,8 @@ export async function getProblemCatalog() {
         difficulty: true,
         level: true,
         topic: true,
+        pattern: true,
+        order: true,
         track: { select: { title: true, slug: true, accent: true, icon: true } },
         progress: { where: { profileId: PROFILE_ID }, select: { status: true } },
       },

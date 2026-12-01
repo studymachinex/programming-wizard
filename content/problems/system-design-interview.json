@@ -55,17 +55,6 @@
     "description": "Implemente a versão de entrevista em Java e depois escale no papel: fan-out no write vs read, cache de feed, paginação e celebridades com milhões de seguidores. Conecte o código com o desenho."
   },
   {
-    "slug": "sd-design-hit-counter",
-    "title": "Design Hit Counter",
-    "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/design-hit-counter/",
-    "difficulty": "medio",
-    "level": 3,
-    "topic": "Rate limiting / Métricas",
-    "moduleSlug": "building-blocks",
-    "description": "Conte hits nos últimos 300 segundos e discuta as variantes: array circular, fila, buckets e Redis. Compare precisão, memória e custo de limpeza. É a base de rate limiting e métricas de janela."
-  },
-  {
     "slug": "sd-google-sre-book",
     "title": "Google SRE Book — SLIs, SLOs e error budgets",
     "platform": "Outro",

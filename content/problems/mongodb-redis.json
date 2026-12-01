@@ -99,17 +99,6 @@
     "description": "Implemente get/set com timestamps e busca do valor mais recente <= t. Resolva com TreeMap e depois com binary search em listas. Compare com sorted sets do Redis e discuta relógio e ordenação."
   },
   {
-    "slug": "mr-lc-hit-counter",
-    "title": "Design Hit Counter",
-    "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/design-hit-counter/",
-    "difficulty": "medio",
-    "level": 3,
-    "topic": "Design / Janela",
-    "moduleSlug": "redis-fundamentos",
-    "description": "Conte hits em uma janela de 300 segundos. Implemente com array circular e depois propague para Redis com INCR + EXPIRE ou sorted set. Compare precisão, memória e atomicidade sob concorrência."
-  },
-  {
     "slug": "mr-lc-auth-manager",
     "title": "Design Authentication Manager",
     "platform": "LeetCode",
