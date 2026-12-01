@@ -1301,7 +1301,7 @@
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/count-primes/",
     "difficulty": "medio",
-    "level": 2,
+    "level": 3,
     "topic": "Matemática",
     "moduleSlug": "matematica-e-bits",
     "pattern": "math-bits",
