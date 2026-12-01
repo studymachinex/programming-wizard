@@ -1,0 +1,34 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-indice-que-cobre-include",
+  "language": "sql",
+  "title": "Índice que cobre a consulta com INCLUDE",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "indice",
+    "include",
+    "index-only-scan",
+    "covering"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nA tela de extrato mostra o valor de todos os pedidos de um cliente. O índice em `cliente_id` encontra as linhas, mas para ler `total` o Postgres ainda precisa **visitar a tabela** em cada uma delas (um acesso aleatório por linha). Se o índice também guardasse `total`, a consulta seria respondida só pelo índice: um **index-only scan**.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `status`, `criado_em`, `total`), com o índice `idx_pedidos_cliente` em `cliente_id`.\n\nA consulta do extrato é:\n\n```sql\nSELECT cliente_id, total FROM pedidos WHERE cliente_id = 100;\n```\n\n## O que fazer\n\nCrie um índice que **cubra** a consulta: a coluna de busca como chave e `total` como coluna incluída (`INCLUDE`), de modo que o plano use `Index Only Scan`.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` da consulta acima, depois do seu código e de atualizar as estatísticas, e confere que o plano contém `Index Only Scan`. O resultado da consulta também precisa continuar igual ao esperado.\n\n## Restrições\n\n- Não altere a consulta e não adicione colunas além das necessárias ao índice.\n- Dê um nome novo ao índice (o `idx_pedidos_cliente` já existe).",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  status     text NOT NULL,\n  criado_em  date NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, criado_em, total)\nSELECT row_number() OVER (), cid, 'pago', date '2025-01-01' + (g * 31 % 365), 10 + g % 90\nFROM (SELECT g, (g * 7919) % 2000 + 1 AS cid FROM generate_series(1, 30000) AS g ORDER BY 2, 1) AS s;\nCREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);\n",
+  "starterCode": "-- O índice atual acha as linhas, mas total ainda vem da tabela.\nCREATE INDEX idx_pedidos_cliente_2 ON pedidos (cliente_id, status);",
+  "solutionCode": "CREATE INDEX idx_pedidos_cliente_total ON pedidos (cliente_id) INCLUDE (total);",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT cliente_id, total FROM pedidos WHERE cliente_id = 100",
+    "mustUse": [
+      "Index Only Scan"
+    ],
+    "mustNotUse": [
+      "Seq Scan on pedidos"
+    ]
+  },
+  "hints": [
+    "`Index Scan` acha a linha no índice e vai à tabela buscar o resto das colunas. `Index Only Scan` responde só com o que está no índice, por isso o índice precisa conter **todas** as colunas que a consulta lê.",
+    "Há duas formas de colocar `total` no índice: como segunda coluna da chave, `(cliente_id, total)`, ou com `INCLUDE (total)`. A segunda não ordena por `total` e mantém a chave menor.",
+    "`CREATE INDEX nome ON pedidos (cliente_id) INCLUDE (total);` Depois confira com `EXPLAIN` se o nó virou `Index Only Scan`."
+  ]
+}

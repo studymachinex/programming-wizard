@@ -768,7 +768,20 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/sql-performance-indice-simples.json",
+        "exercises/sql-performance-indice-de-expressao.json",
+        "exercises/sql-performance-indice-composto-ordem.json",
+        "exercises/sql-performance-indice-parcial.json",
+        "exercises/sql-performance-indice-que-cobre-include.json",
+        "exercises/sql-performance-order-by-limit.json",
+        "exercises/sql-performance-funcao-na-coluna.json",
+        "exercises/sql-performance-n-mais-1.json",
+        "exercises/sql-performance-not-exists-vs-not-in.json",
+        "exercises/sql-performance-paginacao-keyset.json",
+        "exercises/sql-performance-or-para-union-all.json",
+        "exercises/sql-performance-agregacao-pre-calculada.json"
+      ]
     },
     {
       "slug": "postgres-producao",
@@ -871,7 +884,19 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/sql-producao-jsonb-extrair-campos.json",
+        "exercises/sql-producao-generate-series-dias-sem-venda.json",
+        "exercises/sql-producao-jsonb-contencao.json",
+        "exercises/sql-producao-jsonb-path-query.json",
+        "exercises/sql-producao-jsonb-indice-gin.json",
+        "exercises/sql-producao-fulltext-busca.json",
+        "exercises/sql-producao-sequence-returning-em-lote.json",
+        "exercises/sql-producao-advisory-lock.json",
+        "exercises/sql-producao-fulltext-ranking.json",
+        "exercises/sql-producao-skip-locked-fila-de-jobs.json",
+        "exercises/sql-producao-particionamento-por-faixa.json"
+      ]
     }
   ]
 }

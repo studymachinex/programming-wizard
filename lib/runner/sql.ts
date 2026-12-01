@@ -434,7 +434,11 @@ async function inTransaction<T>(setupSql: string, body: (tx: Tx) => Promise<T>):
     throw error;
   } finally {
     try {
-      if (!broken) await client.query("ROLLBACK");
+      if (!broken) {
+        await client.query("ROLLBACK");
+        // locks de sessão (advisory) e estado de sessão não são desfeitos pelo ROLLBACK e vazariam para a próxima execução
+        await client.query("DISCARD ALL");
+      }
     } catch {
       broken = true;
     }
@@ -464,7 +468,11 @@ async function runOnce(code: string, setupSql: string, check: SqlCheck, who: "st
         const root = (Array.isArray(plan) ? plan[0] : plan).Plan;
         const nodes: string[] = [];
         const walk = (node: Record<string, unknown>) => {
-          const parts = [String(node["Node Type"])];
+          // O JSON do EXPLAIN separa o tipo do join (Anti, Semi, Left...) do nome do nó: junta como no texto ("Hash Anti Join").
+          let type = String(node["Node Type"]);
+          const joinType = node["Join Type"] ? String(node["Join Type"]) : "Inner";
+          if (joinType !== "Inner" && /(Hash|Merge) Join$|^Nested Loop$/.test(type)) type = `${type.replace(/ Join$/, "")} ${joinType} Join`;
+          const parts = [type];
           if (node["Index Name"]) parts.push(`using ${node["Index Name"]}`);
           if (node["Relation Name"]) parts.push(`on ${node["Relation Name"]}`);
           nodes.push(parts.join(" "));

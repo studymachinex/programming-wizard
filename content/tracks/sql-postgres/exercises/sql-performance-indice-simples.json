@@ -1,0 +1,34 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-indice-simples",
+  "language": "sql",
+  "title": "Índice simples para um filtro seletivo",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "indice",
+    "btree",
+    "explain",
+    "seq-scan"
+  ],
+  "estimatedMinutes": 12,
+  "statement": "## Contexto\n\nA tela \"Meus pedidos\" do app lista os pedidos de um cliente. Com 50 mil pedidos na base, o `EXPLAIN` da consulta mostra uma **varredura sequencial**: o Postgres lê a tabela inteira para devolver as poucas linhas de um cliente. Cada cliente tem cerca de 10 pedidos, então o filtro é muito seletivo e um índice resolve.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `status`, `criado_em`, `total`).\n\nA consulta que o app executa é:\n\n```sql\nSELECT id, status, total FROM pedidos WHERE cliente_id = 1234;\n```\n\n## O que fazer\n\nCrie o índice que permite ao Postgres atender essa consulta sem ler a tabela inteira.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` da consulta acima depois do seu código (com as estatísticas atualizadas) e confere que o plano usa um índice e não contém `Seq Scan` em `pedidos`. O resultado da consulta também precisa continuar igual ao esperado.\n\n## Restrições\n\n- Crie **um** índice, com o nome que quiser.\n- Não altere a consulta nem a tabela: só o esquema de índices muda.",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  status     text NOT NULL,\n  criado_em  timestamp NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, criado_em, total)\nSELECT g,\n       (g * 7919) % 5000 + 1,\n       (ARRAY['pago','pago','pago','enviado','cancelado'])[g % 5 + 1],\n       timestamp '2025-01-01' + (g * 17 % 525600) * interval '1 minute',\n       round((20 + (g * 37 % 48000) / 100.0)::numeric, 2)\nFROM generate_series(1, 50000) AS g;\n",
+  "starterCode": "-- Este índice não ajuda a consulta de cliente_id. Qual coluna o WHERE usa?\nCREATE INDEX idx_pedidos_status ON pedidos (status);",
+  "solutionCode": "CREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT id, status, total FROM pedidos WHERE cliente_id = 1234",
+    "mustUse": [
+      "Index Scan|Index Only Scan|Bitmap Index Scan"
+    ],
+    "mustNotUse": [
+      "Seq Scan on pedidos"
+    ]
+  },
+  "hints": [
+    "Rode `EXPLAIN SELECT id, status, total FROM pedidos WHERE cliente_id = 1234;` no editor para ver o plano atual. `Seq Scan` significa que a tabela inteira foi lida.",
+    "Um índice só ajuda se a coluna dele aparece no `WHERE` (ou no `JOIN`/`ORDER BY`). O índice do código inicial é sobre `status`, que a consulta não usa.",
+    "`CREATE INDEX nome ON pedidos (coluna);` cria um B-tree. Como cada cliente tem poucas linhas, o planejador prefere o índice à leitura da tabela."
+  ]
+}

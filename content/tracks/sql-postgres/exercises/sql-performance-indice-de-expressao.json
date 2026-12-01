@@ -1,0 +1,34 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-indice-de-expressao",
+  "language": "sql",
+  "title": "Índice de expressão para busca sem diferenciar maiúsculas",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "indice",
+    "expressao",
+    "lower",
+    "email"
+  ],
+  "estimatedMinutes": 12,
+  "statement": "## Contexto\n\nO login do app compara o e-mail digitado sem diferenciar maiúsculas de minúsculas: `WHERE lower(email) = 'ana.souza@exemplo.com'`. Já existe um índice em `email`, mas ele **não ajuda**: o índice guarda o valor original (`Ana.Souza@...`), e o Postgres não consegue usá-lo para procurar `lower(email)`. Com 30 mil clientes, a consulta lê a tabela inteira a cada login.\n\nTabela disponível: `clientes` (`id`, `nome`, `email`, `criado_em`), com índice `idx_clientes_email` em `email`.\n\nA consulta do login é:\n\n```sql\nSELECT id, nome FROM clientes WHERE lower(email) = 'cliente2500@exemplo.com';\n```\n\n## O que fazer\n\nFaça o plano dessa consulta usar um índice.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` da consulta acima depois do seu código e confere que o plano usa um índice e não faz `Seq Scan` em `clientes`; o resultado também precisa bater com o esperado.\n\n## Restrições\n\n- Não altere a consulta: o app não pode ser mudado agora.\n- Não apague nem recrie a tabela.",
+  "setupSql": "CREATE TABLE clientes (\n  id        integer PRIMARY KEY,\n  nome      text NOT NULL,\n  email     text NOT NULL,\n  criado_em date NOT NULL\n);\nINSERT INTO clientes (id, nome, email, criado_em)\nSELECT g,\n       'Cliente ' || g,\n       CASE WHEN g % 3 = 0 THEN 'Cliente' || g || '@Exemplo.com' ELSE 'cliente' || g || '@exemplo.com' END,\n       date '2024-01-01' + (g % 700)\nFROM generate_series(1, 30000) AS g;\nCREATE INDEX idx_clientes_email ON clientes (email);\n",
+  "starterCode": "-- O índice sobre email puro já existe e não é usado por lower(email).\n-- Crie o índice certo:\nCREATE INDEX idx_clientes_email_2 ON clientes (email);",
+  "solutionCode": "CREATE INDEX idx_clientes_email_lower ON clientes (lower(email));",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT id, nome FROM clientes WHERE lower(email) = 'cliente2500@exemplo.com'",
+    "mustUse": [
+      "Index Scan|Index Only Scan|Bitmap Index Scan"
+    ],
+    "mustNotUse": [
+      "Seq Scan on clientes"
+    ]
+  },
+  "hints": [
+    "Compare `EXPLAIN SELECT ... WHERE email = '...'` com `EXPLAIN SELECT ... WHERE lower(email) = '...'`. Só a primeira usa o índice existente.",
+    "O Postgres só usa um índice quando a expressão do `WHERE` é a mesma que foi indexada. `lower(email)` e `email` são expressões diferentes.",
+    "Um índice pode ser sobre uma expressão: `CREATE INDEX nome ON tabela (lower(coluna));`. Repare nos parênteses: a expressão fica dentro dos parênteses do índice."
+  ]
+}

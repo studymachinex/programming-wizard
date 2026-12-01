@@ -1,0 +1,35 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-order-by-limit",
+  "language": "sql",
+  "title": "Índice para ORDER BY ... LIMIT sem Sort",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "indice",
+    "order-by",
+    "limit",
+    "sort"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nA tela \"Meus pedidos\" mostra os **10 pedidos mais recentes** de um cliente: `WHERE cliente_id = 42 ORDER BY criado_em DESC LIMIT 10`. O índice em `cliente_id` encontra os pedidos do cliente, mas o Postgres ainda precisa **ordenar** todos eles (nó `Sort`) para devolver só 10. Com um índice que já entrega as linhas na ordem pedida, o `LIMIT 10` lê 10 entradas e para.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `status`, `criado_em`, `total`), com o índice `idx_pedidos_cliente` em `cliente_id`.\n\nA consulta da tela é:\n\n```sql\nSELECT id, criado_em, total FROM pedidos\nWHERE cliente_id = 42\nORDER BY criado_em DESC\nLIMIT 10;\n```\n\n## O que fazer\n\nCrie um índice que sirva ao filtro **e** à ordenação, para que o plano use o índice e **não tenha nó `Sort`**.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` da consulta acima, depois do seu código e de atualizar as estatísticas, e confere que o plano usa um índice e não contém `Sort`. O resultado também precisa bater com o esperado.\n\n## Restrições\n\n- Não altere a consulta.\n- Dê um nome novo ao índice (o `idx_pedidos_cliente` já existe).",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  status     text NOT NULL,\n  criado_em  timestamp NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, criado_em, total)\nSELECT g,\n       (g * 7919) % 300 + 1,\n       'pago',\n       timestamp '2025-01-01' + (g * 17 % 525600) * interval '1 minute',\n       10 + g % 90\nFROM generate_series(1, 30000) AS g;\nCREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);\n",
+  "starterCode": "-- Só o filtro está indexado; a ordenação ainda é feita em memória.\nCREATE INDEX idx_pedidos_cliente_status ON pedidos (cliente_id, status);",
+  "solutionCode": "CREATE INDEX idx_pedidos_cliente_recentes ON pedidos (cliente_id, criado_em DESC);",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT id, criado_em, total FROM pedidos WHERE cliente_id = 42 ORDER BY criado_em DESC LIMIT 10",
+    "mustUse": [
+      "Index Scan"
+    ],
+    "mustNotUse": [
+      "Sort",
+      "Seq Scan on pedidos"
+    ]
+  },
+  "hints": [
+    "Rode `EXPLAIN` da consulta: o nó `Sort` fica acima do `Index Scan` em `cliente_id`. Ele só pode ser eliminado se alguma estrutura já entregar as linhas em ordem de `criado_em`.",
+    "Em um índice `(a, b)`, as linhas de cada valor de `a` estão ordenadas por `b`. Com `a = cliente_id` fixado pelo `WHERE`, ler o índice é ler os pedidos do cliente já na ordem de `criado_em`.",
+    "O B-tree pode ser percorrido nos dois sentidos, então `(cliente_id, criado_em)` e `(cliente_id, criado_em DESC)` servem ao `ORDER BY ... DESC`. Declarar o `DESC` deixa a intenção explícita."
+  ]
+}

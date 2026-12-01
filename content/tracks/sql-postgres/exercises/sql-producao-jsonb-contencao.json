@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-jsonb-contencao",
+  "language": "sql",
+  "title": "JSONB: filtrar por contenção com @>",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "jsonb",
+    "contencao",
+    "arrays",
+    "operadores"
+  ],
+  "estimatedMinutes": 18,
+  "statement": "## Contexto\n\nOs eventos do app guardam em `payload` a origem, o dispositivo e uma lista de tags do cliente. O time de retenção quer os eventos de clientes **VIP**, vindos do **app**, em dispositivos **Android**. As tags são um array e podem ter várias entradas: `[\"vip\", \"beta\"]`.\n\nTabela disponível: `eventos` (`id`, `payload`), com payloads como:\n\n```json\n{\"cliente\": 7, \"origem\": \"app\", \"dispositivo\": {\"os\": \"android\", \"versao\": 14}, \"tags\": [\"vip\", \"beta\"]}\n```\n\n## O que fazer\n\nDevolva o `id` dos eventos cujo `payload` **contém** `origem = \"app\"`, `dispositivo.os = \"android\"` e a tag `\"vip\"` (em qualquer posição do array, junto com outras tags ou não).\n\n## Formato de saída\n\nUma coluna, `id`, ordenada de forma crescente.\n\n## Restrições\n\n- Use o operador de contenção `@>` com um único literal JSONB.\n- Um evento com a tag `\"vip-trial\"` **não** é VIP: o teste é de elemento igual, não de texto parecido.",
+  "setupSql": "CREATE TABLE eventos (\n  id      integer PRIMARY KEY,\n  payload jsonb NOT NULL\n);\nINSERT INTO eventos (id, payload) VALUES\n  (1, '{\"cliente\": 7,  \"origem\": \"app\", \"dispositivo\": {\"os\": \"android\", \"versao\": 14}, \"tags\": [\"vip\", \"beta\"]}'),\n  (2, '{\"cliente\": 8,  \"origem\": \"app\", \"dispositivo\": {\"os\": \"ios\", \"versao\": 17},     \"tags\": [\"vip\"]}'),\n  (3, '{\"cliente\": 9,  \"origem\": \"web\", \"dispositivo\": {\"os\": \"android\", \"versao\": 13}, \"tags\": [\"vip\"]}'),\n  (4, '{\"cliente\": 10, \"origem\": \"app\", \"dispositivo\": {\"os\": \"android\", \"versao\": 12}, \"tags\": [\"vip-trial\"]}'),\n  (5, '{\"cliente\": 11, \"origem\": \"app\", \"dispositivo\": {\"os\": \"android\", \"versao\": 14}, \"tags\": [\"beta\", \"vip\", \"nordeste\"]}'),\n  (6, '{\"cliente\": 12, \"origem\": \"app\", \"dispositivo\": {\"os\": \"android\", \"versao\": 14}, \"tags\": []}'),\n  (7, '{\"cliente\": 13, \"origem\": \"app\", \"dispositivo\": {\"os\": \"android\", \"versao\": 11}}'),\n  (8, '{\"cliente\": 14, \"origem\": \"app\", \"dispositivo\": {\"os\": \"android\", \"versao\": 15}, \"tags\": [\"vip\"]}');\n",
+  "starterCode": "-- Compara a tag como texto: engana com \"vip-trial\" e com arrays maiores.\nSELECT id\nFROM eventos\nWHERE payload ->> 'origem' = 'app'\n  AND payload -> 'dispositivo' ->> 'os' = 'android'\n  AND payload ->> 'tags' LIKE '%vip%'\nORDER BY id;",
+  "solutionCode": "SELECT id\nFROM eventos\nWHERE payload @> '{\"origem\": \"app\", \"dispositivo\": {\"os\": \"android\"}, \"tags\": [\"vip\"]}'\nORDER BY id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`a @> b` é verdadeiro quando o JSONB `a` **contém** o JSONB `b`: todas as chaves de `b` existem em `a` com valores que também contêm os de `b`.",
+    "A contenção é recursiva: `{\"dispositivo\": {\"os\": \"android\"}}` casa com um dispositivo que tenha `os = android` e **outras chaves** além disso (como `versao`).",
+    "Para arrays, `{\"tags\": [\"vip\"]}` casa com qualquer array que tenha um elemento igual a `\"vip\"`, em qualquer posição e com outros elementos junto. `\"vip-trial\"` é outro elemento, não casa.",
+    "Uma vantagem de `@>` sobre vários `->>`: um único índice GIN atende a consulta inteira (o exercício de índice GIN, mais adiante, usa isso)."
+  ]
+}

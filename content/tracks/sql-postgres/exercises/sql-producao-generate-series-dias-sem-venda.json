@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-generate-series-dias-sem-venda",
+  "language": "sql",
+  "title": "generate_series para listar também os dias sem venda",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "generate_series",
+    "left-join",
+    "calendario",
+    "datas"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO gráfico de vendas da semana tem buracos: a consulta agrupa por dia e só devolve os dias **em que houve venda**, então o eixo do gráfico pula as datas sem movimento. O front precisa de uma linha por dia, com `0` quando nada foi vendido.\n\nTabela disponível: `vendas` (`id`, `data_venda` do tipo `date`, `valor`).\n\n## O que fazer\n\nDevolva uma linha para **cada dia de 01/03/2025 a 10/03/2025 (inclusive)**, com a quantidade de vendas e o valor vendido naquele dia. Dias sem venda aparecem com `0` nas duas colunas, e não com `NULL`.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `dia` | a data (tipo `date`) |\n| `vendas` | quantidade de vendas do dia (0 se nenhuma) |\n| `total` | soma de `valor` no dia (0 se nenhuma) |\n\nOrdene por `dia` crescente.\n\n## Restrições\n\n- Gere a lista de dias com `generate_series`; não escreva as datas à mão.\n- Vendas fora do intervalo (de fevereiro ou depois de 10/03) não entram.",
+  "setupSql": "CREATE TABLE vendas (\n  id         integer PRIMARY KEY,\n  data_venda date NOT NULL,\n  valor      numeric(10,2) NOT NULL\n);\nINSERT INTO vendas (id, data_venda, valor) VALUES\n  (1,  '2025-02-28',  99.00),\n  (2,  '2025-03-01', 150.00),\n  (3,  '2025-03-01',  40.00),\n  (4,  '2025-03-03',  89.90),\n  (5,  '2025-03-04', 300.00),\n  (6,  '2025-03-04',  25.00),\n  (7,  '2025-03-04',  60.00),\n  (8,  '2025-03-07',  45.50),\n  (9,  '2025-03-10', 210.00),\n  (10, '2025-03-11', 130.00);\n",
+  "starterCode": "-- Só aparecem os dias que têm venda.\nSELECT data_venda AS dia, COUNT(*) AS vendas, SUM(valor) AS total\nFROM vendas\nWHERE data_venda BETWEEN '2025-03-01' AND '2025-03-10'\nGROUP BY data_venda\nORDER BY dia;",
+  "solutionCode": "SELECT d.dia::date AS dia,\n       COUNT(v.id) AS vendas,\n       COALESCE(SUM(v.valor), 0) AS total\nFROM generate_series(DATE '2025-03-01', DATE '2025-03-10', INTERVAL '1 day') AS d(dia)\nLEFT JOIN vendas v ON v.data_venda = d.dia::date\nGROUP BY d.dia\nORDER BY d.dia;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`generate_series(inicio, fim, passo)` com datas e `INTERVAL '1 day'` devolve uma linha por dia (como `timestamp with time zone`: converta com `::date`).",
+    "Use a série como tabela principal e faça `LEFT JOIN vendas`: assim todos os dias entram, e os sem venda ficam com `NULL` nas colunas de `vendas`.",
+    "`COUNT(v.id)` conta só as linhas que casaram (0 nos dias vazios), ao contrário de `COUNT(*)`, que contaria 1. Para o total, `COALESCE(SUM(v.valor), 0)`.",
+    "Não coloque o filtro de datas no `WHERE` das vendas: o intervalo já vem da própria série, e um `WHERE` sobre `v.data_venda` descartaria os dias vazios."
+  ]
+}

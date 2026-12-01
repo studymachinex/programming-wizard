@@ -110,6 +110,15 @@ async function main() {
   r = await run("SELECT id FROM t WHERE id = 1 FOR UPDATE", { mode: "result", ordered: false }, "SELECT 1 AS id");
   expect("SELECT FOR UPDATE", status(r) === "passed", r);
 
+  // tipo do join no plano e limpeza de estado de sessão
+  const antiSetup = "CREATE TABLE a (id int PRIMARY KEY); CREATE TABLE b (a_id int NOT NULL); INSERT INTO a SELECT g FROM generate_series(1, 2000) g; INSERT INTO b SELECT g * 2 FROM generate_series(1, 500) g;";
+  const antiCheck: SqlCheck = { mode: "plan", query: "SELECT id FROM a WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.a_id = a.id)", mustUse: ["Anti Join"], mustNotUse: [] };
+  r = await run("SELECT 1", antiCheck, "SELECT 1", antiSetup);
+  expect("plano mostra Anti Join", r.status === "passed" && r.plan?.nodes.some((n) => /Anti Join/.test(n)), r);
+  await run("SELECT pg_advisory_lock(99)", { mode: "result", ordered: false }, ref);
+  r = await run("SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid()", { mode: "result", ordered: false }, "SELECT 0 AS n");
+  expect("lock de sessão não vaza para a próxima execução", status(r) === "passed", r);
+
   console.log(failures ? `\n${failures} falha(s)` : "\ntudo certo");
   process.exitCode = failures ? 1 : 0;
 }

@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-indice-parcial",
+  "language": "sql",
+  "title": "Índice parcial: indexar só o que a fila consulta",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "indice",
+    "parcial",
+    "where",
+    "tamanho"
+  ],
+  "estimatedMinutes": 18,
+  "statement": "## Contexto\n\nA fila de atendimento lista os pedidos **pendentes** mais antigos: `WHERE status = 'pendente' ORDER BY criado_em LIMIT 50`. Só cerca de 1% dos pedidos está pendente, o resto já foi pago ou enviado. Um índice em `status` inteiro guarda 30 mil entradas para atender uma consulta que só olha 300 delas, e ainda pesa em toda escrita de pedido.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `status`, `criado_em`, `total`).\n\nA consulta da fila é:\n\n```sql\nSELECT id, criado_em FROM pedidos WHERE status = 'pendente' ORDER BY criado_em LIMIT 50;\n```\n\n## O que fazer\n\nCrie um **índice parcial**: só as linhas pendentes entram no índice (`CREATE INDEX ... WHERE status = 'pendente'`), de modo que a consulta use o índice.\n\n## Formato de saída\n\nO resultado é uma tabela de verificação (`verificacao`, `ok`) com três linhas, que devem dar `true`: existe um índice parcial em `pedidos`; todos os índices de `pedidos` além da chave primária ocupam menos de 32 kB; e o plano da consulta usa um índice (sem `Seq Scan`).\n\n## Restrições\n\n- Crie um único índice, com o nome que quiser.\n- Não altere a consulta nem os dados.",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  status     text NOT NULL,\n  criado_em  timestamp NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, criado_em, total)\nSELECT g,\n       (g * 7919) % 3000 + 1,\n       CASE WHEN g % 100 = 0 THEN 'pendente' WHEN g % 4 = 0 THEN 'enviado' ELSE 'pago' END,\n       timestamp '2025-01-01' + (g * 13 % 525600) * interval '1 minute',\n       10 + g % 90\nFROM generate_series(1, 30000) AS g;\n",
+  "starterCode": "-- Este índice cobre a coluna toda, mesmo as linhas que a fila nunca lê.\nCREATE INDEX idx_pedidos_status ON pedidos (status, criado_em);",
+  "solutionCode": "CREATE INDEX idx_pedidos_pendentes ON pedidos (criado_em) WHERE status = 'pendente';",
+  "check": {
+    "mode": "state",
+    "query": "ANALYZE pedidos;\nCREATE FUNCTION pg_temp.plano(q text) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE j jsonb;\nBEGIN\n  EXECUTE 'EXPLAIN (FORMAT JSON) ' || q INTO j;\n  RETURN j::text;\nEND $f$;\nSELECT n, verificacao, ok FROM (VALUES\n  (1, $v$existe um índice parcial em pedidos$v$,\n   EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND tablename = 'pedidos' AND indexdef ~* ' where ')::text),\n  (2, $v$índices além da chave primária com menos de 32 kB$v$,\n   COALESCE((SELECT bool_and(pg_relation_size(indexrelid) < 32768) FROM pg_index WHERE indrelid = 'pedidos'::regclass AND NOT indisprimary), false)::text),\n  (3, $v$plano da consulta usa índice e não faz Seq Scan$v$,\n   (pg_temp.plano($q$SELECT id, criado_em FROM pedidos WHERE status = 'pendente' ORDER BY criado_em LIMIT 50$q$) ~ 'Index (Only )?Scan'\n    AND pg_temp.plano($q$SELECT id, criado_em FROM pedidos WHERE status = 'pendente' ORDER BY criado_em LIMIT 50$q$) !~ 'Seq Scan')::text)\n) AS t(n, verificacao, ok)\nORDER BY n;"
+  },
+  "hints": [
+    "Um índice parcial leva uma cláusula `WHERE` no fim: `CREATE INDEX nome ON tabela (coluna) WHERE condição;`. Só as linhas que satisfazem a condição entram no índice.",
+    "O Postgres só usa um índice parcial quando consegue provar que a condição da consulta implica a do índice. Aqui as duas são `status = 'pendente'`, então serve.",
+    "Indexe a coluna que a fila usa para ordenar (`criado_em`): com o índice já ordenado e só com as pendentes, o `LIMIT 50` lê 50 entradas e para."
+  ]
+}

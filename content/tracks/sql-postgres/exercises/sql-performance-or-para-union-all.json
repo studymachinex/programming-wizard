@@ -1,0 +1,36 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-or-para-union-all",
+  "language": "sql",
+  "title": "JOIN com OR: reescrever em UNION ALL",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "join",
+    "or",
+    "union-all",
+    "nested-loop",
+    "view"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nA conciliação financeira casa cada pagamento recebido com um pedido. O pagamento pode referenciar o pedido de duas formas: pelo `pedido_id` (quando veio do checkout) ou pelo `codigo_externo` (quando veio do gateway, que só conhece o código do pedido). A visão `conciliacao` junta as duas regras com `OR` no `ON`:\n\n```sql\nJOIN pagamentos g ON g.pedido_id = p.id OR g.codigo_externo = p.codigo\n```\n\nUm `JOIN` com `OR` entre colunas diferentes **não pode virar hash join nem merge join**: o Postgres cai num `Nested Loop` que compara cada pedido com cada pagamento (milhões de comparações já com 2 mil linhas de cada lado).\n\nTabelas e visões disponíveis: `pedidos` (`id`, `codigo`), `pagamentos` (`id`, `pedido_id`, `codigo_externo`, `valor`) e a visão `conciliacao` (`pedido_id`, `pagamento_id`, `valor`).\n\n## O que fazer\n\nRecrie a visão com `CREATE OR REPLACE VIEW conciliacao AS ...`, devolvendo **as mesmas linhas** e as mesmas colunas, mas separando as duas regras em dois `JOIN`s simples ligados por `UNION ALL`. Um pagamento que casa pelas duas regras com o **mesmo** pedido deve aparecer uma só vez.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` de `SELECT pedido_id, pagamento_id, valor FROM conciliacao` depois do seu código e confere que o plano não contém `Nested Loop` e usa `Hash Join` ou `Merge Join`; o resultado também precisa bater com o esperado.\n\n## Restrições\n\n- Não crie índices.\n- Cada par (pedido, pagamento) aparece uma única vez, mesmo que as duas regras o encontrem.",
+  "setupSql": "CREATE TABLE pedidos (\n  id     integer PRIMARY KEY,\n  codigo text NOT NULL\n);\nINSERT INTO pedidos (id, codigo)\nSELECT g, 'PED-' || lpad(g::text, 6, '0') FROM generate_series(1, 2000) AS g;\n\nCREATE TABLE pagamentos (\n  id             integer PRIMARY KEY,\n  pedido_id      integer,\n  codigo_externo text,\n  valor          numeric(10,2) NOT NULL\n);\nINSERT INTO pagamentos (id, pedido_id, codigo_externo, valor)\nSELECT g,\n       CASE WHEN g % 3 <> 0 THEN g ELSE NULL END,\n       CASE WHEN g % 3 <> 1 THEN 'PED-' || lpad(g::text, 6, '0') ELSE NULL END,\n       10 + g % 90\nFROM generate_series(1, 2000) AS g;\n\nCREATE VIEW conciliacao AS\nSELECT p.id AS pedido_id, g.id AS pagamento_id, g.valor\nFROM pedidos p\nJOIN pagamentos g ON g.pedido_id = p.id OR g.codigo_externo = p.codigo;\n",
+  "starterCode": "CREATE OR REPLACE VIEW conciliacao AS\nSELECT p.id AS pedido_id, g.id AS pagamento_id, g.valor\nFROM pedidos p\nJOIN pagamentos g ON g.pedido_id = p.id OR g.codigo_externo = p.codigo;",
+  "solutionCode": "CREATE OR REPLACE VIEW conciliacao AS\nSELECT p.id AS pedido_id, g.id AS pagamento_id, g.valor\nFROM pedidos p\nJOIN pagamentos g ON g.pedido_id = p.id\nUNION ALL\nSELECT p.id, g.id, g.valor\nFROM pedidos p\nJOIN pagamentos g ON g.codigo_externo = p.codigo\nWHERE g.pedido_id IS DISTINCT FROM p.id;",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT pedido_id, pagamento_id, valor FROM conciliacao",
+    "mustUse": [
+      "Hash Join|Merge Join"
+    ],
+    "mustNotUse": [
+      "Nested Loop"
+    ]
+  },
+  "hints": [
+    "Escreva um `SELECT` para cada regra: um com `ON g.pedido_id = p.id` e outro com `ON g.codigo_externo = p.codigo`. Cada um é um join de igualdade simples, que o Postgres executa como hash join.",
+    "Com `UNION ALL`, um pagamento que casa pelas duas regras com o mesmo pedido apareceria duas vezes. No segundo `SELECT`, exclua o que a primeira regra já encontrou: `WHERE g.pedido_id IS DISTINCT FROM p.id`.",
+    "Use `IS DISTINCT FROM` (e não `<>`): quando `pedido_id` é `NULL`, `NULL <> p.id` dá `NULL` e a linha seria descartada, mas `NULL IS DISTINCT FROM p.id` dá verdadeiro.",
+    "`UNION` (sem `ALL`) também remove as repetições, com o custo de ordenar ou fazer hash do resultado; o `UNION ALL` com a condição de exclusão evita esse trabalho."
+  ]
+}

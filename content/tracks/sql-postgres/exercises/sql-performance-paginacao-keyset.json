@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-paginacao-keyset",
+  "language": "sql",
+  "title": "Paginação keyset em vez de OFFSET",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "paginacao",
+    "keyset",
+    "offset",
+    "row-comparison"
+  ],
+  "estimatedMinutes": 22,
+  "statement": "## Contexto\n\nO feed de pedidos pagina com `OFFSET`: a página 2 faz `ORDER BY criado_em DESC, id DESC LIMIT 10 OFFSET 10`. Há dois problemas:\n\n1. **Custo:** `OFFSET 10000` obriga o banco a produzir e descartar 10 mil linhas antes de devolver as 10 pedidas; quanto mais fundo, mais lento.\n2. **Consistência:** entre o carregamento da página 1 e o da página 2 chegaram **novos pedidos**, que entram no topo do feed. O `OFFSET 10` agora pula 10 linhas *contando os pedidos novos*, e o cliente vê de novo itens que já tinha visto.\n\nA solução é a paginação **keyset**: o app guarda a chave da última linha vista e pede \"as 10 linhas depois dela\".\n\nTabela disponível: `pedidos` (`id`, `criado_em`, `total`). Vários pedidos compartilham o mesmo `criado_em`, então a chave precisa incluir o `id` para desempatar. O feed ordena por `criado_em DESC, id DESC`.\n\nO app já exibiu 10 linhas e a última delas foi o pedido `id = 185`, com `criado_em = 2025-06-03 13:00:00`. Depois disso chegaram os pedidos 195 a 200 (já presentes na tabela).\n\n## O que fazer\n\nDevolva a **próxima página**: as 10 linhas que vêm logo depois do pedido 185 na ordem do feed, usando a chave `(criado_em, id)` em vez de `OFFSET`.\n\n## Formato de saída\n\nColunas `id`, `criado_em`, `total`, na ordem do feed (`criado_em` decrescente, depois `id` decrescente).\n\n## Restrições\n\n- Não use `OFFSET`.\n- Cuidado com os pedidos que têm o mesmo `criado_em` do pedido 185: os de `id` menor que 185 ainda não foram vistos.",
+  "setupSql": "CREATE TABLE pedidos (\n  id        integer PRIMARY KEY,\n  criado_em timestamp NOT NULL,\n  total     numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, criado_em, total)\nSELECT g,\n       timestamp '2025-06-01' + (g / 3) * interval '1 hour',\n       10 + (g * 7) % 90\nFROM generate_series(1, 200) AS g;\nCREATE INDEX idx_pedidos_feed ON pedidos (criado_em DESC, id DESC);\n",
+  "starterCode": "-- Página 2 com OFFSET: pula 10 linhas contando os pedidos novos.\nSELECT id, criado_em, total\nFROM pedidos\nORDER BY criado_em DESC, id DESC\nLIMIT 10 OFFSET 10;",
+  "solutionCode": "SELECT id, criado_em, total\nFROM pedidos\nWHERE (criado_em, id) < (TIMESTAMP '2025-06-03 13:00:00', 185)\nORDER BY criado_em DESC, id DESC\nLIMIT 10;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Keyset significa filtrar pela chave da última linha vista: \"linhas com chave menor que a dela, na ordem do feed\". Não precisa contar nem pular nada.",
+    "A chave é composta, porque `criado_em` se repete. Comparar só `criado_em < '2025-06-03 13:00'` perderia os pedidos 184 e 183, que têm o mesmo horário do 185 mas ainda não foram vistos.",
+    "O Postgres compara tuplas: `WHERE (criado_em, id) < (TIMESTAMP '2025-06-03 13:00:00', 185)` equivale a `criado_em < X OR (criado_em = X AND id < 185)` e consegue usar um índice `(criado_em DESC, id DESC)`."
+  ]
+}

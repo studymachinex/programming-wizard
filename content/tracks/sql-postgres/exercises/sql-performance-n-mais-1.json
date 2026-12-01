@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-n-mais-1",
+  "language": "sql",
+  "title": "Substitua N+1 consultas por uma só",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "n-plus-1",
+    "join",
+    "agregacao",
+    "fan-out"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nA tela \"Novos clientes\" do admin mostra os **5 clientes mais recentes** com quanto cada um já comprou. O código do backend faz assim:\n\n1. uma consulta para listar os 5 clientes;\n2. para **cada** cliente, outra consulta com a quantidade de pedidos e o valor gasto.\n\nSão 1 + 5 idas ao banco; com 50 clientes na tela seriam 51. Esse é o clássico **N+1**. O objetivo é buscar tudo numa única consulta.\n\nTabelas disponíveis: `clientes` (`id`, `nome`, `criado_em`), `pedidos` (`id`, `cliente_id`, `status`, `criado_em`) e `itens_pedido` (`pedido_id`, `produto`, `quantidade`, `preco_unit`).\n\n## O que fazer\n\nEscreva **uma única consulta** que devolva, para os 5 clientes mais recentes (`criado_em` decrescente, desempate por `id` decrescente), a quantidade de pedidos **não cancelados**, a quantidade total de itens desses pedidos e o valor gasto neles (soma de `quantidade * preco_unit`). Cliente sem pedidos aparece com zeros.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `nome` | nome do cliente |\n| `pedidos` | pedidos com `status <> 'cancelado'` (0 se nenhum) |\n| `itens` | soma de `quantidade` desses pedidos (0 se nenhum) |\n| `gasto` | soma de `quantidade * preco_unit` desses pedidos (0 se nenhum) |\n\nOrdene pela mesma ordem usada para escolher os clientes: `criado_em` decrescente, depois `id` decrescente.\n\n## Restrições\n\n- Uma única consulta, sem `;` no meio.\n- Cuidado com a multiplicação de linhas ao juntar pedidos com itens: contar `pedidos` com `COUNT(*)` ou somar valores do pedido duplicaria os números.",
+  "setupSql": "CREATE TABLE clientes (\n  id        integer PRIMARY KEY,\n  nome      text NOT NULL,\n  criado_em date NOT NULL\n);\nINSERT INTO clientes (id, nome, criado_em) VALUES\n  (1, 'Ana Lima',     '2025-01-10'),\n  (2, 'Bruno Souza',  '2025-02-15'),\n  (3, 'Carla Dias',   '2025-03-02'),\n  (4, 'Diego Rocha',  '2025-04-20'),\n  (5, 'Elisa Prado',  '2025-05-05'),\n  (6, 'Fabio Neri',   '2025-05-05'),\n  (7, 'Gabi Torres',  '2025-06-01'),\n  (8, 'Heitor Alves', '2025-06-12'),\n  (9, 'Iara Mota',    '2025-06-12');\n\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL REFERENCES clientes (id),\n  status     text NOT NULL,\n  criado_em  date NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, criado_em) VALUES\n  (1,  9, 'pago',      '2025-06-20'),\n  (2,  9, 'pago',      '2025-06-25'),\n  (3,  9, 'cancelado', '2025-06-26'),\n  (4,  8, 'pago',      '2025-06-30'),\n  (5,  7, 'cancelado', '2025-07-01'),\n  (6,  6, 'pago',      '2025-07-02'),\n  (7,  6, 'enviado',   '2025-07-03'),\n  (8,  5, 'pago',      '2025-07-04'),\n  (9,  4, 'pago',      '2025-07-05'),\n  (10, 1, 'pago',      '2025-07-06');\n\nCREATE TABLE itens_pedido (\n  pedido_id  integer NOT NULL REFERENCES pedidos (id),\n  produto    text NOT NULL,\n  quantidade integer NOT NULL,\n  preco_unit numeric(10,2) NOT NULL\n);\nINSERT INTO itens_pedido (pedido_id, produto, quantidade, preco_unit) VALUES\n  (1, 'Teclado',  1, 150.00),\n  (1, 'Mouse',    2,  40.00),\n  (1, 'Cabo USB', 3,  10.00),\n  (2, 'Monitor',  1, 900.00),\n  (3, 'Webcam',   1, 300.00),\n  (4, 'Mouse',    1,  40.00),\n  (4, 'Teclado',  1, 150.00),\n  (5, 'Monitor',  2, 900.00),\n  (6, 'Cabo USB', 5,  10.00),\n  (7, 'Mouse',    1,  40.00),\n  (7, 'Webcam',   1, 300.00),\n  (8, 'Teclado',  2, 150.00),\n  (9, 'Monitor',  1, 900.00),\n  (10, 'Mouse',   1,  40.00);\n",
+  "starterCode": "-- Hoje o backend roda só esta consulta e depois uma por cliente.\nSELECT id AS cliente_id, nome\nFROM clientes\nORDER BY criado_em DESC, id DESC\nLIMIT 5;",
+  "solutionCode": "SELECT c.id AS cliente_id,\n       c.nome,\n       COUNT(DISTINCT p.id) AS pedidos,\n       COALESCE(SUM(i.quantidade), 0) AS itens,\n       COALESCE(SUM(i.quantidade * i.preco_unit), 0) AS gasto\nFROM (\n  SELECT id, nome, criado_em\n  FROM clientes\n  ORDER BY criado_em DESC, id DESC\n  LIMIT 5\n) c\nLEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status <> 'cancelado'\nLEFT JOIN itens_pedido i ON i.pedido_id = p.id\nGROUP BY c.id, c.nome, c.criado_em\nORDER BY c.criado_em DESC, c.id DESC;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Em vez de uma consulta por cliente, junte tudo e agrupe: `clientes` com `LEFT JOIN pedidos` e `LEFT JOIN itens_pedido`, com `GROUP BY` no cliente. Um `LEFT JOIN` mantém o cliente sem pedidos.",
+    "O filtro `status <> 'cancelado'` precisa ficar no `ON` do `LEFT JOIN` (e não no `WHERE`), senão o cliente sem pedidos válidos some do resultado.",
+    "Ao juntar `pedidos` com `itens_pedido`, cada pedido aparece uma vez por item. Use `COUNT(DISTINCT p.id)` para contar pedidos, e `COALESCE(..., 0)` para os clientes sem itens.",
+    "Limite os clientes **antes** dos joins (subconsulta com `ORDER BY ... LIMIT 5`): assim o banco agrega só 5 clientes, não a base toda."
+  ]
+}

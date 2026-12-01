@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-jsonb-path-query",
+  "language": "sql",
+  "title": "JSONB: filtrar itens de um array com jsonb_path_query",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "jsonb",
+    "jsonpath",
+    "jsonb-path-query",
+    "arrays"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO carrinho de cada pedido é guardado como um documento JSONB, com a lista de itens dentro dele. O time comercial quer saber quais **itens caros** (preço unitário de R$ 100 ou mais) estão saindo, um por linha.\n\nTabela disponível: `pedidos_json` (`id`, `doc`), com documentos como:\n\n```json\n{\"cliente\": \"Ana Lima\", \"itens\": [{\"produto\": \"Teclado\", \"preco\": 150, \"qtd\": 1}, {\"produto\": \"Cabo USB\", \"preco\": 10, \"qtd\": 3}]}\n```\n\n## O que fazer\n\nDevolva uma linha para cada **item** com `preco >= 100`, usando `jsonb_path_query` com uma expressão de filtro **SQL/JSON path** (`$.itens[*] ? (@.preco >= 100)`).\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `pedido_id` | id do pedido |\n| `produto` | nome do produto, como texto |\n| `preco` | preço unitário como `numeric` |\n| `qtd` | quantidade como `integer` |\n\nOrdene por `pedido_id` e depois por `produto`.\n\n## Restrições\n\n- O filtro do preço deve estar dentro da expressão de path, não num `WHERE` sobre o resultado.\n- Pedidos sem itens caros não aparecem.",
+  "setupSql": "CREATE TABLE pedidos_json (\n  id  integer PRIMARY KEY,\n  doc jsonb NOT NULL\n);\nINSERT INTO pedidos_json (id, doc) VALUES\n  (1, '{\"cliente\": \"Ana Lima\",    \"itens\": [{\"produto\": \"Teclado\",  \"preco\": 150, \"qtd\": 1}, {\"produto\": \"Cabo USB\", \"preco\": 10,  \"qtd\": 3}]}'),\n  (2, '{\"cliente\": \"Bruno Souza\", \"itens\": [{\"produto\": \"Mouse\",    \"preco\": 40,  \"qtd\": 2}]}'),\n  (3, '{\"cliente\": \"Carla Dias\",  \"itens\": [{\"produto\": \"Monitor\",  \"preco\": 900, \"qtd\": 1}, {\"produto\": \"Webcam\", \"preco\": 300, \"qtd\": 1}, {\"produto\": \"Mouse\", \"preco\": 40, \"qtd\": 1}]}'),\n  (4, '{\"cliente\": \"Diego Rocha\", \"itens\": []}'),\n  (5, '{\"cliente\": \"Elisa Prado\", \"itens\": [{\"produto\": \"Headset\",  \"preco\": 100, \"qtd\": 2}, {\"produto\": \"Cabo HDMI\", \"preco\": 99.9, \"qtd\": 4}]}');\n",
+  "starterCode": "-- Lista todos os itens; falta filtrar os caros dentro do path.\nSELECT p.id AS pedido_id,\n       i ->> 'produto' AS produto,\n       (i ->> 'preco')::numeric AS preco,\n       (i ->> 'qtd')::integer AS qtd\nFROM pedidos_json p,\n     jsonb_path_query(p.doc, '$.itens[*]') AS i\nORDER BY pedido_id, produto;",
+  "solutionCode": "SELECT p.id AS pedido_id,\n       i ->> 'produto' AS produto,\n       (i ->> 'preco')::numeric AS preco,\n       (i ->> 'qtd')::integer AS qtd\nFROM pedidos_json p,\n     jsonb_path_query(p.doc, '$.itens[*] ? (@.preco >= 100)') AS i\nORDER BY pedido_id, produto;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`jsonb_path_query(doc, caminho)` é uma função que devolve **várias linhas** (um JSONB por resultado do caminho). Use-a no `FROM`, com vírgula ou `CROSS JOIN LATERAL`, para ter uma linha por item.",
+    "No path, `$` é o documento, `.itens[*]` percorre todos os elementos do array e `? (...)` filtra. Dentro do filtro, `@` é o elemento corrente: `@.preco >= 100`.",
+    "Cada linha devolvida é um objeto JSONB (o item inteiro). Extraia os campos com `->>` e converta: `(i ->> 'preco')::numeric`.",
+    "Sem o filtro, o resultado inclui itens baratos. Compare as duas formas: filtrar dentro do path evita materializar os itens que seriam descartados."
+  ]
+}

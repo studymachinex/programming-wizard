@@ -1,0 +1,35 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-agregacao-pre-calculada",
+  "language": "sql",
+  "title": "Agregação pré-calculada com visão materializada",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "materialized-view",
+    "agregacao",
+    "dashboard",
+    "explain"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO dashboard financeiro mostra o faturamento por dia, e cada abertura de tela agrega os 30 mil pedidos do zero. A consulta lê pela visão `faturamento_diario`, que é uma visão **comum**: ela só guarda o texto da consulta, e todo acesso refaz a agregação sobre `pedidos`. Como o histórico fechado não muda, dá para calcular uma vez e guardar o resultado.\n\nTabelas e visões disponíveis: `pedidos` (`id`, `cliente_id`, `status`, `criado_em`, `total`) e a visão comum `faturamento_diario` (`dia`, `pedidos`, `total`), que agrupa por dia os pedidos com `status = 'pago'`.\n\n## O que fazer\n\nTroque a visão comum por uma **visão materializada** com o mesmo nome e as mesmas colunas (`dia`, `pedidos`, `total`) e o mesmo conteúdo. Isso exige `DROP VIEW` antes do `CREATE MATERIALIZED VIEW`.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` de `SELECT dia, pedidos, total FROM faturamento_diario WHERE dia >= DATE '2025-03-01' AND dia < DATE '2025-03-08'` depois do seu código e confere que o plano lê `faturamento_diario` e **não** toca em `pedidos` nem faz `Aggregate`; o resultado também precisa bater com o esperado.\n\n## Restrições\n\n- Mantenha os tipos: `dia` como `date`, `pedidos` como contagem e `total` como soma de `total`.\n- Só os pedidos com `status = 'pago'` entram.",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  status     text NOT NULL,\n  criado_em  timestamp NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, criado_em, total)\nSELECT g,\n       (g * 7919) % 3000 + 1,\n       CASE WHEN g % 7 = 0 THEN 'cancelado' ELSE 'pago' END,\n       timestamp '2025-01-01' + (g * 17 % 525600) * interval '1 minute',\n       10 + g % 90\nFROM generate_series(1, 30000) AS g;\n\nCREATE VIEW faturamento_diario AS\nSELECT criado_em::date AS dia, count(*) AS pedidos, sum(total) AS total\nFROM pedidos\nWHERE status = 'pago'\nGROUP BY criado_em::date;\n",
+  "starterCode": "-- Visão comum: refaz a agregação a cada consulta.\nCREATE OR REPLACE VIEW faturamento_diario AS\nSELECT criado_em::date AS dia, count(*) AS pedidos, sum(total) AS total\nFROM pedidos\nWHERE status = 'pago'\nGROUP BY criado_em::date;",
+  "solutionCode": "DROP VIEW faturamento_diario;\nCREATE MATERIALIZED VIEW faturamento_diario AS\nSELECT criado_em::date AS dia, count(*) AS pedidos, sum(total) AS total\nFROM pedidos\nWHERE status = 'pago'\nGROUP BY criado_em::date;",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT dia, pedidos, total FROM faturamento_diario WHERE dia >= DATE '2025-03-01' AND dia < DATE '2025-03-08' ORDER BY dia",
+    "mustUse": [
+      "on faturamento_diario"
+    ],
+    "mustNotUse": [
+      "on pedidos",
+      "Aggregate"
+    ]
+  },
+  "hints": [
+    "Uma visão comum é só uma consulta salva: o `EXPLAIN` do `SELECT ... FROM faturamento_diario` mostra o `Aggregate` sobre `pedidos` dentro do plano. Uma visão **materializada** guarda as linhas calculadas em disco.",
+    "`CREATE OR REPLACE VIEW` não troca uma visão comum por uma materializada. Faça `DROP VIEW faturamento_diario;` e depois `CREATE MATERIALIZED VIEW faturamento_diario AS ...` com a mesma consulta.",
+    "O custo é o frescor: a visão materializada só muda com `REFRESH MATERIALIZED VIEW`. Com um índice único nela, `REFRESH ... CONCURRENTLY` atualiza sem travar as leituras (em produção, costuma ser agendado)."
+  ]
+}

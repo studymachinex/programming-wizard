@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-skip-locked-fila-de-jobs",
+  "language": "sql",
+  "title": "SKIP LOCKED: workers que não disputam o mesmo job",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "skip-locked",
+    "fila",
+    "concorrencia",
+    "funcao"
+  ],
+  "estimatedMinutes": 30,
+  "statement": "## Contexto\n\nOs jobs em segundo plano (e-mails, relatórios, webhooks) ficam numa tabela `jobs`, e vários workers pegam trabalho dela ao mesmo tempo. O padrão ingênuo, `SELECT` do primeiro job pendente e depois `UPDATE`, tem uma falha: dois workers leem o **mesmo** job antes de qualquer um marcá-lo. Travar a linha com `FOR UPDATE` evita isso, mas faz o segundo worker **esperar** o primeiro terminar. A saída é `FOR UPDATE SKIP LOCKED`: linhas já travadas por outro worker são ignoradas, e cada worker leva um job diferente sem fila de espera.\n\nTabela disponível: `jobs` (`id`, `tipo`, `prioridade`, `status`, `worker`). Os status são `pendente`, `em_andamento` e `concluido`. A tabela tem jobs em todos os estados.\n\n## O que fazer\n\nCrie a função `pegar_job(p_worker text) RETURNS SETOF jobs` que, em **uma única instrução**, escolhe o job `pendente` de **maior `prioridade`** (empate: menor `id`), marca-o como `em_andamento`, grava o nome do worker em `worker` e devolve a linha atualizada. Se não há job pendente, devolve zero linhas.\n\n## Formato de saída\n\nO resultado é uma tabela de verificação (`n`, `verificacao`, `resultado`). A verificação chama `pegar_job` várias vezes, com workers diferentes, e confere quem recebeu qual job, o que acontece com a fila vazia, o estado final de `jobs` e se o texto da função usa `FOR UPDATE SKIP LOCKED`.\n\n## Restrições\n\n- Uma única instrução `UPDATE ... WHERE id = (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *` dentro da função.\n- Jobs `em_andamento` e `concluido` nunca podem ser entregues.",
+  "setupSql": "CREATE TABLE jobs (\n  id         integer PRIMARY KEY,\n  tipo       text NOT NULL,\n  prioridade integer NOT NULL,\n  status     text NOT NULL DEFAULT 'pendente',\n  worker     text\n);\nINSERT INTO jobs (id, tipo, prioridade, status, worker) VALUES\n  (1, 'email',     1, 'pendente',     NULL),\n  (2, 'relatorio', 5, 'pendente',     NULL),\n  (3, 'email',     5, 'pendente',     NULL),\n  (4, 'backup',    9, 'em_andamento', 'w0'),\n  (5, 'email',     2, 'pendente',     NULL),\n  (6, 'webhook',   3, 'pendente',     NULL),\n  (7, 'email',     5, 'concluido',    'w0');\n",
+  "starterCode": "-- Pega o primeiro job pendente que encontrar, sem ordem de prioridade e sem travar a linha.\nCREATE FUNCTION pegar_job(p_worker text) RETURNS SETOF jobs\nLANGUAGE sql AS $$\n  UPDATE jobs\n  SET status = 'em_andamento', worker = p_worker\n  WHERE id = (SELECT id FROM jobs WHERE status = 'pendente' LIMIT 1)\n  RETURNING *;\n$$;",
+  "solutionCode": "CREATE FUNCTION pegar_job(p_worker text) RETURNS SETOF jobs\nLANGUAGE sql AS $$\n  UPDATE jobs\n  SET status = 'em_andamento', worker = p_worker\n  WHERE id = (\n    SELECT id FROM jobs\n    WHERE status = 'pendente'\n    ORDER BY prioridade DESC, id\n    FOR UPDATE SKIP LOCKED\n    LIMIT 1\n  )\n  RETURNING *;\n$$;",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.simula() RETURNS TABLE (n integer, verificacao text, resultado text)\nLANGUAGE plpgsql AS $f$\nDECLARE\n  r1 jobs; r2 jobs; r3 jobs; descarte jobs; vazio integer;\nBEGIN\n  SELECT * INTO r1 FROM pegar_job('w1');\n  SELECT * INTO r2 FROM pegar_job('w2');\n  SELECT * INTO r3 FROM pegar_job('w3');\n  SELECT * INTO descarte FROM pegar_job('w4');\n  SELECT * INTO descarte FROM pegar_job('w4');\n  SELECT count(*) INTO vazio FROM pegar_job('w5');\n  RETURN QUERY SELECT 1, $v$1ª chamada (w1) devolve id:worker$v$, COALESCE(r1.id::text, '(nada)') || ':' || COALESCE(r1.worker, '-');\n  RETURN QUERY SELECT 2, $v$2ª chamada (w2) devolve id:worker$v$, COALESCE(r2.id::text, '(nada)') || ':' || COALESCE(r2.worker, '-');\n  RETURN QUERY SELECT 3, $v$3ª chamada (w3) devolve id:worker$v$, COALESCE(r3.id::text, '(nada)') || ':' || COALESCE(r3.worker, '-');\n  RETURN QUERY SELECT 4, $v$fila esgotada devolve linhas$v$, vazio::text;\n  RETURN QUERY SELECT 5, $v$estado final de jobs$v$,\n    (SELECT string_agg(j.id || ':' || j.status || ':' || COALESCE(j.worker, '-'), ' ' ORDER BY j.id) FROM jobs j);\n  RETURN QUERY SELECT 6, $v$a função usa FOR UPDATE SKIP LOCKED$v$,\n    COALESCE((SELECT bool_or(prosrc ~* 'for\\s+update\\s+skip\\s+locked') FROM pg_proc\n              WHERE proname = 'pegar_job' AND pronamespace = current_schema()::regnamespace), false)::text;\nEND $f$;\nSELECT n, verificacao, resultado FROM pg_temp.simula() ORDER BY n;"
+  },
+  "hints": [
+    "O padrão é `UPDATE ... WHERE id = (SELECT id FROM jobs WHERE status = 'pendente' ORDER BY ... LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *`. A subconsulta escolhe **e trava** o job; o `UPDATE` o marca; o `RETURNING` entrega a linha, tudo numa instrução só.",
+    "`FOR UPDATE` trava as linhas selecionadas até o fim da transação. Sem `SKIP LOCKED`, um segundo worker que quisesse a mesma linha ficaria **esperando**; com ele, a linha travada é simplesmente pulada e o worker pega a próxima.",
+    "A ordem importa: `ORDER BY prioridade DESC, id` vem antes do `LIMIT 1`. O `FOR UPDATE SKIP LOCKED` fica no fim da subconsulta, e a cláusula `LIMIT` pode vir antes ou depois dele.",
+    "Numa função `LANGUAGE sql`, a última instrução é o resultado: com `RETURNS SETOF jobs`, um `UPDATE ... RETURNING *` devolve as linhas atualizadas (zero ou uma)."
+  ]
+}

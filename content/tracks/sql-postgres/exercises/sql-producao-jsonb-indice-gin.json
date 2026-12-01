@@ -1,0 +1,34 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-jsonb-indice-gin",
+  "language": "sql",
+  "title": "Índice GIN para consultas com @>",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "jsonb",
+    "gin",
+    "indice",
+    "explain"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nA busca de auditoria procura eventos de um tipo raro dentro do JSONB: `payload @> '{\"tipo\": \"estorno\"}'`. A tabela já tem 30 mil eventos e a consulta lê todos eles. Como o `payload` é JSONB e o filtro usa **contenção** (`@>`), o índice B-tree comum não ajuda: o tipo de índice certo é o **GIN**.\n\nTabela disponível: `eventos` (`id`, `criado_em`, `payload`). Só 0,5% dos eventos são estornos.\n\nA consulta da auditoria é:\n\n```sql\nSELECT id, criado_em FROM eventos WHERE payload @> '{\"tipo\": \"estorno\"}';\n```\n\n## O que fazer\n\nCrie um índice que a consulta consiga usar.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` da consulta acima depois do seu código (com as estatísticas atualizadas) e confere que o plano usa `Bitmap Index Scan` e não faz `Seq Scan` em `eventos`; o resultado também precisa bater com o esperado.\n\n## Restrições\n\n- Não altere a consulta.\n- Um único índice, no tipo adequado para JSONB.",
+  "setupSql": "CREATE TABLE eventos (\n  id        integer PRIMARY KEY,\n  criado_em timestamp NOT NULL,\n  payload   jsonb NOT NULL\n);\nINSERT INTO eventos (id, criado_em, payload)\nSELECT g,\n       timestamp '2025-01-01' + (g * 17 % 525600) * interval '1 minute',\n       jsonb_build_object(\n         'tipo', CASE WHEN g % 200 = 0 THEN 'estorno' ELSE (ARRAY['login','compra','visita','busca'])[g % 4 + 1] END,\n         'usuario', g % 5000,\n         'origem', CASE WHEN g % 3 = 0 THEN 'app' ELSE 'web' END)\nFROM generate_series(1, 30000) AS g;\n",
+  "starterCode": "-- Índice B-tree sobre uma expressão: não atende o operador @>.\nCREATE INDEX idx_eventos_tipo ON eventos ((payload ->> 'tipo'));",
+  "solutionCode": "CREATE INDEX idx_eventos_payload ON eventos USING gin (payload);",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT id, criado_em FROM eventos WHERE payload @> '{\"tipo\": \"estorno\"}'",
+    "mustUse": [
+      "Bitmap Index Scan"
+    ],
+    "mustNotUse": [
+      "Seq Scan on eventos"
+    ]
+  },
+  "hints": [
+    "Um índice só atende os operadores da sua *classe de operadores*. O B-tree conhece `=`, `<`, `>`; para `@>` em JSONB, a classe vem do GIN (índice invertido: chave/valor aponta para as linhas que o contêm).",
+    "`CREATE INDEX nome ON eventos USING gin (payload);` usa a classe padrão `jsonb_ops`, que serve a `@>`, `?`, `?|` e `?&`.",
+    "Existe também `USING gin (payload jsonb_path_ops)`: menor e mais rápido para `@>`, mas só atende contenção e `@?`/`@@`. Qualquer um dos dois resolve este exercício."
+  ]
+}

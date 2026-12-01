@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-advisory-lock",
+  "language": "sql",
+  "title": "Advisory locks de transação: exclusivo e compartilhado",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "advisory-lock",
+    "concorrencia",
+    "locks",
+    "pg_locks"
+  ],
+  "estimatedMinutes": 18,
+  "statement": "## Contexto\n\nO fechamento mensal de cada loja não pode rodar duas vezes ao mesmo tempo, mas não existe uma linha da tabela para travar: o recurso é \"o fechamento da loja 7 no mês 2025-03\". Para travar um recurso que só existe na lógica do app, o Postgres oferece os **advisory locks**: locks que o próprio app define e nomeia por **números**. Quando o lock é de **transação** (`..._xact_lock`), o Postgres o libera sozinho no `COMMIT` ou no `ROLLBACK`, sem risco de esquecer.\n\nDuas chaves inteiras identificam o recurso: a primeira é a loja e a segunda é o mês no formato `AAAAMM`.\n\n## O que fazer\n\nEscreva um `SELECT` que, **sem esperar** (versões `try`), tente obter:\n\n1. o lock **exclusivo** de transação do fechamento da loja 7 no mês 202503 (chaves `7` e `202503`);\n2. o lock **compartilhado** de transação da leitura do relatório da loja 7 no mês 202504 (chaves `7` e `202504`), que vários leitores podem segurar juntos.\n\nUse as formas com **duas chaves `integer`** e devolva dois booleanos: `exclusivo` e `compartilhado`.\n\n## Formato de saída\n\nO resultado é a lista de advisory locks que a sua sessão passou a segurar (colunas de `pg_locks`: `chave1`, `chave2`, `objsubid`, `modo`, `concedido`), ordenada por `chave2`. A verificação confere as duas chaves, o tipo de chave (duas chaves `integer` aparecem com `objsubid = 2`) e o modo de cada lock.\n\n## Restrições\n\n- Locks de **transação**, não de sessão: o `COMMIT` ou o `ROLLBACK` os libera.\n- Não use a forma com uma única chave `bigint`.",
+  "setupSql": "-- Advisory locks não dependem de tabelas.\nSELECT 1;\n",
+  "starterCode": "-- Lock de sessão com uma chave só: não libera sozinho e não identifica loja e mês separadamente.\nSELECT pg_try_advisory_lock(7202503) AS exclusivo;",
+  "solutionCode": "SELECT pg_try_advisory_xact_lock(7, 202503) AS exclusivo,\n       pg_try_advisory_xact_lock_shared(7, 202504) AS compartilhado;",
+  "check": {
+    "mode": "state",
+    "query": "SELECT classid::integer AS chave1, objid::integer AS chave2, objsubid, mode AS modo, granted AS concedido\nFROM pg_locks\nWHERE locktype = 'advisory' AND pid = pg_backend_pid()\nORDER BY objid, mode;"
+  },
+  "hints": [
+    "As funções seguem um padrão de nome: `pg_advisory_lock` espera até conseguir, `pg_try_advisory_lock` devolve `true`/`false` na hora; `..._xact_...` é de transação (sem `unlock`); `..._shared` é o lock compartilhado.",
+    "Escolha a variante com **duas chaves**: `pg_try_advisory_xact_lock(chave1 integer, chave2 integer)`. A de uma chave recebe um `bigint` e o lock aparece em `pg_locks` com outro formato.",
+    "Dois locks exclusivos na mesma chave se bloqueiam; dois **compartilhados** convivem; um compartilhado e um exclusivo na mesma chave se bloqueiam. Com `try`, o segundo a chegar recebe `false`.",
+    "Como o lock de sessão sobrevive ao `COMMIT`, ele exige um `pg_advisory_unlock` explícito (e vaza se a conexão voltar para um pool sem liberá-lo). O de transação não tem esse problema."
+  ]
+}

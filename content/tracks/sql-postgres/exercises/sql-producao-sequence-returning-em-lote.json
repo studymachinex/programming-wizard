@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-sequence-returning-em-lote",
+  "language": "sql",
+  "title": "Sequência e RETURNING: gerar pedidos em lote",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "sequence",
+    "nextval",
+    "returning",
+    "insert-select"
+  ],
+  "estimatedMinutes": 18,
+  "statement": "## Contexto\n\nO fechamento de assinaturas gera um pedido para cada cliente ativo de uma só vez. Cada pedido recebe um `id` (identity) e um **número comercial** que vem de uma sequência própria, `seq_numero_pedido`, que começa em 1000 e anda de 10 em 10 (as faixas intermediárias são reservadas para outro sistema). O serviço precisa saber, de volta, qual id e qual número foram atribuídos a cada cliente, sem fazer um `SELECT` depois.\n\nTabelas e objetos disponíveis:\n\n- `clientes_ativos` (`cliente_id`, `plano`, `valor_mensal`);\n- `pedidos` (`id` identity, `numero` com `DEFAULT nextval('seq_numero_pedido')`, `cliente_id`, `total`);\n- a sequência `seq_numero_pedido` (início 1000, incremento 10).\n\n## O que fazer\n\nCom **um único `INSERT ... SELECT`**, crie um pedido para cada cliente ativo (com `total = valor_mensal`), na ordem crescente de `cliente_id`, e devolva as linhas criadas com `RETURNING`.\n\n## Formato de saída\n\nO resultado do próprio `INSERT ... RETURNING`, com as colunas `id`, `numero` e `cliente_id`, na ordem em que as linhas foram inseridas.\n\n## Restrições\n\n- Não informe `id` nem `numero` no `INSERT`: use os valores padrão da tabela.\n- Uma única instrução, sem laço e sem `SELECT` posterior.",
+  "setupSql": "CREATE SEQUENCE seq_numero_pedido START 1000 INCREMENT 10;\n\nCREATE TABLE clientes_ativos (\n  cliente_id   integer PRIMARY KEY,\n  plano        text NOT NULL,\n  valor_mensal numeric(10,2) NOT NULL\n);\nINSERT INTO clientes_ativos (cliente_id, plano, valor_mensal) VALUES\n  (42, 'premium', 99.90),\n  (7,  'basico',  29.90),\n  (19, 'premium', 99.90),\n  (3,  'basico',  29.90);\n\nCREATE TABLE pedidos (\n  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  numero     integer NOT NULL DEFAULT nextval('seq_numero_pedido'),\n  cliente_id integer NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\n",
+  "starterCode": "-- Cria só um pedido e ignora os demais clientes.\nINSERT INTO pedidos (cliente_id, total)\nSELECT cliente_id, valor_mensal\nFROM clientes_ativos\nORDER BY cliente_id\nLIMIT 1\nRETURNING id, numero, cliente_id;",
+  "solutionCode": "INSERT INTO pedidos (cliente_id, total)\nSELECT cliente_id, valor_mensal\nFROM clientes_ativos\nORDER BY cliente_id\nRETURNING id, numero, cliente_id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`INSERT INTO tabela (colunas) SELECT ... FROM ...` insere todas as linhas do `SELECT` de uma vez. Colunas que você não lista recebem o `DEFAULT`: o identity gera o `id` e o `nextval(...)` gera o `numero`.",
+    "`RETURNING` no fim do `INSERT` devolve as linhas inseridas, com os valores gerados pelo banco, como se fosse um `SELECT`. Você pode listar colunas: `RETURNING id, numero, cliente_id`.",
+    "O `ORDER BY cliente_id` no `SELECT` define a ordem de inserção, e com ela a ordem em que o `nextval` é chamado: o menor `cliente_id` recebe o menor número (1000, 1010, ...).",
+    "Sequências não voltam atrás: se a transação desfizer, os números consumidos ficam como buracos. Por isso numeração sem lacunas (nota fiscal) exige outra estratégia."
+  ]
+}

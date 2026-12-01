@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-particionamento-por-faixa",
+  "language": "sql",
+  "title": "Particionamento por faixa de data",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "particionamento",
+    "range",
+    "ddl",
+    "partition-by"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nA tabela de vendas cresce rápido, e as consultas e os expurgos sempre trabalham **por mês**. O time decidiu **particioná-la por faixa de data**: cada mês fica numa partição (uma tabela física separada) e o Postgres encaminha cada linha inserida para a partição certa. Consultas por mês leem só a partição do mês (*partition pruning*), e apagar um mês velho vira `DROP` ou `DETACH` de uma partição, sem `DELETE` gigante.\n\nO banco começa vazio: você cria as tabelas.\n\n## O que fazer\n\nCrie a tabela particionada `vendas`:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `id` | `integer` | obrigatório |\n| `data_venda` | `date` | obrigatório (é a chave de particionamento) |\n| `valor` | `numeric(10,2)` | obrigatório |\n\ncom **chave primária `(id, data_venda)`** (em tabela particionada, a chave primária precisa incluir a coluna de partição), particionada por faixa (`PARTITION BY RANGE`) em `data_venda`, e crie três partições mensais:\n\n| partição | faixa |\n|---|---|\n| `vendas_2025_01` | de `2025-01-01` (inclusive) até `2025-02-01` (exclusive) |\n| `vendas_2025_02` | de `2025-02-01` (inclusive) até `2025-03-01` (exclusive) |\n| `vendas_2025_03` | de `2025-03-01` (inclusive) até `2025-04-01` (exclusive) |\n\n## Formato de saída\n\nO resultado é uma tabela de verificação (`n`, `descricao`, `resultado`). A verificação insere vendas de teste, confere em qual partição cada uma caiu (`tableoid`), o que o banco rejeita (datas fora das faixas e chave repetida) e a estrutura da tabela; tudo é desfeito em seguida.\n\n## Restrições\n\n- Sem partição `DEFAULT`: uma venda fora das três faixas deve ser **rejeitada**.\n- Use exatamente os nomes de partição da tabela.",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\nSELECT 1;\n",
+  "starterCode": "-- Falta declarar a particao e criar as partições mensais.\nCREATE TABLE vendas (\n  id         integer NOT NULL,\n  data_venda date NOT NULL,\n  valor      numeric(10,2) NOT NULL,\n  PRIMARY KEY (id, data_venda)\n);",
+  "solutionCode": "CREATE TABLE vendas (\n  id         integer NOT NULL,\n  data_venda date NOT NULL,\n  valor      numeric(10,2) NOT NULL,\n  PRIMARY KEY (id, data_venda)\n) PARTITION BY RANGE (data_venda);\n\nCREATE TABLE vendas_2025_01 PARTITION OF vendas FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');\nCREATE TABLE vendas_2025_02 PARTITION OF vendas FOR VALUES FROM ('2025-02-01') TO ('2025-03-01');\nCREATE TABLE vendas_2025_03 PARTITION OF vendas FOR VALUES FROM ('2025-03-01') TO ('2025-04-01');",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$venda de 15/01 vai para a partição$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (1, '2025-01-15', 10)$c$, $l$SELECT tableoid::regclass::text FROM vendas WHERE id = 1$l$),\n  (2, $d$venda de 01/02 (limite exclusivo de janeiro) vai para a partição$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (2, '2025-02-01', 10)$c$, $l$SELECT tableoid::regclass::text FROM vendas WHERE id = 2$l$),\n  (3, $d$venda de 31/03 vai para a partição$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (3, '2025-03-31', 10)$c$, $l$SELECT tableoid::regclass::text FROM vendas WHERE id = 3$l$),\n  (4, $d$venda de 01/04 (fora das faixas)$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (4, '2025-04-01', 10)$c$, NULL),\n  (5, $d$venda de 31/12/2024 (fora das faixas)$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (5, '2024-12-31', 10)$c$, NULL),\n  (6, $d$mesmo (id, data) repetido$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (6, '2025-02-10', 10), (6, '2025-02-10', 20)$c$, NULL),\n  (7, $d$mesmo id em datas diferentes$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (7, '2025-01-10', 10), (7, '2025-02-10', 20)$c$, NULL),\n  (8, $d$venda sem valor$d$, $c$INSERT INTO vendas (id, data_venda, valor) VALUES (8, '2025-01-10', NULL)$c$, NULL),\n  (9, $d$vendas é uma tabela particionada (relkind)$d$, $c$SELECT 1$c$, $l$SELECT relkind::text FROM pg_class WHERE oid = 'vendas'::regclass$l$),\n  (10, $d$quantidade de partições$d$, $c$SELECT 1$c$, $l$SELECT count(*)::text FROM pg_inherits WHERE inhparent = 'vendas'::regclass$l$)\n) AS t(n, descricao, cmd, leitura)\nORDER BY n;"
+  },
+  "hints": [
+    "A tabela-mãe declara a estratégia: `CREATE TABLE vendas (...) PARTITION BY RANGE (data_venda);`. Ela não guarda linhas; só as partições guardam.",
+    "Cada partição é uma tabela: `CREATE TABLE vendas_2025_01 PARTITION OF vendas FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');`. O `FROM` é inclusive e o `TO` é **exclusivo**, então faixas mensais consecutivas não se sobrepõem nem deixam buracos.",
+    "Em tabela particionada, toda chave primária ou `UNIQUE` precisa conter a coluna de partição: por isso `PRIMARY KEY (id, data_venda)`. O Postgres só garante unicidade dentro de uma partição, e cada data cai numa só.",
+    "Sem partição `DEFAULT`, uma linha fora de qualquer faixa dá erro (`no partition of relation \"vendas\" found for row`). É útil para pegar datas erradas; em produção muita gente cria uma `DEFAULT` para não perder escrita."
+  ]
+}

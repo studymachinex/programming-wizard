@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-fulltext-ranking",
+  "language": "sql",
+  "title": "Ranking de busca com setweight e ts_rank",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "full-text",
+    "ts_rank",
+    "setweight",
+    "relevancia"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nNa central de ajuda, a busca por \"entrega atraso\" devolve vários artigos, e a ordem importa: quem procura \"atraso\" quer ver primeiro os artigos **cujo título** fala disso, e só depois os que mencionam o assunto de passagem no corpo. A busca textual dá esse controle com **pesos** (`setweight`: A, B, C, D) e com a função de relevância `ts_rank`.\n\nTabela disponível: `artigos` (`id`, `titulo`, `corpo`).\n\n## O que fazer\n\nMonte o vetor de busca com **peso A para o título e peso B para o corpo**, procure artigos que contenham **qualquer um** dos radicais de \"entrega\" ou \"atraso\" e ordene pela relevância.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `id` | id do artigo |\n| `titulo` | título do artigo |\n| `relevancia` | `ts_rank(vetor, consulta)` convertido para `numeric` e arredondado com 4 casas |\n\nOrdene por `relevancia` decrescente e, em empate, por `id` crescente.\n\n## Restrições\n\n- Vetor: `setweight(to_tsvector('portuguese', titulo), 'A') || setweight(to_tsvector('portuguese', corpo), 'B')`.\n- Consulta: `to_tsquery('portuguese', 'entrega | atraso')` (OU entre os radicais).\n- Só entram artigos que satisfazem a consulta (`@@`).",
+  "setupSql": "CREATE TABLE artigos (\n  id     integer PRIMARY KEY,\n  titulo text NOT NULL,\n  corpo  text NOT NULL\n);\nINSERT INTO artigos (id, titulo, corpo) VALUES\n  (1, 'Entrega atrasada em São Paulo', 'Os clientes reclamaram da entrega que chegou com atraso de três dias.'),\n  (2, 'Política de trocas',            'Aceitamos trocas em até 30 dias, com o produto na embalagem original.'),\n  (3, 'Entregas rápidas',              'Nossas entregas chegam em 24 horas nas capitais.'),\n  (4, 'Atraso no pagamento',           'Pagamentos atrasados geram juros de 2% ao mês.'),\n  (5, 'Como acompanhar o pedido',      'Use o código de rastreio para ver onde está a sua encomenda e se houve atraso na entrega.'),\n  (6, 'Cupons de desconto',            'Cupons não são cumulativos e valem para a primeira compra.'),\n  (7, 'Prazos',                        'Se as entregas atrasarem, você recebe o frete de volta.');\n",
+  "starterCode": "-- Sem pesos: título e corpo valem o mesmo, e a ordem de relevância muda.\nSELECT id,\n       titulo,\n       round(ts_rank(to_tsvector('portuguese', titulo || ' ' || corpo), to_tsquery('portuguese', 'entrega | atraso'))::numeric, 4) AS relevancia\nFROM artigos\nWHERE to_tsvector('portuguese', titulo || ' ' || corpo) @@ to_tsquery('portuguese', 'entrega | atraso')\nORDER BY relevancia DESC, id;",
+  "solutionCode": "SELECT a.id,\n       a.titulo,\n       round(ts_rank(v.vetor, q.consulta)::numeric, 4) AS relevancia\nFROM artigos a\nCROSS JOIN (SELECT to_tsquery('portuguese', 'entrega | atraso') AS consulta) q\nCROSS JOIN LATERAL (\n  SELECT setweight(to_tsvector('portuguese', a.titulo), 'A') || setweight(to_tsvector('portuguese', a.corpo), 'B') AS vetor\n) v\nWHERE v.vetor @@ q.consulta\nORDER BY relevancia DESC, a.id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`setweight(vetor, 'A')` marca todos os termos do vetor com peso A (o maior). Vetores se juntam com `||`, e cada parte mantém o peso. Por padrão, A pesa 1,0; B, 0,4; C, 0,2; D, 0,1.",
+    "Para não repetir a expressão do vetor três vezes (no `ts_rank`, no `@@` e na lista de colunas), calcule-a uma vez numa subconsulta, `CROSS JOIN LATERAL` ou CTE.",
+    "`ts_rank` devolve `real`: converta com `::numeric` antes de `round(..., 4)`, porque `round` com casas decimais não existe para `real`.",
+    "`to_tsquery('portuguese', 'entrega | atraso')` usa OU. Com `plainto_tsquery`, os termos seriam ligados por E, e artigos que falam só de entrega ou só de atraso ficariam de fora."
+  ]
+}

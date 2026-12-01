@@ -1,0 +1,34 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-funcao-na-coluna",
+  "language": "sql",
+  "title": "Função na coluna: reescreva para o índice voltar a valer",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "indice",
+    "sargable",
+    "view",
+    "explain"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO painel do dia lê a visão `pedidos_do_dia`, que lista os pedidos de 15/03/2025. A tabela tem 30 mil pedidos e **já existe** um índice em `criado_em`, mas a visão ignora o índice: ela converte a coluna com `criado_em::date = ...`, e o Postgres não consegue usar o índice de `criado_em` para procurar o valor de `criado_em::date`. Resultado: leitura da tabela inteira a cada abertura do painel.\n\nTabelas e visões disponíveis: `pedidos` (`id`, `cliente_id`, `status`, `criado_em` do tipo `timestamp`, `total`), índice `idx_pedidos_criado_em` em `criado_em`, e a visão `pedidos_do_dia` (`id`, `criado_em`, `total`).\n\n## O que fazer\n\nRecrie a visão com `CREATE OR REPLACE VIEW pedidos_do_dia AS ...`, devolvendo **os mesmos pedidos** (todos os de 15/03/2025, da meia-noite inclusive até a meia-noite seguinte exclusive) e as mesmas três colunas, mas com um filtro que permita usar o índice de `criado_em`.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` de `SELECT id, criado_em, total FROM pedidos_do_dia` depois do seu código, e confere que o plano usa um índice e não contém `Seq Scan` em `pedidos`; o resultado também precisa bater com o esperado.\n\n## Restrições\n\n- Não crie índices novos: o índice existente já basta.\n- A visão continua com as colunas `id`, `criado_em` e `total`, nessa ordem.",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  status     text NOT NULL,\n  criado_em  timestamp NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, criado_em, total)\nSELECT g,\n       (g * 7919) % 3000 + 1,\n       'pago',\n       timestamp '2025-01-01' + (g * 17 % 525600) * interval '1 minute',\n       10 + g % 90\nFROM generate_series(1, 30000) AS g;\nCREATE INDEX idx_pedidos_criado_em ON pedidos (criado_em);\nCREATE VIEW pedidos_do_dia AS\nSELECT id, criado_em, total\nFROM pedidos\nWHERE criado_em::date = DATE '2025-03-15';\n",
+  "starterCode": "-- A conversão da coluna impede o uso do índice. Reescreva o filtro.\nCREATE OR REPLACE VIEW pedidos_do_dia AS\nSELECT id, criado_em, total\nFROM pedidos\nWHERE criado_em::date = DATE '2025-03-15';",
+  "solutionCode": "CREATE OR REPLACE VIEW pedidos_do_dia AS\nSELECT id, criado_em, total\nFROM pedidos\nWHERE criado_em >= TIMESTAMP '2025-03-15 00:00:00'\n  AND criado_em <  TIMESTAMP '2025-03-16 00:00:00';",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT id, criado_em, total FROM pedidos_do_dia",
+    "mustUse": [
+      "Index Scan|Index Only Scan|Bitmap Index Scan"
+    ],
+    "mustNotUse": [
+      "Seq Scan on pedidos"
+    ]
+  },
+  "hints": [
+    "O índice de `criado_em` está ordenado pelos valores de `criado_em`, não pelos de `criado_em::date`. Quando o `WHERE` aplica uma função ou conversão à coluna, o Postgres não pode usar o índice da coluna crua.",
+    "A regra é deixar a **coluna sozinha** de um lado da comparação e mover a conta para o outro lado: em vez de \"a data do timestamp é 15/03\", diga \"o timestamp está entre 15/03 00:00 e 16/03 00:00\".",
+    "Use um intervalo semiaberto: `criado_em >= TIMESTAMP '2025-03-15' AND criado_em < TIMESTAMP '2025-03-16'`. Ele pega todo o dia e nada do dia seguinte, sem depender de precisão de horário."
+  ]
+}

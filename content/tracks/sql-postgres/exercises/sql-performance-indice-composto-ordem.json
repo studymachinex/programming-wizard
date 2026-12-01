@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-indice-composto-ordem",
+  "language": "sql",
+  "title": "Índice composto: igualdade antes da faixa",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "indice",
+    "composto",
+    "ordem-das-colunas",
+    "explain"
+  ],
+  "estimatedMinutes": 18,
+  "statement": "## Contexto\n\nO relatório de vendas por loja soma o faturamento de uma loja em um período: `WHERE loja_id = 17 AND criado_em` entre fevereiro e novembro. Existem 200 lojas e a tabela tem 30 mil pedidos de um ano. Um colega criou o índice `(criado_em, loja_id)` \"porque as duas colunas estão no `WHERE`\", mas o relatório continua caro: com a faixa de datas na frente, o Postgres percorre **quase todo o índice** e só depois separa a loja.\n\nTabela disponível: `pedidos` (`id`, `loja_id`, `criado_em`, `status`, `total`), com o índice `idx_pedidos_data_loja` em `(criado_em, loja_id)`.\n\nA consulta do relatório é:\n\n```sql\nSELECT count(*) AS pedidos, sum(total) AS faturamento\nFROM pedidos\nWHERE loja_id = 17\n  AND criado_em >= DATE '2025-02-01' AND criado_em < DATE '2025-12-01';\n```\n\n## O que fazer\n\nTroque o índice por um **composto na ordem certa** para essa consulta.\n\n## Formato de saída\n\nO resultado é uma tabela de verificação com duas linhas (`verificacao`, `ok`): a verificação atualiza as estatísticas, pede o plano da consulta acima e confere se o **custo estimado** ficou abaixo de 250 (hoje ele passa de 450) e se o índice antigo foi removido. Cada linha deve dar `true`.\n\n## Restrições\n\n- Use `DROP INDEX` no índice ruim e crie o novo: manter os dois só desperdiça espaço e escrita.\n- Não altere a consulta.",
+  "setupSql": "CREATE TABLE pedidos (\n  id        integer PRIMARY KEY,\n  loja_id   integer NOT NULL,\n  criado_em date NOT NULL,\n  status    text NOT NULL,\n  total     numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, loja_id, criado_em, status, total)\nSELECT g,\n       (g * 7919) % 200 + 1,\n       date '2025-01-01' + (g * 31 % 365),\n       'pago',\n       10 + g % 90\nFROM generate_series(1, 30000) AS g;\nCREATE INDEX idx_pedidos_data_loja ON pedidos (criado_em, loja_id);\n",
+  "starterCode": "-- Índice atual: (criado_em, loja_id). Troque pela ordem certa.\n-- DROP INDEX idx_pedidos_data_loja;\n-- CREATE INDEX ... ON pedidos (...);\nSELECT 1;",
+  "solutionCode": "DROP INDEX idx_pedidos_data_loja;\nCREATE INDEX idx_pedidos_loja_data ON pedidos (loja_id, criado_em);",
+  "check": {
+    "mode": "state",
+    "query": "ANALYZE pedidos;\nCREATE FUNCTION pg_temp.custo(q text) RETURNS numeric\nLANGUAGE plpgsql AS $f$\nDECLARE j json;\nBEGIN\n  EXECUTE 'EXPLAIN (FORMAT JSON) ' || q INTO j;\n  RETURN (j->0->'Plan'->>'Total Cost')::numeric;\nEND $f$;\nSELECT n, verificacao, ok FROM (VALUES\n  (1, $v$plano da consulta com custo estimado abaixo de 250$v$,\n   (pg_temp.custo($q$SELECT count(*), sum(total) FROM pedidos WHERE loja_id = 17 AND criado_em >= DATE '2025-02-01' AND criado_em < DATE '2025-12-01'$q$) < 250)::text),\n  (2, $v$índice (criado_em, loja_id) removido$v$,\n   (to_regclass('idx_pedidos_data_loja') IS NULL)::text)\n) AS t(n, verificacao, ok)\nORDER BY n;"
+  },
+  "hints": [
+    "Um índice B-tree é ordenado pela primeira coluna, depois pela segunda dentro de cada valor da primeira. Com `(criado_em, loja_id)`, as linhas da loja 17 ficam espalhadas por todo o índice.",
+    "Regra prática: colunas comparadas com `=` vão **antes**; a coluna da faixa (`>=`, `<`, `BETWEEN`) vai **depois**. Assim o Postgres \"pula\" direto para a loja 17 e lê só o intervalo de datas dentro dela.",
+    "`DROP INDEX idx_pedidos_data_loja;` e depois `CREATE INDEX nome ON pedidos (loja_id, criado_em);`. Confira com `EXPLAIN` a diferença de custo entre as duas ordens."
+  ]
+}

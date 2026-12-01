@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-jsonb-extrair-campos",
+  "language": "sql",
+  "title": "JSONB: extrair campos com -> e ->>",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "jsonb",
+    "operadores",
+    "cast",
+    "null"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO time de produto grava eventos do app numa tabela com uma coluna `payload` do tipo **JSONB**, em que cada tipo de evento carrega campos diferentes. O analista precisa de uma consulta tabular dos eventos de compra para jogar numa planilha.\n\nTabela disponível: `eventos` (`id`, `tipo`, `payload`). Em uma compra, o `payload` tem esta forma (alguns campos podem faltar, e o `valor` às vezes vem como texto e às vezes como número):\n\n```json\n{\"usuario\": {\"id\": 10, \"nome\": \"Ana Lima\"}, \"endereco\": {\"cidade\": \"São Paulo\", \"uf\": \"SP\"}, \"valor\": \"150.50\", \"origem\": \"app\"}\n```\n\n## O que fazer\n\nPara os eventos do tipo `compra`, devolva o id do evento, o nome do usuário, a cidade de entrega e o valor da compra como número.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `id` | id do evento |\n| `usuario` | `payload.usuario.nome` como **texto** (sem aspas) |\n| `cidade` | `payload.endereco.cidade` como texto; `NULL` se a compra não tem endereço |\n| `valor` | `payload.valor` convertido para `numeric` |\n\nOrdene por `id` crescente.\n\n## Restrições\n\n- `->` devolve JSONB e `->>` devolve texto: escolha o operador certo para cada passo do caminho.\n- Não use `jsonb_path_query` neste exercício.",
+  "setupSql": "CREATE TABLE eventos (\n  id      integer PRIMARY KEY,\n  tipo    text  NOT NULL,\n  payload jsonb NOT NULL\n);\nINSERT INTO eventos (id, tipo, payload) VALUES\n  (1, 'compra', '{\"usuario\": {\"id\": 10, \"nome\": \"Ana Lima\"}, \"endereco\": {\"cidade\": \"São Paulo\", \"uf\": \"SP\"}, \"valor\": \"150.50\", \"origem\": \"app\"}'),\n  (2, 'login',  '{\"usuario\": {\"id\": 11, \"nome\": \"Bruno Souza\"}, \"origem\": \"web\"}'),\n  (3, 'compra', '{\"usuario\": {\"id\": 11, \"nome\": \"Bruno Souza\"}, \"endereco\": {\"cidade\": \"Rio de Janeiro\", \"uf\": \"RJ\"}, \"valor\": 89.9, \"origem\": \"web\"}'),\n  (4, 'compra', '{\"usuario\": {\"id\": 12, \"nome\": \"Carla Dias\"}, \"valor\": 45, \"origem\": \"app\"}'),\n  (5, 'visita', '{\"usuario\": {\"id\": 10, \"nome\": \"Ana Lima\"}, \"pagina\": \"/ofertas\"}'),\n  (6, 'compra', '{\"usuario\": {\"id\": 10, \"nome\": \"Ana Lima\"}, \"endereco\": null, \"valor\": \"1200.00\", \"origem\": \"app\"}'),\n  (7, 'compra', '{\"usuario\": {\"id\": 13, \"nome\": \"Diego Rocha\"}, \"endereco\": {\"cidade\": \"Curitiba\", \"uf\": \"PR\"}, \"valor\": \"59\", \"origem\": \"web\"}');\n",
+  "starterCode": "-- Os operadores -> devolvem JSONB (com aspas e estrutura), não texto.\nSELECT id,\n       payload -> 'usuario' AS usuario,\n       payload -> 'endereco' AS cidade,\n       payload -> 'valor' AS valor\nFROM eventos\nWHERE tipo = 'compra'\nORDER BY id;",
+  "solutionCode": "SELECT id,\n       payload -> 'usuario' ->> 'nome' AS usuario,\n       payload -> 'endereco' ->> 'cidade' AS cidade,\n       (payload ->> 'valor')::numeric AS valor\nFROM eventos\nWHERE tipo = 'compra'\nORDER BY id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`->` navega e devolve **JSONB** (por isso um texto aparece entre aspas). `->>` extrai o valor final como **texto**. Use `->` nos passos intermediários e `->>` no último.",
+    "O caminho `usuario.nome` é `payload -> 'usuario' ->> 'nome'`. Para a cidade, o mesmo padrão com `'endereco'` e `'cidade'`.",
+    "Quando uma chave não existe (ou o objeto intermediário é `null`), o operador devolve `NULL` em vez de dar erro. É o que acontece nas compras sem endereço.",
+    "O `valor` ora é texto (`\"150.50\"`) ora número (`89.9`): `->>` devolve texto nos dois casos, então `(payload ->> 'valor')::numeric` funciona para ambos."
+  ]
+}

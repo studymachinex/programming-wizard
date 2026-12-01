@@ -1,0 +1,32 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-performance-not-exists-vs-not-in",
+  "language": "sql",
+  "title": "NOT EXISTS em vez de NOT IN: anti-join de verdade",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "not-in",
+    "not-exists",
+    "anti-join",
+    "view"
+  ],
+  "estimatedMinutes": 18,
+  "statement": "## Contexto\n\nA campanha de reativação usa a visão `clientes_sem_compra`: clientes que **nunca tiveram um pedido pago**. Ela foi escrita com `NOT IN (SELECT ...)`. Para o `NOT IN`, o Postgres monta uma tabela hash dos valores do subselect e testa cada cliente contra ela (um `SubPlan`); o `NOT EXISTS` permite ao planejador usar um **anti-join**, que ele sabe otimizar de várias formas (hash, merge, usando índice).\n\nTabelas e visões disponíveis: `clientes` (`id`, `nome`, `cidade`), `pedidos` (`id`, `cliente_id`, `status`, `total`; `cliente_id` é `NOT NULL`) e a visão `clientes_sem_compra` (`id`, `nome`).\n\n## O que fazer\n\nRecrie a visão com `CREATE OR REPLACE VIEW clientes_sem_compra AS ...`, devolvendo os mesmos clientes e as mesmas colunas (`id`, `nome`), mas usando `NOT EXISTS`.\n\n## Formato de saída\n\nA verificação roda `EXPLAIN` de `SELECT id, nome FROM clientes_sem_compra` depois do seu código e confere que o plano contém um `Anti Join`; o resultado também precisa bater com o esperado.\n\n## Restrições\n\n- Não crie índices.\n- Mesma lógica de negócio: cliente cujo único contato com a loja foi um pedido cancelado ou pendente continua na lista.",
+  "setupSql": "CREATE TABLE clientes (\n  id     integer PRIMARY KEY,\n  nome   text NOT NULL,\n  cidade text NOT NULL\n);\nINSERT INTO clientes (id, nome, cidade)\nSELECT g, 'Cliente ' || g, (ARRAY['São Paulo','Rio de Janeiro','Curitiba','Recife'])[g % 4 + 1]\nFROM generate_series(1, 5000) AS g;\n\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL REFERENCES clientes (id),\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, total)\nSELECT g,\n       (g * 7919) % 3500 + 1,\n       (ARRAY['pago','pago','cancelado','pendente'])[g % 4 + 1],\n       10 + g % 90\nFROM generate_series(1, 20000) AS g;\n\nCREATE VIEW clientes_sem_compra AS\nSELECT c.id, c.nome\nFROM clientes c\nWHERE c.id NOT IN (SELECT p.cliente_id FROM pedidos p WHERE p.status = 'pago');\n",
+  "starterCode": "CREATE OR REPLACE VIEW clientes_sem_compra AS\nSELECT c.id, c.nome\nFROM clientes c\nWHERE c.id NOT IN (SELECT p.cliente_id FROM pedidos p WHERE p.status = 'pago');",
+  "solutionCode": "CREATE OR REPLACE VIEW clientes_sem_compra AS\nSELECT c.id, c.nome\nFROM clientes c\nWHERE NOT EXISTS (\n  SELECT 1 FROM pedidos p\n  WHERE p.cliente_id = c.id AND p.status = 'pago'\n);",
+  "check": {
+    "mode": "plan",
+    "query": "SELECT id, nome FROM clientes_sem_compra",
+    "mustUse": [
+      "Anti Join"
+    ],
+    "mustNotUse": []
+  },
+  "hints": [
+    "Rode `EXPLAIN SELECT id, nome FROM clientes_sem_compra;` e procure o `SubPlan`/`hashed SubPlan` no texto do plano: é a assinatura do `NOT IN` com subselect.",
+    "`NOT EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = c.id AND p.status = 'pago')` expressa a mesma regra de negócio, mas como uma condição de **ausência** que o planejador transforma em anti-join.",
+    "Há também uma diferença de semântica: se o subselect do `NOT IN` devolvesse um único `NULL`, o resultado seria vazio. Aqui `cliente_id` é `NOT NULL`, então as duas formas dão as mesmas linhas, mas `NOT EXISTS` não tem essa armadilha."
+  ]
+}

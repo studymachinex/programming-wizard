@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-producao-fulltext-busca",
+  "language": "sql",
+  "title": "Busca de texto com to_tsvector em português",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "full-text",
+    "tsvector",
+    "tsquery",
+    "portuguese"
+  ],
+  "estimatedMinutes": 18,
+  "statement": "## Contexto\n\nA central de ajuda tem uma caixa de busca. Com `ILIKE '%entrega atrasada%'`, quem digita \"entrega atrasada\" só encontra textos com exatamente essa sequência; artigos que dizem \"atraso na entrega\" ou \"entregas atrasadas\" ficam de fora. A **busca textual** do Postgres normaliza as palavras (tira acentos e plurais, reduz cada palavra ao radical) conforme o idioma, e compara radicais.\n\nTabela disponível: `artigos` (`id`, `titulo`, `corpo`).\n\n## O que fazer\n\nDevolva os artigos que tratam de **entrega atrasada**: o título ou o corpo (considerados juntos) precisam conter as duas ideias, \"entrega\" e \"atraso\", em qualquer ordem e em qualquer flexão. Use `to_tsvector` e `plainto_tsquery` com a configuração `'portuguese'`, e o operador `@@`.\n\n## Formato de saída\n\nColunas `id` e `titulo`, ordenadas por `id`.\n\n## Restrições\n\n- Use a configuração `'portuguese'` nos dois lados (vetor e consulta): com configurações diferentes os radicais não batem.\n- Concatene título e corpo antes de converter em vetor (`titulo || ' ' || corpo`).",
+  "setupSql": "CREATE TABLE artigos (\n  id     integer PRIMARY KEY,\n  titulo text NOT NULL,\n  corpo  text NOT NULL\n);\nINSERT INTO artigos (id, titulo, corpo) VALUES\n  (1, 'Entrega atrasada em São Paulo', 'Os clientes reclamaram da entrega que chegou com atraso de três dias.'),\n  (2, 'Política de trocas',            'Aceitamos trocas em até 30 dias, com o produto na embalagem original.'),\n  (3, 'Entregas rápidas',              'Nossas entregas chegam em 24 horas nas capitais.'),\n  (4, 'Atraso no pagamento',           'Pagamentos atrasados geram juros de 2% ao mês.'),\n  (5, 'Como acompanhar o pedido',      'Use o código de rastreio para ver onde está a sua encomenda e se houve atraso na entrega.'),\n  (6, 'Cupons de desconto',            'Cupons não são cumulativos e valem para a primeira compra.'),\n  (7, 'Prazos',                        'Se as entregas atrasarem, você recebe o frete de volta.');\n",
+  "starterCode": "-- ILIKE só acha a sequência exata de caracteres.\nSELECT id, titulo\nFROM artigos\nWHERE titulo || ' ' || corpo ILIKE '%entrega atrasada%'\nORDER BY id;",
+  "solutionCode": "SELECT id, titulo\nFROM artigos\nWHERE to_tsvector('portuguese', titulo || ' ' || corpo) @@ plainto_tsquery('portuguese', 'entrega atrasada')\nORDER BY id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`to_tsvector('portuguese', texto)` converte o texto em radicais com posições; `plainto_tsquery('portuguese', 'entrega atrasada')` converte a busca nos radicais e liga todos com E. O operador `@@` testa se o vetor satisfaz a consulta.",
+    "Experimente `SELECT to_tsvector('portuguese', 'As entregas atrasarem');` e `SELECT plainto_tsquery('portuguese', 'entrega atrasada');`: \"entregas\" e \"entrega\" viram o mesmo radical, e \"atrasada\" e \"atrasarem\" também.",
+    "O vetor deve cobrir título **e** corpo: o artigo 5 só menciona \"atraso\" e \"entrega\" no corpo.",
+    "Em produção, esse `to_tsvector(...)` vira uma coluna gerada ou um índice de expressão com `USING gin`, para não recalcular o vetor a cada busca."
+  ]
+}
