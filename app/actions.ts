@@ -526,8 +526,22 @@ export async function recordAttempt(input: {
   if (input.targetType === "problem" && solved) {
     const res = await applyProblemSolved(input.targetId, true, minutes);
     if (res.ok && !res.newlySolved) await bumpSession({ minutes });
-  } else {
+  } else if (!solved) {
     await bumpSession({ minutes });
+  } else {
+    // A primeira conclusão já credita minutos (setExerciseSolved / setActivityDone). Só soma o tempo
+    // cronometrado se o item já estava concluído antes desta tentativa começar.
+    const progress =
+      input.targetType === "exercise"
+        ? await prisma.exerciseProgress.findUnique({
+            where: { profileId_exerciseId: { profileId: PROFILE_ID, exerciseId: input.targetId } },
+            select: { completedAt: true },
+          })
+        : await prisma.activityProgress.findUnique({
+            where: { profileId_activityId: { profileId: PROFILE_ID, activityId: input.targetId } },
+            select: { completedAt: true },
+          });
+    if (progress?.completedAt && progress.completedAt < startedAt) await bumpSession({ minutes });
   }
   await refresh({ trackSlug, lessonSlug, exerciseSlug });
 
