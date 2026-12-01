@@ -192,6 +192,11 @@ export function getWorkspaceInfo(slug: string, course: Course | null): Workspace
   };
 }
 
+/** Stages são liberados em sequência: concluídos e o stage atual ficam abertos; os seguintes, bloqueados. */
+export function isStageUnlocked(state: ChallengeState, order: number): boolean {
+  return order <= state.currentStage || state.completed.includes(order);
+}
+
 export function getSelectedStage(
   course: Course,
   state: ChallengeState,
@@ -204,7 +209,8 @@ export function getSelectedStage(
       course.stages.find((stage) => stage.order === numeric) ??
       course.stages.find((stage) => stage.id === value) ??
       course.stages.find((stage) => stage.slug === value);
-    if (found) return found;
+    // Stage bloqueado (ainda não liberado pelo progresso) cai no stage atual.
+    if (found && isStageUnlocked(state, found.order)) return found;
   }
   return (
     course.stages.find((stage) => stage.order === state.currentStage) ??

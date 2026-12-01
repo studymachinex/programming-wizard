@@ -26,6 +26,7 @@ import {
   getDesafiosOverview,
   getCourse,
   getSelectedStage,
+  isStageUnlocked,
   getStageInstructions,
   getWorkspaceInfo,
   progressPercent,
@@ -44,9 +45,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 function StageList({
   course,
   state,
+  selectedOrder,
 }: {
   course: NonNullable<ReturnType<typeof getCourse>>;
   state: ReturnType<typeof getChallengeState>;
+  selectedOrder: number;
 }) {
   const groups = new Map<string, typeof course.stages>();
   for (const stage of course.stages) {
@@ -66,17 +69,35 @@ function StageList({
             {stages.map((stage) => {
               const done = state.completed.includes(stage.order);
               const current = stage.order === state.currentStage;
+              const selected = stage.order === selectedOrder;
+              if (!isStageUnlocked(state, stage.order)) {
+                return (
+                  <div
+                    key={stage.id}
+                    title={`Bloqueado: conclua o stage ${String(state.currentStage).padStart(2, "0")} para avançar`}
+                    aria-disabled="true"
+                    className="flex cursor-not-allowed items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-[11.5px] text-zinc-600"
+                  >
+                    <Lock className="h-3 w-3 shrink-0 text-zinc-700" />
+                    <span className="font-mono text-[9px] text-zinc-700">
+                      {String(stage.order).padStart(2, "0")}
+                    </span>
+                    <span className="truncate">{stage.title}</span>
+                  </div>
+                );
+              }
               return (
                 <Link
                   key={stage.id}
                   href={`?stage=${stage.id}`}
+                  aria-current={selected ? "page" : undefined}
                   className={cn(
                     "group flex items-center gap-2 rounded-lg border px-2 py-1.5 text-[11.5px] transition-colors",
-                    current
+                    selected
                       ? "border-arcane-400/20 bg-arcane-500/[0.09] text-arcane-100"
                       : done
                         ? "border-transparent text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-200"
-                        : "border-transparent text-zinc-500 hover:bg-white/[0.03] hover:text-zinc-300"
+                        : "border-transparent text-zinc-300 hover:bg-white/[0.03] hover:text-white"
                   )}
                 >
                   {done ? (
@@ -309,7 +330,7 @@ export default async function CodeChallengePage({
                 {completed}/{course.stages.length}
               </span>
             </div>
-            <StageList course={course} state={state} />
+            <StageList course={course} state={state} selectedOrder={stage.order} />
           </div>
         </aside>
 
@@ -362,7 +383,14 @@ export default async function CodeChallengePage({
               ) : (
                 <span />
               )}
-              {next ? (
+              {next && !isStageUnlocked(state, next.order) ? (
+                <span
+                  title="Conclua este stage para liberar o próximo"
+                  className="flex items-center gap-1.5 text-right text-[11.5px] text-zinc-600"
+                >
+                  <Lock className="h-3 w-3" /> {next.title}
+                </span>
+              ) : next ? (
                 <Link
                   href={`?stage=${next.id}`}
                   className="flex items-center gap-1.5 text-right text-[11.5px] text-zinc-500 transition-colors hover:text-arcane-300"
