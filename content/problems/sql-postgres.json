@@ -11,17 +11,6 @@
     "description": "O primeiro LEFT JOIN: mantenha pessoas mesmo sem endereço. Compare com INNER JOIN e explique por que a diferença aparece nos dados, não na sintaxe. Treine também NULL versus string vazia."
   },
   {
-    "slug": "sql-second-highest-salary",
-    "title": "Second Highest Salary",
-    "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/second-highest-salary/",
-    "difficulty": "medio",
-    "level": 2,
-    "topic": "Subquery / NULL",
-    "moduleSlug": "fundamentos-sql",
-    "description": "Encontre o segundo maior salário e retorne NULL quando não existir. Resolva com subquery, OFFSET e DENSE_RANK; compare legibilidade e desempenho. É a introdução perfeita ao problema de 'top N com empates'."
-  },
-  {
     "slug": "sql-duplicate-emails",
     "title": "Duplicate Emails",
     "platform": "LeetCode",
@@ -31,6 +20,28 @@
     "topic": "GROUP BY / HAVING",
     "moduleSlug": "fundamentos-sql",
     "description": "Agrupe por email e filtre contagens maiores que 1. Treine a ordem lógica do SQL (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY) e explique por que WHERE não vê o COUNT."
+  },
+  {
+    "slug": "sql-customer-who-visited-but-did-not-make-any-transactions",
+    "title": "Customer Who Visited but Did Not Make Any Transactions",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/customer-who-visited-but-did-not-make-any-transactions/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Anti-join",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Encontre visitas que não geraram nenhuma transação e conte quantas vezes cada cliente fez isso. A ideia é um anti-join (LEFT JOIN com IS NULL ou NOT EXISTS) seguido de agregação. Cuidado para não contar o cliente que também tem visitas com compra."
+  },
+  {
+    "slug": "sql-employee-bonus",
+    "title": "Employee Bonus",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/employee-bonus/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "LEFT JOIN / NULL",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Liste quem tem bônus baixo ou nenhum bônus. Como quem não tem registro de bônus vira NULL no LEFT JOIN, a condição precisa tratar NULL explicitamente: comparação com NULL nunca é verdadeira."
   },
   {
     "slug": "sql-customers-never-order",
@@ -55,59 +66,224 @@
     "description": "Faça self join entre funcionário e gerente. Treine aliases, cardinalidade e índices na coluna de gerente. É a base para hierarquias e consultas recursivas."
   },
   {
-    "slug": "sql-department-highest-salary",
-    "title": "Department Highest Salary",
+    "slug": "sql-students-and-examinations",
+    "title": "Students and Examinations",
     "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/department-highest-salary/",
-    "difficulty": "medio",
-    "level": 3,
-    "topic": "Window Functions",
-    "moduleSlug": "consultas-avancadas",
-    "description": "Encontre o maior salário por departamento, incluindo empates. Resolva com subquery correlacionada e com RANK/DENSE_RANK. Explique por que a window function costuma ser mais legível e como o plano muda."
+    "url": "https://leetcode.com/problems/students-and-examinations/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "CROSS JOIN",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Conte quantas provas cada aluno fez em cada disciplina, inclusive zero. Gere todas as combinações aluno x disciplina com CROSS JOIN e só depois conte as provas com LEFT JOIN. Contar com COUNT(*) em vez de COUNT(coluna) conta linhas fantasmas."
   },
   {
-    "slug": "sql-department-top-three-salaries",
-    "title": "Department Top Three Salaries",
+    "slug": "sql-average-selling-price",
+    "title": "Average Selling Price",
     "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/department-top-three-salaries/",
-    "difficulty": "dificil",
+    "url": "https://leetcode.com/problems/average-selling-price/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "JOIN por intervalo",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Calcule o preço médio ponderado por unidades vendidas, casando cada venda com o preço vigente na data. O join usa BETWEEN em vez de igualdade. Produtos sem vendas devem aparecer com média zero, não sumir."
+  },
+  {
+    "slug": "sql-employees-whose-manager-left-the-company",
+    "title": "Employees Whose Manager Left the Company",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/employees-whose-manager-left-the-company/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Anti-join",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Ache funcionários de salário baixo cujo gerente não existe mais na tabela. É um anti-join sobre a própria tabela de funcionários. Atenção a quem não tem gerente (NULL): ele não é órfão."
+  },
+  {
+    "slug": "sql-the-number-of-employees-which-report-to-each-employee",
+    "title": "The Number of Employees Which Report to Each Employee",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/the-number-of-employees-which-report-to-each-employee/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Self-join",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Para cada gerente, conte subordinados diretos e a média de idade arredondada. Junte a tabela com ela mesma pela coluna do gerente e agrupe. Cuidado com o arredondamento da média e com a ordenação pedida."
+  },
+  {
+    "slug": "sql-percentage-of-users-attended-a-contest",
+    "title": "Percentage of Users Attended a Contest",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/percentage-of-users-attended-a-contest/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Agregação com subquery",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Calcule o percentual de usuários inscritos em cada competição. O denominador é o total de usuários, vindo de uma subquery escalar. Divisão de inteiros trunca: force numeric antes de arredondar."
+  },
+  {
+    "slug": "sql-find-total-time-spent-by-each-employee",
+    "title": "Find Total Time Spent by Each Employee",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-total-time-spent-by-each-employee/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "GROUP BY duplo",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Some o tempo entrada/saída por funcionário e por dia. Agrupe por duas colunas e some a diferença entre as horas de cada registro. Um mesmo funcionário pode ter vários registros no dia, então não subtraia depois de agrupar."
+  },
+  {
+    "slug": "sql-reformat-department-table",
+    "title": "Reformat Department Table",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/reformat-department-table/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Pivot com CASE",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Transforme linhas (departamento, mês, receita) em uma coluna por mês. O truque clássico é SUM(CASE WHEN mes = ... THEN receita END) agrupado por departamento. Meses sem dado devem ficar NULL, não zero."
+  },
+  {
+    "slug": "sql-second-highest-salary",
+    "title": "Second Highest Salary",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/second-highest-salary/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Subquery / NULL",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Encontre o segundo maior salário e retorne NULL quando não existir. Resolva com subquery, OFFSET e DENSE_RANK; compare legibilidade e desempenho. É a introdução perfeita ao problema de 'top N com empates'."
+  },
+  {
+    "slug": "sql-nth-highest-salary",
+    "title": "Nth Highest Salary",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/nth-highest-salary/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Top-N com empates",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Generalize o segundo maior salário para o N-ésimo, retornando NULL se não existir. Compare DENSE_RANK, OFFSET sobre valores distintos e subquery correlacionada. A armadilha é tratar empates: o terceiro maior valor não é a terceira linha."
+  },
+  {
+    "slug": "sql-movie-rating",
+    "title": "Movie Rating",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/movie-rating/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "UNION ALL + agregação",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Responda duas perguntas em um só resultado: quem avaliou mais filmes e qual filme teve a melhor nota média em um mês. Resolva cada parte em uma subquery com LIMIT e junte com UNION ALL. Empate se resolve com ordem alfabética, então defina o desempate."
+  },
+  {
+    "slug": "sql-count-salary-categories",
+    "title": "Count Salary Categories",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/count-salary-categories/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "CASE + UNION",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Conte contas por faixa de renda e devolva todas as faixas, mesmo as vazias. Se a faixa não tem contas, um GROUP BY simples não devolve a linha: construa as categorias à mão e faça LEFT JOIN ou UNION ALL."
+  },
+  {
+    "slug": "sql-tree-node",
+    "title": "Tree Node",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/tree-node/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "CASE hierárquico",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Classifique cada nó de uma árvore como raiz, folha ou nó interno olhando só a coluna do pai. Use CASE com EXISTS/IN sobre os pais. Cuidado com NOT IN quando a coluna tem NULL: ele elimina tudo."
+  },
+  {
+    "slug": "sql-capital-gainloss",
+    "title": "Capital Gain/Loss",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/capital-gainloss/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Agregação condicional",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Calcule o lucro ou prejuízo por ação a partir de operações de compra e venda. Some com sinal usando CASE dentro do SUM, sem precisar de joins. Pense em quais operações entram positivas e quais negativas."
+  },
+  {
+    "slug": "sql-friend-requests-ii-who-has-the-most-friends",
+    "title": "Friend Requests II: Who Has the Most Friends",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/friend-requests-ii-who-has-the-most-friends/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "UNION ALL + contagem",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Descubra quem tem mais amigos quando a amizade é guardada em uma só direção. Empilhe as duas colunas com UNION ALL antes de contar para tratar a relação como simétrica. Esquecer um dos lados subconta todo mundo."
+  },
+  {
+    "slug": "sql-market-analysis-i",
+    "title": "Market Analysis I",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/market-analysis-i/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "LEFT JOIN + filtro no ON",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Para cada usuário, conte pedidos feitos em um ano específico, mesmo que sejam zero. A armadilha é colocar o filtro de ano no WHERE, o que transforma o LEFT JOIN em INNER JOIN; ele pertence à cláusula ON."
+  },
+  {
+    "slug": "sql-confirmation-rate",
+    "title": "Confirmation Rate",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/confirmation-rate/",
+    "difficulty": "medio",
     "level": 4,
-    "topic": "Window Functions",
-    "moduleSlug": "consultas-avancadas",
-    "description": "Top 3 salários por departamento com DENSE_RANK. Cuidado com a diferença entre RANK, DENSE_RANK e ROW_NUMBER quando há empates. Compare com a solução de subquery e meça com EXPLAIN."
+    "topic": "LEFT JOIN + AVG condicional",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Calcule a taxa de confirmação por usuário, incluindo quem nunca pediu confirmação. A média de um CASE 1/0 dá a taxa direto. Usuários sem registros precisam resultar em zero, não em NULL."
   },
   {
-    "slug": "sql-consecutive-numbers",
-    "title": "Consecutive Numbers",
+    "slug": "sql-immediate-food-delivery-ii",
+    "title": "Immediate Food Delivery II",
     "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/consecutive-numbers/",
+    "url": "https://leetcode.com/problems/immediate-food-delivery-ii/",
     "difficulty": "medio",
-    "level": 3,
-    "topic": "Self JOIN / Window",
-    "moduleSlug": "consultas-avancadas",
-    "description": "Encontre números que aparecem pelo menos três vezes seguidas. Resolva com três self joins, com LAG/LEAD e com row_number - id. Compare clareza, custo e generalização para k ocorrências."
-  },
-  {
-    "slug": "sql-human-traffic-stadium",
-    "title": "Human Traffic of Stadium",
-    "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/human-traffic-of-stadium/",
-    "difficulty": "dificil",
     "level": 4,
-    "topic": "Gaps and Islands",
-    "moduleSlug": "consultas-avancadas",
-    "description": "Encontre sequências de três ou mais dias com lotação alta. É o padrão gaps-and-islands com row_number e diferença de IDs. Resolva sem variáveis de sessão e explique a ordenação final."
+    "topic": "Primeiro pedido por cliente",
+    "moduleSlug": "fundamentos-sql",
+    "description": "Dentre os primeiros pedidos de cada cliente, calcule o percentual de entregas imediatas. Isole o primeiro pedido com subquery de MIN(data) ou window function e só então agregue. Filtrar antes de isolar o primeiro pedido dá o resultado errado."
   },
   {
-    "slug": "sql-monthly-transactions",
-    "title": "Monthly Transactions I",
+    "slug": "sql-find-customer-referee",
+    "title": "Find Customer Referee",
     "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/monthly-transactions-i/",
-    "difficulty": "medio",
-    "level": 3,
-    "topic": "Agregação por período",
-    "moduleSlug": "consultas-avancadas",
-    "description": "Agrupe transações por mês e país, contando aprovadas e somando valores. Treine DATE_TRUNC/date_format, CASE dentro de SUM e arredondamento. Cuidado com meses sem transações e com fuso horário."
+    "url": "https://leetcode.com/problems/find-customer-referee/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "NULL",
+    "moduleSlug": "modelagem",
+    "description": "Liste clientes que não foram indicados pelo cliente 2, incluindo os sem indicação. Como NULL <> 2 não é verdadeiro, um simples <> perde essas linhas. É a lição prática de lógica de três valores no SQL."
+  },
+  {
+    "slug": "sql-biggest-single-number",
+    "title": "Biggest Single Number",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/biggest-single-number/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Agregação sobre agregação",
+    "moduleSlug": "modelagem",
+    "description": "Encontre o maior número que aparece uma única vez, devolvendo NULL se não houver. Agrupe, filtre com HAVING e tire o MAX por cima. Envolver em uma subquery garante a linha NULL quando o conjunto fica vazio."
+  },
+  {
+    "slug": "sql-employees-with-missing-information",
+    "title": "Employees With Missing Information",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/employees-with-missing-information/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "FULL OUTER JOIN",
+    "moduleSlug": "modelagem",
+    "description": "Encontre IDs que aparecem em uma tabela mas não na outra, um sintoma de dado sem integridade referencial. Use FULL OUTER JOIN ou UNION de dois anti-joins. Pense em como constraints evitariam essa inconsistência."
   },
   {
     "slug": "sql-managers-five-reports",
@@ -121,6 +297,215 @@
     "description": "Conte subordinados por gerente e filtre >= 5. Discuta o índice necessário, a diferença entre COUNT(*) e COUNT(coluna) e por que a chave estrangeira auto-referente precisa de cuidado em deleções."
   },
   {
+    "slug": "sql-exchange-seats",
+    "title": "Exchange Seats",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/exchange-seats/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "CASE sobre id",
+    "moduleSlug": "modelagem",
+    "description": "Troque o assento de alunos de ids vizinhos, deixando o último como está se o total for ímpar. Resolva com CASE sobre o resto da divisão do id ou com LEAD/LAG. O caso do último id ímpar é o que quebra soluções ingênuas."
+  },
+  {
+    "slug": "sql-customers-who-bought-all-products",
+    "title": "Customers Who Bought All Products",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/customers-who-bought-all-products/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Divisão relacional",
+    "moduleSlug": "modelagem",
+    "description": "Encontre clientes que compraram todos os produtos do catálogo, a clássica divisão relacional. Agrupe por cliente e compare a contagem de produtos distintos com o total do catálogo. Compras repetidas inflam a contagem se você esquecer DISTINCT."
+  },
+  {
+    "slug": "sql-department-highest-salary",
+    "title": "Department Highest Salary",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/department-highest-salary/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Window Functions",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Encontre o maior salário por departamento, incluindo empates. Resolva com subquery correlacionada e com RANK/DENSE_RANK. Explique por que a window function costuma ser mais legível e como o plano muda."
+  },
+  {
+    "slug": "sql-consecutive-numbers",
+    "title": "Consecutive Numbers",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/consecutive-numbers/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Self JOIN / Window",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Encontre números que aparecem pelo menos três vezes seguidas. Resolva com três self joins, com LAG/LEAD e com row_number - id. Compare clareza, custo e generalização para k ocorrências."
+  },
+  {
+    "slug": "sql-monthly-transactions",
+    "title": "Monthly Transactions I",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/monthly-transactions-i/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Agregação por período",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Agrupe transações por mês e país, contando aprovadas e somando valores. Treine DATE_TRUNC/date_format, CASE dentro de SUM e arredondamento. Cuidado com meses sem transações e com fuso horário."
+  },
+  {
+    "slug": "sql-rank-scores",
+    "title": "Rank Scores",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/rank-scores/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Window: DENSE_RANK",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Atribua posição a cada nota sem pular números após empates. É o caso de uso exato de DENSE_RANK; compare com RANK e ROW_NUMBER e explique o que cada um faz com empates."
+  },
+  {
+    "slug": "sql-odd-and-even-transactions",
+    "title": "Odd and Even Transactions",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/odd-and-even-transactions/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Agregação condicional por dia",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Para cada dia, some separadamente os valores ímpares e pares. Use SUM com FILTER ou CASE e o operador de módulo. Dias em que só existe um tipo devem aparecer com zero no outro."
+  },
+  {
+    "slug": "sql-product-sales-analysis-iii",
+    "title": "Product Sales Analysis III",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/product-sales-analysis-iii/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Primeiro ano por grupo",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Traga as vendas do primeiro ano de cada produto. Compare o ano de cada linha com o mínimo do produto usando subquery com tupla ou RANK por partição. Se houver várias vendas no primeiro ano, todas entram."
+  },
+  {
+    "slug": "sql-investments-in-2016",
+    "title": "Investments in 2016",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/investments-in-2016/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Duplicata por tupla",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Some os valores de apólices cujo valor de 2015 se repete em outra e cuja localização é única. Duas contagens por janela resolvem sem self-join. A armadilha é comparar as colunas de localização como par, não separadamente."
+  },
+  {
+    "slug": "sql-game-play-analysis-iv",
+    "title": "Game Play Analysis IV",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/game-play-analysis-iv/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Retenção do dia seguinte",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Calcule a fração de jogadores que voltaram no dia seguinte ao primeiro login. Ache a primeira data por jogador com MIN ou window function e faça um join com a data mais um dia. O denominador é todos os jogadores, não só os que voltaram."
+  },
+  {
+    "slug": "sql-find-students-who-improved",
+    "title": "Find Students Who Improved",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-students-who-improved/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Primeiro vs último por grupo",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Compare a primeira e a última nota de cada aluno por disciplina para ver quem melhorou. Use ROW_NUMBER ascendente e descendente por partição, ou FIRST_VALUE/LAST_VALUE. Sem ajustar a moldura da janela, LAST_VALUE devolve o valor errado."
+  },
+  {
+    "slug": "sql-most-frequent-ids",
+    "title": "Most Frequent IDs",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/most-frequent-ids/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Running sum + top por grupo",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Dada uma sequência de passos que adicionam ou removem unidades de um id, descubra qual id é o mais frequente após cada passo. Faça soma acumulada por id e, por passo, escolha o máximo com RANK. Empates devolvem todos os ids empatados."
+  },
+  {
+    "slug": "sql-department-top-three-salaries",
+    "title": "Department Top Three Salaries",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/department-top-three-salaries/",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Window Functions",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Top 3 salários por departamento com DENSE_RANK. Cuidado com a diferença entre RANK, DENSE_RANK e ROW_NUMBER quando há empates. Compare com a solução de subquery e meça com EXPLAIN."
+  },
+  {
+    "slug": "sql-human-traffic-stadium",
+    "title": "Human Traffic of Stadium",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/human-traffic-of-stadium/",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Gaps and Islands",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Encontre sequências de três ou mais dias com lotação alta. É o padrão gaps-and-islands com row_number e diferença de IDs. Resolva sem variáveis de sessão e explique a ordenação final."
+  },
+  {
+    "slug": "sql-find-category-recommendation-pairs",
+    "title": "Find Category Recommendation Pairs",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-category-recommendation-pairs/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Self-join de pares",
+    "moduleSlug": "consultas-avancadas",
+    "description": "Descubra pares de categorias compradas pelos mesmos usuários e quantos usuários compartilham cada par. Faça self-join evitando pares repetidos ou espelhados e conte usuários distintos. O volume cresce quadraticamente, então filtre antes de juntar."
+  },
+  {
+    "slug": "sql-rising-temperature",
+    "title": "Rising Temperature",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/rising-temperature/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Self JOIN / Datas",
+    "moduleSlug": "performance",
+    "description": "Encontre dias com temperatura maior que a do dia anterior. Compare self join com DATEDIFF e LAG. Discuta índices em colunas de data e o custo de funções sobre a coluna no WHERE."
+  },
+  {
+    "slug": "sql-product-price-at-a-given-date",
+    "title": "Product Price at a Given Date",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/product-price-at-a-given-date/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Último valor até a data",
+    "moduleSlug": "performance",
+    "description": "Descubra o preço de cada produto em uma data fixa, considerando a última mudança anterior a ela e um preço padrão se não houver. Compare window function, DISTINCT ON e subquery correlacionada, e pense no índice (produto, data) que acelera a busca."
+  },
+  {
+    "slug": "sql-last-person-to-fit-in-the-bus",
+    "title": "Last Person to Fit in the Bus",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/last-person-to-fit-in-the-bus/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Soma acumulada",
+    "moduleSlug": "performance",
+    "description": "Encontre a última pessoa que cabe no ônibus respeitando o limite de peso, na ordem de chegada. Use SUM() OVER ordenado e filtre pelo limite. Observe o custo de ordenar e a moldura padrão da janela quando há empates."
+  },
+  {
+    "slug": "sql-report-spam-message",
+    "title": "Report Spam Message",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/report-spam-message/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Média de percentuais diários",
+    "moduleSlug": "performance",
+    "description": "Calcule a média diária do percentual de posts denunciados que foram removidos. Dois níveis de agregação: primeiro por dia, depois a média. Decida como tratar dias sem remoções e pense no que o plano faz com a tabela de ações grande."
+  },
+  {
     "slug": "sql-restaurant-growth",
     "title": "Restaurant Growth",
     "platform": "LeetCode",
@@ -130,6 +515,17 @@
     "topic": "Window / Rolling",
     "moduleSlug": "performance",
     "description": "Calcule receita e média móvel de 7 dias. Resolva com window frame e compare com self join por intervalo. Meça o custo de varrer a tabela várias vezes e discuta materialized views."
+  },
+  {
+    "slug": "sql-find-product-recommendation-pairs",
+    "title": "Find Product Recommendation Pairs",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-product-recommendation-pairs/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Self-join de pares",
+    "moduleSlug": "performance",
+    "description": "Encontre pares de produtos comprados pelos mesmos clientes e conte os clientes em comum. Um self-join explode em volume: filtre e use p1 < p2 para evitar pares duplicados e inversos. Compare o plano com EXPLAIN antes e depois de indexar."
   },
   {
     "slug": "sql-trips-and-users",
@@ -143,14 +539,36 @@
     "description": "Calcule taxa de cancelamento por dia excluindo usuários banidos. O desafio é aplicar o filtro no lugar certo sem perder dias sem viagens. Treine EXISTS, JOIN e agregação condicional."
   },
   {
-    "slug": "sql-rising-temperature",
-    "title": "Rising Temperature",
+    "slug": "sql-delete-duplicate-emails",
+    "title": "Delete Duplicate Emails",
     "platform": "LeetCode",
-    "url": "https://leetcode.com/problems/rising-temperature/",
+    "url": "https://leetcode.com/problems/delete-duplicate-emails/",
     "difficulty": "facil",
     "level": 2,
-    "topic": "Self JOIN / Datas",
-    "moduleSlug": "performance",
-    "description": "Encontre dias com temperatura maior que a do dia anterior. Compare self join com DATEDIFF e LAG. Discuta índices em colunas de data e o custo de funções sobre a coluna no WHERE."
+    "topic": "DELETE sem duplicatas",
+    "moduleSlug": "postgres-producao",
+    "description": "Apague linhas duplicadas mantendo a de menor id. Resolva com DELETE usando self-join ou subquery. Em produção, rode primeiro como SELECT, dentro de transação, e confira a contagem antes do COMMIT."
+  },
+  {
+    "slug": "sql-find-users-with-valid-e-mails",
+    "title": "Find Users With Valid E-Mails",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-users-with-valid-e-mails/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Regex",
+    "moduleSlug": "postgres-producao",
+    "description": "Valide e-mails por padrão: prefixo com caracteres permitidos e domínio fixo. Use o operador ~ do Postgres com âncoras. Escape o ponto e o underscore, e lembre que a regex não substitui constraint na tabela."
+  },
+  {
+    "slug": "sql-find-invalid-ip-addresses",
+    "title": "Find Invalid IP Addresses",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-invalid-ip-addresses/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Regex + string_to_array",
+    "moduleSlug": "postgres-producao",
+    "description": "Liste endereços IP inválidos e quantas vezes cada um aparece. Quebre a string em octetos com string_to_array ou regexp e valide número de partes, faixa 0-255 e zeros à esquerda. Teste os casos de borda um por um."
   }
 ]
