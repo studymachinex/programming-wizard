@@ -130,7 +130,7 @@ export default async function PlanPage() {
         eyebrow="Plano de 24 semanas"
         title={
           <>
-            Um caminho <span className="font-display italic text-arcane-200">realista</span> para virar sênior.
+            Um caminho para o <span className="font-display italic text-arcane-200">futuro</span>.
           </>
         }
         description="10–15 horas por semana, compatíveis com um trabalho de tempo integral. Seis fases, checkpoints objetivos e uma regra: nada de avançar sem entregar. Siga a ordem, mas ajuste o ritmo à sua vida."
