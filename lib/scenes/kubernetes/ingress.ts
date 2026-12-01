@@ -51,9 +51,9 @@ function entidades24(q: Q24): IsoEntity[] {
   if (q.ctl) out.push({ ...ingress("ctl", ...CTL24_AT, { status: q.ctl.status, badges: q.ctl.badges }), label: q.ctl.label ?? "Ingress controller" });
   if (q.options) {
     out.push(
-      box("c-nginx", ...at(17, -18), "router", "ingress-nginx", { size: "sm", tone: "zinc", status: "dead", badges: [badge("aposentado", "bad")] }),
-      box("c-haproxy", ...at(25, -18), "router", "HAProxy", { size: "sm", tone: "ember", status: "ok" }),
-      box("c-envoy", ...at(33, -18), "router", "Envoy Gateway", { size: "sm", tone: "ember", status: "ok" }),
+      box("c-nginx", ...at(12, -18), "router", "ingress-nginx", { size: "sm", tone: "zinc", status: "dead", badges: [badge("aposentado", "bad")] }),
+      box("c-haproxy", ...at(17.5, -18), "router", "HAProxy", { size: "sm", tone: "ember", status: "ok" }),
+      box("c-envoy", ...at(23, -18), "router", "Envoy Gateway", { size: "sm", tone: "ember", status: "ok" }),
     );
   }
   out.push(users("users", ...USERS24_AT, 3, q.usersLabel ?? "usuários"));
@@ -265,7 +265,7 @@ export const ingressControllerERegras: SceneDef = {
       ],
       changes: ["ingress-nginx: aposentado", "+ alternativas mantidas"],
       metrics: m24(1, 1, "ok"),
-      focus: ["ctl", "c-nginx", "c-haproxy"],
+      focus: ["ctl", "c-nginx", "c-haproxy", "c-envoy"],
       stage: stage24({ ctl: { badges: [badge("172.27.0.2", "info")], label: "Controller Traefik" }, options: true }, [...SVC_LINKS24, link("users", "ctl", { tone: "ember" })]),
     },
     // 10
@@ -421,7 +421,7 @@ export const ingressTlsRewriteE503: SceneDef = {
       },
       stage: s25(
         [msg("d1", "cli", "ctl", 0, "503 recebido", { tone: "bad" }), msg("d2", "ctl", "eps", 2, "describe: vazio:80 ()", { tone: "ctrl" }), msg("d3", "eps", "pod", 4, "get pods -l app=nada", { tone: "ctrl" })],
-        { notes: [nota("pod", 4, "nenhum pod", "bad"), nota("eps", 5, "Service procura app=nada", "warn")], laneState: { eps: st("vazia", "bad"), pod: st("app=api", "info") } },
+        { notes: [nota("pod", 5, "nenhum pod", "bad"), nota("eps", 6, "Service procura app=nada", "warn")], laneState: { eps: st("vazia", "bad"), pod: st("app=api", "info") } },
       ),
     },
     // 6
