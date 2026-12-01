@@ -741,7 +741,13 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/dist-anti-corruption-layer.json",
+        "exercises/dist-event-sourcing-snapshot.json",
+        "exercises/dist-projecao-idempotente-checkpoint.json",
+        "exercises/dist-rate-limiter-token-bucket.json",
+        "exercises/dist-projecao-cqrs-fora-de-ordem.json"
+      ]
     },
     {
       "slug": "resiliencia-e-operacao",
