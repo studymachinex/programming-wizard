@@ -101,7 +101,8 @@ export function computeChanges(prev: SceneStep | null, next: SceneStep): string[
   const oldMetrics = new Map((prev.metrics ?? []).map((m) => [m.id, m]));
   for (const m of next.metrics ?? []) {
     const old = oldMetrics.get(m.id);
-    if (old && String(old.value) !== String(m.value)) items.push(`${m.label} ${old.value} → ${m.value}`);
+    // Mesmo id com outro rótulo é outro indicador (helpers que reaproveitam ids posicionais): não compara.
+    if (old && old.label === m.label && String(old.value) !== String(m.value)) items.push(`${m.label} ${old.value} → ${m.value}`);
   }
 
   if (prev.stage.mode === "iso" && next.stage.mode === "iso") {
