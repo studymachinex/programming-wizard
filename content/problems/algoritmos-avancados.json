@@ -312,6 +312,78 @@
     "description": "Binary lifting puro: tabela de saltos em potências de dois e decomposição de k em binário."
   },
   {
+    "slug": "adv-counting-words-with-a-given-prefix",
+    "title": "Counting Words With a Given Prefix",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/counting-words-with-a-given-prefix/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Prefixo",
+    "moduleSlug": "estruturas-avancadas",
+    "pattern": "tries",
+    "description": "Contar quantas palavras começam com um prefixo. A versão direta com startsWith é O(n·m); o ponto é montar uma trie em que cada nó guarda quantas palavras passam por ele e responder prefixos em O(|prefixo|)."
+  },
+  {
+    "slug": "adv-longest-word-in-dictionary",
+    "title": "Longest Word in Dictionary",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/longest-word-in-dictionary/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Trie com marcador de fim",
+    "moduleSlug": "estruturas-avancadas",
+    "pattern": "tries",
+    "description": "Achar a palavra mais longa que pode ser construída uma letra por vez a partir de outras palavras da lista. Insira tudo em uma trie e faça DFS passando apenas por nós marcados como fim de palavra, desempatando por ordem lexicográfica. O(total de letras)."
+  },
+  {
+    "slug": "adv-implement-magic-dictionary",
+    "title": "Implement Magic Dictionary",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/implement-magic-dictionary/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Busca com uma substituição",
+    "moduleSlug": "estruturas-avancadas",
+    "pattern": "tries",
+    "description": "Decidir se uma palavra vira outra da lista trocando exatamente uma letra. Em uma trie, faça DFS carregando um contador de trocas permitidas (no máximo uma); alternativa com mapa de padrões com curinga. Cada busca custa O(26·L)."
+  },
+  {
+    "slug": "adv-short-encoding-of-words",
+    "title": "Short Encoding of Words",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/short-encoding-of-words/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Trie de sufixos",
+    "moduleSlug": "estruturas-avancadas",
+    "pattern": "tries",
+    "description": "Uma palavra que é sufixo de outra não precisa de entrada própria. Insira as palavras invertidas em uma trie e conte só as folhas, ou use um conjunto removendo sufixos. Treina a ideia de que sufixos viram prefixos ao inverter; O(total de letras)."
+  },
+  {
+    "slug": "adv-maximum-xor-of-two-numbers-in-an-array",
+    "title": "Maximum XOR of Two Numbers in an Array",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Trie binária",
+    "moduleSlug": "estruturas-avancadas",
+    "pattern": "tries",
+    "description": "Insira os números como cadeias de bits em uma trie e, para cada um, percorra do bit mais alto ao mais baixo escolhendo sempre o filho oposto quando existir. Troca O(n²) por O(32·n); é o clássico de trie sobre bits."
+  },
+  {
+    "slug": "adv-extra-characters-in-a-string",
+    "title": "Extra Characters in a String",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/extra-characters-in-a-string/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Trie + programação dinâmica",
+    "moduleSlug": "estruturas-avancadas",
+    "pattern": "tries",
+    "description": "Quebrar a string em palavras do dicionário minimizando as letras sobrando. dp[i] guarda o melhor resultado para o sufixo a partir de i, e a trie enumera as palavras que começam em i sem comparar o dicionário inteiro. O(n² + soma das palavras)."
+  },
+  {
     "slug": "adv-word-search-ii",
     "title": "Word Search II",
     "platform": "LeetCode",
@@ -322,6 +394,18 @@
     "moduleSlug": "padroes-classicos",
     "pattern": "tries",
     "description": "Combine Trie e DFS para buscar centenas de palavras em uma passada. Entenda por que reiniciar a busca por palavra estoura o tempo e como remover nós mortos do Trie acelera a poda."
+  },
+  {
+    "slug": "adv-stream-of-characters",
+    "title": "Stream of Characters",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/stream-of-characters/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Trie de sufixos reversos",
+    "moduleSlug": "estruturas-avancadas",
+    "pattern": "tries",
+    "description": "Letras chegam uma a uma e a pergunta é se algum sufixo do fluxo é uma palavra. Insira as palavras invertidas em uma trie e, a cada letra, caminhe de trás para frente pelo fluxo recente, limitado ao comprimento da maior palavra. Cada consulta O(L)."
   },
   {
     "slug": "adv-subsets",
