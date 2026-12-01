@@ -164,7 +164,21 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/cicd-matriz-build.json",
+        "exercises/cicd-versionamento-semantico.json",
+        "exercises/cicd-pipeline-dag.json",
+        "exercises/cicd-cache-hash-insumos.json",
+        "exercises/cicd-artefato-imutavel.json",
+        "exercises/cicd-blue-green.json",
+        "exercises/cicd-feature-flag-rollout.json",
+        "exercises/cicd-deteccao-drift.json",
+        "exercises/cicd-gate-cobertura-vulnerabilidade.json",
+        "exercises/cicd-rolling-update.json",
+        "exercises/cicd-canary-analise.json",
+        "exercises/cicd-plano-terraform.json",
+        "exercises/cicd-lock-estado.json"
+      ]
     },
     {
       "slug": "cloud",
