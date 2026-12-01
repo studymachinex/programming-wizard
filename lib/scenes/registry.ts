@@ -18,6 +18,10 @@ const LOADERS: Record<string, Loader> = {
   "system-design-interview/url-shortener": () => import("./system-design/casos").then((m) => m.urlShortener),
   "system-design-interview/rate-limiter-distribuido": () => import("./system-design/casos").then((m) => m.rateLimiterDistribuido),
   "system-design-interview/chat-whatsapp": () => import("./system-design/casos").then((m) => m.chatWhatsapp),
+  "system-design-interview/news-feed": () => import("./system-design/casos-sociais").then((m) => m.newsFeed),
+  "system-design-interview/notificacoes": () => import("./system-design/casos-sociais").then((m) => m.notificacoes),
+  "system-design-interview/pagamentos-e-idempotencia": () => import("./system-design/casos-sociais").then((m) => m.pagamentosEIdempotencia),
+  "system-design-interview/airbnb-reservas": () => import("./system-design/casos-sociais").then((m) => m.airbnbReservas),
 
   // Fase 1: trilha Redes para Backend.
   "redes-backend/cliente-servidor-e-requisicao": () => import("./redes/fundamentos").then((m) => m.caminhoDaRequisicao),
