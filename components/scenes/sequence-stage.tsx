@@ -189,17 +189,20 @@ export function SequenceStage({
 
           if (m.from === m.to) {
             const x = laneX(m.from);
-            const d = `M${x + 4},${y1} C${x + 44},${y1 - 8} ${x + 44},${y1 + 24} ${x + 6},${y1 + 18}`;
+            // Na última lane o laço e o texto vão para a esquerda: à direita ficariam cortados pela borda do palco.
+            const sd = m.from === stage.lanes[n - 1]?.id ? -1 : 1;
+            const anchor = sd === -1 ? "end" : "start";
+            const d = `M${x + sd * 4},${y1} C${x + sd * 44},${y1 - 8} ${x + sd * 44},${y1 + 24} ${x + sd * 6},${y1 + 18}`;
             return (
               <g key={m.id}>
                 <path d={d} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeDasharray={isNew ? 80 : undefined} style={isNew ? ({ "--len": 80, animation: `scene-draw 450ms ease ${delay}ms both` } as React.CSSProperties) : undefined} />
-                <polygon points={`${x + 5},${y1 + 18} ${x + 13},${y1 + 13.5} ${x + 13},${y1 + 22.5}`} fill={color} style={anim("scene-fade-in", 200, 300)} />
+                <polygon points={`${x + sd * 5},${y1 + 18} ${x + sd * 13},${y1 + 13.5} ${x + sd * 13},${y1 + 22.5}`} fill={color} style={anim("scene-fade-in", 200, 300)} />
                 <g style={anim("scene-fade-in", 300)}>
-                  <text x={x + 50} y={y1 + 4} fontSize={11} fill="#ece9f7" paintOrder="stroke" stroke="#0b0814" strokeWidth={3} fontFamily="Inter, system-ui, sans-serif">
+                  <text x={x + sd * 50} y={y1 + 4} textAnchor={anchor} fontSize={11} fill="#ece9f7" paintOrder="stroke" stroke="#0b0814" strokeWidth={3} fontFamily="Inter, system-ui, sans-serif">
                     {m.label}
                   </text>
                   {m.detail && (
-                    <text x={x + 50} y={y1 + 18} fontSize={10} fill="#9a93b8" paintOrder="stroke" stroke="#0b0814" strokeWidth={3} fontFamily="ui-monospace, monospace">
+                    <text x={x + sd * 50} y={y1 + 18} textAnchor={anchor} fontSize={10} fill="#9a93b8" paintOrder="stroke" stroke="#0b0814" strokeWidth={3} fontFamily="ui-monospace, monospace">
                       {m.detail}
                     </text>
                   )}
