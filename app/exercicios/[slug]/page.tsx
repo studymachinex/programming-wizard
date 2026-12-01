@@ -113,9 +113,10 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
 
           <div className="mt-4 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-4">
             <p className="text-[11.5px] leading-relaxed text-amber-200/70">
-              <strong className="font-medium text-amber-200">Como praticar:</strong> resolva no seu IDE
-              com os testes da aba “Testes”. Só marque como resolvido quando todos passarem. Salve seu
-              código aqui para voltar depois.
+              <strong className="font-medium text-amber-200">Como praticar:</strong>{" "}
+              {exercise.language === "sql"
+                ? "escreva a consulta no editor e rode: o resultado é comparado com o de uma solução de referência, sobre os dados da aba “Esquema e dados”. Salve seu código aqui para voltar depois."
+                : "resolva no seu IDE com os testes da aba “Testes”. Só marque como resolvido quando todos passarem. Salve seu código aqui para voltar depois."}
             </p>
           </div>
         </div>
@@ -132,6 +133,8 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
             starterCode={exercise.starterCode}
             solutionCode={exercise.solutionCode}
             tests={exercise.tests}
+            language={exercise.language}
+            setupSql={exercise.setupSql}
             hints={exercise.hints}
             initialCode={progress?.code ?? ""}
             solved={solved}

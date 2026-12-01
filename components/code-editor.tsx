@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import CodeMirror, { type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { java } from "@codemirror/lang-java";
+import { PostgreSQL, sql } from "@codemirror/lang-sql";
 import { autocompletion } from "@codemirror/autocomplete";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from "@codemirror/lint";
@@ -57,6 +58,7 @@ export function CodeEditor({
   onSave,
   diagnostics = [],
   height = "420px",
+  language = "java",
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -64,6 +66,7 @@ export function CodeEditor({
   onSave?: () => void;
   diagnostics?: EditorDiagnostic[];
   height?: string;
+  language?: "java" | "sql";
 }) {
   const ref = useRef<ReactCodeMirrorRef>(null);
   // Mantém os callbacks atuais sem recriar as extensões a cada render.
@@ -72,11 +75,11 @@ export function CodeEditor({
 
   const extensions = useMemo(
     () => [
-      java(),
-      indentUnit.of("    "),
+      language === "sql" ? sql({ dialect: PostgreSQL, upperCaseKeywords: true }) : java(),
+      indentUnit.of(language === "sql" ? "  " : "    "),
       syntaxHighlighting(highlight),
       // Sugestões só sob demanda (Ctrl+Espaço), como numa entrevista sem IDE.
-      autocompletion({ override: [javaCompletions], activateOnTyping: false, maxRenderedOptions: 80 }),
+      autocompletion({ override: language === "sql" ? undefined : [javaCompletions], activateOnTyping: false, maxRenderedOptions: 80 }),
       lintGutter(),
       Prec.highest(
         keymap.of([
@@ -85,7 +88,7 @@ export function CodeEditor({
         ]),
       ),
     ],
-    [],
+    [language],
   );
 
   // Erros de compilação viram sublinhados na linha correspondente.
@@ -111,7 +114,7 @@ export function CodeEditor({
       extensions={extensions}
       onChange={onChange}
       basicSetup={{ foldGutter: false, highlightActiveLine: true, autocompletion: false, tabSize: 4 }}
-      aria-label="Editor de código Java"
+      aria-label={language === "sql" ? "Editor de consulta SQL" : "Editor de código Java"}
     />
   );
 }

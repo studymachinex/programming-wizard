@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-full-join-conciliacao",
+  "language": "sql",
+  "title": "Conciliação entre pedidos pagos e pagamentos",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "full-join",
+    "conciliacao",
+    "coalesce",
+    "case"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nTodo dia o financeiro concilia os **pedidos pagos** da loja com os **pagamentos** recebidos do gateway. Divergências vão para uma fila de análise. Há três tipos de problema:\n\n- `sem_pagamento`: o pedido está pago, mas o gateway não registrou nenhum pagamento para ele;\n- `pagamento_sem_pedido`: existe um pagamento que não corresponde a nenhum pedido **pago** (o pedido não existe, ou está cancelado, pendente ou enviado);\n- `valor_diferente`: há pedido pago e pagamento, mas o `total` do pedido difere do `valor` do pagamento.\n\nTabelas disponíveis: `pedidos` (`id`, `status`, `total`) e `pagamentos` (`id`, `pedido_id`, `valor`). O `pedido_id` de `pagamentos` não tem chave estrangeira, porque vem do gateway. Cada pedido tem no máximo um pagamento.\n\n## O que fazer\n\nListe apenas as divergências, uma linha por problema.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `pedido_id` | id do pedido (ou o `pedido_id` informado pelo gateway, se o pedido não é pago) |\n| `situacao` | `sem_pagamento`, `pagamento_sem_pedido` ou `valor_diferente` |\n\nOrdene por `pedido_id` crescente. Pedidos conciliados corretamente não aparecem.\n\n## Restrições\n\n- Compare só os pedidos com `status = 'pago'`.\n- Uma única consulta.",
+  "setupSql": "CREATE TABLE pedidos (\n  id     integer PRIMARY KEY,\n  status text NOT NULL,\n  total  numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, status, total) VALUES\n  (1,  'pago',      150.00),\n  (2,  'pago',       89.90),\n  (3,  'pago',      150.00),\n  (4,  'cancelado', 320.00),\n  (5,  'pago',       45.50),\n  (6,  'pendente',  210.00),\n  (7,  'pago',       89.90),\n  (8,  'pago',      600.00),\n  (9,  'pago',      150.00),\n  (10, 'enviado',    75.00),\n  (11, 'pago',      130.00),\n  (12, 'pago',       59.00);\n\nCREATE TABLE pagamentos (\n  id        integer PRIMARY KEY,\n  pedido_id integer NOT NULL,\n  valor     numeric(10,2) NOT NULL\n);\nINSERT INTO pagamentos (id, pedido_id, valor) VALUES\n  (1, 1,  150.00),\n  (2, 2,   89.90),\n  (3, 3,  150.00),\n  (4, 5,   45.50),\n  (5, 7,   80.00),\n  (6, 8,  600.00),\n  (7, 12,  59.00),\n  (8, 4,  320.00),\n  (9, 99,  20.00);\n",
+  "starterCode": "-- Divergências entre pedidos pagos e pagamentos\nSELECT p.id AS pedido_id, 'sem_pagamento' AS situacao\nFROM pedidos p\nWHERE p.status = 'pago'\nORDER BY 1;",
+  "solutionCode": "SELECT COALESCE(p.id, g.pedido_id) AS pedido_id,\n       CASE\n         WHEN g.id IS NULL THEN 'sem_pagamento'\n         WHEN p.id IS NULL THEN 'pagamento_sem_pedido'\n         ELSE 'valor_diferente'\n       END AS situacao\nFROM (SELECT * FROM pedidos WHERE status = 'pago') p\nFULL JOIN pagamentos g ON g.pedido_id = p.id\nWHERE g.id IS NULL\n   OR p.id IS NULL\n   OR p.total <> g.valor\nORDER BY pedido_id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`FULL JOIN` mantém as linhas sem par dos dois lados: o lado que não casou vem com `NULL` em todas as colunas.",
+    "Filtre os pedidos pagos **antes** do join (subconsulta ou CTE). Um `WHERE status = 'pago'` depois do `FULL JOIN` apagaria justamente os pagamentos sem pedido.",
+    "Descubra o tipo do problema olhando qual lado é nulo: `g.id IS NULL` (falta pagamento), `p.id IS NULL` (falta pedido pago) ou os dois presentes com valores diferentes.",
+    "`COALESCE(p.id, g.pedido_id)` entrega um identificador mesmo quando o pedido não foi encontrado."
+  ]
+}

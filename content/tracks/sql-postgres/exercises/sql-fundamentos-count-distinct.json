@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-count-distinct",
+  "language": "sql",
+  "title": "COUNT(DISTINCT): o alcance real de cada produto",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "count-distinct",
+    "join",
+    "group-by",
+    "sum"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO time de catálogo quer saber o **alcance real** de cada produto vendido. Um mesmo produto pode aparecer em mais de uma linha do mesmo pedido (por exemplo, itens adicionados em momentos diferentes), então contar linhas de `itens_pedido` infla os números.\n\nTabelas disponíveis: `produtos` (`id`, `nome`), `pedidos` (`id`, `cliente_id`) e `itens_pedido` (`id`, `pedido_id`, `produto_id`, `quantidade`).\n\n## O que fazer\n\nPara cada produto que já foi vendido ao menos uma vez, calcule em quantos pedidos distintos e para quantos clientes distintos ele apareceu, além do total de unidades vendidas. Produtos nunca vendidos não entram.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `produto` | nome do produto |\n| `pedidos` | quantidade de pedidos distintos que o contêm |\n| `clientes` | quantidade de clientes distintos que o compraram |\n| `unidades` | soma de `quantidade` |\n\nOrdene por `unidades` decrescente e, em caso de empate, por `produto` (A a Z).\n\n## Restrições\n\n- Uma única consulta com `JOIN` e `GROUP BY`.\n- Use `COUNT(DISTINCT ...)` onde duplicatas podem aparecer.",
+  "setupSql": "CREATE TABLE produtos (\n  id   integer PRIMARY KEY,\n  nome text NOT NULL\n);\nINSERT INTO produtos (id, nome) VALUES\n  (1, 'Teclado'), (2, 'Mouse'), (3, 'Monitor'), (4, 'Cabo HDMI'), (5, 'Webcam');\n\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id) VALUES\n  (1, 1), (2, 1), (3, 2), (5, 3), (7, 5), (8, 5), (9, 6), (11, 8);\n\nCREATE TABLE itens_pedido (\n  id         integer PRIMARY KEY,\n  pedido_id  integer NOT NULL REFERENCES pedidos (id),\n  produto_id integer NOT NULL REFERENCES produtos (id),\n  quantidade integer NOT NULL\n);\nINSERT INTO itens_pedido (id, pedido_id, produto_id, quantidade) VALUES\n  (1,  1,  1, 1),\n  (2,  1,  4, 2),\n  (3,  2,  1, 1),\n  (4,  2,  2, 1),\n  (5,  3,  3, 1),\n  (6,  3,  4, 1),\n  (7,  3,  4, 1),\n  (8,  5,  2, 2),\n  (9,  7,  1, 1),\n  (10, 8,  3, 1),\n  (11, 8,  1, 1),\n  (12, 8,  1, 1),\n  (13, 9,  2, 1),\n  (14, 11, 4, 3);\n",
+  "starterCode": "-- Alcance real de cada produto vendido\nSELECT pr.nome AS produto, COUNT(*) AS pedidos\nFROM produtos pr\nJOIN itens_pedido i ON i.produto_id = pr.id\nGROUP BY pr.nome\nORDER BY pr.nome;",
+  "solutionCode": "SELECT pr.nome AS produto,\n       COUNT(DISTINCT i.pedido_id) AS pedidos,\n       COUNT(DISTINCT p.cliente_id) AS clientes,\n       SUM(i.quantidade) AS unidades\nFROM produtos pr\nJOIN itens_pedido i ON i.produto_id = pr.id\nJOIN pedidos p ON p.id = i.pedido_id\nGROUP BY pr.id, pr.nome\nORDER BY unidades DESC, produto;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`COUNT(*)` conta linhas de `itens_pedido`: se o mesmo produto aparece duas vezes no mesmo pedido, ele é contado duas vezes.",
+    "`COUNT(DISTINCT i.pedido_id)` conta cada pedido uma única vez, não importa quantas linhas o produto ocupe nele.",
+    "O cliente vem de `pedidos`: faça mais um `JOIN` e conte `DISTINCT p.cliente_id`. As unidades são uma soma, sem `DISTINCT`."
+  ]
+}

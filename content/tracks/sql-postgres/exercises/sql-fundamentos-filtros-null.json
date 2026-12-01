@@ -1,0 +1,27 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-filtros-null",
+  "language": "sql",
+  "title": "Filtros com NULL: quem não é de São Paulo?",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "null",
+    "where",
+    "is-distinct-from"
+  ],
+  "estimatedMinutes": 10,
+  "statement": "## Contexto\n\nO time de marketing quer divulgar uma promoção de frete para **todos os clientes que não moram em São Paulo**. Isso inclui quem ainda não informou a cidade: para a campanha, \"cidade desconhecida\" não é São Paulo.\n\nTabela disponível: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`).\n\n## O que fazer\n\nEscreva uma consulta que devolva os clientes cuja cidade é diferente de `'São Paulo'`, contando também quem tem a cidade `NULL`.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `id` | id do cliente |\n| `nome` | nome do cliente |\n\nOrdene por `id` crescente.\n\n## Restrições\n\n- Uma única consulta `SELECT`.\n- Não liste os ids na mão: o filtro precisa funcionar para qualquer dado.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\n",
+  "starterCode": "-- Clientes que NÃO moram em São Paulo (cidade desconhecida também conta)\nSELECT id, nome\nFROM clientes\nORDER BY id;",
+  "solutionCode": "SELECT id, nome\nFROM clientes\nWHERE cidade IS DISTINCT FROM 'São Paulo'\nORDER BY id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Em SQL, `NULL <> 'São Paulo'` não é verdadeiro nem falso: é desconhecido, e o `WHERE` descarta linhas desconhecidas.",
+    "Você pode somar a condição `cidade IS NULL` com um `OR`, mas existe um operador que já trata o `NULL` como um valor comparável.",
+    "`a IS DISTINCT FROM b` devolve verdadeiro quando os valores diferem, tratando `NULL` como um valor qualquer (dois `NULL` são iguais)."
+  ]
+}

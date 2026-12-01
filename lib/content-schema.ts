@@ -47,7 +47,19 @@ export const trackSchema = z.object({
   modules: z.array(moduleSchema).min(2),
 });
 
-export const exerciseSchema = z.object({
+/** Como o executor de SQL decide se o aluno acertou (ver docs/specs/pratica/sql.md). */
+export const sqlCheckSchema = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("result"), ordered: z.boolean().default(false) }),
+  z.object({ mode: z.literal("state"), query: z.string().min(6) }),
+  z.object({
+    mode: z.literal("plan"),
+    query: z.string().min(6),
+    mustUse: z.array(z.string().min(1)).default([]),
+    mustNotUse: z.array(z.string().min(1)).default([]),
+  }),
+]);
+
+const exerciseBase = z.object({
   slug: z
     .string()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug do exercício deve ser kebab-case"),
@@ -58,10 +70,26 @@ export const exerciseSchema = z.object({
   statement: z.string().min(80),
   starterCode: z.string().min(10),
   solutionCode: z.string().min(10),
-  tests: z.string().min(10),
   hints: z.array(z.string().min(5)).min(1).max(5),
   externalUrl: z.string().url().nullable().optional(),
 });
+
+const javaExerciseSchema = exerciseBase.extend({
+  language: z.literal("java").default("java"),
+  tests: z.string().min(10),
+});
+
+const sqlExerciseSchema = exerciseBase.extend({
+  language: z.literal("sql"),
+  setupSql: z.string().min(10),
+  check: sqlCheckSchema,
+  tests: z.literal("").default(""),
+});
+
+export const exerciseSchema = z.preprocess(
+  (raw) => (raw && typeof raw === "object" && !("language" in raw) ? { ...raw, language: "java" } : raw),
+  z.discriminatedUnion("language", [javaExerciseSchema, sqlExerciseSchema]),
+);
 
 /**
  * Atividades do fim da aula (content/tracks/<trilha>/activities/<aula>.json).
@@ -123,6 +151,7 @@ export type TrackManifest = z.infer<typeof trackSchema>;
 export type ModuleManifest = z.infer<typeof moduleSchema>;
 export type LessonMeta = z.infer<typeof lessonMetaSchema>;
 export type ExerciseManifest = z.infer<typeof exerciseSchema>;
+export type SqlCheck = z.infer<typeof sqlCheckSchema>;
 export type ProblemManifest = z.infer<typeof problemSchema>;
 export type ProjectManifest = z.infer<typeof projectSchema>;
 export type ActivityManifest = z.infer<typeof activitySchema>;

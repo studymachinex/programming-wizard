@@ -1,0 +1,27 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-self-join-gerente",
+  "language": "sql",
+  "title": "Quem ganha mais que o próprio gerente?",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "self-join",
+    "hierarquia",
+    "join"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO RH está revisando a política salarial e quer saber em que casos **um funcionário ganha mais do que o gerente direto dele**. A tabela `funcionarios` guarda a hierarquia: a coluna `gerente_id` aponta para o `id` de outro funcionário da mesma tabela (a diretora não tem gerente, o valor é nulo).\n\nTabela disponível: `funcionarios` (`id`, `nome`, `cargo`, `gerente_id`, `salario`).\n\n## O que fazer\n\nListe os funcionários cujo salário é **estritamente maior** que o do gerente direto. Salário igual não conta.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `funcionario` | nome do funcionário |\n| `gerente` | nome do gerente direto |\n| `salario_funcionario` | salário do funcionário |\n| `salario_gerente` | salário do gerente |\n\nOrdene por `funcionario` (A a Z).\n\n## Restrições\n\n- Use a própria tabela `funcionarios` duas vezes, com aliases diferentes.\n- Quem não tem gerente não aparece.",
+  "setupSql": "CREATE TABLE funcionarios (\n  id         integer PRIMARY KEY,\n  nome       text NOT NULL,\n  cargo      text NOT NULL,\n  gerente_id integer REFERENCES funcionarios (id),\n  salario    numeric(10,2) NOT NULL\n);\nINSERT INTO funcionarios (id, nome, cargo, gerente_id, salario) VALUES\n  (1, 'Marta',   'diretora',  NULL, 20000.00),\n  (2, 'Paulo',   'gerente',   1,    12000.00),\n  (3, 'Renata',  'gerente',   1,    11000.00),\n  (4, 'Sergio',  'analista',  2,     9000.00),\n  (5, 'Tania',   'analista',  2,    13000.00),\n  (6, 'Ulisses', 'analista',  3,     8000.00),\n  (7, 'Vera',    'analista',  3,    11000.00),\n  (8, 'William', 'analista',  3,    11500.00),\n  (9, 'Xuxa',    'estagiaria', 4,    3000.00);\n",
+  "starterCode": "-- Funcionários que ganham mais que o gerente direto\nSELECT nome AS funcionario, salario AS salario_funcionario\nFROM funcionarios\nORDER BY nome;",
+  "solutionCode": "SELECT f.nome AS funcionario,\n       g.nome AS gerente,\n       f.salario AS salario_funcionario,\n       g.salario AS salario_gerente\nFROM funcionarios f\nJOIN funcionarios g ON g.id = f.gerente_id\nWHERE f.salario > g.salario\nORDER BY f.nome;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Faça o join da tabela com ela mesma: `funcionarios f JOIN funcionarios g ON g.id = f.gerente_id`. O alias `f` é o funcionário e `g` é o gerente.",
+    "Um `JOIN` comum já descarta quem tem `gerente_id` nulo, porque `NULL = qualquer coisa` nunca casa.",
+    "A comparação de salários vai no `WHERE`, usando as colunas dos dois aliases."
+  ]
+}

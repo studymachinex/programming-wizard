@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { PROFILE_ID } from "@/lib/data";
 import { cacheDelPrefix } from "@/lib/redis";
 import { runJavaTests } from "@/lib/runner/java";
+import { runSqlExercise } from "@/lib/runner/sql";
+import { sqlCheckSchema } from "@/lib/content-schema";
 import { setActivityDone, setExerciseSolved } from "@/app/actions";
 
 export const runtime = "nodejs";
@@ -21,7 +23,7 @@ export async function POST(request: Request) {
   if (process.env.CODE_RUNNER === "off") {
     return NextResponse.json({ error: "O runner de código está desligado (CODE_RUNNER=off)." }, { status: 403 });
   }
-  const body = (await request.json().catch(() => null)) as { kind?: string; id?: string; code?: string } | null;
+  const body = (await request.json().catch(() => null)) as { kind?: string; id?: string; code?: string; showExpected?: boolean } | null;
   if (!body || typeof body.code !== "string" || typeof body.id !== "string" || (body.kind !== "exercise" && body.kind !== "activity")) {
     return NextResponse.json({ error: "Requisição inválida." }, { status: 400 });
   }
@@ -30,9 +32,24 @@ export async function POST(request: Request) {
   }
 
   if (body.kind === "exercise") {
-    const exercise = await prisma.exercise.findUnique({ where: { id: body.id }, select: { id: true, tests: true } });
+    const exercise = await prisma.exercise.findUnique({
+      where: { id: body.id },
+      select: { id: true, tests: true, language: true, setupSql: true, check: true, solutionCode: true },
+    });
     if (!exercise) return NextResponse.json({ error: "Exercício não encontrado." }, { status: 404 });
-    const result = await runJavaTests({ code: body.code, tests: exercise.tests });
+    let result;
+    if (exercise.language === "sql") {
+      const check = sqlCheckSchema.safeParse(exercise.check);
+      if (!check.success || !exercise.setupSql) return NextResponse.json({ error: "Exercício de SQL mal configurado." }, { status: 500 });
+      result = await runSqlExercise({ code: body.code, setupSql: exercise.setupSql, solutionCode: exercise.solutionCode, check: check.data, showExpected: body.showExpected === true });
+      // "Mostrar esperado" só reexecuta para trazer a tabela de referência: não conta como tentativa.
+      if (body.showExpected === true) {
+        const progress = await prisma.exerciseProgress.findUnique({ where: { profileId_exerciseId: { profileId: PROFILE_ID, exerciseId: exercise.id } } });
+        return NextResponse.json({ result, solved: progress?.status === "solved" });
+      }
+    } else {
+      result = await runJavaTests({ code: body.code, tests: exercise.tests });
+    }
     const existing = await prisma.exerciseProgress.findUnique({ where: { profileId_exerciseId: { profileId: PROFILE_ID, exerciseId: exercise.id } } });
     const wasSolved = existing?.status === "solved";
     await prisma.exerciseProgress.upsert({

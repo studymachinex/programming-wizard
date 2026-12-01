@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-count-star-vs-coluna",
+  "language": "sql",
+  "title": "COUNT(*) contra COUNT(coluna) por cidade",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "count",
+    "null",
+    "group-by",
+    "coalesce"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO time de dados quer um retrato da base de clientes **por cidade**: quantos clientes existem, quantos têm e-mail cadastrado e quantos chegaram por indicação (`indicado_por` preenchido). Clientes sem cidade também precisam aparecer, agrupados como `'sem cidade'`.\n\nTabela disponível: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`).\n\n## O que fazer\n\nAgrupe por cidade e calcule as três contagens. Lembre-se: `COUNT(*)` conta linhas; `COUNT(coluna)` conta apenas as linhas em que a coluna não é nula.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cidade` | cidade, ou `'sem cidade'` quando for nula |\n| `total` | quantidade de clientes |\n| `com_email` | clientes com e-mail cadastrado |\n| `indicados` | clientes com `indicado_por` preenchido |\n\nOrdene por `total` decrescente e, em caso de empate, por `cidade` (A a Z).\n\n## Restrições\n\n- Uma única consulta, sem `UNION`.\n- Não use `FILTER` nem `CASE` para as contagens: o objetivo é exercitar a diferença entre `COUNT(*)` e `COUNT(coluna)`.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\n",
+  "starterCode": "-- Retrato dos clientes por cidade\nSELECT COALESCE(cidade, 'sem cidade') AS cidade, COUNT(*) AS total\nFROM clientes\nGROUP BY cidade\nORDER BY total DESC, cidade;",
+  "solutionCode": "SELECT COALESCE(cidade, 'sem cidade') AS cidade,\n       COUNT(*) AS total,\n       COUNT(email) AS com_email,\n       COUNT(indicado_por) AS indicados\nFROM clientes\nGROUP BY cidade\nORDER BY total DESC, cidade;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`COUNT(*)` conta todas as linhas do grupo, inclusive as que têm colunas nulas.",
+    "`COUNT(email)` ignora os `NULL`: ele já devolve \"quantos têm e-mail\" sem nenhum filtro extra.",
+    "O `GROUP BY cidade` junta todos os `NULL` num único grupo; o `COALESCE` do `SELECT` só dá um nome a esse grupo."
+  ]
+}

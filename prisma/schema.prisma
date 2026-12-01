@@ -143,6 +143,9 @@ model Exercise {
   starterCode      String   @db.Text
   solutionCode     String   @db.Text
   tests            String   @db.Text
+  language         String   @default("java")
+  setupSql         String?  @db.Text
+  check            Json?
   hints            String[]
   tags             String[]
   estimatedMinutes Int      @default(30)

@@ -99,8 +99,10 @@ async function main() {
           totalExercises += 1;
           if (exerciseSlugs.has(parsed.slug)) fail(`exercício duplicado global: ${parsed.slug}`);
           exerciseSlugs.add(parsed.slug);
-          if (!parsed.tests.includes("@Test")) warn(`${ex}: testes sem @Test`);
-          if (!parsed.statement.includes("## Restri")) warn(`${ex}: enunciado sem seção de restrições`);
+          if (parsed.language === "java") {
+            if (!parsed.tests.includes("@Test")) warn(`${ex}: testes sem @Test`);
+            if (!parsed.statement.includes("## Restri")) warn(`${ex}: enunciado sem seção de restrições`);
+          }
         } catch (e) {
           fail(`${dir}: exercício inválido ${ex} — ${(e as Error).message}`);
         }

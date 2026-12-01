@@ -211,7 +211,18 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/sql-fundamentos-filtros-null.json",
+        "exercises/sql-fundamentos-order-by-empate.json",
+        "exercises/sql-fundamentos-paginacao-limit-offset.json",
+        "exercises/sql-fundamentos-inner-vs-left.json",
+        "exercises/sql-fundamentos-anti-join-not-exists.json",
+        "exercises/sql-fundamentos-full-join-conciliacao.json",
+        "exercises/sql-fundamentos-self-join-gerente.json",
+        "exercises/sql-fundamentos-group-by-having.json",
+        "exercises/sql-fundamentos-count-star-vs-coluna.json",
+        "exercises/sql-fundamentos-count-distinct.json"
+      ]
     },
     {
       "slug": "modelagem",

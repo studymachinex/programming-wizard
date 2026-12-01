@@ -13,6 +13,8 @@ export function ExerciseWorkspace({
   starterCode,
   solutionCode,
   tests,
+  language = "java",
+  setupSql,
   hints,
   initialCode,
   solved,
@@ -33,11 +35,14 @@ export function ExerciseWorkspace({
   starterCode: string;
   solutionCode: string;
   tests: string;
+  language?: string;
+  setupSql?: string | null;
   hints: string[];
   initialCode: string;
   solved: boolean;
   attempts?: number;
 }) {
+  const isSql = language === "sql";
   const [tab, setTab] = useState<"dicas" | "testes" | "solucao">("dicas");
   const [showSolution, setShowSolution] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -67,6 +72,7 @@ export function ExerciseWorkspace({
         starterCode={starterCode}
         initialCode={initialCode}
         solved={solved}
+        language={isSql ? "sql" : "java"}
         onSave={(code) => saveExerciseCode(exerciseId, code)}
       />
       <AttemptSummary count={attemptCount} bestSec={bestSec} />
@@ -77,7 +83,7 @@ export function ExerciseWorkspace({
           {(
             [
               ["dicas", "Dicas", Lightbulb],
-              ["testes", "Testes", Terminal],
+              ["testes", isSql ? "Esquema e dados" : "Testes", Terminal],
               ["solucao", "Solução", Eye],
             ] as const
           ).map(([key, label, Icon]) => (
@@ -116,11 +122,12 @@ export function ExerciseWorkspace({
           {tab === "testes" && (
             <div>
               <p className="mb-3 text-[12px] leading-relaxed text-zinc-500">
-                Estes são os testes que rodam quando você clica em "Rodar testes". Passar em todos
-                marca o exercício como resolvido.
+                {isSql
+                  ? "Estas tabelas e linhas são criadas, num schema novo, antes da sua consulta a cada execução. Nada do que você faz persiste. Passar na verificação marca o exercício como resolvido."
+                  : "Estes são os testes que rodam quando você clica em \"Rodar testes\". Passar em todos marca o exercício como resolvido."}
               </p>
               <pre className="hljs max-h-[360px] overflow-auto rounded-xl border border-white/[0.07] bg-[#0a0712] p-4 font-mono text-[11.5px] leading-relaxed text-zinc-300">
-                {tests}
+                {isSql ? setupSql : tests}
               </pre>
             </div>
           )}

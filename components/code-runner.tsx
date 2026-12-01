@@ -6,6 +6,8 @@ import { AlertTriangle, CheckCircle2, ChevronDown, Clock, Loader2, Play, RotateC
 import type { EditorDiagnostic } from "@/components/code-editor";
 import { cn } from "@/lib/utils";
 import { notifyTestsPassed } from "@/lib/use-running-timer";
+import { SqlResultPanel } from "@/components/sql-result-panel";
+import type { SqlRunResult } from "@/lib/runner/sql";
 
 const CodeEditor = dynamic(
   () => import("@/components/code-editor").then((mod) => mod.CodeEditor),
@@ -27,6 +29,7 @@ type RunResult =
   | { status: "passed" | "failed"; tests: TestResult[]; durationMs: number; compileMs: number }
   | { status: "compile_error"; diagnostics: { file: "solution" | "tests"; line: number; message: string }[]; raw: string; durationMs: number }
   | { status: "error"; message: string; durationMs: number };
+type AnyResult = RunResult | SqlRunResult;
 
 /**
  * Editor + botão "Rodar testes" + painel de resultados. Usado nos exercícios e nas atividades
@@ -40,7 +43,8 @@ export function CodeRunner({
   onSolved,
   onSave,
   editorHeight = "420px",
-  fileName = "Solution.java",
+  language = "java",
+  fileName,
 }: {
   target: { kind: "exercise" | "activity"; id: string };
   starterCode: string;
@@ -49,11 +53,18 @@ export function CodeRunner({
   onSolved?: () => void;
   onSave?: (code: string) => Promise<unknown>;
   editorHeight?: string;
+  language?: "java" | "sql";
   fileName?: string;
 }) {
+  const isSql = language === "sql";
+  fileName ??= isSql ? "consulta.sql" : "Solution.java";
   const [code, setCode] = useState(initialCode || starterCode);
   const [running, setRunning] = useState(false);
-  const [result, setResult] = useState<RunResult | null>(null);
+  const [anyResult, setResult] = useState<AnyResult | null>(null);
+  const [loadingExpected, setLoadingExpected] = useState(false);
+  // Resultados de SQL têm outro formato; o restante do componente só trata o de Java.
+  const sqlResult = anyResult && "language" in anyResult ? anyResult : null;
+  const result = anyResult && !("language" in anyResult) ? anyResult : null;
   const [requestError, setRequestError] = useState<string | null>(null);
   const [solved, setSolved] = useState(Boolean(initiallySolved));
   const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
@@ -75,7 +86,7 @@ export function CodeRunner({
         return;
       }
       setResult(data.result);
-      if (data.result.status !== "passed" && data.result.status !== "failed") setOpen(null);
+      if (data.result.language === "sql" || (data.result.status !== "passed" && data.result.status !== "failed")) setOpen(null);
       else setOpen(data.result.tests.find((t: TestResult) => t.status !== "passed")?.name ?? null);
       if (data.result.status === "passed") notifyTestsPassed(target.kind, target.id);
       if (data.solved && !solved) {
@@ -88,6 +99,24 @@ export function CodeRunner({
       setRunning(false);
     }
   }, [running, target, code, solved, onSolved]);
+
+  const showExpected = useCallback(async () => {
+    setLoadingExpected(true);
+    try {
+      const response = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...target, code, showExpected: true }),
+      });
+      const data = await response.json();
+      if (response.ok) setResult(data.result);
+      else setRequestError(data.error ?? "Falha ao buscar o resultado esperado.");
+    } catch {
+      setRequestError("Não consegui falar com o servidor. Ele está rodando?");
+    } finally {
+      setLoadingExpected(false);
+    }
+  }, [target, code]);
 
   const save = useCallback(async () => {
     if (!onSave) return;
@@ -104,8 +133,13 @@ export function CodeRunner({
   };
 
   const diagnostics: EditorDiagnostic[] = useMemo(
-    () => (result?.status === "compile_error" ? result.diagnostics.filter((d) => d.file === "solution") : []),
-    [result],
+    () =>
+      result?.status === "compile_error"
+        ? result.diagnostics.filter((d) => d.file === "solution")
+        : sqlResult?.status === "error" && sqlResult.line && sqlResult.kind === "postgres"
+          ? [{ line: sqlResult.line, message: sqlResult.message }]
+          : [],
+    [result, sqlResult],
   );
 
   const passed = result && "tests" in result ? result.tests.filter((t) => t.status === "passed").length : 0;
@@ -115,7 +149,7 @@ export function CodeRunner({
       <div className="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.02] px-4 py-2">
         <div className="flex items-center gap-2">
           <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">{fileName}</span>
-          <span className="rounded border border-white/[0.07] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-zinc-600">Java 21</span>
+          <span className="rounded border border-white/[0.07] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-zinc-600">{isSql ? "PostgreSQL 16" : "Java 21"}</span>
           {solved && (
             <span className="flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
               <CheckCircle2 className="h-3 w-3" /> resolvido
@@ -125,7 +159,7 @@ export function CodeRunner({
         <span className="font-mono text-[9px] text-zinc-600">Ctrl+Espaço sugere · Ctrl+Enter roda · Ctrl+S salva</span>
       </div>
 
-      <CodeEditor value={code} onChange={setCode} onRun={run} onSave={onSave ? save : undefined} diagnostics={diagnostics} height={editorHeight} />
+      <CodeEditor value={code} onChange={setCode} onRun={run} onSave={onSave ? save : undefined} diagnostics={diagnostics} height={editorHeight} language={language} />
 
       <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.07] bg-white/[0.015] px-4 py-2.5">
         <button
@@ -134,7 +168,7 @@ export function CodeRunner({
           className="inline-flex items-center gap-2 rounded-lg bg-arcane-500 px-3.5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-arcane-400 disabled:opacity-60"
         >
           {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-          {running ? "Rodando..." : "Rodar testes"}
+          {running ? "Rodando..." : isSql ? "Rodar consulta" : "Rodar testes"}
         </button>
         {onSave && (
           <button onClick={save} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[12px] text-zinc-300 hover:border-arcane-400/25 hover:text-white">
@@ -144,16 +178,18 @@ export function CodeRunner({
         <button onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[12px] text-zinc-400 hover:text-zinc-200">
           <RotateCcw className="h-3.5 w-3.5" /> Recomeçar
         </button>
-        {result && (
+        {anyResult && (
           <span className="ml-auto flex items-center gap-1 font-mono text-[10px] text-zinc-500">
-            <Clock className="h-3 w-3" /> {(result.durationMs / 1000).toFixed(1)} s
+            <Clock className="h-3 w-3" /> {(anyResult.durationMs / 1000).toFixed(1)} s
           </span>
         )}
       </div>
 
-      {(result || requestError) && (
+      {(anyResult || requestError) && (
         <div className="border-t border-white/[0.07] bg-[#0b0814]" aria-live="polite">
           {requestError && <p className="px-4 py-3 text-[12.5px] text-rose-300">{requestError}</p>}
+
+          {sqlResult && <SqlResultPanel result={sqlResult} loadingExpected={loadingExpected} onShowExpected={showExpected} />}
 
           {result?.status === "compile_error" && (
             <div className="px-4 py-3">

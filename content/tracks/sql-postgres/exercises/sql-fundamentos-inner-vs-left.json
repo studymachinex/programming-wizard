@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-inner-vs-left",
+  "language": "sql",
+  "title": "Total gasto por cliente, inclusive quem não comprou",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "left-join",
+    "inner-join",
+    "sum",
+    "coalesce"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO time de CRM precisa de um relatório de **quanto cada cliente já pagou**. Só entram pedidos com `status = 'pago'`. Clientes que nunca tiveram um pedido pago também devem aparecer no relatório, com total zero, porque são o público da campanha de reativação.\n\nTabelas disponíveis: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`) e `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\nPara cada cliente, some o `total` dos pedidos pagos. Quem não tem nenhum pedido pago aparece com `0`.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `nome` | nome do cliente |\n| `total_pago` | soma dos pedidos pagos, `0` se não houver |\n\nOrdene por `id` do cliente crescente (a coluna `id` não precisa aparecer na saída).\n\n## Restrições\n\n- Um `INNER JOIN` esconderia os clientes sem pedidos. Pense onde o filtro de status precisa ficar para não anular o `LEFT JOIN`.\n- Cada cliente aparece uma única vez.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id),\n  criado_em  date NOT NULL,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom      text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n  (1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n  (2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n  (3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n  (4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n  (5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n  (6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n  (7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n  (8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n  (9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n  (10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n  (11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n  (12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL);\n",
+  "starterCode": "-- Total pago por cliente (0 para quem não tem pedido pago)\nSELECT nome, 0 AS total_pago\nFROM clientes\nORDER BY id;",
+  "solutionCode": "SELECT c.nome, COALESCE(SUM(p.total), 0) AS total_pago\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'pago'\nGROUP BY c.id, c.nome\nORDER BY c.id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Parta de `clientes` e use `LEFT JOIN pedidos`: assim todo cliente sobrevive ao join, mesmo sem pedidos.",
+    "Se o filtro `status = 'pago'` ficar no `WHERE`, as linhas sem pedido (com `status` nulo) são descartadas e o `LEFT JOIN` vira um `INNER JOIN` disfarçado. Coloque a condição no `ON`.",
+    "`SUM` de nenhuma linha devolve `NULL`; `COALESCE(valor, 0)` troca o `NULL` por zero."
+  ]
+}

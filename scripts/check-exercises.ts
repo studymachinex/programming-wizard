@@ -7,8 +7,10 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { runJavaTests, type RunResult } from "../lib/runner/java";
+import { closeSqlPool, runSqlExercise, type SqlRunResult } from "../lib/runner/sql";
+import { sqlCheckSchema } from "../lib/content-schema";
 
-type Item = { slug: string; starterCode: string; solutionCode: string; tests: string; where: string };
+type Item = { slug: string; starterCode: string; solutionCode: string; tests: string; where: string; language?: string; setupSql?: string; check?: unknown };
 
 async function collect(): Promise<Item[]> {
   const items: Item[] = [];
@@ -20,7 +22,7 @@ async function collect(): Promise<Item[]> {
       for (const file of files.filter((f) => f.endsWith(".json"))) {
         const data = JSON.parse(await fs.readFile(path.join(dir, file), "utf8"));
         const list = Array.isArray(data) ? data : [data];
-        for (const item of list) if (item.tests && item.solutionCode) items.push({ ...item, where: `${track}/${sub}/${file}` });
+        for (const item of list) if ((item.tests || item.language === "sql") && item.solutionCode) items.push({ ...item, where: `${track}/${sub}/${file}` });
       }
     }
   }
@@ -30,6 +32,25 @@ async function collect(): Promise<Item[]> {
 const summary = (r: RunResult) =>
   r.status === "compile_error" ? `não compila: ${r.raw.split("\n").slice(0, 3).join(" ")}` : r.status === "error" ? r.message.slice(0, 300) : r.tests.filter((t) => t.status !== "passed").map((t) => `${t.display}: ${t.message?.split("\n")[0]}`).join(" | ");
 
+const sqlSummary = (r: SqlRunResult) =>
+  r.status === "error" ? `${r.message}${r.detail ? `: ${r.detail.split(/\r?\n/)[0]}` : ""}` : [...r.diff, ...(r.plan?.problems ?? [])].join(" | ");
+
+async function checkSql(item: Item, problems: string[]) {
+  const check = sqlCheckSchema.safeParse(item.check);
+  if (!check.success || !item.setupSql) {
+    problems.push(`✗ ${item.slug} (${item.where}): check/setupSql inválidos`);
+    return;
+  }
+  const base = { setupSql: item.setupSql, solutionCode: item.solutionCode, check: check.data };
+  const sol = await runSqlExercise({ ...base, code: item.solutionCode });
+  if (sol.status !== "passed") problems.push(`✗ ${item.slug} (${item.where}): a solução não passa — ${sqlSummary(sol)}`);
+  if (item.starterCode.trim() === item.solutionCode.trim()) problems.push(`✗ ${item.slug}: o starter é igual à solução`);
+  else {
+    const starter = await runSqlExercise({ ...base, code: item.starterCode });
+    if (starter.status === "passed") problems.push(`✗ ${item.slug}: o starter já passa na verificação`);
+  }
+}
+
 async function main() {
   const filter = process.argv[2];
   const items = (await collect()).filter((i) => !filter || i.slug.includes(filter));
@@ -38,6 +59,11 @@ async function main() {
   const started = Date.now();
   await Promise.all(
     items.map(async (item) => {
+      if (item.language === "sql") {
+        await checkSql(item, problems);
+        done++;
+        return;
+      }
       const sol = await runJavaTests({ code: item.solutionCode, tests: item.tests });
       if (sol.status !== "passed") problems.push(`✗ ${item.slug} (${item.where}): a solução não passa — ${summary(sol)}`);
       const starter = await runJavaTests({ code: item.starterCode, tests: item.tests });
@@ -54,4 +80,4 @@ async function main() {
   } else console.log("✓ todas as soluções passam e todos os starters falham");
 }
 
-main();
+main().finally(closeSqlPool);

@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import {
@@ -221,6 +221,9 @@ async function main() {
             starterCode: ex.starterCode,
             solutionCode: ex.solutionCode,
             tests: ex.tests,
+            language: ex.language,
+            setupSql: ex.language === "sql" ? ex.setupSql : null,
+            check: ex.language === "sql" ? ex.check : Prisma.DbNull,
             hints: ex.hints,
             tags: ex.tags,
             estimatedMinutes: ex.estimatedMinutes,
@@ -238,6 +241,9 @@ async function main() {
             starterCode: ex.starterCode,
             solutionCode: ex.solutionCode,
             tests: ex.tests,
+            language: ex.language,
+            setupSql: ex.language === "sql" ? ex.setupSql : null,
+            check: ex.language === "sql" ? ex.check : Prisma.DbNull,
             hints: ex.hints,
             tags: ex.tags,
             estimatedMinutes: ex.estimatedMinutes,

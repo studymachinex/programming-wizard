@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-paginacao-limit-offset",
+  "language": "sql",
+  "title": "Paginação estável com LIMIT e OFFSET",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "limit",
+    "offset",
+    "paginacao",
+    "order-by"
+  ],
+  "estimatedMinutes": 12,
+  "statement": "## Contexto\n\nA listagem de pedidos do painel administrativo mostra **4 pedidos por página**, dos mais recentes para os mais antigos. Dois pedidos podem ter sido criados no mesmo dia, e sem um critério de desempate a mesma linha poderia aparecer em duas páginas, ou em nenhuma.\n\nTabelas disponíveis: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`) e `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\nDevolva a **página 3** da listagem (a que começa depois dos 8 primeiros pedidos). Ordene por `criado_em` decrescente e, em caso de empate, por `id` decrescente.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `id` | id do pedido |\n| `criado_em` | data de criação |\n| `total` | total do pedido |\n\n## Restrições\n\n- Use `LIMIT` e `OFFSET` (o `OFFSET` é calculado a partir do número da página: `(3 - 1) * 4`).\n- O `ORDER BY` precisa ser determinístico.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id),\n  criado_em  date NOT NULL,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom      text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n  (1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n  (2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n  (3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n  (4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n  (5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n  (6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n  (7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n  (8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n  (9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n  (10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n  (11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n  (12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL);\n",
+  "starterCode": "-- Página 3 da listagem, com 4 pedidos por página\nSELECT id, criado_em, total\nFROM pedidos\nORDER BY criado_em DESC, id DESC;",
+  "solutionCode": "SELECT id, criado_em, total\nFROM pedidos\nORDER BY criado_em DESC, id DESC\nLIMIT 4 OFFSET 8;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`LIMIT n` define o tamanho da página e `OFFSET m` define quantas linhas pular antes dela.",
+    "Para a página `p` com `n` itens por página, o `OFFSET` é `(p - 1) * n`.",
+    "Sem o `id` no `ORDER BY`, dois pedidos do mesmo dia podem trocar de posição entre uma consulta e outra."
+  ]
+}
