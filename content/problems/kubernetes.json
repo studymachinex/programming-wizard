@@ -262,5 +262,38 @@
     "topic": "Pilha monotônica",
     "moduleSlug": "autoscaling",
     "description": "A cada novo preço, conte quantos dias seguidos (incluindo hoje) ele foi o maior. Treina a pilha monotônica para processar um fluxo de métricas em tempo constante amortizado, como um autoscaler que decide a cada 15 s olhando o histórico recente."
+  },
+  {
+    "slug": "kubernetes-number-of-provinces",
+    "title": "Number of Provinces",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/number-of-provinces/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Union-Find e componentes conexos",
+    "moduleSlug": "rede-do-cluster",
+    "description": "Conte os grupos de nós ligados, direta ou indiretamente, em uma matriz de adjacência. É a pergunta que uma rede de pods responde: quais pods se alcançam, e quantas ilhas isoladas sobram quando só as ligações liberadas pelas NetworkPolicies existem."
+  },
+  {
+    "slug": "kubernetes-number-of-operations-to-make-network-connected",
+    "title": "Number of Operations to Make Network Connected",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Grafos e componentes conexos",
+    "moduleSlug": "rede-do-cluster",
+    "description": "Para ligar n computadores são necessários pelo menos n-1 cabos: conte os componentes e os cabos redundantes e diga quantos movimentos religam tudo. É o raciocínio de quantas ligações faltam para a rede plana de pods ficar totalmente conectada."
+  },
+  {
+    "slug": "kubernetes-reorder-routes-to-make-all-paths-lead-to-the-city-zero",
+    "title": "Reorder Routes to Make All Paths Lead to the City Zero",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "DFS em árvore com arestas direcionadas",
+    "moduleSlug": "rede-do-cluster",
+    "description": "Inverta o menor número de estradas de mão única para que todo caminho leve à cidade 0. A direção importa, como entrada e saída em uma NetworkPolicy: uma conexão só passa se a origem pode sair e o destino pode receber."
   }
 ]

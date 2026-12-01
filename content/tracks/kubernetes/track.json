@@ -1940,6 +1940,194 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "rede-do-cluster",
+      "title": "Rede do cluster",
+      "description": "O modelo de rede plana e o papel do plugin CNI (IPAM por node, overlay ou roteamento, MTU), o DNS do cluster com CoreDNS e o custo do ndots, e as NetworkPolicies: isolamento por direção, liberação aditiva, E e OU e o DNS bloqueado sem querer.",
+      "estimatedHours": 4,
+      "exercises": [
+        "exercises/k8s-avaliador-de-networkpolicy.json"
+      ],
+      "lessons": [
+        {
+          "slug": "cni-e-rede-de-pods",
+          "title": "CNI e a rede plana de pods",
+          "summary": "O contrato de rede do Kubernetes (pod a pod sem NAT), o plugin CNI chamado pelo runtime, a fatia de IPs por node (podCIDR), overlay contra roteamento direto, o MTU 1450 do VXLAN e as contas em Java.",
+          "minutes": 60,
+          "file": "lessons/32-cni-e-rede-de-pods.md",
+          "takeaways": [
+            "Enunciar as garantias do modelo de rede plana e o que ele não inclui (Services, isolamento)",
+            "Descrever o caminho do kubelet até o plugin CNI e o IPAM por node (podCIDR)",
+            "Diferenciar overlay (VXLAN, IPIP) de roteamento direto (BGP, VPC CNI) e calcular o MTU do pod",
+            "Escolher um CNI a partir de requisitos de NetworkPolicy, BGP, eBPF e nuvem"
+          ],
+          "quiz": [
+            {
+              "question": "Qual é a garantia central do modelo de rede do Kubernetes?",
+              "options": [
+                "Pods só falam diretamente com pods do mesmo node; para os demais é preciso publicar uma porta",
+                "O kube-proxy cria um túnel entre cada par de pods",
+                "Todo pod alcança todo pod pelo IP dele, em qualquer node e sem NAT, e o IP que o pod vê como seu é o mesmo que os outros veem",
+                "Cada namespace recebe uma rede isolada, e a comunicação entre namespaces passa por NAT"
+              ],
+              "answer": 2,
+              "explanation": "É a rede plana: IP único por pod, alcançável de qualquer node sem NAT. O modelo não inclui os Services (virtuais, do kube-proxy) nem isolamento: isso é papel da NetworkPolicy."
+            },
+            {
+              "question": "No laboratório, o cluster CIDR era 10.42.0.0/16 e cada node recebeu uma fatia /24 (por exemplo, 10.42.0.0/24). Quantos nodes cabem e quantos IPs utilizáveis tem cada fatia?",
+              "options": [
+                "256 nodes e 254 IPs por fatia",
+                "254 nodes e 256 IPs por fatia",
+                "65.534 nodes e 254 IPs por fatia",
+                "256 nodes e 110 IPs por fatia, o valor de maxPods"
+              ],
+              "answer": 0,
+              "explanation": "Um /16 partido em /24 dá 2^(24-16) = 256 fatias, e uma /24 tem 2^8 - 2 = 254 endereços utilizáveis. O maxPods (110 por padrão) é um limite do kubelet, menor que a fatia, e deixa folga para a rotatividade."
+            },
+            {
+              "question": "Um cluster recém-criado, sem plugin de rede, tem nodes NotReady e o CoreDNS em Pending. Por quê?",
+              "options": [
+                "O etcd ainda não elegeu um líder",
+                "O kube-proxy não foi instalado",
+                "O scheduler não enxerga os nodes",
+                "O Kubernetes não implementa a rede de pods: sem um plugin CNI instalado, o node não fica pronto e os pods não recebem IP"
+              ],
+              "answer": 3,
+              "explanation": "O kubelet delega a rede de cada pod ao plugin CNI (chamado pelo runtime com ADD). Sem o plugin, o runtime não consegue criar o sandbox com rede, o node reporta NetworkNotReady e os pods ficam parados."
+            },
+            {
+              "question": "Os pods de um cluster com Flannel VXLAN têm MTU 1450, e o enlace entre os nodes tem 1500. Qual é a explicação?",
+              "options": [
+                "O Flannel reserva 50 bytes para criptografar o tráfego",
+                "O cabeçalho do encapsulamento (VXLAN, UDP, IP e Ethernet externos) soma 50 bytes, então o pod precisa de MTU menor para o pacote encapsulado caber no enlace",
+                "O Linux limita o MTU de interfaces virtuais a 1450",
+                "Para sobrar espaço aos cabeçalhos TCP e IP do pacote do pod"
+              ],
+              "answer": 1,
+              "explanation": "O overlay envolve o pacote do pod em outro, e os 50 bytes extras precisam caber nos 1500 do enlace. Com um MTU de 1500 no pod, respostas grandes ficam presas (o handshake TLS trava no certificado)."
+            }
+          ]
+        },
+        {
+          "slug": "coredns-e-ndots",
+          "title": "CoreDNS, service discovery e ndots",
+          "summary": "O resolv.conf do pod, o Corefile e os nomes do cluster, o custo do ndots:5 medido no CoreDNS (8 consultas para example.com), as saídas (FQDN, dnsConfig, NodeLocal DNSCache), a corrida do conntrack e a resolução em Java.",
+          "minutes": 60,
+          "file": "lessons/33-coredns-e-ndots.md",
+          "takeaways": [
+            "Ler o resolv.conf do pod (nameserver, search, ndots) e os plugins do Corefile",
+            "Calcular quantas consultas um nome gera a partir de ndots e search",
+            "Reduzir o custo com FQDN, dnsConfig e NodeLocal DNSCache",
+            "Reconhecer a pausa de 5 s do conntrack e o efeito de uma NetworkPolicy de saída sobre o DNS"
+          ],
+          "quiz": [
+            {
+              "question": "Com o resolv.conf padrão de um pod (três domínios de busca e ndots:5), quantas consultas ao CoreDNS gera a resolução de example.com, sem ponto final, quando nenhum sufixo existe?",
+              "options": [
+                "2, porque o resolvedor consulta A e AAAA uma vez",
+                "8: três sufixos de search e o nome puro, cada tentativa com uma consulta A e outra AAAA",
+                "4, porque só o A é consultado",
+                "1, porque o CoreDNS guarda a resposta em cache"
+              ],
+              "answer": 1,
+              "explanation": "example.com tem 1 ponto, menos que ndots:5, então os três sufixos vêm primeiro (e terminam em NXDOMAIN) e só depois o nome puro. São 4 tentativas, e cada uma é um A e um AAAA."
+            },
+            {
+              "question": "Uma API chama pagamentos.exemplo.com milhares de vezes por segundo e satura o CoreDNS com NXDOMAIN. Qual é a correção mais direta?",
+              "options": [
+                "Aumentar o cache do CoreDNS para 300 segundos",
+                "Usar dnsPolicy: Default para o pod resolver também os Services",
+                "Remover svc.cluster.local do search do node",
+                "Usar o nome com ponto final (FQDN) ou reduzir o ndots do pod com dnsConfig"
+              ],
+              "answer": 3,
+              "explanation": "O desperdício vem das tentativas com sufixos antes do nome real. O FQDN (ponto final) as evita, e um ndots menor faz nomes com pontos suficientes serem tentados como estão primeiro."
+            },
+            {
+              "question": "O que muda em um pod com dnsPolicy: Default?",
+              "options": [
+                "Ele usa o resolv.conf do node, e por isso não resolve os nomes de Services do cluster",
+                "Ele usa o CoreDNS com ndots:5",
+                "Ele usa o CoreDNS, mas sem os domínios de busca",
+                "O pod não inicia sem um CoreDNS saudável"
+              ],
+              "answer": 0,
+              "explanation": "O nome engana: Default significa herdar a configuração de DNS do node, não o padrão. O padrão real é ClusterFirst. No laboratório o pod com Default ficou com nameserver 8.8.8.8 e sem os sufixos do cluster."
+            },
+            {
+              "question": "Em nodes muito carregados, algumas resoluções de DNS ficam presas por exatamente 5 segundos. Qual é a causa clássica e uma mitigação?",
+              "options": [
+                "O cache da JVM expirou; aumentar networkaddress.cache.ttl",
+                "O NXDOMAIN ficou em cache; reduzir o cache do CoreDNS",
+                "Uma corrida do conntrack, com as consultas A e AAAA saindo pelo mesmo socket UDP; o NodeLocal DNSCache ajuda",
+                "Falta de réplicas do CoreDNS; aumentar o maxSurge do Deployment"
+              ],
+              "answer": 2,
+              "explanation": "Duas consultas simultâneas do mesmo socket para o ClusterIP (DNAT) podem criar entradas de conntrack concorrentes, e uma resposta se perde até o timeout de 5 s. O NodeLocal DNSCache atende no node e fala com o CoreDNS por TCP."
+            }
+          ]
+        },
+        {
+          "slug": "network-policies",
+          "title": "NetworkPolicy",
+          "summary": "Isolamento por direção e liberação aditiva, default deny, peers (pod, namespace, ipBlock) com o E e o OU do traço de YAML, o DNS bloqueado sem querer, a dependência do CNI, o que o laboratório mostrou e um cliente Java que distingue recusa de timeout.",
+          "minutes": 60,
+          "file": "lessons/34-network-policies.md",
+          "takeaways": [
+            "Explicar seleção, isolamento por direção e por que as políticas só se somam",
+            "Escrever default deny e liberações por label e porta, distinguindo E de OU nos peers",
+            "Liberar o DNS e o controller de Ingress ao negar por padrão",
+            "Reconhecer os limites: L3/L4, sem FQDN, dependência do CNI"
+          ],
+          "quiz": [
+            {
+              "question": "Uma NetworkPolicy com podSelector: {} e policyTypes: [Ingress], sem nenhuma regra de ingress, é aplicada ao namespace loja. Qual é o efeito?",
+              "options": [
+                "Nenhum: sem regras, a política é ignorada",
+                "Bloqueia a entrada e a saída de todos os pods do cluster",
+                "Libera a entrada de todos os pods",
+                "Isola na entrada todos os pods de loja: nenhuma conexão de entrada é aceita até que outra política as libere"
+              ],
+              "answer": 3,
+              "explanation": "O seletor vazio escolhe todos os pods do namespace da política, e escolher um pod em uma direção o isola nela. Sem regras, nada é liberado. A saída e os outros namespaces não são afetados."
+            },
+            {
+              "question": "Uma regra tem no from dois itens: `- namespaceSelector: {matchLabels: {env: dev}}` e `- podSelector: {matchLabels: {app: web}}`. Quem passa?",
+              "options": [
+                "Todos os pods dos namespaces com env=dev, e também os pods app=web do namespace da própria política (OU)",
+                "Só os pods app=web dos namespaces com env=dev (E)",
+                "Só os pods app=web de qualquer namespace",
+                "Ninguém: a regra é inválida"
+              ],
+              "answer": 0,
+              "explanation": "Itens separados da lista são combinados com OU. Para o E, os dois seletores precisam estar no mesmo item (sob o mesmo traço). Essa diferença de um traço abre todos os pods de env=dev."
+            },
+            {
+              "question": "Depois de uma política de egress que libera só o db:5432 para o api, a aplicação não resolve mais nomes. O que falta?",
+              "options": [
+                "Liberar a entrada da porta 53 no api",
+                "Reiniciar o CoreDNS",
+                "Liberar saída UDP e TCP 53 para os pods do kube-dns, no namespace kube-system",
+                "Remover a política de entrada do namespace"
+              ],
+              "answer": 2,
+              "explanation": "Um pod com egress isolado só alcança o que foi liberado, e o CoreDNS é um destino como outro qualquer. No laboratório, o wget por nome deu bad address e o nslookup expirou. UDP e TCP 53 porque respostas grandes usam TCP."
+            },
+            {
+              "question": "O que acontece ao aplicar uma NetworkPolicy em um cluster cujo CNI não a implementa (Flannel sem nenhum controller extra)?",
+              "options": [
+                "O API server recusa o objeto",
+                "O objeto é aceito e gravado, mas não tem efeito algum sobre o tráfego",
+                "Os pods passam a negar todo o tráfego",
+                "Só a parte de egress é aplicada"
+              ],
+              "answer": 1,
+              "explanation": "A API aceita o objeto, mas quem aplica as regras é o plugin de rede (Calico, Cilium) ou um controller (o kube-router embutido no k3s). Sem eles, a política é gravada e ignorada: confirme sempre com um teste de negação."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

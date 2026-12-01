@@ -103,6 +103,9 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/access-modes-e-reclaim-policy": () => import("./kubernetes/armazenamento").then((m) => m.accessModesEReclaim),
   "kubernetes/hpa-e-o-algoritmo": () => import("./kubernetes/autoscaling").then((m) => m.hpaEOAlgoritmo),
   "kubernetes/stabilization-vpa-e-cluster-autoscaler": () => import("./kubernetes/autoscaling").then((m) => m.stabilizationVpaEClusterAutoscaler),
+  "kubernetes/cni-e-rede-de-pods": () => import("./kubernetes/rede").then((m) => m.cniERedeDePods),
+  "kubernetes/coredns-e-ndots": () => import("./kubernetes/rede").then((m) => m.corednsENdots),
+  "kubernetes/network-policies": () => import("./kubernetes/rede").then((m) => m.networkPolicies),
 };
 
 export function hasScene(track: string, lesson: string): boolean {
