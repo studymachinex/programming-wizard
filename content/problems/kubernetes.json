@@ -295,5 +295,38 @@
     "topic": "DFS em árvore com arestas direcionadas",
     "moduleSlug": "rede-do-cluster",
     "description": "Inverta o menor número de estradas de mão única para que todo caminho leve à cidade 0. A direção importa, como entrada e saída em uma NetworkPolicy: uma conexão só passa se a origem pode sair e o destino pode receber."
+  },
+  {
+    "slug": "kubernetes-wildcard-matching",
+    "title": "Wildcard Matching",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/wildcard-matching/",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Programação dinâmica com curingas",
+    "moduleSlug": "seguranca",
+    "description": "Decida se uma string casa com um padrão que usa `?` e `*`. É a lógica de curingas das regras do RBAC: o `*` em `verbs`, `resources` e `apiGroups`, e os padrões `pods/*` e `*/scale`, que casam subrecursos."
+  },
+  {
+    "slug": "kubernetes-accounts-merge",
+    "title": "Accounts Merge",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/accounts-merge/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Union-Find e agrupamento",
+    "moduleSlug": "seguranca",
+    "description": "Una contas que compartilham ao menos um e-mail e liste os e-mails de cada grupo. É o raciocínio de descobrir todas as permissões de uma identidade quando usuários, grupos e ServiceAccounts aparecem em vários bindings que se sobrepõem."
+  },
+  {
+    "slug": "kubernetes-find-all-possible-recipes-from-given-supplies",
+    "title": "Find All Possible Recipes from Given Supplies",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Ordenação topológica",
+    "moduleSlug": "seguranca",
+    "description": "Uma receita só é possível se todos os ingredientes existem ou são receitas possíveis. Treina a ordenação topológica de dependências, a estrutura de uma ClusterRole agregada, que junta as regras de outros papéis, e de um papel que só vale se o que ele referencia existe."
   }
 ]

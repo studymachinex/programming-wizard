@@ -385,7 +385,7 @@ export const corednsENdots: SceneDef = {
       title: "Com o ponto final, o nome vai direto",
       body: [
         "`example.com.` (com ponto) é um **FQDN**: o resolvedor o trata como absoluto e consulta uma vez, A e AAAA. No laboratório, foram 2 consultas, contra 8 sem o ponto.",
-        "Em Java o ponto final funciona na resolução, mas pode afetar o cabeçalho `Host` e a validação do certificado em alguns clientes, então teste o seu antes de adotar.",
+        "Em Java o ponto final funciona na resolução, mas pode afetar o cabeçalho `Host` e a validação do certificado em alguns clientes, então convém testar o cliente em uso antes de adotar.",
       ],
       changes: ["Nome terminado em ponto: sem sufixos", "8 consultas → 2"],
       metrics: m33(2, 2, "ok"),
@@ -696,7 +696,7 @@ export const networkPolicies: SceneDef = {
       title: "Os dois seletores sob o mesmo traço: E",
       body: [
         "Com `namespaceSelector` e `podSelector` no **mesmo item**, o peer exige as duas condições: \"pods `app=web` **dos** namespaces `env=dev`\". O `web-dev` passa, o `batch` não.",
-        "O exercício do módulo implementa essa lógica (E, OU, namespace automático e portas) para você testar combinações sem precisar de um cluster.",
+        "O exercício do módulo implementa essa lógica (E, OU, namespace automático e portas) para testar combinações sem precisar de um cluster.",
       ],
       changes: ["db aceita: ns env=dev E app=web", "batch → db negado de novo", "web-dev → db liberado"],
       metrics: m34(3, "2/2", 0, "ok"),

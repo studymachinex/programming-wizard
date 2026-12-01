@@ -106,6 +106,9 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/cni-e-rede-de-pods": () => import("./kubernetes/rede").then((m) => m.cniERedeDePods),
   "kubernetes/coredns-e-ndots": () => import("./kubernetes/rede").then((m) => m.corednsENdots),
   "kubernetes/network-policies": () => import("./kubernetes/rede").then((m) => m.networkPolicies),
+  "kubernetes/rbac-roles-e-bindings": () => import("./kubernetes/seguranca").then((m) => m.rbacRolesEBindings),
+  "kubernetes/service-accounts-e-usuarios": () => import("./kubernetes/seguranca").then((m) => m.serviceAccountsEUsuarios),
+  "kubernetes/security-context-e-pod-security": () => import("./kubernetes/seguranca").then((m) => m.securityContextEPodSecurity),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

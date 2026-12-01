@@ -2128,6 +2128,194 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "seguranca",
+      "title": "Segurança",
+      "description": "O RBAC (Role, ClusterRole, bindings, subrecursos e prevenção de escalada), as identidades do cluster (ServiceAccounts com token projetado, certificados e OIDC para pessoas) e o endurecimento dos pods com securityContext e Pod Security Standards.",
+      "estimatedHours": 4,
+      "exercises": [
+        "exercises/k8s-autorizador-rbac.json"
+      ],
+      "lessons": [
+        {
+          "slug": "rbac-roles-e-bindings",
+          "title": "RBAC: Role, ClusterRole e bindings",
+          "summary": "O lugar do RBAC entre autenticação e admission, as quatro combinações de papel e binding, verbos, subrecursos, resourceNames, agregação e system:masters, a prevenção de escalada (escalate e bind) e o diagnóstico com can-i.",
+          "minutes": 60,
+          "file": "lessons/35-rbac-roles-e-bindings.md",
+          "takeaways": [
+            "Escolher entre Role, ClusterRole, RoleBinding e ClusterRoleBinding e explicar ClusterRole com RoleBinding",
+            "Escrever regras com apiGroups, resources, verbs e saber o papel dos subrecursos e do resourceNames",
+            "Explicar que o RBAC só soma permissões e como a API impede a escalada de privilégio",
+            "Diagnosticar um 403 com kubectl auth can-i, --as e --list"
+          ],
+          "quiz": [
+            {
+              "question": "Um RoleBinding no namespace loja aponta para o ClusterRole view. Onde o sujeito consegue ler?",
+              "options": [
+                "Em todos os namespaces",
+                "Somente no namespace loja, o do binding",
+                "Somente em recursos de cluster, como nodes",
+                "Em lugar nenhum: um RoleBinding não pode apontar para um ClusterRole"
+              ],
+              "answer": 1,
+              "explanation": "O RoleBinding limita as permissões do ClusterRole ao namespace dele. É o jeito de reutilizar um papel (view, edit) em vários namespaces sem copiá-lo. Para todos os namespaces, seria um ClusterRoleBinding."
+            },
+            {
+              "question": "Um usuário tem um Role que concede get em pods. O que acontece com kubectl logs?",
+              "options": [
+                "Funciona, porque logs é uma ação sobre pods",
+                "Funciona se ele também tiver list",
+                "Funciona apenas no namespace default",
+                "É negado: pods/log é um subrecurso separado, que precisa ser concedido"
+              ],
+              "answer": 3,
+              "explanation": "Subrecursos (pods/log, pods/exec, pods/portforward) são recursos distintos no RBAC. No laboratório, um papel só com get em pods respondeu no para pods/log."
+            },
+            {
+              "question": "Dois bindings se aplicam ao mesmo usuário: um concede get em pods e o outro aponta para um Role sem regras. O que o RBAC decide para get em pods?",
+              "options": [
+                "Permite: o RBAC só soma permissões, e não existe regra de negação",
+                "Nega, porque o Role vazio prevalece",
+                "Nega, porque o primeiro binding avaliado decide",
+                "Depende da ordem alfabética dos nomes dos bindings"
+              ],
+              "answer": 0,
+              "explanation": "O RBAC é aditivo: a permissão final é a união das regras de todos os bindings aplicáveis. Para negar algo, deixe de conceder; não há como subtrair."
+            },
+            {
+              "question": "Uma ServiceAccount tem permissão de create em roles, mas tenta criar um Role com get em secrets, que ela mesma não possui, e recebe 403 (attempting to grant RBAC permissions not currently held). Qual verbo contornaria essa regra?",
+              "options": [
+                "impersonate",
+                "patch",
+                "escalate",
+                "watch"
+              ],
+              "answer": 2,
+              "explanation": "A API impede que alguém conceda o que não tem, a menos que possua o verbo escalate (papéis) ou bind (bindings). Esses dois verbos equivalem, na prática, a cluster-admin e não devem ir para aplicações."
+            }
+          ]
+        },
+        {
+          "slug": "service-accounts-e-usuarios",
+          "title": "ServiceAccounts, usuários e certificados",
+          "summary": "A ServiceAccount e o token projetado (prazo, audiência, vínculo com o pod) montado no pod, o fim do Secret de token, usuários como credenciais (certificado, OIDC, CSR), a limitação da revogação e um cliente Java que chama a API.",
+          "minutes": 60,
+          "file": "lessons/36-service-accounts-e-usuarios.md",
+          "takeaways": [
+            "Explicar o token projetado (expiração, audiência, vínculo com o pod) e o que mudou em 1.22 e 1.24",
+            "Listar o que é montado em /var/run/secrets/kubernetes.io/serviceaccount/ e usar automountServiceAccountToken: false",
+            "Explicar por que não existem objetos User e percorrer o fluxo de certificado por CSR",
+            "Escrever um cliente Java que usa o token montado e relê o arquivo a cada chamada"
+          ],
+          "quiz": [
+            {
+              "question": "Qual é a diferença central entre o token do Secret antigo e o token projetado atual?",
+              "options": [
+                "O projetado é criptografado, e o antigo é texto puro",
+                "O projetado vale em qualquer namespace",
+                "O projetado é temporário, tem audiência e fica vinculado ao pod (deixa de valer quando o pod é apagado); o antigo não expirava",
+                "Não há diferença: só o nome do volume mudou"
+              ],
+              "answer": 2,
+              "explanation": "Os tokens projetados (TokenRequest API) têm prazo, audiência e vínculo com o pod; o Secret de token legado era um JWT eterno, sem audiência. Desde a 1.24 o Secret não é mais criado automaticamente."
+            },
+            {
+              "question": "Uma aplicação Java lê o arquivo do token na inicialização e o guarda em uma variável. Algumas horas depois, as chamadas à API passam a retornar 401. Qual é a correção?",
+              "options": [
+                "Reler o arquivo do token a cada chamada (ou periodicamente), porque o kubelet o renova",
+                "Aumentar o maxReplicas do Deployment",
+                "Trocar o token por um Secret de token antigo",
+                "Desligar o RBAC no namespace"
+              ],
+              "answer": 0,
+              "explanation": "O kubelet renova o token antes de vencer e troca o arquivo montado. Quem guarda o valor da inicialização envia um token expirado. O cliente oficial já relê o arquivo."
+            },
+            {
+              "question": "A Maria precisa acessar o cluster. Qual afirmação está correta?",
+              "options": [
+                "O administrador cria um objeto User com kubectl create user maria",
+                "É preciso cadastrar a Maria em um ConfigMap do kube-system",
+                "O RBAC concede permissões a pessoas pelo número do crachá",
+                "O cluster não guarda usuários: a identidade vem da credencial (CN e O do certificado, ou os claims do OIDC), e o RBAC concede permissões ao nome ou, melhor, ao grupo"
+              ],
+              "answer": 3,
+              "explanation": "kubectl get users responde que o recurso não existe. No laboratório, o certificado com CN=maria e O=devs foi aceito e o whoami mostrou Username maria e Groups [devs system:authenticated]."
+            },
+            {
+              "question": "Qual é a principal limitação dos certificados de cliente como forma de acesso humano?",
+              "options": [
+                "Só funcionam em clusters de um node",
+                "O API server não consulta lista de revogação, então um certificado vazado vale até expirar",
+                "Não aceitam grupos",
+                "Precisam ser renovados a cada 5 minutos"
+              ],
+              "answer": 1,
+              "explanation": "Sem revogação, o prazo curto é a única defesa (a CSR aceita expirationSeconds). Para pessoas, a prática é o OIDC, em que o acesso acaba quando o provedor desativa a conta."
+            }
+          ]
+        },
+        {
+          "slug": "security-context-e-pod-security",
+          "title": "SecurityContext e Pod Security Standards",
+          "summary": "Os campos do securityContext (runAsNonRoot, allowPrivilegeEscalation, capabilities, readOnlyRootFilesystem, seccomp), os níveis privileged, baseline e restricted, os modos enforce, audit e warn, a adoção gradual e um diagnóstico em Java de dentro do container.",
+          "minutes": 60,
+          "file": "lessons/37-security-context-e-pod-security.md",
+          "takeaways": [
+            "Escrever um securityContext restricted e explicar o que cada campo fecha",
+            "Distinguir os níveis privileged, baseline e restricted e os modos enforce, audit e warn",
+            "Adotar o Pod Security por labels com warn, audit e dry-run, e diagnosticar um Deployment em 0/1",
+            "Verificar de dentro do container o efeito do securityContext, em Java"
+          ],
+          "quiz": [
+            {
+              "question": "Um pod define runAsNonRoot: true, mas a imagem declara USER appuser (um nome, e não um UID). O que acontece?",
+              "options": [
+                "O kubelet não consegue verificar que é não-root e recusa o container; é preciso um runAsUser numérico",
+                "Roda normalmente como appuser",
+                "O admission recusa o pod ao criá-lo",
+                "O kubelet reconstrói a imagem com um UID numérico"
+              ],
+              "answer": 0,
+              "explanation": "O kubelet só consegue provar que o usuário não é root quando o UID é numérico. Com USER por nome, o container fica em CreateContainerConfigError. A solução é declarar runAsUser com o UID."
+            },
+            {
+              "question": "Um Deployment que viola o nível restricted é aplicado em um namespace com enforce=restricted. O que se observa?",
+              "options": [
+                "O kubectl apply recusa o Deployment com 403",
+                "O pod roda, mas sem privilégios",
+                "O Deployment é aceito e fica em 0/1; o ReplicaSet registra FailedCreate com a violação do PodSecurity",
+                "O namespace é removido automaticamente"
+              ],
+              "answer": 2,
+              "explanation": "O enforce atua sobre pods. O Deployment em si é aceito (com um aviso se o warn estiver ligado), e o erro surge quando o ReplicaSet tenta criar o pod: veja o describe do ReplicaSet."
+            },
+            {
+              "question": "Qual é a sequência mais segura para adotar o nível restricted em um namespace que já tem cargas rodando?",
+              "options": [
+                "Ligar o enforce direto e corrigir o que quebrar",
+                "Ligar warn e audit, simular o enforce com --dry-run=server, corrigir os manifestos e só então ligar o enforce",
+                "Aplicar uma PodSecurityPolicy",
+                "Dar o nível privileged a quem reclamar"
+              ],
+              "answer": 1,
+              "explanation": "O enforce não derruba pods existentes, mas qualquer reinício ou deploy novo falharia. O dry-run (que lista os pods que violariam) e os modos warn e audit permitem corrigir antes. A PodSecurityPolicy foi removida na 1.25."
+            },
+            {
+              "question": "Qual configuração remove as capabilities padrão do runtime (14 no Docker) de um container?",
+              "options": [
+                "readOnlyRootFilesystem: true",
+                "runAsNonRoot: true",
+                "seccompProfile: RuntimeDefault",
+                "capabilities.drop: [\"ALL\"]"
+              ],
+              "answer": 3,
+              "explanation": "É o drop de ALL que zera as capabilities (CapEff: 0 no laboratório). Os outros campos fecham portas diferentes: sistema de arquivos, UID e filtro de chamadas de sistema. Para a porta abaixo de 1024, só NET_BIND_SERVICE pode ser acrescentada no nível restricted."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
