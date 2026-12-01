@@ -17,7 +17,7 @@ import { getProjectCatalog } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { EmptyState, PageHeader, ProgressBar, accentOf } from "@/components/ui";
 import {
-  getdesafiosOverview,
+  getDesafiosOverview,
   progressPercent,
   statusLabel as challengeStatusLabel,
 } from "@/lib/desafios";
@@ -44,14 +44,14 @@ const challengeStyles: Record<string, string> = {
 };
 
 export default async function ProjectsPage() {
-  const [projects, desafios] = await Promise.all([
+  const [projects, overview] = await Promise.all([
     getProjectCatalog(),
-    Promise.resolve(getdesafiosOverview()),
+    Promise.resolve(getDesafiosOverview()),
   ]);
   const done = projects.filter((p) => p.progress[0]?.status === "done").length;
   const inProgress = projects.filter((p) => p.progress[0]?.status === "in_progress").length;
   const hours = projects.reduce((s, p) => s + p.estimatedHours, 0);
-  const playable = desafios.cards.filter((card) => card.available);
+  const playable = overview.cards.filter((card) => card.available);
   const next =
     playable.find((card) => card.completed > 0 && card.completed < card.stageCount) ??
     playable.find((card) => card.completed < card.stageCount) ??
@@ -67,14 +67,14 @@ export default async function ProjectsPage() {
             Projetos que provam que você <span className="font-display italic text-arcane-200">sabe fazer</span>.
           </>
         }
-        description="Dois formatos de prática: desafios Build your own X no estilo desafios, com runner e hook de submissão, e capstones de engenharia com requisitos de arquitetura, testes e operação."
+        description="Dois formatos de prática: desafios Build your own X no estilo construa do zero, com runner e hook de submissão, e capstones de engenharia com requisitos de arquitetura, testes e operação."
         actions={
           <div className="panel flex items-center gap-4 px-4 py-2.5">
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-zinc-600">stages</p>
               <p className="mt-0.5 text-sm font-medium text-white">
-                {desafios.completedStages}{" "}
-                <span className="text-zinc-500">/ {desafios.totalStages}</span>
+                {overview.completedStages}{" "}
+                <span className="text-zinc-500">/ {overview.totalStages}</span>
               </p>
             </div>
             <div className="h-8 w-px bg-white/[0.07]" />
@@ -90,10 +90,10 @@ export default async function ProjectsPage() {
 
       <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { icon: Terminal, label: "desafios desafios", value: desafios.totalChallenges },
-          { icon: Code2, label: "stages mapeados", value: desafios.totalStages },
-          { icon: Sparkles, label: "em andamento", value: desafios.inProgress },
-          { icon: Trophy, label: "desafios concluídos", value: desafios.completedChallenges },
+          { icon: Terminal, label: "desafios de construção", value: overview.totalChallenges },
+          { icon: Code2, label: "stages mapeados", value: overview.totalStages },
+          { icon: Sparkles, label: "em andamento", value: overview.inProgress },
+          { icon: Trophy, label: "desafios concluídos", value: overview.completedChallenges },
         ].map((item) => (
           <div key={item.label} className="panel flex items-center gap-3 p-4">
             <item.icon className="h-4 w-4 text-zinc-600" />
@@ -105,10 +105,10 @@ export default async function ProjectsPage() {
         ))}
       </div>
 
-      <section id="desafios" className="mb-10 scroll-mt-24">
+      <section id="construa-do-zero" className="mb-10 scroll-mt-24">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow mb-1.5">desafios · build your own X</p>
+            <p className="eyebrow mb-1.5">Construa do zero · build your own X</p>
             <h2 className="text-[17px] font-semibold tracking-tight text-white">
               Implemente a ferramenta. Entenda o protocolo.
             </h2>
@@ -134,7 +134,7 @@ export default async function ProjectsPage() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {desafios.cards.map((card) => {
+          {overview.cards.map((card) => {
             const percent = progressPercent(card.completed, card.stageCount);
             const isPlayable = card.available;
             const content = (
@@ -362,7 +362,7 @@ export default async function ProjectsPage() {
           <code className="font-mono text-[10px] text-zinc-400">docs/desafios/ROADMAP.md</code>
         </p>
         <span className="font-mono text-[8.5px] uppercase tracking-wider text-zinc-700">
-          {desafios.available} de {desafios.totalChallenges} jogáveis
+          {overview.available} de {overview.totalChallenges} jogáveis
         </span>
       </div>
     </div>

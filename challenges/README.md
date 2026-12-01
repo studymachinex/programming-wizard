@@ -1,7 +1,7 @@
 # Desafios "Build your own X"
 
 Implementações de referência e engine dos desafios do
-[desafios](https://example.com), integrados à aba
+"Build your own X", integrados à aba
 [Projetos](../app/projetos/page.tsx) do Programming Wizard.
 
 ## Desafios
@@ -62,12 +62,12 @@ Equivalente manual:
 ```bash
 cd challenges/.workspaces/http-server-java
 git add -A
-git commit -m "desafios submit [skip ci]"
+git commit -m "wizard submit [skip ci]"
 git push wizard master
 ```
 
 O `git push` é o gatilho real: o hook `post-receive` do remote local é o
-equivalente ao test runner server-side do desafios.
+equivalente a um test runner server-side.
 
 ## Convenção de pastas
 

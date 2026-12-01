@@ -12,7 +12,7 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- desafios passa -Ddir=/tmp/...; localmente o jar vai para target/. -->
+    <!-- O runner pode passar -Ddir=/tmp/...; localmente o jar vai para target/. -->
     <dir>${project.build.directory}</dir>
   </properties>
 

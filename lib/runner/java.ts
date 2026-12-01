@@ -7,7 +7,7 @@ import path from "node:path";
  * Runner de exercícios Java: compila o código do aluno junto com os testes e executa com o
  * PwTestRunner (runner/PwTestRunner.java), que roda os @Test por reflexão.
  *
- * O código roda na própria máquina, como os testes dos desafios desafios. A plataforma é
+ * O código roda na própria máquina, como os testes dos desafios de construção. A plataforma é
  * local e de usuário único; não exponha este endpoint na internet sem um sandbox.
  */
 

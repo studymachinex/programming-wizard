@@ -4,7 +4,6 @@
 
 - Implementação: [`challenges/http-server/java`](../../challenges/http-server/java)
 - Tester: [`challenges/http-server/tests/run-stages.mjs`](../../challenges/http-server/tests/run-stages.mjs)
-- Desafio original: <https://example.com>
 
 ## Como rodar
 

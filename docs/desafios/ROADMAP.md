@@ -1,6 +1,6 @@
-# desafios no Programming Wizard
+# Desafios de construção no Programming Wizard
 
-> Roadmap vivo dos desafios "Build your own X" do [desafios](https://example.com).
+> Roadmap vivo dos desafios "Build your own X".
 > Atualize os checkboxes conforme cada stage for concluído.
 
 **Status geral:** **425/425 stages (100%)** · 12 desafios concluídos · todos jogáveis na plataforma.
@@ -9,31 +9,30 @@
 Git (7) ✅ → DNS Server (8) ✅ → Tokenizer (8) ✅ → SQLite (9) ✅ → Claude Code (18) ✅ → BitTorrent (19) ✅
 → Kafka (25) ✅ → grep (33) ✅ → Shell (76) ✅ → Interpreter (84) ✅ → Redis (124) ✅.
 
-| # | Desafio | Stages | Progresso | Status | Acesso | Onde está |
-|---:|---|---:|---:|---|---|---|
-| 1 | [HTTP Server](https://example.com) | 14 | 14/14 | ✅ concluído | membros | [`challenges/http-server`](../../challenges/http-server) |
-| 2 | [Redis](https://example.com) | 124 | 124/124 | ✅ concluído | grátis até 31/12/2026 | [`challenges/redis`](../../challenges/redis) |
-| 3 | [Git](https://example.com) | 7 | 7/7 | ✅ concluído | membros | [`challenges/git`](../../challenges/git) |
-| 4 | [DNS Server](https://example.com) | 8 | 8/8 | ✅ concluído | membros | [`challenges/dns-server`](../../challenges/dns-server) |
-| 5 | [SQLite](https://example.com) | 9 | 9/9 | ✅ concluído | membros | [`challenges/sqlite`](../../challenges/sqlite) |
-| 6 | [Tokenizer](https://example.com) | 8 | 8/8 | ✅ concluído | early access | [`challenges/tokenizer`](../../challenges/tokenizer) |
-| 7 | [BitTorrent](https://example.com) | 19 | 19/19 | ✅ concluído | membros | [`challenges/bittorrent`](../../challenges/bittorrent) |
-| 8 | [Kafka](https://example.com) | 25 | 25/25 | ✅ concluído | membros | [`challenges/kafka`](../../challenges/kafka) |
-| 9 | [grep](https://example.com) | 33 | 33/33 | ✅ concluído | membros | [`challenges/grep`](../../challenges/grep) |
-| 10 | [Shell](https://example.com) | 76 | 76/76 | ✅ concluído | membros | [`challenges/shell`](../../challenges/shell) |
-| 11 | [Interpreter](https://example.com) | 84 | 84/84 | ✅ concluído | membros | [`challenges/interpreter`](../../challenges/interpreter) |
-| 12 | [Claude Code](https://example.com) | 18 | 18/18 | ✅ concluído | beta | [`challenges/claude-code`](../../challenges/claude-code) |
+| # | Desafio | Stages | Progresso | Status | Onde está |
+|---:|---|---:|---:|---|---|
+| 1 | HTTP Server | 14 | 14/14 | ✅ concluído | [`challenges/http-server`](../../challenges/http-server) |
+| 2 | Redis | 124 | 124/124 | ✅ concluído | [`challenges/redis`](../../challenges/redis) |
+| 3 | Git | 7 | 7/7 | ✅ concluído | [`challenges/git`](../../challenges/git) |
+| 4 | DNS Server | 8 | 8/8 | ✅ concluído | [`challenges/dns-server`](../../challenges/dns-server) |
+| 5 | SQLite | 9 | 9/9 | ✅ concluído | [`challenges/sqlite`](../../challenges/sqlite) |
+| 6 | Tokenizer | 8 | 8/8 | ✅ concluído | [`challenges/tokenizer`](../../challenges/tokenizer) |
+| 7 | BitTorrent | 19 | 19/19 | ✅ concluído | [`challenges/bittorrent`](../../challenges/bittorrent) |
+| 8 | Kafka | 25 | 25/25 | ✅ concluído | [`challenges/kafka`](../../challenges/kafka) |
+| 9 | grep | 33 | 33/33 | ✅ concluído | [`challenges/grep`](../../challenges/grep) |
+| 10 | Shell | 76 | 76/76 | ✅ concluído | [`challenges/shell`](../../challenges/shell) |
+| 11 | Interpreter | 84 | 84/84 | ✅ concluído | [`challenges/interpreter`](../../challenges/interpreter) |
+| 12 | Claude Code | 18 | 18/18 | ✅ concluído | [`challenges/claude-code`](../../challenges/claude-code) |
 
 > **Total:** 425 stages. O catálogo público completo, com todos os stages e IDs, está em
 > [`content/desafios/catalog.json`](../../content/desafios/catalog.json).
-> Para ressincronizar: `node scripts/sync-desafios-catalog.mjs`.
 
-## Como o modelo desafios funciona
+## Como o modelo de desafios funciona
 
 1. **Catálogo** de desafios "Build your own X" (Redis, HTTP Server, Git, Kafka...).
 2. **Starter repo por linguagem**: a pessoa clona, roda `your_program.sh` e implementa no arquivo indicado.
 3. **Stages sequenciais**: cada stage tem instruções, exemplos de código, conceitos, dicas e fórum.
-4. **Test runner**: ao dar `git push`, o desafios compila e roda testes de integração contra o programa; o resultado aparece no terminal.
+4. **Test runner**: ao dar `git push`, o runner compila e roda testes de integração contra o programa; o resultado aparece no terminal.
 5. **Progresso**: cada stage fica `In-progress`/`Passed`, com histórico e badge no README.
 
 O que vamos replicar na plataforma:
@@ -881,7 +880,6 @@ linguagens.
 |---|---|
 | [`content/desafios/catalog.json`](../../content/desafios/catalog.json) | Catálogo público dos 12 desafios e 425 stages (gerado). |
 | [`content/desafios/http-server`](../../content/desafios/http-server) | Curso, manifesto e instruções dos 14 stages. |
-| [`scripts/sync-desafios-catalog.mjs`](../../scripts/sync-desafios-catalog.mjs) | Ressincroniza o catálogo a partir do site. |
 | [`challenges/http-server/starter/java`](../../challenges/http-server/starter/java) | Starter repo Java do HTTP Server. |
 | [`challenges/http-server/java`](../../challenges/http-server/java) | Implementação de referência Java 14/14. |
 | [`challenges/http-server/tests`](../../challenges/http-server/tests) | Tester TCP cru + API `runStages`. |

@@ -22,7 +22,7 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * Build Your Own HTTP Server — implementação de referência dos 14 stages
- * do desafio do desafios.
+ * do desafio de construção.
  *
  * Uso:
  *   java -jar http-server.jar

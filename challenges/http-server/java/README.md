@@ -1,8 +1,7 @@
 # Build Your Own HTTP Server — Java
 
 Este é o starter repo de referência para o desafio
-[Build Your Own HTTP Server](https://example.com)
-do desafios.
+desafio "Build Your Own HTTP Server".
 
 - **Ponto de entrada:** `src/main/java/Main.java`
 - **Guia dos stages:** [`../../../docs/desafios/http-server.md`](../../../docs/desafios/http-server.md)
@@ -22,12 +21,9 @@ Ou use os scripts:
 your_program.cmd           # Windows
 ```
 
-## Estrutura no estilo desafios
+## Estrutura do starter
 
 ```text
-desafios.yml           # configuração da linguagem
-.desafios/compile.sh   # como compilar no runner
-.desafios/run.sh       # como executar no runner
 your_program.sh            # atalho local (Unix)
 your_program.cmd           # atalho local (Windows)
 ```

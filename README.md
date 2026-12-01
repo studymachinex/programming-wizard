@@ -3,7 +3,7 @@
 **Plataforma local e open source de estudos de engenharia de software, em português.**
 
 Trilhas de Java, exercícios, revisão espaçada, capstones de portfólio e desafios
-“Build your own X” no estilo desafios — tudo rodando na sua máquina, com o seu
+“Build your own X” (“construa do zero”) — tudo rodando na sua máquina, com o seu
 PostgreSQL e sem login.
 
 [![Next.js](https://img.shields.io/badge/Next.js-15.5-black?logo=nextdotjs)](https://nextjs.org/)
@@ -14,10 +14,10 @@ PostgreSQL e sem login.
 
 > **English:** Programming Wizard is a local-first, open-source study platform for
 > software engineering. It includes guided Java tracks, exercises, spaced repetition,
-> portfolio capstones and a local desafios-style challenge runner. The learning
+> portfolio capstones and a local build-your-own-X challenge runner. The learning
 > content is in Portuguese. See [Como rodar](#como-rodar) to run it locally.
 
-![Página de projetos com o catálogo desafios](docs/screenshots/projects.png)
+![Página de projetos com o catálogo de desafios](docs/screenshots/projects.png)
 
 ## Índice
 
@@ -29,7 +29,7 @@ PostgreSQL e sem login.
 - [Configuração](#configuração)
 - [Scripts](#scripts)
 - [Como usar a plataforma](#como-usar-a-plataforma)
-- [Desafios desafios locais](#desafios-desafios-locais)
+- [Desafios de construção locais](#desafios-de-construcao-locais)
 - [Conteúdo e autoria](#conteúdo-e-autoria)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [API interna](#api-interna)
@@ -59,7 +59,7 @@ aplicação não envia seus dados para nenhum serviço externo.
 | Exercícios Java com JUnit 5 | 36 |
 | Problemas externos curados | 147 |
 | Capstones de portfólio | 13 |
-| Desafios desafios mapeados | 12 |
+| Desafios de construção mapeados | 12 |
 | Stages de desafios | 425 |
 
 ## Destaques
@@ -69,7 +69,7 @@ aplicação não envia seus dados para nenhum serviço externo.
 - **Revisão espaçada** — fila de revisão com intervalos e qualidade de resposta.
 - **Dashboard e progresso** — sequência de dias, meta diária, timer, heatmap e plano semanal.
 - **Capstones** — 13 projetos de portfólio com requisitos, stack e critérios de conclusão.
-- **desafios local** — catálogo de 12 desafios (425 stages), starter repo, instruções,
+- **Desafios de construção locais** — catálogo de 12 desafios (425 stages), starter repo, instruções,
   runner real, remote git local e hook de submissão. **HTTP Server**, **Git**,
   **DNS Server**, **Tokenizer**, **SQLite**, **Claude Code**, **BitTorrent**, **Kafka**,
   **grep**, **Shell**, **Interpreter** e **Redis** — os 12 desafios — estão jogáveis de ponta a ponta.
@@ -84,7 +84,7 @@ aplicação não envia seus dados para nenhum serviço externo.
 - **Redis 7** opcional para cache (a aplicação funciona sem ele)
 - **Docker Compose** para Postgres e Redis com volumes persistentes
 - **react-markdown** + `rehype-highlight` para o conteúdo
-- **Java 21 + Maven** para os desafios desafios locais
+- **Java 21 + Maven** para os desafios de construção locais
 
 ## Requisitos
 
@@ -97,7 +97,7 @@ Obrigatórios para a plataforma:
 
 Opcionais:
 
-- **Java 21 + Maven** para rodar os desafios desafios localmente e o runner de exercícios
+- **Java 21 + Maven** para rodar os desafios de construção localmente e o runner de exercícios
 - **Redis** para cache; sem ele a aplicação continua funcionando
 
 > Se você já tem um PostgreSQL 16 próprio, pule o `npm run db:up`, ajuste a
@@ -257,7 +257,6 @@ cache.
 | `npm run setup` | Sobe banco, aplica schema + índices e semeia |
 | `npm run validate:content` | Valida o conteúdo com Zod antes do seed |
 | `npm run check:exercises` | Roda exercícios e atividades no runner: a solução passa e o starter falha |
-| `npm run catalog:sync` | Ressincroniza o catálogo desafios a partir do site |
 | `npm run challenge:http` | Compila e valida a referência dos 14 stages do HTTP Server |
 | `npm run challenge:git` | Compila e valida a referência dos 7 stages do Git |
 | `npm run challenge:dns` | Compila e valida a referência dos 8 stages do DNS Server |
@@ -284,7 +283,7 @@ cache.
    resolvido quando todos passam.
 5. **Desafios externos** (`/desafios`) — 147 problemas curados por nível, com link direto e
    controle de resolvido.
-6. **Projetos** (`/projetos`) — 13 capstones e o catálogo desafios.
+6. **Projetos** (`/projetos`) — 13 capstones e o catálogo de desafios.
 7. **Revisão espaçada** (`/revisao`) — fila com intervalos e botões de qualidade.
 8. **Progresso** (`/progresso`) — heatmap de atividade, minutos, aulas, exercícios e problemas.
 9. **Plano** (`/plano`) — organização semanal do estudo.
@@ -292,10 +291,10 @@ cache.
 
 Atalho: **Ctrl+K** (ou **⌘K**) abre a busca global.
 
-## Desafios desafios locais
+## Desafios de construção locais
 
-A plataforma replica o fluxo “Build your own X” do
-[desafios](https://example.com) sem depender do serviço externo:
+A plataforma oferece desafios “Build your own X”, no formato “construa do zero”, sem
+depender de serviço externo:
 starter repo, instruções por stage, runner de testes, remote git local e um hook que
 confirma a conclusão no push.
 
@@ -567,16 +566,16 @@ Detalhes de formato, tom e critérios de qualidade estão em
 app/                 rotas do App Router e server actions
   api/search/        busca global
   api/export/        backup JSON do progresso
-  projetos/          capstones e páginas desafios
+  projetos/          capstones e desafios de construção
 components/          UI (aulas, exercícios, quiz, notas, timer, heatmap...)
-content/             trilhas, aulas, exercícios, problemas, capstones e desafios
+content/             trilhas, aulas, exercícios, problemas, capstones e desafios de construção
 challenges/          starters, referências e engine dos desafios
   engine/            CLI cc, workspace git, evaluator e hook post-receive
   http-server/       starter/java, java (referência) e tests/
 docs/                roadmap, guias e screenshots
 lib/                 Prisma, Redis, schemas Zod, utilidades e agregações
 prisma/              schema.prisma e seed.ts
-scripts/             validate-content.ts e sync-desafios-catalog.mjs
+scripts/             validate-content.ts e utilitários de validação
 docker-compose.yml   PostgreSQL 16 + Redis 7 com volumes
 ```
 
@@ -612,13 +611,7 @@ Para inspecionar o banco:
 npm run db:studio
 ```
 
-Para atualizar o catálogo público do desafios:
-
-```bash
-npm run catalog:sync
-```
-
-O catálogo é salvo em `content/desafios/catalog.json` e usado pela UI.
+O catálogo dos desafios fica em `content/desafios/catalog.json` e é usado pela UI.
 
 ## Solução de problemas
 
@@ -657,7 +650,7 @@ recriar workspace, progresso e remote local do zero, ou faça um `git pull` no w
 ## Limitações conhecidas
 
 - Perfil único local (`Profile.id = "local"`), sem autenticação e sem multiusuário.
-- Os testes dos desafios desafios rodam no seu host (Java/Maven), não em um sandbox
+- Os testes dos desafios de construção rodam no seu host (Java/Maven), não em um sandbox
   de container.
 - Os 12 desafios do catálogo estão jogáveis (425 stages).
 - O progresso dos desafios fica em JSON local (`challenges/.workspaces/.state/`), não no
@@ -679,5 +672,4 @@ Para mudanças de conteúdo, o guia de formato e qualidade está em
 
 Distribuído sob a licença **MIT**. Veja [`LICENSE`](LICENSE).
 
-O projeto é independente e não é afiliado ao desafios. O catálogo público é usado
-como referência de estudo; as instruções locais foram escritas para esta plataforma.
+As instruções dos desafios foram escritas para esta plataforma.

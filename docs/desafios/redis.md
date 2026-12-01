@@ -1,12 +1,11 @@
 # Redis — progresso e próximos passos
 
-> Este arquivo acompanha o **seu** progresso no curso original do desafios (clone externo).
+> Este arquivo acompanha o **seu** progresso no desafio, num clone externo.
 > A versão completa do desafio na plataforma está em [`challenges/redis`](../../challenges/redis)
 > (referência 124/124) e [`content/desafios/redis`](../../content/desafios/redis).
 
 **Status:** 🟡 3/124 stages · próximo: **#zu2 — Handle concurrent clients**.
 
-- Desafio original: <https://example.com>
 - Clone usado no desenvolvimento: um clone externo do curso Redis, não versionado neste repositório.
 - Catálogo completo de stages: [`content/desafios/catalog.json`](../../content/desafios/catalog.json)
 
@@ -49,7 +48,7 @@ O clone já está com a alteração local (working tree suja de propósito).
 Escolha uma das opções:
 
 ```bash
-cd ../desafios-redis-java   # clone externo do desafio
+cd ../redis-java   # clone externo do desafio
 git add src/main/java/Main.java
 git commit -m "pass stage #wy1: respond to multiple PINGs"
 git push origin master
@@ -58,7 +57,7 @@ git push origin master
 ou, com o CLI instalado:
 
 ```bash
-desafios submit
+npm run cc -- submit
 ```
 
 ## Próximo stage (#zu2 — concurrent clients)

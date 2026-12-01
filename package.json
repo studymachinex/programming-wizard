@@ -18,7 +18,6 @@
     "validate:content": "tsx scripts/validate-content.ts",
     "check:scenes": "tsx scripts/check-scenes.ts",
     "check:exercises": "tsx scripts/check-exercises.ts",
-    "catalog:sync": "node scripts/sync-desafios-catalog.mjs",
     "challenge:http": "node challenges/http-server/tests/run-stages.mjs",
     "challenge:git": "node challenges/git/tests/run-stages.mjs",
     "challenge:dns": "node challenges/dns-server/tests/run-stages.mjs",

@@ -12,22 +12,17 @@ export type CatalogStage = {
   title: string;
   difficulty: string;
   section: string;
-  url: string;
 };
 
 export type CatalogChallenge = {
   slug: string;
   title: string;
   description: string;
-  access: string;
-  catalogUrl: string;
   stageCount: number;
   stages: CatalogStage[];
 };
 
 export type Catalog = {
-  source: string;
-  syncedAt: string;
   challenges: CatalogChallenge[];
 };
 
@@ -149,8 +144,6 @@ export function getCatalog(): Catalog {
   if (catalogCache && now - catalogCache.at < 30_000) return catalogCache.value;
   const value =
     readJson<Catalog>(path.join(CONTENT_DIR, "catalog.json")) ?? {
-      source: "https://example.com",
-      syncedAt: new Date(0).toISOString(),
       challenges: [],
     };
   catalogCache = { at: now, value };
@@ -249,7 +242,7 @@ export function getChallengeCards(): ChallengeCard[] {
   });
 }
 
-export type desafiosOverview = {
+export type DesafiosOverview = {
   totalChallenges: number;
   totalStages: number;
   completedStages: number;
@@ -259,9 +252,9 @@ export type desafiosOverview = {
   cards: ChallengeCard[];
 };
 
-let overviewCache: { at: number; value: desafiosOverview } | null = null;
+let overviewCache: { at: number; value: DesafiosOverview } | null = null;
 
-export function getdesafiosOverview(): desafiosOverview {
+export function getDesafiosOverview(): DesafiosOverview {
   const now = Date.now();
   if (overviewCache && now - overviewCache.at < 30_000) return overviewCache.value;
 

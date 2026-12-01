@@ -17,13 +17,11 @@ npm run cc -- status        # progresso
 ```
 
 O `submit` empurra para o remote local `wizard`. O hook `post-receive` desse remote é o
-equivalente ao test runner server-side do desafios: ele compila o commit, roda os
+equivalente a um test runner server-side: ele compila o commit, roda os
 stages e grava o resultado.
 
 ## Estrutura
 
-- `desafios.yml` — linguagem/versão usada pelo runner.
-- `.desafios/compile.sh` e `.desafios/run.sh` — convenções de build/execução.
 - `your_program.sh` / `your_program.cmd` — como o tester inicia o seu programa.
 - `src/main/java/Main.java` — seu código.
 

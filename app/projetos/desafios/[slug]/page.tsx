@@ -23,7 +23,7 @@ import { Breadcrumb, ProgressBar } from "@/components/ui";
 import {
   getChallengeMeta,
   getChallengeState,
-  getdesafiosOverview,
+  getDesafiosOverview,
   getCourse,
   getSelectedStage,
   getStageInstructions,
@@ -38,7 +38,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const challenge = getChallengeMeta(slug);
-  return { title: challenge?.title ?? "desafios" };
+  return { title: challenge?.title ?? "Construa do zero" };
 }
 
 function StageList({
@@ -125,14 +125,14 @@ export default async function CodeChallengePage({
   const state = getChallengeState(slug);
 
   if (!course) {
-    const playable = getdesafiosOverview().cards.filter((card) => card.available);
+    const playable = getDesafiosOverview().cards.filter((card) => card.available);
     const suggestion = playable.find((card) => card.completed < card.stageCount) ?? playable[0];
     return (
       <div>
         <Breadcrumb
           items={[
             { label: "Projetos", href: "/projetos" },
-            { label: "desafios", href: "/projetos#desafios" },
+            { label: "Construa do zero", href: "/projetos#construa-do-zero" },
             { label: challenge.title },
           ]}
         />
@@ -143,7 +143,7 @@ export default async function CodeChallengePage({
               <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-500">
                 <Lock className="h-4 w-4" />
               </span>
-              <span className="chip">desafios</span>
+              <span className="chip">Construa do zero</span>
               <span className="chip text-zinc-500">em breve na plataforma</span>
             </div>
             <h1 className="max-w-3xl text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:text-[2.5rem]">
@@ -156,17 +156,6 @@ export default async function CodeChallengePage({
               <span className="flex items-center gap-1.5">
                 <Layers className="h-3 w-3" /> {challenge.stageCount} stages
               </span>
-              <span className="flex items-center gap-1.5">
-                <Trophy className="h-3 w-3" /> {challenge.access}
-              </span>
-              <a
-                href={challenge.catalogUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-arcane-300/70 hover:text-arcane-200"
-              >
-                catálogo original <ArrowRight className="h-3 w-3" />
-              </a>
             </div>
           </div>
         </section>
@@ -211,7 +200,7 @@ export default async function CodeChallengePage({
               </div>
             )}
             <Link
-              href="/projetos#desafios"
+              href="/projetos#construa-do-zero"
               className="flex items-center gap-2 px-1 text-[11.5px] text-zinc-500 hover:text-arcane-300"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Voltar para Projetos
@@ -232,7 +221,7 @@ export default async function CodeChallengePage({
   const next = course.stages[index + 1];
   const stageDone = state.completed.includes(stage.order);
   const isCurrent = stage.order === state.currentStage;
-  const overview = getdesafiosOverview();
+  const overview = getDesafiosOverview();
   const external = overview.cards.find((card) => card.slug === slug);
   const lastRun =
     [state.lastRun, state.lastTest]
@@ -247,7 +236,7 @@ export default async function CodeChallengePage({
       <Breadcrumb
         items={[
           { label: "Projetos", href: "/projetos" },
-          { label: "desafios", href: "/projetos#desafios" },
+          { label: "Construa do zero", href: "/projetos#construa-do-zero" },
           { label: challenge.title, href: `/projetos/desafios/${slug}` },
           { label: `Stage ${stage.order}` },
         ]}
@@ -262,7 +251,7 @@ export default async function CodeChallengePage({
                 <Terminal className="h-4 w-4" />
               </span>
               <span className="chip border-arcane-400/20 bg-arcane-500/[0.08] text-arcane-200">
-                desafios
+                Construa do zero
               </span>
               <span className="chip">{course.languageLabel}</span>
               <span className="chip">
@@ -382,7 +371,7 @@ export default async function CodeChallengePage({
                 </Link>
               ) : (
                 <Link
-                  href="/projetos#desafios"
+                  href="/projetos#construa-do-zero"
                   className="flex items-center gap-1.5 text-[11.5px] text-zinc-500 transition-colors hover:text-arcane-300"
                 >
                   voltar ao catálogo <ArrowRight className="h-3.5 w-3.5" />
@@ -424,7 +413,7 @@ export default async function CodeChallengePage({
               O <code className="text-zinc-400">submit</code> commita, empurra para o remote local{" "}
               <code className="text-zinc-400">wizard</code> e o hook{" "}
               <code className="text-zinc-400">post-receive</code> compila e roda os testes — igual ao
-              desafios.
+              desafios de construção.
             </p>
           </div>
 

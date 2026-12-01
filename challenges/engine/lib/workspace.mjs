@@ -39,7 +39,7 @@ function writeHook(slug) {
   const engine = path.join(ENGINE_DIR, "post-receive.mjs").split(path.sep).join("/");
   const hook = [
     "#!/bin/sh",
-    "# Programming Wizard — roda os testes no remote, igual ao test runner do desafios.",
+    "# Programming Wizard — roda os testes no remote, como um test runner remoto.",
     `exec node "${engine}" "${slug}"`,
     "",
   ].join("\n");
@@ -63,7 +63,7 @@ export async function ensureBareRepo(slug) {
 }
 
 export function workspaceConfig(dir) {
-  const file = path.join(dir, ".desafios", "config.json");
+  const file = path.join(dir, ".wizard", "config.json");
   if (!fs.existsSync(file)) return null;
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
@@ -153,9 +153,9 @@ export async function createWorkspace(slug, { force = false, solution = false } 
   });
   ensureGitignore(target);
 
-  fs.mkdirSync(path.join(target, ".desafios"), { recursive: true });
+  fs.mkdirSync(path.join(target, ".wizard"), { recursive: true });
   fs.writeFileSync(
-    path.join(target, ".desafios", "config.json"),
+    path.join(target, ".wizard", "config.json"),
     JSON.stringify(
       {
         challenge: slug,

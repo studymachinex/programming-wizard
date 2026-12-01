@@ -64,7 +64,7 @@ function printHeader() {
   console.log(paint.magenta("  ┌─────────────────────────────────────────────┐"));
   console.log(
     paint.magenta("  │") +
-      paint.bold("  Programming Wizard  ·  desafios local   ") +
+      paint.bold("  Programming Wizard  ·  Desafios locais       ") +
       paint.magenta("│")
   );
   console.log(paint.magenta("  └─────────────────────────────────────────────┘"));
@@ -194,7 +194,7 @@ async function commandSubmit({ positional, flags }) {
 
   await git(["add", "-A"], { cwd: dir });
   const status = await git(["status", "--porcelain"], { cwd: dir });
-  const message = flags.message ?? "desafios submit [skip ci]";
+  const message = flags.message ?? "wizard submit [skip ci]";
   if (status.stdout.trim()) {
     const commit = await git(["commit", "--no-gpg-sign", "-m", message], { cwd: dir });
     console.log(paint.green(`✔ commit criado: ${commit.stdout.trim().split("\n")[0]}`));
@@ -267,7 +267,7 @@ function commandStatus({ positional }) {
 function commandList() {
   const catalog = loadCatalog();
   printHeader();
-  console.log(paint.bold("Catálogo desafios"));
+  console.log(paint.bold("Catálogo de desafios"));
   console.log("");
   for (const challenge of catalog.challenges) {
     const course = loadCourse(challenge.slug);

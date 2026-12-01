@@ -2,7 +2,7 @@
 /**
  * Hook `post-receive` do remote local `wizard`.
  *
- * É o equivalente ao test runner server-side do desafios: o `git push`
+ * É o equivalente a um test runner server-side: o `git push`
  * termina, este processo faz checkout do commit em um worktree temporário,
  * compila, roda os stages e grava o progresso.
  */

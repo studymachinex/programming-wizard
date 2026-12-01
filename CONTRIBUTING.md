@@ -68,7 +68,7 @@ Sempre rode `npm run validate:content` antes de enviar mudanças de conteúdo.
 - Não introduza serviços externos obrigatórios para o fluxo local.
 - Se alterar o schema Prisma, rode `npm run db:push` localmente e explique a mudança no PR.
 
-## Desafios desafios
+## Desafios de construção
 
 O contrato para adicionar um desafio está em
 [`challenges/README.md`](challenges/README.md). Em resumo, um desafio precisa de:
