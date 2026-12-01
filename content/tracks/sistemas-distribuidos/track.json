@@ -959,7 +959,11 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/dist-dedup-notificacao-duas-camadas.json",
+        "exercises/dist-fanout-hibrido-feed.json",
+        "exercises/dist-geohash-vizinhos.json"
+      ]
     }
   ]
 }
