@@ -7,9 +7,8 @@ type Loader = () => Promise<SceneDef>;
  * então a página de uma aula só baixa o código da cena dela.
  */
 const LOADERS: Record<string, Loader> = {
-  // Fase 0 (piloto): cenas anexadas a aulas que já existem. A chave da Fase 2 já mudou; a da Fase 3 (kubernetes) ainda vale.
+  // Fase 0 (piloto): cenas anexadas a aulas que já existem (as chaves das Fases 2 e 3 foram trocadas ao fechar cada fase).
   "system-design-interview/load-balancer-cdn-dns": () => import("./system-design/building-blocks").then((m) => m.resolucaoDns),
-  "cloud-devops/services-ingress-dns": () => import("./kubernetes/services").then((m) => m.serviceEIngress),
 
   // Fase 1: trilha Redes para Backend.
   "redes-backend/cliente-servidor-e-requisicao": () => import("./redes/fundamentos").then((m) => m.caminhoDaRequisicao),

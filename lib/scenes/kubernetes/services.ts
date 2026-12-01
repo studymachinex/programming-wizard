@@ -1,6 +1,6 @@
 /**
  * Cena: Service e Ingress (modo isométrico, shell kubectl).
- * Registrada como kubernetes/services-clusterip-nodeport-lb (aula 20) e, até o lote de encerramento, também como cloud-devops/services-ingress-dns.
+ * Registrada como kubernetes/services-clusterip-nodeport-lb (aula 20).
  */
 import type { Badge, IsoBox, IsoEntity, IsoFlow, IsoLink, Metric, Resource, SceneDef, SceneStep, Status } from "../types";
 import { flow, link, users } from "../kit/common";

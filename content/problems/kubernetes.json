@@ -361,5 +361,27 @@
     "topic": "Busca binária na resposta com deque",
     "moduleSlug": "operacao",
     "description": "Cada tarefa exige uma força mínima, e algumas pílulas aumentam a força de um trabalhador: pareie tarefas e trabalhadores para maximizar as concluídas. Lembra o casamento entre requisitos do pod (requests, nodeSelector, tolerations) e as capacidades dos nodes, com um recurso que amplia o que cabe."
+  },
+  {
+    "slug": "cloud-k8s-probes",
+    "title": "Liveness, Readiness and Startup Probes — Kubernetes",
+    "platform": "Outro",
+    "url": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/",
+    "difficulty": "medio",
+    "level": 2,
+    "topic": "Kubernetes",
+    "moduleSlug": "deployments",
+    "description": "Configure os três probes em um Deployment Java com startup lento. Simule dependência indisponível e prove que readiness remove o pod do tráfego sem reiniciá-lo, enquanto liveness só reinicia em processo travado. Ajuste initialDelay, period e failureThreshold."
+  },
+  {
+    "slug": "cloud-k8s-configmap",
+    "title": "ConfigMaps — Kubernetes",
+    "platform": "Outro",
+    "url": "https://kubernetes.io/docs/concepts/configuration/configmap/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Configuração",
+    "moduleSlug": "config-e-storage",
+    "description": "Externalize application.yml em ConfigMap e segredos em Secret. Monte como volume e como variáveis de ambiente e explique por que a segunda opção não atualiza o processo sem restart. Implemente um endpoint que prove qual configuração está ativa."
   }
 ]

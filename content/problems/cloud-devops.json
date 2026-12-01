@@ -1,27 +1,5 @@
 [
   {
-    "slug": "cloud-k8s-probes",
-    "title": "Liveness, Readiness and Startup Probes — Kubernetes",
-    "platform": "Outro",
-    "url": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/",
-    "difficulty": "medio",
-    "level": 2,
-    "topic": "Kubernetes",
-    "moduleSlug": "kubernetes",
-    "description": "Configure os três probes em um Deployment Java com startup lento. Simule dependência indisponível e prove que readiness remove o pod do tráfego sem reiniciá-lo, enquanto liveness só reinicia em processo travado. Ajuste initialDelay, period e failureThreshold."
-  },
-  {
-    "slug": "cloud-k8s-configmap",
-    "title": "ConfigMaps — Kubernetes",
-    "platform": "Outro",
-    "url": "https://kubernetes.io/docs/concepts/configuration/configmap/",
-    "difficulty": "facil",
-    "level": 2,
-    "topic": "Configuração",
-    "moduleSlug": "kubernetes",
-    "description": "Externalize application.yml em ConfigMap e segredos em Secret. Monte como volume e como variáveis de ambiente e explique por que a segunda opção não atualiza o processo sem restart. Implemente um endpoint que prove qual configuração está ativa."
-  },
-  {
     "slug": "cloud-gha-starter",
     "title": "GitHub Actions — starter workflows",
     "platform": "Outro",
