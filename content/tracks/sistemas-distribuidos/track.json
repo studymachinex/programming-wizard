@@ -213,6 +213,15 @@
         }
       ],
       "exercises": [
+        "exercises/dist-lamport-clock.json",
+        "exercises/dist-detector-falhas-heartbeat.json",
+        "exercises/dist-vector-clock.json",
+        "exercises/dist-leitura-monotonica.json",
+        "exercises/dist-lease-fencing-token.json",
+        "exercises/dist-conflito-vector-clock.json",
+        "exercises/dist-raft-eleicao.json",
+        "exercises/dist-raft-replicacao-log.json",
+        "exercises/dist-linearizabilidade-registro.json",
         "exercises/dist-quorum-failover.json"
       ]
     },
