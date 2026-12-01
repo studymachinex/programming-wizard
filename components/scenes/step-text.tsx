@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-/** Texto do passo com markdown inline mínimo: **negrito**, *itálico* e `código`. */
+/** Texto do passo com markdown inline mínimo: **negrito**, *itálico* e `código` (código vale também dentro do negrito). */
 export function StepText({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g).filter(Boolean);
   return (
@@ -9,7 +9,7 @@ export function StepText({ text }: { text: string }) {
         if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
           return (
             <strong key={i} className="font-semibold text-white">
-              {part.slice(2, -2)}
+              <StepText text={part.slice(2, -2)} />
             </strong>
           );
         }
