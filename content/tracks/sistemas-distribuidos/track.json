@@ -850,7 +850,13 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/dist-backpressure-fila-limitada.json",
+        "exercises/dist-load-shedding-prioridade.json",
+        "exercises/dist-timeouts-falha-cascata.json",
+        "exercises/dist-failover-promocao-rpo.json",
+        "exercises/dist-split-brain-quorum-fencing.json"
+      ]
     },
     {
       "slug": "estudos-de-caso",
