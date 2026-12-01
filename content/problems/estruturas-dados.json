@@ -1236,6 +1236,18 @@
     "description": "Rotule cada ilha com seu tamanho primeiro, depois, para cada zero, some os tamanhos das ilhas distintas vizinhas mais um. Atenção para não contar a mesma ilha duas vezes. Meta: O(m*n)."
   },
   {
+    "slug": "dsa-summary-ranges",
+    "title": "Summary Ranges",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/summary-ranges/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Agrupar consecutivos",
+    "moduleSlug": "ordenacao-e-busca",
+    "pattern": "intervals",
+    "description": "Percorra o array ordenado fechando um intervalo sempre que o próximo número não é o sucessor do atual. Bom aquecimento antes dos problemas de fusão. Meta: O(n) tempo."
+  },
+  {
     "slug": "dsa-merge-intervals",
     "title": "Merge Intervals",
     "platform": "LeetCode",
@@ -1258,6 +1270,78 @@
     "moduleSlug": "arvores-e-heaps",
     "pattern": "intervals",
     "description": "O \"train scheduling\" das entrevistas da Uber: ordene por chegada e mantenha um min-heap com os horários de partida dos trens na estação. O tamanho máximo do heap é a resposta. É o mesmo padrão do Meeting Rooms II."
+  },
+  {
+    "slug": "dsa-insert-interval",
+    "title": "Insert Interval",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/insert-interval/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Três fases",
+    "moduleSlug": "ordenacao-e-busca",
+    "pattern": "intervals",
+    "description": "Insira um intervalo em uma lista ordenada e disjunta: copie os que terminam antes, funda os que se sobrepõem e copie o resto. Sem reordenar a lista. Meta: O(n) tempo."
+  },
+  {
+    "slug": "dsa-minimum-number-of-arrows-to-burst-balloons",
+    "title": "Minimum Number of Arrows to Burst Balloons",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Ordenar pelo fim",
+    "moduleSlug": "ordenacao-e-busca",
+    "pattern": "intervals",
+    "description": "Ordene pelo fim do intervalo e atire na borda direita do primeiro balão; todo balão que começa antes dessa posição estoura junto. É o mesmo raciocínio de máximo de intervalos disjuntos. Meta: O(n log n)."
+  },
+  {
+    "slug": "dsa-interval-list-intersections",
+    "title": "Interval List Intersections",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/interval-list-intersections/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Dois ponteiros em listas ordenadas",
+    "moduleSlug": "ordenacao-e-busca",
+    "pattern": "intervals",
+    "description": "Interseção entre duas listas de intervalos ordenados: compare máximo dos inícios e mínimo dos fins, e avance o ponteiro da lista cujo intervalo termina primeiro. Meta: O(m + n)."
+  },
+  {
+    "slug": "dsa-my-calendar-ii",
+    "title": "My Calendar II",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/my-calendar-ii/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Sobreposições duplas",
+    "moduleSlug": "ordenacao-e-busca",
+    "pattern": "intervals",
+    "description": "Aceite reservas enquanto nenhum instante tiver três eventos. Mantenha a lista de reservas e a de sobreposições duplas, rejeitando a nova se tocar a segunda. Alternativa por varredura de eventos. Meta: O(n) por reserva."
+  },
+  {
+    "slug": "dsa-car-pooling",
+    "title": "Car Pooling",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/car-pooling/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Diferença e varredura",
+    "moduleSlug": "ordenacao-e-busca",
+    "pattern": "intervals",
+    "description": "Verifique se a lotação nunca excede a capacidade. Marque +passageiros no embarque e -passageiros no desembarque e acumule em ordem, em vez de comparar todos os pares. Meta: O(n log n) ou O(n + 1000) com array."
+  },
+  {
+    "slug": "dsa-minimum-interval-to-include-each-query",
+    "title": "Minimum Interval to Include Each Query",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/minimum-interval-to-include-each-query/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Varredura com heap",
+    "moduleSlug": "ordenacao-e-busca",
+    "pattern": "intervals",
+    "description": "Para cada consulta, ache o menor intervalo que a contém. Ordene intervalos e consultas, insira em um min-heap (por tamanho) os intervalos que já começaram e descarte os que já terminaram. Meta: O((n + q) log n)."
   },
   {
     "slug": "dsa-insert-delete-getrandom",
