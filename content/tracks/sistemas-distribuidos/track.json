@@ -421,6 +421,14 @@
         }
       ],
       "exercises": [
+        "exercises/dist-contrato-tolerante.json",
+        "exercises/dist-dedup-mensagens.json",
+        "exercises/dist-retry-backoff-jitter.json",
+        "exercises/dist-timeout-budget.json",
+        "exercises/dist-circuit-breaker.json",
+        "exercises/dist-bulkhead.json",
+        "exercises/dist-idempotency-key-http.json",
+        "exercises/dist-hedged-request.json",
         "exercises/dist-idempotencia-ponta-a-ponta.json"
       ]
     },
