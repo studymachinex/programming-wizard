@@ -5,6 +5,8 @@ import { Check, Copy, Eye, EyeOff, Lightbulb, Terminal } from "lucide-react";
 import { saveExerciseCode } from "@/app/actions";
 import { CodeRunner } from "@/components/code-runner";
 import { cn } from "@/lib/utils";
+import { PracticeTimer } from "@/components/practice-timer";
+import { AttemptSummary } from "@/components/attempt-summary";
 
 export function ExerciseWorkspace({
   exerciseId,
@@ -14,8 +16,20 @@ export function ExerciseWorkspace({
   hints,
   initialCode,
   solved,
+  title,
+  difficulty,
+  targetSec,
+  href,
+  attemptCount,
+  bestSec,
 }: {
   exerciseId: string;
+  title: string;
+  difficulty: string;
+  targetSec: number;
+  href: string;
+  attemptCount: number;
+  bestSec: number | null;
   starterCode: string;
   solutionCode: string;
   tests: string;
@@ -40,6 +54,14 @@ export function ExerciseWorkspace({
 
   return (
     <div className="space-y-4">
+      <PracticeTimer
+        targetType="exercise"
+        targetId={exerciseId}
+        title={title}
+        difficulty={difficulty}
+        targetSec={targetSec}
+        href={href}
+      />
       <CodeRunner
         target={{ kind: "exercise", id: exerciseId }}
         starterCode={starterCode}
@@ -47,6 +69,7 @@ export function ExerciseWorkspace({
         solved={solved}
         onSave={(code) => saveExerciseCode(exerciseId, code)}
       />
+      <AttemptSummary count={attemptCount} bestSec={bestSec} />
 
       {/* Tabs */}
       <div className="panel overflow-hidden">

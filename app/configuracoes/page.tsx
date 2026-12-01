@@ -14,6 +14,8 @@ import { ensureProfile, getGlobalStats, PROFILE_ID } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { formatMinutes } from "@/lib/utils";
 import { SettingsForm } from "@/components/settings-form";
+import { TimerTargetsForm } from "@/components/timer-targets-form";
+import { getTimerTargets } from "@/lib/practice";
 import { ResetProgressButton } from "@/components/reset-progress-button";
 import { PageHeader } from "@/components/ui";
 
@@ -22,7 +24,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Configurações" };
 
 export default async function SettingsPage() {
-  const [profile, stats, counts] = await Promise.all([
+  const [profile, stats, counts, timerTargets] = await Promise.all([
     ensureProfile(),
     getGlobalStats(),
     Promise.all([
@@ -33,6 +35,7 @@ export default async function SettingsPage() {
       prisma.reviewItem.count({ where: { profileId: PROFILE_ID } }),
       prisma.activityLog.count({ where: { profileId: PROFILE_ID } }),
     ]),
+    getTimerTargets(),
   ]);
   const [lessonsTouched, exercisesTouched, problemsTouched, studyDays, reviews, activity] = counts;
 
@@ -65,6 +68,8 @@ export default async function SettingsPage() {
             initialGoal={profile.dailyGoalMinutes}
             initialRole={profile.targetRole}
           />
+
+          <TimerTargetsForm initial={timerTargets} />
 
           <div className="panel p-6">
             <div className="mb-4 flex items-center gap-2 border-b border-white/[0.06] pb-3">

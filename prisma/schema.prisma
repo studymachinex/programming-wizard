@@ -13,6 +13,7 @@ model Profile {
   dailyGoalMinutes Int      @default(60)
   targetRole       String   @default("Senior Software Engineer")
   createdAt        DateTime @default(now())
+  timerTargets     Json?
   updatedAt        DateTime @updatedAt
 
   lessonProgress   LessonProgress[]
@@ -23,6 +24,7 @@ model Profile {
   activity         ActivityLog[]
   projectProgress  ProjectProgress[]
   activityProgress ActivityProgress[]
+  practiceAttempts PracticeAttempt[]
 }
 
 model Track {
@@ -321,4 +323,23 @@ model ActivityProgress {
 
   @@unique([profileId, activityId])
   @@index([profileId, status])
+}
+
+/// Tentativa cronometrada (opcional) em problema externo, exercício ou atividade de código.
+model PracticeAttempt {
+  id          String   @id @default(cuid())
+  profileId   String
+  targetType  String
+  targetId    String
+  difficulty  String
+  durationSec Int
+  targetSec   Int
+  solved      Boolean
+  startedAt   DateTime
+  finishedAt  DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, targetType, targetId])
+  @@index([profileId, finishedAt])
 }

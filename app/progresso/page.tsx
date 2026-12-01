@@ -16,6 +16,8 @@ import {
   Zap,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getTimerSummary } from "@/lib/practice";
+import { formatDuration } from "@/lib/timer";
 import { getGlobalStats, getHeatmap, getRecentActivity, getReviewQueue, getTrackSummaries, PROFILE_ID } from "@/lib/data";
 import { cn, difficultyLabel, difficultyStyles, formatDate, formatMinutes, pct, relativeTime, todayKey } from "@/lib/utils";
 import { Heatmap } from "@/components/heatmap";
@@ -32,7 +34,7 @@ function weekStart(day: string) {
 }
 
 export default async function ProgressPage() {
-  const [stats, tracks, heatmap, activity, reviews, exercises, problems, sessions, bookmarks, notes] =
+  const [stats, tracks, heatmap, activity, reviews, exercises, problems, sessions, bookmarks, notes, timerSummary] =
     await Promise.all([
       getGlobalStats(),
       getTrackSummaries(),
@@ -68,6 +70,7 @@ export default async function ProgressPage() {
         take: 4,
         include: { lesson: { include: { module: { include: { track: true } } } } },
       }),
+      getTimerSummary(30),
     ]);
 
   const overall = pct(stats.lessonsDone, stats.lessonsTotal);
@@ -226,6 +229,45 @@ export default async function ProgressPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Cronômetro */}
+          <div className="panel p-5">
+            <div className="mb-4 flex items-end justify-between">
+              <div>
+                <p className="eyebrow mb-1">Cronômetro</p>
+                <h2 className="text-[15px] font-semibold text-white">Tempo de resolução</h2>
+              </div>
+              <span className="font-mono text-[9px] uppercase tracking-wider text-zinc-600">
+                {timerSummary.attempts} {timerSummary.attempts === 1 ? "tentativa" : "tentativas"} em 30 dias
+              </span>
+            </div>
+            {timerSummary.perDifficulty.length === 0 ? (
+              <p className="text-[12px] leading-relaxed text-zinc-500">
+                Nenhuma tentativa resolvida com cronômetro nos últimos 30 dias. Use o botão “Cronometrar” em um
+                exercício, atividade ou desafio externo para acompanhar seu ritmo contra a meta.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {timerSummary.perDifficulty.map((row) => (
+                  <div key={row.key} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-3 sm:grid-cols-[7rem_1fr_auto]">
+                    <span className="text-[11.5px] text-zinc-300">
+                      {row.key === "atividade" ? "Atividade" : difficultyLabel(row.key)}
+                      <span className="ml-1.5 font-mono text-[9px] text-zinc-600">{row.count}</span>
+                    </span>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]" role="img" aria-label={`${row.withinPct}% dentro da meta`}>
+                      <div
+                        className={cn("h-full rounded-full", row.withinPct >= 60 ? "bg-emerald-400" : "bg-amber-400")}
+                        style={{ width: `${row.withinPct}%` }}
+                      />
+                    </div>
+                    <span className="text-right font-mono text-[10px] text-zinc-400">
+                      {row.withinPct}% na meta · mediana {formatDuration(row.medianSec)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Achievements */}

@@ -5,6 +5,7 @@ import { cacheDel, cacheDelPrefix } from "@/lib/redis";
 import { PROFILE_ID } from "@/lib/data";
 import { addDays, todayKey } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
+import { MIN_ATTEMPT_SEC, TIMER_KEYS, resolveTargets, targetSecFor, type TargetType } from "@/lib/timer";
 
 type RefreshScope = {
   trackSlug?: string;
@@ -268,11 +269,16 @@ export async function saveActivityCode(activityId: string, code: string) {
 }
 
 export async function setProblemSolved(problemId: string, solved: boolean) {
+  return applyProblemSolved(problemId, solved);
+}
+
+/** `minutes` substitui os 25 min padrão quando o problema foi cronometrado. */
+async function applyProblemSolved(problemId: string, solved: boolean, minutes = 25) {
   const problem = await prisma.externalProblem.findUnique({
     where: { id: problemId },
     include: { track: { select: { slug: true } } },
   });
-  if (!problem) return { ok: false, error: "Problema não encontrado" };
+  if (!problem) return { ok: false as const, error: "Problema não encontrado" };
   const existing = await prisma.problemProgress.findUnique({
     where: { profileId_problemId: { profileId: PROFILE_ID, problemId } },
   });
@@ -293,12 +299,12 @@ export async function setProblemSolved(problemId: string, solved: boolean) {
   });
 
   if (solved && !wasSolved) {
-    await bumpSession({ minutes: 25, problems: 1 });
+    await bumpSession({ minutes, problems: 1 });
     await log("problem", problem.title, problem.url, problem.platform);
     await scheduleReview("problem", problemId, problem.title, `/desafios?q=${encodeURIComponent(problem.title)}`);
   }
   await refresh({ trackSlug: problem.track?.slug });
-  return { ok: true };
+  return { ok: true as const, newlySolved: solved && !wasSolved };
 }
 
 export async function saveProjectProgress(input: {
@@ -419,6 +425,7 @@ export async function logStudyTime(minutes: number) {
 
 export async function resetProgress() {
   await prisma.$transaction([
+    prisma.practiceAttempt.deleteMany({ where: { profileId: PROFILE_ID } }),
     prisma.lessonProgress.deleteMany({ where: { profileId: PROFILE_ID } }),
     prisma.exerciseProgress.deleteMany({ where: { profileId: PROFILE_ID } }),
     prisma.problemProgress.deleteMany({ where: { profileId: PROFILE_ID } }),
@@ -429,4 +436,111 @@ export async function resetProgress() {
   ]);
   await refresh({ everything: true });
   return { ok: true };
+}
+
+/** Salva as metas do cronômetro (minutos por dificuldade). Valores inválidos voltam ao padrão. */
+export async function saveTimerTargets(input: Record<string, number>) {
+  const targets = resolveTargets(
+    Object.fromEntries(TIMER_KEYS.map((key) => [key, Math.round(Number(input[key]))]))
+  );
+  await prisma.profile.upsert({
+    where: { id: PROFILE_ID },
+    update: { timerTargets: targets },
+    create: { id: PROFILE_ID, timerTargets: targets },
+  });
+  await refresh({ profile: true });
+  return { ok: true, targets };
+}
+
+/**
+ * Grava uma tentativa cronometrada. Alvo e dificuldade vêm do banco; a meta usa as metas do perfil.
+ * Para problema externo resolvido, também marca o problema como resolvido.
+ */
+export async function recordAttempt(input: {
+  targetType: TargetType;
+  targetId: string;
+  durationSec: number;
+  startedAt: number | string | Date;
+  solved: boolean;
+}) {
+  const durationSec = Math.round(Number(input.durationSec));
+  if (!Number.isFinite(durationSec) || durationSec < MIN_ATTEMPT_SEC) {
+    return { ok: false as const, recorded: false as const, error: "Tentativa curta demais para gravar" };
+  }
+  const duration = Math.min(durationSec, 24 * 3600);
+  const startedAt = new Date(input.startedAt);
+  if (Number.isNaN(startedAt.getTime())) return { ok: false as const, recorded: false as const, error: "Início inválido" };
+
+  let difficulty: string;
+  let trackSlug: string | undefined;
+  let lessonSlug: string | undefined;
+  let exerciseSlug: string | undefined;
+  if (input.targetType === "problem") {
+    const problem = await prisma.externalProblem.findUnique({
+      where: { id: input.targetId },
+      select: { difficulty: true, track: { select: { slug: true } } },
+    });
+    if (!problem) return { ok: false as const, recorded: false as const, error: "Problema não encontrado" };
+    difficulty = problem.difficulty;
+    trackSlug = problem.track?.slug;
+  } else if (input.targetType === "exercise") {
+    const exercise = await prisma.exercise.findUnique({
+      where: { id: input.targetId },
+      select: { difficulty: true, slug: true, track: { select: { slug: true } } },
+    });
+    if (!exercise) return { ok: false as const, recorded: false as const, error: "Exercício não encontrado" };
+    difficulty = exercise.difficulty;
+    exerciseSlug = exercise.slug;
+    trackSlug = exercise.track.slug;
+  } else if (input.targetType === "activity") {
+    const activity = await prisma.lessonActivity.findUnique({
+      where: { id: input.targetId },
+      select: { lesson: { select: { slug: true, track: { select: { slug: true } } } } },
+    });
+    if (!activity) return { ok: false as const, recorded: false as const, error: "Atividade não encontrada" };
+    difficulty = "atividade";
+    lessonSlug = activity.lesson.slug;
+    trackSlug = activity.lesson.track.slug;
+  } else {
+    return { ok: false as const, recorded: false as const, error: "Tipo de alvo inválido" };
+  }
+
+  const profile = await prisma.profile.findUnique({ where: { id: PROFILE_ID }, select: { timerTargets: true } });
+  const targetSec = targetSecFor(difficulty, resolveTargets(profile?.timerTargets));
+  const solved = Boolean(input.solved);
+
+  await prisma.practiceAttempt.create({
+    data: {
+      profileId: PROFILE_ID,
+      targetType: input.targetType,
+      targetId: input.targetId,
+      difficulty,
+      durationSec: duration,
+      targetSec,
+      solved,
+      startedAt,
+    },
+  });
+
+  const minutes = Math.max(1, Math.round(duration / 60));
+  if (input.targetType === "problem" && solved) {
+    const res = await applyProblemSolved(input.targetId, true, minutes);
+    if (res.ok && !res.newlySolved) await bumpSession({ minutes });
+  } else {
+    await bumpSession({ minutes });
+  }
+  await refresh({ trackSlug, lessonSlug, exerciseSlug });
+
+  const best = await prisma.practiceAttempt.aggregate({
+    where: { profileId: PROFILE_ID, targetType: input.targetType, targetId: input.targetId, solved: true },
+    _min: { durationSec: true },
+  });
+  return {
+    ok: true as const,
+    recorded: true as const,
+    durationSec: duration,
+    targetSec,
+    withinTarget: duration <= targetSec,
+    bestSec: best._min.durationSec,
+  };
 }

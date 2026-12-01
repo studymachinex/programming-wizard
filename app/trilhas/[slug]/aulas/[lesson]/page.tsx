@@ -20,6 +20,8 @@ import { MiniRing } from "@/components/progress-ring";
 import { Breadcrumb, ProgressBar, TrackIcon, accentOf } from "@/components/ui";
 import { LessonScene } from "@/components/scenes/lesson-scene";
 import { LessonVisualizer } from "@/components/visualizer/lesson-visualizer";
+import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
+import { targetSecFor } from "@/lib/timer";
 import { hasScene } from "@/lib/scenes/registry";
 import { hasVisualizer } from "@/lib/visualizers/registry";
 
@@ -48,6 +50,10 @@ export default async function LessonPage({
     getLessonDetail(trackSlug, lessonSlug),
   ]);
   if (!track || !lesson) notFound();
+  const [attemptStats, timerTargets] = await Promise.all([
+    getAttemptStats("activity", lesson.activities.map((a) => a.id)),
+    getTimerTargets(),
+  ]);
 
   const flat = track.modules.flatMap((m) =>
     m.lessons.map((l) => ({ ...l, moduleSlug: m.slug, moduleTitle: m.title })),
@@ -71,6 +77,12 @@ export default async function LessonPage({
     code: activity.progress[0]?.code ?? "",
     done: activity.progress[0]?.status === "done",
     attempts: activity.progress[0]?.attempts ?? 0,
+    timer: {
+      targetSec: targetSecFor("atividade", timerTargets),
+      href: `/trilhas/${trackSlug}/aulas/${lessonSlug}#atividades`,
+      count: (attemptStats.get(activity.id) ?? EMPTY_STATS).count,
+      bestSec: (attemptStats.get(activity.id) ?? EMPTY_STATS).bestSec,
+    },
   }));
   const headings = [
     ...extractHeadings(lesson.content),

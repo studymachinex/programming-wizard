@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { AlertTriangle, CheckCircle2, ChevronDown, Clock, Loader2, Play, RotateCcw, Save, XCircle } from "lucide-react";
 import type { EditorDiagnostic } from "@/components/code-editor";
 import { cn } from "@/lib/utils";
+import { notifyTestsPassed } from "@/lib/use-running-timer";
 
 const CodeEditor = dynamic(
   () => import("@/components/code-editor").then((mod) => mod.CodeEditor),
@@ -76,6 +77,7 @@ export function CodeRunner({
       setResult(data.result);
       if (data.result.status !== "passed" && data.result.status !== "failed") setOpen(null);
       else setOpen(data.result.tests.find((t: TestResult) => t.status !== "passed")?.name ?? null);
+      if (data.result.status === "passed") notifyTestsPassed(target.kind, target.id);
       if (data.solved && !solved) {
         setSolved(true);
         onSolved?.();

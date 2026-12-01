@@ -24,6 +24,7 @@ import {
 import { cn, pct } from "@/lib/utils";
 import type { GlobalStats } from "@/lib/data";
 import dynamic from "next/dynamic";
+import { TimerDock } from "@/components/practice-timer";
 
 const CommandPalette = dynamic(
   () => import("@/components/command-palette").then((mod) => mod.CommandPalette),
@@ -265,6 +266,8 @@ export function AppShell({
         <main className="mx-auto w-full max-w-[1240px] px-4 pb-24 pt-7 sm:px-6 lg:px-8 lg:pt-9">
           {children}
         </main>
+
+        <TimerDock />
 
         <footer className="mx-auto flex w-full max-w-[1240px] flex-col gap-2 border-t border-white/[0.05] px-4 py-6 text-[11px] text-zinc-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span className="flex items-center gap-2 font-mono">

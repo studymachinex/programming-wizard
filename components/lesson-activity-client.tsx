@@ -5,6 +5,8 @@ import { CheckCircle2, ChevronDown, Circle, Code2, Eye, Lightbulb, MessageSquare
 import { saveActivityCode, setActivityDone } from "@/app/actions";
 import { CodeRunner } from "@/components/code-runner";
 import { cn } from "@/lib/utils";
+import { PracticeTimer } from "@/components/practice-timer";
+import { AttemptSummary } from "@/components/attempt-summary";
 
 type CodeActivity = {
   id: string;
@@ -15,6 +17,7 @@ type CodeActivity = {
   code: string;
   done: boolean;
   attempts: number;
+  timer: { targetSec: number; href: string; count: number; bestSec: number | null };
 };
 
 export function ActivityCard({
@@ -47,6 +50,15 @@ export function ActivityCard({
         <div className="space-y-4 border-t border-white/[0.06] p-4">
           <div className="text-[14px]">{statement}</div>
 
+          <PracticeTimer
+            targetType="activity"
+            targetId={activity.id}
+            title={activity.title}
+            difficulty="atividade"
+            targetSec={activity.timer.targetSec}
+            href={activity.timer.href}
+          />
+
           <CodeRunner
             target={{ kind: "activity", id: activity.id }}
             starterCode={activity.starterCode}
@@ -56,6 +68,7 @@ export function ActivityCard({
             onSave={(code) => saveActivityCode(activity.id, code)}
             editorHeight="340px"
           />
+          <AttemptSummary count={activity.timer.count} bestSec={activity.timer.bestSec} />
 
           <div className="flex flex-wrap items-start gap-2">
             {activity.hints.length > 0 && (

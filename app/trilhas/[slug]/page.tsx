@@ -15,6 +15,10 @@ import {
   Trophy,
 } from "lucide-react";
 import { getTrackPageData } from "@/lib/data";
+import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
+import { targetSecFor } from "@/lib/timer";
+import { PracticeTimer } from "@/components/practice-timer";
+import { ProblemTimeBadge } from "@/components/attempt-summary";
 import { cn, difficultyStyles, difficultyLabel, pct } from "@/lib/utils";
 import { ProblemToggle } from "@/components/problem-toggle";
 import {
@@ -38,6 +42,10 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
   const track = await getTrackPageData(slug);
   if (!track) notFound();
 
+  const [attempts, timerTargets] = await Promise.all([
+    getAttemptStats("problem", track.problems.map((p) => p.id)),
+    getTimerTargets(),
+  ]);
   const allLessons = track.modules.flatMap((m) => m.lessons);
   const lessonsDone = allLessons.filter((l) => l.progress[0]?.status === "completed").length;
   const percent = pct(lessonsDone, allLessons.length);
@@ -293,14 +301,17 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
               <div className="divide-y divide-white/[0.04]">
                 {track.problems.slice(0, 6).map((problem) => {
                   const solved = problem.progress[0]?.status === "solved";
+                  const stats = attempts.get(problem.id) ?? EMPTY_STATS;
+                  const last = stats.lastSolved;
                   return (
                     <div key={problem.id} className="flex items-center gap-2 px-4 py-2.5">
                       <ProblemToggle problemId={problem.id} solved={solved} compact />
+                      <div className="min-w-0 flex-1">
                       <a
                         href={problem.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group min-w-0 flex-1"
+                        className="group block"
                       >
                         <p className="truncate text-[11.5px] text-zinc-300 group-hover:text-white">
                           {problem.title}
@@ -309,6 +320,19 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
                           {problem.platform} · {problem.topic}
                         </p>
                       </a>
+                      <PracticeTimer
+                        className="mt-1.5"
+                        compact
+                        targetType="problem"
+                        targetId={problem.id}
+                        title={problem.title}
+                        difficulty={problem.difficulty}
+                        targetSec={targetSecFor(problem.difficulty, timerTargets)}
+                        href={`/trilhas/${track.slug}`}
+                        problemUrl={problem.url}
+                      />
+                      </div>
+                      <ProblemTimeBadge bestSec={stats.bestSec} lastOver={Boolean(last && last.durationSec > last.targetSec)} />
                       <ExternalLink className="h-3 w-3 shrink-0 text-zinc-700" />
                     </div>
                   );

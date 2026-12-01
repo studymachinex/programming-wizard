@@ -13,6 +13,7 @@ export type LessonActivityView = {
   code: string;
   done: boolean;
   attempts: number;
+  timer: { targetSec: number; href: string; count: number; bestSec: number | null };
 };
 
 /**

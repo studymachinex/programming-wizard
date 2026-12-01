@@ -10,9 +10,14 @@ import {
   Search,
   Sparkles,
   Target,
+  Timer,
   Trophy,
 } from "lucide-react";
 import { getProblemCatalog, getTrackDirectory } from "@/lib/data";
+import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
+import { targetSecFor } from "@/lib/timer";
+import { PracticeTimer } from "@/components/practice-timer";
+import { ProblemTimeBadge } from "@/components/attempt-summary";
 import { cn, difficultyLabel, difficultyStyles, pct } from "@/lib/utils";
 import { ProblemToggle } from "@/components/problem-toggle";
 import { EmptyState, PageHeader, ProgressBar, TrackIcon, accentOf } from "@/components/ui";
@@ -36,15 +41,23 @@ export default async function ProblemsPage({
     dificuldade?: string;
     nivel?: string;
     status?: string;
+    tempo?: string;
     q?: string;
     pagina?: string;
   }>;
 }) {
   const params = await searchParams;
-  const [problems, tracks] = await Promise.all([
+  const [problems, tracks, attempts, timerTargets] = await Promise.all([
     getProblemCatalog(),
     getTrackDirectory(),
+    getAttemptStats("problem"),
+    getTimerTargets(),
   ]);
+  const statsOf = (id: string) => attempts.get(id) ?? EMPTY_STATS;
+  const lastOver = (id: string) => {
+    const last = statsOf(id).lastSolved;
+    return Boolean(last && last.durationSec > last.targetSec);
+  };
 
   const total = problems.length;
   const solved = problems.filter((p) => p.progress[0]?.status === "solved").length;
@@ -56,6 +69,9 @@ export default async function ProblemsPage({
     if (params.nivel && p.level !== Number(params.nivel)) return false;
     if (params.status === "resolvidos" && p.progress[0]?.status !== "solved") return false;
     if (params.status === "pendentes" && p.progress[0]?.status === "solved") return false;
+    if (params.tempo === "acima-da-meta" && !lastOver(p.id)) return false;
+    if (params.tempo === "nunca" && statsOf(p.id).count > 0) return false;
+    if (params.tempo === "dentro-da-meta" && (!statsOf(p.id).lastSolved || lastOver(p.id))) return false;
     if (params.q) {
       const q = params.q.toLowerCase();
       const hay = `${p.title} ${p.topic} ${p.platform} ${p.track?.title ?? ""}`.toLowerCase();
@@ -79,7 +95,7 @@ export default async function ProblemsPage({
 
   const platforms = [...new Set(problems.map((p) => p.platform))].sort();
   const hasFilters = Boolean(
-    params.trilha || params.plataforma || params.dificuldade || params.nivel || params.status || params.q
+    params.trilha || params.plataforma || params.dificuldade || params.nivel || params.status || params.tempo || params.q
   );
   const tracksWithProblems = tracks.filter((t) => problems.some((p) => p.track?.slug === t.slug));
 
@@ -181,6 +197,30 @@ export default async function ProblemsPage({
           >
             pendentes
           </Link>
+          <span className="mx-1 h-4 w-px bg-white/[0.07]" />
+          <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-zinc-600">
+            <Timer className="h-3 w-3" /> tempo
+          </span>
+          {(
+            [
+              ["acima-da-meta", "acima da meta"],
+              ["dentro-da-meta", "dentro da meta"],
+              ["nunca", "nunca cronometrados"],
+            ] as const
+          ).map(([value, label]) => (
+            <Link
+              key={value}
+              href={hrefWith({ tempo: params.tempo === value ? undefined : value })}
+              className={cn(
+                "rounded-full border px-3 py-1.5 text-[11px]",
+                params.tempo === value
+                  ? "border-ember/25 bg-ember/10 text-ember"
+                  : "border-white/[0.07] bg-white/[0.02] text-zinc-500 hover:text-zinc-200"
+              )}
+            >
+              {label}
+            </Link>
+          ))}
           {hasFilters && (
             <Link href="/desafios" className="text-[10.5px] text-zinc-600 underline-offset-4 hover:text-arcane-300 hover:underline">
               limpar
@@ -301,7 +341,19 @@ export default async function ProblemsPage({
                               </>
                             )}
                           </div>
+                          <PracticeTimer
+                            className="mt-1.5"
+                            compact
+                            targetType="problem"
+                            targetId={problem.id}
+                            title={problem.title}
+                            difficulty={problem.difficulty}
+                            targetSec={targetSecFor(problem.difficulty, timerTargets)}
+                            href="/desafios"
+                            problemUrl={problem.url}
+                          />
                         </div>
+                        <ProblemTimeBadge bestSec={statsOf(problem.id).bestSec} lastOver={lastOver(problem.id)} />
                         <span className={cn("hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[8px] uppercase sm:block", difficultyStyles[problem.difficulty])}>
                           {difficultyLabel(problem.difficulty)}
                         </span>

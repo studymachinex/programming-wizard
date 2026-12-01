@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, ExternalLink, Terminal } from "lucide-react";
 import { getExerciseDetail } from "@/lib/data";
+import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
+import { targetSecFor } from "@/lib/timer";
 import { cn, difficultyLabel, difficultyStyles } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
 import { ExerciseWorkspace } from "@/components/exercise-workspace";
@@ -21,6 +23,8 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
   if (!data) notFound();
   const { exercise, related } = data;
 
+  const [stats, targets] = await Promise.all([getAttemptStats("exercise", [exercise.id]), getTimerTargets()]);
+  const attemptStats = stats.get(exercise.id) ?? EMPTY_STATS;
   const progress = exercise.progress[0];
   const solved = progress?.status === "solved";
   const a = accentOf(exercise.track.accent);
@@ -119,6 +123,12 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
         <div>
           <ExerciseWorkspace
             exerciseId={exercise.id}
+            title={exercise.title}
+            difficulty={exercise.difficulty}
+            targetSec={targetSecFor(exercise.difficulty, targets)}
+            href={`/exercicios/${exercise.slug}`}
+            attemptCount={attemptStats.count}
+            bestSec={attemptStats.bestSec}
             starterCode={exercise.starterCode}
             solutionCode={exercise.solutionCode}
             tests={exercise.tests}
