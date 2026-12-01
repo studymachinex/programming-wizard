@@ -601,7 +601,7 @@ export const troubleshooting: SceneDef = {
     // 3
     {
       kind: "problema",
-      nav: "ImagePullBackOff",
+      nav: "ImagePull",
       title: "ImagePullBackOff: a imagem não veio",
       body: [
         "O kubelet tenta baixar a imagem, falha (`ErrImagePull`) e espera com intervalos crescentes. A causa está no evento `Failed`: `not found` (tag inexistente), `no such host` (registry inalcançável), `unauthorized` (falta um `imagePullSecret`) ou `429` (limite de pulls).",
@@ -620,7 +620,7 @@ export const troubleshooting: SceneDef = {
     // 4
     {
       kind: "problema",
-      nav: "CrashLoopBackOff",
+      nav: "CrashLoop",
       title: "CrashLoopBackOff: o container morre e é reiniciado",
       body: [
         "`CrashLoopBackOff` é o estado de **espera** entre reinícios (10 s, 20 s, 40 s, até 5 min), e não a causa. A causa está em por que o processo saiu: leia o `Last State` do `describe` (motivo e exit code) e os logs do container **anterior** com `logs --previous`.",
