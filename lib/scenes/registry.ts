@@ -109,6 +109,10 @@ const LOADERS: Record<string, Loader> = {
   "kubernetes/rbac-roles-e-bindings": () => import("./kubernetes/seguranca").then((m) => m.rbacRolesEBindings),
   "kubernetes/service-accounts-e-usuarios": () => import("./kubernetes/seguranca").then((m) => m.serviceAccountsEUsuarios),
   "kubernetes/security-context-e-pod-security": () => import("./kubernetes/seguranca").then((m) => m.securityContextEPodSecurity),
+  "kubernetes/scheduling-affinity-e-taints": () => import("./kubernetes/operacao").then((m) => m.schedulingAffinityETaints),
+  "kubernetes/upgrade-do-cluster": () => import("./kubernetes/operacao").then((m) => m.upgradeDoCluster),
+  "kubernetes/troubleshooting": () => import("./kubernetes/operacao").then((m) => m.troubleshooting),
+  "kubernetes/helm-e-gitops": () => import("./kubernetes/operacao").then((m) => m.helmEGitops),
 };
 
 export function hasScene(track: string, lesson: string): boolean {

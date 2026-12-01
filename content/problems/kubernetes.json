@@ -328,5 +328,38 @@
     "topic": "Ordenação topológica",
     "moduleSlug": "seguranca",
     "description": "Uma receita só é possível se todos os ingredientes existem ou são receitas possíveis. Treina a ordenação topológica de dependências, a estrutura de uma ClusterRole agregada, que junta as regras de outros papéis, e de um papel que só vale se o que ele referencia existe."
+  },
+  {
+    "slug": "kubernetes-partition-to-k-equal-sum-subsets",
+    "title": "Partition to K Equal Sum Subsets",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Backtracking e empacotamento (bin packing)",
+    "moduleSlug": "operacao",
+    "description": "Divida os números em k grupos de mesma soma. É o empacotamento que o scheduler enfrenta ao encaixar pods (requests) em nodes (allocatable): o problema exato é caro, e por isso o scheduler decide pod a pod, com filtro e pontuação, em vez de buscar o ótimo global."
+  },
+  {
+    "slug": "kubernetes-find-minimum-time-to-finish-all-jobs",
+    "title": "Find Minimum Time to Finish All Jobs",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-minimum-time-to-finish-all-jobs/",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Backtracking com poda e busca binária",
+    "moduleSlug": "operacao",
+    "description": "Atribua tarefas a trabalhadores minimizando a maior carga. É o balanceamento de pods entre nodes (a pontuação LeastAllocated tenta deixar os nodes parecidos), na versão exata, com poda para o backtracking não explodir."
+  },
+  {
+    "slug": "kubernetes-maximum-number-of-tasks-you-can-assign",
+    "title": "Maximum Number of Tasks You Can Assign",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/maximum-number-of-tasks-you-can-assign/",
+    "difficulty": "dificil",
+    "level": 4,
+    "topic": "Busca binária na resposta com deque",
+    "moduleSlug": "operacao",
+    "description": "Cada tarefa exige uma força mínima, e algumas pílulas aumentam a força de um trabalhador: pareie tarefas e trabalhadores para maximizar as concluídas. Lembra o casamento entre requisitos do pod (requests, nodeSelector, tolerations) e as capacidades dos nodes, com um recurso que amplia o que cabe."
   }
 ]

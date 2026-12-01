@@ -2316,6 +2316,253 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "operacao",
+      "title": "Operação",
+      "description": "Como o scheduler filtra e pontua (requests, taints, affinity, topology spread, prioridade e preempção), o upgrade do cluster (version skew, kubeadm, drain com PDB, APIs removidas), o diagnóstico de Pending, CrashLoopBackOff, ImagePullBackOff e Service sem endpoints, e o empacotamento com Helm e a entrega com GitOps.",
+      "estimatedHours": 5,
+      "exercises": [
+        "exercises/k8s-scheduler-filtro-e-pontuacao.json"
+      ],
+      "lessons": [
+        {
+          "slug": "scheduling-affinity-e-taints",
+          "title": "Scheduling: nodeSelector, affinity, taints e topology spread",
+          "summary": "O ciclo filtrar, pontuar e vincular, nodeSelector e node affinity, pod affinity e anti-affinity, taints e tolerations (NoSchedule, PreferNoSchedule, NoExecute), topology spread, prioridade e preempção, a leitura da mensagem 0/N nodes are available e a pontuação em Java.",
+          "minutes": 70,
+          "file": "lessons/38-scheduling-affinity-e-taints.md",
+          "takeaways": [
+            "Descrever o ciclo do scheduler (filtrar, pontuar, vincular) e o papel dos requests",
+            "Escrever nodeSelector, node affinity e taints com tolerations, sabendo que tolerar não atrai",
+            "Calcular o skew de uma topology spread constraint e escolher DoNotSchedule ou ScheduleAnyway",
+            "Ler a mensagem de FailedScheduling e entender a prioridade e a preempção"
+          ],
+          "quiz": [
+            {
+              "question": "Um pod fica Pending com `0/3 nodes are available: 1 Insufficient cpu, 2 node(s) had untolerated taint {dedicated: gpu}`. O que a mensagem diz?",
+              "options": [
+                "O scheduler não conseguiu ler o pod",
+                "Os três nodes estão sem rede",
+                "O pod precisa ser reiniciado para ser agendado",
+                "Nenhum node passou no filtro: um não tem CPU livre (pelos requests) e dois repelem o pod por um taint que ele não tolera"
+              ],
+              "answer": 3,
+              "explanation": "Cada frase é um plugin do filtro e a contagem de nodes que reprovaram por ele. A mensagem aponta o que corrigir: requests ou mais capacidade, e uma toleration (ou outro pool de nodes)."
+            },
+            {
+              "question": "Qual é a diferença entre tolerar um taint e usar node affinity?",
+              "options": [
+                "Nenhuma: tolerar um taint atrai o pod ao node",
+                "A toleration só permite o pod ir ao node com o taint; é a affinity (ou o nodeSelector) que o atrai",
+                "A affinity repele pods e o taint os atrai",
+                "A toleration só vale para DaemonSets"
+              ],
+              "answer": 1,
+              "explanation": "Taint repele, toleration libera, affinity atrai. Para dedicar nodes (GPU, spot) use taint mais affinity: o taint afasta os outros workloads e a affinity leva os seus."
+            },
+            {
+              "question": "Três zonas têm 2, 1 e 1 pods de uma aplicação, e o Deployment tem topologySpreadConstraints com maxSkew: 1 e DoNotSchedule por zona. Onde o próximo pod pode ser colocado?",
+              "options": [
+                "Em qualquer uma das duas zonas com 1 pod; na primeira o skew seria 2",
+                "Somente na primeira zona, que já tem 2",
+                "Em qualquer zona, porque o skew só vale para ScheduleAnyway",
+                "Em nenhuma: o pod fica Pending"
+              ],
+              "answer": 0,
+              "explanation": "O skew é o número de pods no domínio menos o menor entre os domínios. Colocar na zona com 2 daria 3 - 1 = 2, acima do maxSkew; nas zonas com 1 dá 2 - 1 = 1, dentro do limite."
+            },
+            {
+              "question": "O que o scheduler usa para decidir se um pod cabe em um node?",
+              "options": [
+                "O uso real de CPU e memória medido pelo metrics-server",
+                "Apenas o número de pods do node",
+                "Os requests: o allocatable do node menos os requests dos pods que já estão nele, comparados aos requests do novo pod",
+                "Os limits dos containers"
+              ],
+              "answer": 2,
+              "explanation": "O filtro NodeResourcesFit trabalha com requests, e não com o uso real nem com os limits. Por isso um pod sem requests parece caber em qualquer lugar e acaba saturando o node."
+            }
+          ]
+        },
+        {
+          "slug": "upgrade-do-cluster",
+          "title": "Upgrade do cluster e APIs depreciadas",
+          "summary": "O ciclo de versões e o suporte, a política de version skew, a ordem do upgrade com kubeadm (etcd, control plane, drain, kubelet, uncordon), o drain travado por PDB medido no laboratório, as APIs removidas e como achá-las, e uma conferência de skew em Java.",
+          "minutes": 65,
+          "file": "lessons/39-upgrade-do-cluster.md",
+          "takeaways": [
+            "Aplicar a política de version skew (kubelet até três minors atrás, nunca à frente; control plane um minor por vez)",
+            "Seguir a ordem do upgrade e usar drain, uncordon e o kubeadm upgrade plan",
+            "Diagnosticar um drain preso por PodDisruptionBudget",
+            "Achar APIs depreciadas e removidas no cluster, nos manifestos e nos operadores antes de atualizar"
+          ],
+          "quiz": [
+            {
+              "question": "O API server está na 1.34. Qual versão de kubelet é permitida pela política de version skew?",
+              "options": [
+                "1.35, porque o kubelet pode ser mais novo que o API server",
+                "1.31, no limite de três minors atrás",
+                "1.29, porque só o control plane importa",
+                "Somente 1.34, a mesma versão"
+              ],
+              "answer": 1,
+              "explanation": "Desde a 1.28, o kubelet pode ficar até três minors atrás do API server e nunca à frente. É isso que permite atualizar o control plane primeiro e os nodes depois."
+            },
+            {
+              "question": "O kubectl drain de um node repete `Cannot evict pod as it would violate the pod's disruption budget` sem terminar. Qual é a causa mais provável e a correção certa?",
+              "options": [
+                "O kubelet está desatualizado; atualizar o kubelet resolve",
+                "Falta --force; ele deve ser usado em todo drain",
+                "O node não está em cordon; basta rodar kubectl cordon",
+                "Um PDB exige mais pods disponíveis do que a aplicação pode perder (por exemplo, uma réplica com minAvailable: 1); ajustar réplicas e o PDB"
+              ],
+              "answer": 3,
+              "explanation": "O PDB protege a disponibilidade, e uma réplica única com minAvailable: 1 nunca pode ser evictada. A correção é na aplicação (mais réplicas, maxUnavailable: 1), e não --disable-eviction, que ignora a proteção."
+            },
+            {
+              "question": "Por que um control plane na 1.31 não deve ir direto para a 1.34?",
+              "options": [
+                "O control plane sobe um minor por vez (1.32, 1.33, 1.34), e as ferramentas recusam o salto",
+                "Porque o kubelet não aceita o salto",
+                "Porque a versão 1.34 só existe em serviços gerenciados",
+                "Porque o etcd não suporta mais de um upgrade por mês"
+              ],
+              "answer": 0,
+              "explanation": "A política exige um minor por vez para o control plane, porque as migrações e remoções são testadas de uma versão para a seguinte. Os patches dentro de um minor podem ser saltados."
+            },
+            {
+              "question": "Qual é a melhor forma de achar APIs removidas antes do upgrade?",
+              "options": [
+                "Aplicar o upgrade e ver o que quebra",
+                "Ler só o changelog do kubectl",
+                "Varrer o cluster (a métrica apiserver_requested_deprecated_apis e os avisos), os manifestos e charts (pluto, kubent) e os operadores",
+                "Remover todos os Ingress e recriá-los depois"
+              ],
+              "answer": 2,
+              "explanation": "As APIs removidas aparecem em três lugares: no uso real do cluster, nos manifestos e charts guardados no Git e nos operadores e CRDs. As remoções são anunciadas por versão, então há tempo de corrigir antes."
+            }
+          ]
+        },
+        {
+          "slug": "troubleshooting",
+          "title": "Troubleshooting: Pending, CrashLoopBackOff, ImagePullBackOff e Service sem endpoints",
+          "summary": "A escada de comandos (get, describe, events, logs, exec), as causas de Pending e ContainerCreating, os eventos de ImagePullBackOff, o exit code e o logs --previous no CrashLoopBackOff, o OOMKilled, o Service sem endpoints e um triador em Java.",
+          "minutes": 65,
+          "file": "lessons/40-troubleshooting.md",
+          "takeaways": [
+            "Seguir a escada get, describe, events, logs e exec de fora para dentro",
+            "Separar Pending (scheduler, quota, PVC) de ContainerCreating e ler o evento de ImagePullBackOff",
+            "Usar logs --previous e o exit code para diagnosticar CrashLoopBackOff e OOMKilled",
+            "Achar por que um Service não tem endpoints (selector, readiness, targetPort)"
+          ],
+          "quiz": [
+            {
+              "question": "Um pod está em CrashLoopBackOff. Qual par de comandos revela a causa mais depressa?",
+              "options": [
+                "kubectl delete pod e kubectl get pods",
+                "kubectl scale e kubectl rollout restart",
+                "kubectl describe pod (Last State e exit code) e kubectl logs --previous",
+                "kubectl top node e kubectl cordon"
+              ],
+              "answer": 2,
+              "explanation": "CrashLoopBackOff é o estado de espera entre reinícios, e não a causa. O Last State traz o motivo e o exit code, e --previous mostra o que o container anterior escreveu antes de morrer."
+            },
+            {
+              "question": "Um container mostra `Reason: OOMKilled` e `Exit Code: 137`. O que isso indica?",
+              "options": [
+                "O processo foi morto com SIGKILL por passar do limits.memory",
+                "A aplicação terminou normalmente",
+                "A imagem não foi encontrada no registry",
+                "O pod foi removido pelo scheduler"
+              ],
+              "answer": 0,
+              "explanation": "137 é 128 mais o sinal 9 (SIGKILL), e o motivo OOMKilled confirma que foi o limite de memória. Em Java, confira o MaxRAMPercentage; um 137 sem OOMKilled pode ser a liveness probe."
+            },
+            {
+              "question": "Os pods da api estão Running e 0/1, e kubectl get endpoints api mostra <none>. Qual conjunto de causas corresponde?",
+              "options": [
+                "Pod sem node e quota esgotada",
+                "Falta de imagePullSecret",
+                "Exit code 137 e OOMKilled",
+                "A readiness probe falhando (pods fora dos endpoints) ou um selector do Service que não casa com os labels dos pods"
+              ],
+              "answer": 3,
+              "explanation": "Um pod não pronto fica fora dos endpoints, e um selector errado não casa com nenhum pod. Os endpoints existindo, mas com conexão recusada, apontariam para o targetPort."
+            },
+            {
+              "question": "O que diferencia, no evento, uma tag de imagem inexistente de um registry inalcançável em um pod em ImagePullBackOff?",
+              "options": [
+                "O evento Scheduled, que cita o node",
+                "A mensagem do evento Failed: `not found` indica a tag, e `no such host` indica o registry",
+                "O evento Killing, que cita o container",
+                "Nada: as duas causas dão a mesma mensagem"
+              ],
+              "answer": 1,
+              "explanation": "O evento Failed traz o erro do runtime: not found (a tag não existe), no such host (o nome do registry não resolve), unauthorized (faltam credenciais) ou 429 (limite de pulls)."
+            }
+          ]
+        },
+        {
+          "slug": "helm-e-gitops",
+          "title": "Helm e GitOps",
+          "summary": "Chart, values e release, o histórico de revisões e o rollback medidos com o Helm 4.3.2, as mudanças do Helm 4, os princípios do GitOps, o Argo CD (sync, self-heal, prune, drift) contra o pull e o push, e um laço de reconciliação em Java.",
+          "minutes": 65,
+          "file": "lessons/41-helm-e-gitops.md",
+          "takeaways": [
+            "Descrever a estrutura de um chart, a precedência dos values e o ciclo helm upgrade --install, history e rollback",
+            "Explicar os princípios do GitOps e a vantagem do modelo pull",
+            "Distinguir sync, self-heal, prune e drift e escrever um Application do Argo CD",
+            "Tratar segredos, HPA e correções de emergência em um fluxo GitOps"
+          ],
+          "quiz": [
+            {
+              "question": "A release loja está na revisão 3 (failed) e você roda `helm rollback loja 2`. O que acontece com o histórico?",
+              "options": [
+                "É criada a revisão 4, com a descrição Rollback to 2; as anteriores continuam no histórico",
+                "As revisões 3 e posteriores são apagadas, e a atual volta a ser a 2",
+                "Nada: o rollback só funciona com --force",
+                "A release é desinstalada"
+              ],
+              "answer": 0,
+              "explanation": "O rollback reaplica o estado da revisão 2 e registra uma revisão nova (a 4, Rollback to 2). O histórico só cresce, o que permite auditar e até voltar atrás do rollback."
+            },
+            {
+              "question": "Qual é a principal vantagem de segurança do modelo pull (Argo CD, Flux) sobre um pipeline que roda helm upgrade?",
+              "options": [
+                "O Helm deixa de ser necessário",
+                "O Git passa a criptografar os segredos",
+                "O CI não precisa de credenciais do cluster, porque o agente dentro do cluster é quem lê o Git",
+                "O cluster não precisa mais de RBAC"
+              ],
+              "answer": 2,
+              "explanation": "No pull, o agente roda dentro do cluster e busca o estado no repositório. O CI só constrói a imagem e atualiza o Git: nenhuma credencial de cluster fica fora dele."
+            },
+            {
+              "question": "Com selfHeal: true, alguém faz kubectl edit e muda replicas de 2 para 7 em um recurso gerenciado pelo Argo CD. O que acontece?",
+              "options": [
+                "O Argo CD envia um commit ao Git com o valor 7",
+                "O Argo CD detecta o drift (OutOfSync) e reverte o recurso para o valor do Git",
+                "Nada: o Argo CD só avisa, e o valor 7 vale",
+                "O Argo CD apaga o Deployment"
+              ],
+              "answer": 1,
+              "explanation": "O self-heal compara o estado vivo com o Git e desfaz as mudanças manuais. É o que elimina o drift, e também o que bloqueia a correção de emergência feita direto com o kubectl."
+            },
+            {
+              "question": "Um Deployment com HPA é gerenciado pelo Argo CD, e as réplicas voltam, a cada sincronização, ao valor do manifesto. Qual é a correção?",
+              "options": [
+                "Desligar o HPA",
+                "Aumentar o maxReplicas do HPA",
+                "Usar prune: false",
+                "Deixar o campo replicas fora do manifesto ou configurar ignoreDifferences para ele"
+              ],
+              "answer": 3,
+              "explanation": "O HPA e o GitOps brigam pelo mesmo campo: o autoscaler muda o replicas, e o sync o devolve ao valor do Git. Ignorar a diferença nesse campo (ou não declará-lo) deixa o HPA como dono dele."
+            }
+          ]
+        }
+      ]
     }
   ]
 }
