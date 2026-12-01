@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-pivot-com-filter-faturamento-por-cidade",
+  "language": "sql",
+  "title": "Pivot com FILTER: faturamento por cidade e mês",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "pivot",
+    "filter",
+    "agregacao-condicional",
+    "left-join",
+    "coalesce"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nO relatório regional quer uma **tabela cruzada**: uma linha por cidade e uma coluna para cada mês (junho, julho e agosto de 2025) com o faturamento dos pedidos pagos. O PostgreSQL não tem `PIVOT` nativo, mas a combinação de `GROUP BY` com agregações condicionais (`FILTER`) faz o mesmo.\n\nTodas as cidades cadastradas precisam aparecer, inclusive as sem nenhum pedido, e clientes sem cidade formam a linha `(sem cidade)`. Meses sem faturamento mostram `0`, nunca vazio.\n\nTabelas disponíveis: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`) e `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\nSome os pedidos com `status = 'pago'` por cidade do cliente, separando os meses 2025-06, 2025-07 e 2025-08.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cidade` | cidade, ou `(sem cidade)` |\n| `jun` | faturamento pago de junho de 2025 |\n| `jul` | faturamento pago de julho de 2025 |\n| `ago` | faturamento pago de agosto de 2025 |\n| `total` | `jun + jul + ago` |\n\nOrdene por `cidade` (A a Z).\n\n## Restrições\n\n- Uma única consulta, um único `GROUP BY`.\n- Use `FILTER` (ou `CASE`) dentro de `SUM` para cada coluna de mês.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\n\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id),\n  criado_em  date NOT NULL,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom      text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL);\n",
+  "starterCode": "-- Faturamento pago por cidade e mês\nSELECT COALESCE(c.cidade, '(sem cidade)') AS cidade,\n       SUM(p.total) AS jun,\n       SUM(p.total) AS jul,\n       SUM(p.total) AS ago,\n       SUM(p.total) AS total\nFROM clientes c\nJOIN pedidos p ON p.cliente_id = c.id\nWHERE p.status = 'pago'\nGROUP BY 1\nORDER BY 1;",
+  "solutionCode": "SELECT COALESCE(c.cidade, '(sem cidade)') AS cidade,\n       COALESCE(SUM(p.total) FILTER (WHERE p.criado_em >= '2025-06-01' AND p.criado_em < '2025-07-01'), 0) AS jun,\n       COALESCE(SUM(p.total) FILTER (WHERE p.criado_em >= '2025-07-01' AND p.criado_em < '2025-08-01'), 0) AS jul,\n       COALESCE(SUM(p.total) FILTER (WHERE p.criado_em >= '2025-08-01' AND p.criado_em < '2025-09-01'), 0) AS ago,\n       COALESCE(SUM(p.total), 0) AS total\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'pago'\nGROUP BY COALESCE(c.cidade, '(sem cidade)')\nORDER BY cidade;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Cada coluna do pivot é um agregado com o seu próprio `FILTER (WHERE ...)` sobre a data do pedido. O `GROUP BY` fica só com a cidade.",
+    "Para a cidade sem nenhum pedido aparecer, use `LEFT JOIN` a partir de `clientes`, com o filtro de `status` **no `ON`** (no `WHERE` ele descartaria as linhas de quem não casou).",
+    "`SUM` de nenhuma linha é `NULL`: envolva cada coluna em `COALESCE(..., 0)`. O `total` também deve ser 0 para cidades sem pedidos."
+  ]
+}

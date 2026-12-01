@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-gaps-and-islands-sequencias-de-acesso",
+  "language": "sql",
+  "title": "Gaps and islands: sequências de dias consecutivos",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "gaps-and-islands",
+    "window-function",
+    "row_number",
+    "sequencia",
+    "distinct"
+  ],
+  "estimatedMinutes": 30,
+  "statement": "## Contexto\n\nO time de engajamento quer premiar quem acessou o app em **3 ou mais dias consecutivos** (uma \"sequência\"). Os dados são só as datas em que cada usuário acessou, com possíveis acessos repetidos no mesmo dia. O truque clássico para achar sequências é o de \"ilhas\": numere as datas distintas do usuário em ordem; **enquanto a data avança 1 dia por linha, `data - número` fica constante**, e essa constante identifica a ilha.\n\nTabela disponível: `acessos` (`usuario_id`, `dia` date). Pode haver linhas repetidas para o mesmo usuário e dia.\n\n## O que fazer\n\nEncontre as sequências de dias consecutivos de cada usuário com **3 ou mais dias**, contando cada dia uma vez só.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `usuario_id` | id do usuário |\n| `inicio` | primeiro dia da sequência |\n| `fim` | último dia da sequência |\n| `dias` | quantidade de dias distintos na sequência |\n\nOrdene por `usuario_id` e depois por `inicio`.\n\n## Restrições\n\n- Acessos repetidos no mesmo dia contam como um dia só.\n- Uma sequência pode atravessar a virada de mês.",
+  "setupSql": "CREATE TABLE acessos (\n  usuario_id integer NOT NULL,\n  dia        date NOT NULL\n);\nINSERT INTO acessos (usuario_id, dia) VALUES\n  (1, '2025-01-01'), (1, '2025-01-02'), (1, '2025-01-02'), (1, '2025-01-03'),\n  (1, '2025-01-05'), (1, '2025-01-06'),\n  (2, '2025-01-10'), (2, '2025-01-12'), (2, '2025-01-14'),\n  (3, '2025-02-01'), (3, '2025-02-02'), (3, '2025-02-03'), (3, '2025-02-04'), (3, '2025-02-05'),\n  (4, '2025-01-30'), (4, '2025-01-31'), (4, '2025-02-01');\n",
+  "starterCode": "-- Sequências de acesso (hoje só o intervalo total de cada usuário)\nSELECT usuario_id, MIN(dia) AS inicio, MAX(dia) AS fim, COUNT(*) AS dias\nFROM acessos\nGROUP BY usuario_id\nORDER BY usuario_id, inicio;",
+  "solutionCode": "WITH dias AS (\n  SELECT DISTINCT usuario_id, dia FROM acessos\n), numerados AS (\n  SELECT usuario_id, dia,\n         dia - (ROW_NUMBER() OVER (PARTITION BY usuario_id ORDER BY dia))::int AS ilha\n  FROM dias\n)\nSELECT usuario_id, MIN(dia) AS inicio, MAX(dia) AS fim, COUNT(*) AS dias\nFROM numerados\nGROUP BY usuario_id, ilha\nHAVING COUNT(*) >= 3\nORDER BY usuario_id, inicio;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Primeiro elimine as repetições (`SELECT DISTINCT usuario_id, dia`): um dia com dois acessos, se não for tratado, desalinharia a numeração.",
+    "Numere as datas de cada usuário com `ROW_NUMBER() OVER (PARTITION BY usuario_id ORDER BY dia)` e calcule `dia - numero` (data menos inteiro dá uma data). Dias consecutivos produzem o mesmo valor; um buraco faz o valor mudar.",
+    "Agrupe por `(usuario_id, ilha)`: `MIN(dia)` e `MAX(dia)` dão o início e o fim, `COUNT(*)` dá o tamanho. O filtro de tamanho mínimo vai no `HAVING`."
+  ]
+}

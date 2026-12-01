@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-lag-variacao-mes-a-mes",
+  "language": "sql",
+  "title": "LAG: variação percentual mês a mês",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "window-function",
+    "lag",
+    "variacao",
+    "nullif"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO painel financeiro precisa mostrar, para cada mês, quanto o faturamento **variou em relação ao mês anterior**, em percentual. A função `LAG` traz o valor da linha anterior (na ordem da janela) para a linha atual, sem auto-join.\n\nDois casos de borda: o primeiro mês não tem anterior, e um mês anterior com faturamento 0 (a loja fechou para reforma) não permite calcular percentual.\n\nTabela disponível: `faturamento_mensal` (`mes` date, `faturamento` numeric), um registro por mês, sempre no dia 1.\n\n## O que fazer\n\nCalcule `(atual - anterior) / anterior * 100` com 1 casa decimal.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `mes` | mês (data do dia 1) |\n| `faturamento` | faturamento do mês |\n| `variacao_pct` | variação percentual sobre o mês anterior; `NULL` no primeiro mês e quando o mês anterior foi 0 |\n\nOrdene por `mes` crescente.\n\n## Restrições\n\n- Use `LAG` (uma função de janela), sem auto-join.\n- Não deve ocorrer erro de divisão por zero.",
+  "setupSql": "CREATE TABLE faturamento_mensal (\n  mes         date PRIMARY KEY,\n  faturamento numeric(12,2) NOT NULL\n);\nINSERT INTO faturamento_mensal (mes, faturamento) VALUES\n  ('2025-01-01', 1000.00),\n  ('2025-02-01', 1200.00),\n  ('2025-03-01',  900.00),\n  ('2025-04-01',    0.00),\n  ('2025-05-01',  800.00),\n  ('2025-06-01', 1000.00);\n",
+  "starterCode": "-- Variação sobre o mês anterior (hoje só a diferença absoluta)\nSELECT mes,\n       faturamento,\n       faturamento - LAG(faturamento) OVER (ORDER BY mes) AS variacao_pct\nFROM faturamento_mensal\nORDER BY mes;",
+  "solutionCode": "SELECT mes,\n       faturamento,\n       ROUND(100.0 * (faturamento - LAG(faturamento) OVER (ORDER BY mes))\n             / NULLIF(LAG(faturamento) OVER (ORDER BY mes), 0), 1) AS variacao_pct\nFROM faturamento_mensal\nORDER BY mes;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`LAG(faturamento) OVER (ORDER BY mes)` devolve o faturamento da linha anterior na ordem da janela, e `NULL` para a primeira linha (não há anterior).",
+    "A conta é `(atual - anterior) / anterior`. Como o anterior pode ser 0, envolva o denominador em `NULLIF(anterior, 0)`: dividir por `NULL` dá `NULL` e não um erro.",
+    "Use `100.0` para a divisão ser em `numeric`. Se repetir o `LAG` incomoda, calcule-o numa subconsulta ou CTE e faça a conta por fora."
+  ]
+}

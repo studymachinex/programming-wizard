@@ -1,0 +1,27 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-left-join-filtro-no-on",
+  "language": "sql",
+  "title": "LEFT JOIN com filtro: o WHERE que vira INNER JOIN",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "left-join",
+    "on-vs-where",
+    "agregacao"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nA campanha de reativação quer ver, para **todos os clientes**, quantos pedidos pagos eles fizeram **a partir de 01/07/2025** e quanto gastaram neles. Quem não comprou nada nesse período precisa aparecer com zero, para entrar na lista de reativação.\n\nO colega que começou a consulta (está no editor) mandou o filtro para o `WHERE` e a lista perdeu justamente os clientes que interessavam.\n\nTabelas disponíveis: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`) e `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\nDevolva uma linha por cliente, contando só os pedidos com `status = 'pago'` e `criado_em` a partir de `2025-07-01` (inclusive).\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `nome` | nome do cliente |\n| `pedidos` | quantidade de pedidos que atendem ao filtro (0 se nenhum) |\n| `total` | soma dos totais desses pedidos (0 se nenhum, nunca `NULL`) |\n\nOrdene por `cliente_id` crescente. Todos os 10 clientes devem aparecer.\n\n## Restrições\n\n- Uma única consulta, sem subconsultas.\n- Os filtros de status e data devem restringir **quais pedidos entram no join**, não quais clientes aparecem.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\n\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id),\n  criado_em  date NOT NULL,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom      text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL);\n",
+  "starterCode": "-- Todos os clientes, com pedidos pagos desde 01/07/2025\nSELECT c.id AS cliente_id, c.nome, COUNT(p.id) AS pedidos, COALESCE(SUM(p.total), 0) AS total\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.status = 'pago' AND p.criado_em >= '2025-07-01'\nGROUP BY c.id, c.nome\nORDER BY c.id;",
+  "solutionCode": "SELECT c.id AS cliente_id,\n       c.nome,\n       COUNT(p.id) AS pedidos,\n       COALESCE(SUM(p.total), 0) AS total\nFROM clientes c\nLEFT JOIN pedidos p\n  ON p.cliente_id = c.id\n AND p.status = 'pago'\n AND p.criado_em >= '2025-07-01'\nGROUP BY c.id, c.nome\nORDER BY c.id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Depois de um `LEFT JOIN`, as colunas de `pedidos` são `NULL` para quem não casou. Um `WHERE p.status = 'pago'` descarta essas linhas (`NULL = 'pago'` não é verdadeiro) e o cliente some: o `LEFT JOIN` virou `INNER JOIN`.",
+    "Mova as condições sobre `pedidos` para a cláusula `ON`: `ON p.cliente_id = c.id AND p.status = 'pago' AND ...`. Assim elas decidem quais pedidos casam, e o cliente continua na saída.",
+    "`COUNT(p.id)` ignora `NULL` e dá 0 para quem não casou; `SUM` dá `NULL`, então envolva em `COALESCE(..., 0)`."
+  ]
+}

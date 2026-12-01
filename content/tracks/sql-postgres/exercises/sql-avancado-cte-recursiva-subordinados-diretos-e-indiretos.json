@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-cte-recursiva-subordinados-diretos-e-indiretos",
+  "language": "sql",
+  "title": "CTE recursiva: todos os subordinados de cada gerente",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "cte-recursiva",
+    "hierarquia",
+    "organograma",
+    "count",
+    "with-recursive"
+  ],
+  "estimatedMinutes": 30,
+  "statement": "## Contexto\n\nO RH quer saber o tamanho da equipe de cada gerente, contando **diretos e indiretos**: a diretora tem toda a empresa abaixo dela, e um gerente conta também os subordinados dos subordinados. Contar só quem tem `gerente_id = id` enxerga apenas o primeiro nível. Percorrer a hierarquia em qualquer profundidade é trabalho de `WITH RECURSIVE`.\n\nTabela disponível: `funcionarios` (`id`, `nome`, `cargo`, `gerente_id`, `salario`). A diretora não tem gerente (`gerente_id` nulo).\n\n## O que fazer\n\nPara cada funcionário que tem pelo menos um subordinado (direto ou indireto), conte quantas pessoas estão abaixo dele na hierarquia.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `gerente` | nome do funcionário |\n| `subordinados` | quantidade de pessoas abaixo dele, em qualquer nível |\n\nOrdene por `subordinados` decrescente e, em caso de empate, por `gerente` (A a Z).\n\n## Restrições\n\n- Use `WITH RECURSIVE` para gerar os pares (chefe, subordinado) em todos os níveis.\n- Quem não tem ninguém abaixo não aparece.",
+  "setupSql": "CREATE TABLE funcionarios (\n  id         integer PRIMARY KEY,\n  nome       text NOT NULL,\n  cargo      text NOT NULL,\n  gerente_id integer REFERENCES funcionarios (id),\n  salario    numeric(10,2) NOT NULL\n);\nINSERT INTO funcionarios (id, nome, cargo, gerente_id, salario) VALUES\n  (1, 'Marta',   'diretora',  NULL, 20000.00),\n  (2, 'Paulo',   'gerente',   1,    12000.00),\n  (3, 'Renata',  'gerente',   1,    11000.00),\n  (4, 'Sergio',  'analista',  2,     9000.00),\n  (5, 'Tania',   'analista',  2,    13000.00),\n  (6, 'Ulisses', 'analista',  3,     8000.00),\n  (7, 'Vera',    'analista',  3,    11000.00),\n  (8, 'William', 'analista',  3,    11500.00),\n  (9, 'Xuxa',    'estagiaria', 4,    3000.00);\n",
+  "starterCode": "-- Equipe de cada gerente (hoje só os subordinados diretos)\nSELECT g.nome AS gerente, COUNT(*) AS subordinados\nFROM funcionarios f\nJOIN funcionarios g ON g.id = f.gerente_id\nGROUP BY g.id, g.nome\nORDER BY subordinados DESC, gerente;",
+  "solutionCode": "WITH RECURSIVE equipe AS (\n  SELECT gerente_id AS chefe, id AS subordinado\n  FROM funcionarios\n  WHERE gerente_id IS NOT NULL\n  UNION ALL\n  SELECT e.chefe, f.id\n  FROM equipe e\n  JOIN funcionarios f ON f.gerente_id = e.subordinado\n)\nSELECT g.nome AS gerente, COUNT(*) AS subordinados\nFROM equipe e\nJOIN funcionarios g ON g.id = e.chefe\nGROUP BY g.id, g.nome\nORDER BY subordinados DESC, gerente;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "A âncora são os pares diretos (chefe, subordinado). O passo recursivo pega cada subordinado já encontrado e procura quem reporta a ele, **mantendo o mesmo chefe original** da linha.",
+    "No passo recursivo, `JOIN funcionarios f ON f.gerente_id = e.subordinado` desce um nível; a coluna `chefe` é copiada de `e` sem mudança. Assim a diretora acumula todos os níveis.",
+    "Depois da CTE, um `COUNT(*)` agrupado por `chefe` dá o tamanho da equipe. Como a hierarquia é uma árvore, cada subordinado aparece uma vez por chefe acima dele, sem contagem dupla."
+  ]
+}

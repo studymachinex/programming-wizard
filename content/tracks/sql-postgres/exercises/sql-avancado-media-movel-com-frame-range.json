@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-media-movel-com-frame-range",
+  "language": "sql",
+  "title": "Média móvel de 3 dias com frame RANGE",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "window-function",
+    "media-movel",
+    "frame",
+    "range",
+    "interval"
+  ],
+  "estimatedMinutes": 30,
+  "statement": "## Contexto\n\nA tabela de vendas diárias **não tem linha para os dias sem venda** (a loja estava fechada). Para suavizar o gráfico, o time calcula a **média móvel de 3 dias corridos**: a média dos valores do dia atual e dos 2 dias de calendário anteriores, considerando só os dias que existem na tabela.\n\nAqui está a pegadinha: \"as 3 últimas linhas\" (`ROWS`) não é o mesmo que \"os últimos 3 dias\" (`RANGE`). Quando há buraco no calendário, as 3 últimas linhas alcançam datas mais antigas do que a janela de 3 dias pede.\n\nTabela disponível: `vendas_diarias` (`dia` date, `valor` numeric), um registro por dia com venda.\n\n## O que fazer\n\nCalcule, para cada dia, a média dos `valor` de todas as linhas cujo `dia` está entre `dia - 2 dias` e `dia`, inclusive.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `dia` | dia da venda |\n| `valor` | valor vendido no dia |\n| `media_3_dias` | média da janela de 3 dias corridos, com 2 casas decimais |\n\nOrdene por `dia` crescente.\n\n## Restrições\n\n- Use `RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW` (a janela é por valor de data, não por quantidade de linhas).\n- Uma função de janela; sem auto-join.",
+  "setupSql": "CREATE TABLE vendas_diarias (\n  dia   date PRIMARY KEY,\n  valor numeric(10,2) NOT NULL\n);\nINSERT INTO vendas_diarias (dia, valor) VALUES\n  ('2025-01-01', 100.00),\n  ('2025-01-02', 200.00),\n  ('2025-01-03', 300.00),\n  ('2025-01-05', 400.00),\n  ('2025-01-06', 500.00),\n  ('2025-01-09', 600.00);\n",
+  "starterCode": "-- Média móvel das 3 últimas linhas\nSELECT dia, valor,\n       ROUND(AVG(valor) OVER (ORDER BY dia ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS media_3_dias\nFROM vendas_diarias\nORDER BY dia;",
+  "solutionCode": "SELECT dia, valor,\n       ROUND(AVG(valor) OVER (\n         ORDER BY dia\n         RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW\n       ), 2) AS media_3_dias\nFROM vendas_diarias\nORDER BY dia;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` pega as 2 linhas anteriores, **quaisquer** que sejam as datas delas. No dia 05/01 isso alcança 02/01, que está fora de uma janela de 3 dias corridos.",
+    "`RANGE` trabalha com o **valor** da coluna do `ORDER BY`. Com uma coluna `date`, o deslocamento é um intervalo: `RANGE BETWEEN INTERVAL '2 days' PRECEDING AND CURRENT ROW` inclui as linhas com `dia` entre `dia - 2` e `dia`.",
+    "Para conferir: em 09/01 não há venda nos 2 dias anteriores, então a média é o próprio valor. Em 05/01 entram 03/01 e 05/01 (04/01 não existe)."
+  ]
+}

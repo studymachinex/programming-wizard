@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-coluna-gerada",
+  "language": "sql",
+  "title": "Coluna gerada: o subtotal que nunca fica desatualizado",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "ddl",
+    "generated-column",
+    "numeric",
+    "check"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nNa tabela de itens vendidos, o subtotal é sempre quantidade vezes preço, com o desconto aplicado. Se a aplicação calcula e grava esse valor, cedo ou tarde alguém atualiza a quantidade e esquece o subtotal. O PostgreSQL pode calcular a coluna por conta própria.\n\n## O que fazer\n\nCrie a tabela `itens_venda`:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `id` | `integer` | chave primária |\n| `quantidade` | `integer` | obrigatório, maior que 0 |\n| `preco_unitario` | `numeric(10,2)` | obrigatório |\n| `desconto_pct` | `integer` | obrigatório, padrão `0`, de 0 a 100 |\n| `subtotal` | `numeric(12,2)` | **coluna gerada armazenada**: `round(quantidade * preco_unitario * (100 - desconto_pct) / 100.0, 2)` |\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Use `GENERATED ALWAYS AS (...) STORED` e a fórmula exata do enunciado.\n- Ninguém pode gravar um valor manual em `subtotal`.",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\n",
+  "starterCode": "-- Crie itens_venda (o subtotal ainda é uma coluna comum)\nCREATE TABLE itens_venda (\n  id             integer PRIMARY KEY,\n  quantidade     integer NOT NULL CHECK (quantidade > 0),\n  preco_unitario numeric(10,2) NOT NULL,\n  desconto_pct   integer NOT NULL DEFAULT 0 CHECK (desconto_pct BETWEEN 0 AND 100),\n  subtotal       numeric(12,2)\n);",
+  "solutionCode": "CREATE TABLE itens_venda (\n  id             integer PRIMARY KEY,\n  quantidade     integer NOT NULL CHECK (quantidade > 0),\n  preco_unitario numeric(10,2) NOT NULL,\n  desconto_pct   integer NOT NULL DEFAULT 0 CHECK (desconto_pct BETWEEN 0 AND 100),\n  subtotal       numeric(12,2) GENERATED ALWAYS AS (\n                   round(quantidade * preco_unitario * (100 - desconto_pct) / 100.0, 2)\n                 ) STORED\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT * FROM (\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$subtotal com desconto$d$, $c$INSERT INTO itens_venda (id, quantidade, preco_unitario, desconto_pct) VALUES (1, 3, 19.90, 10)$c$, $l$SELECT subtotal::text FROM itens_venda WHERE id = 1$l$),\n  (2, $d$desconto padrão é zero$d$, $c$INSERT INTO itens_venda (id, quantidade, preco_unitario) VALUES (2, 2, 10.00)$c$, $l$SELECT subtotal::text FROM itens_venda WHERE id = 2$l$),\n  (3, $d$subtotal acompanha a quantidade$d$, $c$INSERT INTO itens_venda (id, quantidade, preco_unitario, desconto_pct) VALUES (3, 3, 19.90, 10); UPDATE itens_venda SET quantidade = 2 WHERE id = 3$c$, $l$SELECT subtotal::text FROM itens_venda WHERE id = 3$l$),\n  (4, $d$subtotal acompanha o desconto$d$, $c$INSERT INTO itens_venda (id, quantidade, preco_unitario) VALUES (4, 4, 25.00); UPDATE itens_venda SET desconto_pct = 50 WHERE id = 4$c$, $l$SELECT subtotal::text FROM itens_venda WHERE id = 4$l$),\n  (5, $d$subtotal manual é recusado$d$, $c$INSERT INTO itens_venda (id, quantidade, preco_unitario, subtotal) VALUES (5, 1, 10.00, 1.00)$c$, NULL),\n  (6, $d$quantidade zero$d$, $c$INSERT INTO itens_venda (id, quantidade, preco_unitario) VALUES (6, 0, 10.00)$c$, NULL),\n  (7, $d$desconto acima de 100$d$, $c$INSERT INTO itens_venda (id, quantidade, preco_unitario, desconto_pct) VALUES (7, 1, 10.00, 101)$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nUNION ALL\nSELECT 100, 'subtotal é gerada', COALESCE(attgenerated::text, '-')\nFROM pg_attribute\nWHERE attrelid = to_regclass('itens_venda') AND attname = 'subtotal'\n) x\nORDER BY n;"
+  },
+  "hints": [
+    "A sintaxe é `subtotal numeric(12,2) GENERATED ALWAYS AS (expressão) STORED`. A expressão só pode usar colunas da mesma linha e funções imutáveis.",
+    "No PostgreSQL 16 só existe a variante `STORED`: o valor é calculado no `INSERT`/`UPDATE` e gravado no disco, como uma coluna normal.",
+    "Tentar gravar um valor numa coluna gerada dá erro. Para que as outras colunas continuem válidas, mantenha os `CHECK` de `quantidade` e `desconto_pct`."
+  ]
+}

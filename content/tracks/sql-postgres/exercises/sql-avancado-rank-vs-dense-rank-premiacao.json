@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-rank-vs-dense-rank-premiacao",
+  "language": "sql",
+  "title": "RANK ou DENSE_RANK: a premiação com empates",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "window-function",
+    "rank",
+    "dense_rank",
+    "empate"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nA empresa premia os vendedores nas **3 primeiras posições do ranking de vendas**. O regulamento diz: empatados ocupam a mesma posição e a posição seguinte **não é pulada**. Se dois vendedores empatam em 2º lugar, o próximo é o 3º (e ainda é premiado).\n\nAs funções `RANK` e `DENSE_RANK` numeram empates igualmente, mas diferem no que vem depois: `RANK` pula posições (1, 2, 2, 4), `DENSE_RANK` não (1, 2, 2, 3).\n\nTabela disponível: `vendas_mes` (`vendedor`, `vendas`).\n\n## O que fazer\n\nListe os vendedores que ocupam as posições 1, 2 ou 3 segundo o regulamento.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `vendedor` | nome do vendedor |\n| `vendas` | total de vendas |\n| `posicao` | posição no ranking, sem pular números após empates |\n\nOrdene por `posicao` e, em caso de empate, por `vendedor` (A a Z).\n\n## Restrições\n\n- Uma consulta com função de janela; a posição é calculada pelo valor de `vendas` (maior primeiro).",
+  "setupSql": "CREATE TABLE vendas_mes (\n  vendedor text PRIMARY KEY,\n  vendas   numeric(10,2) NOT NULL\n);\nINSERT INTO vendas_mes (vendedor, vendas) VALUES\n  ('Ana',    100.00),\n  ('Bruno',   90.00),\n  ('Carla',   90.00),\n  ('Diego',   80.00),\n  ('Elisa',   80.00),\n  ('Fabio',   70.00),\n  ('Gabi',    60.00);\n",
+  "starterCode": "-- Vendedores nas 3 primeiras posições\nSELECT vendedor, vendas, posicao\nFROM (\n  SELECT vendedor, vendas, RANK() OVER (ORDER BY vendas DESC) AS posicao\n  FROM vendas_mes\n) t\nWHERE posicao <= 3\nORDER BY posicao, vendedor;",
+  "solutionCode": "SELECT vendedor, vendas, posicao\nFROM (\n  SELECT vendedor, vendas, DENSE_RANK() OVER (ORDER BY vendas DESC) AS posicao\n  FROM vendas_mes\n) t\nWHERE posicao <= 3\nORDER BY posicao, vendedor;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Com os dados de exemplo, `RANK` dá 1, 2, 2, 4, 4, 6, 7 e `DENSE_RANK` dá 1, 2, 2, 3, 3, 4, 5. Só uma dessas sequências respeita \"a posição seguinte não é pulada\".",
+    "Funções de janela não podem aparecer no `WHERE`. Calcule a posição numa subconsulta e filtre por fora.",
+    "`ROW_NUMBER` também serve para desempate arbitrário, mas aqui o empate é **real** (mesmo valor, mesma posição), então ele não é a ferramenta certa."
+  ]
+}

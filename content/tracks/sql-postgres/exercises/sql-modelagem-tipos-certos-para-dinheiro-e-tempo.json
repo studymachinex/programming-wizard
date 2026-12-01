@@ -1,0 +1,30 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-tipos-certos-para-dinheiro-e-tempo",
+  "language": "sql",
+  "title": "Tipos certos: de double e text para numeric, timestamptz e boolean",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "ddl",
+    "alter-table",
+    "numeric",
+    "timestamptz",
+    "boolean",
+    "using"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nA tabela `pagamentos` foi criada às pressas: o valor está em `double precision` (e 0,1 + 0,2 não dá 0,3), a data é um `text` e o flag de conciliação é a letra `'S'` ou `'N'`. Ela já tem quatro linhas que **não podem ser perdidas**.\n\n## O que fazer\n\nConverta as colunas **sem recriar a tabela** (com `ALTER TABLE ... ALTER COLUMN ... TYPE`):\n\n| coluna | de | para |\n|---|---|---|\n| `valor` | `double precision` | `numeric(12,2)` |\n| `criado_em` | `text` (como `'2025-08-10 14:30:00'`, em UTC) | `timestamptz` |\n| `conciliado` | `text` (`'S'` ou `'N'`) | `boolean` (`'S'` vira `true`) |\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL: tipos das colunas, os dados convertidos e algumas inserções de teste (desfeitas em seguida). O ambiente trabalha em UTC.\n\n## Restrições\n\n- Não apague nem recrie a tabela; os dados existentes precisam sobreviver convertidos.\n- Use `USING` onde a conversão não é automática.",
+  "setupSql": "CREATE TABLE pagamentos (\n  id         integer PRIMARY KEY,\n  valor      double precision NOT NULL,\n  criado_em  text NOT NULL,\n  conciliado text NOT NULL\n);\nINSERT INTO pagamentos (id, valor, criado_em, conciliado) VALUES\n  (1, 0.1,   '2025-08-10 14:30:00', 'S'),\n  (2, 0.2,   '2025-08-10 18:45:00', 'N'),\n  (3, 19.99, '2025-08-11 09:00:00', 'S'),\n  (4, 250,   '2025-08-12 23:10:00', 'N');\n",
+  "starterCode": "-- Só o valor foi convertido; faltam a data e o flag\nALTER TABLE pagamentos ALTER COLUMN valor TYPE numeric(12,2);",
+  "solutionCode": "ALTER TABLE pagamentos\n  ALTER COLUMN valor TYPE numeric(12,2),\n  ALTER COLUMN criado_em TYPE timestamptz USING criado_em::timestamptz,\n  ALTER COLUMN conciliado TYPE boolean USING (conciliado = 'S');",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT * FROM (\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$valor guarda só centavos$d$, $c$INSERT INTO pagamentos (id, valor, criado_em, conciliado) VALUES (9, 10.005, '2025-08-13 10:00:00+00', true)$c$, $l$SELECT valor::text FROM pagamentos WHERE id = 9$l$),\n  (2, $d$data é um instante com fuso$d$, $c$INSERT INTO pagamentos (id, valor, criado_em, conciliado) VALUES (9, 1, '2025-08-13 10:00:00-03', false)$c$, $l$SELECT criado_em::text FROM pagamentos WHERE id = 9$l$),\n  (3, $d$flag recusa texto livre$d$, $c$INSERT INTO pagamentos (id, valor, criado_em, conciliado) VALUES (9, 1, '2025-08-13 10:00:00+00', 'talvez')$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nUNION ALL\nSELECT 100 + ordinal_position::int, 'tipo de ' || column_name,\n       data_type || COALESCE('(' || numeric_precision || ',' || numeric_scale || ')', '')\nFROM information_schema.columns\nWHERE table_schema = current_schema() AND table_name = 'pagamentos' AND column_name IN ('valor', 'criado_em', 'conciliado')\nUNION ALL\nSELECT 200 + id, 'linha ' || id, valor::text || ' | ' || criado_em::text || ' | ' || conciliado::text\nFROM pagamentos\nUNION ALL\nSELECT 300, 'soma dos valores', sum(valor)::text FROM pagamentos\n) x\nORDER BY n;"
+  },
+  "hints": [
+    "`ALTER COLUMN valor TYPE numeric(12,2)` funciona sozinho: o PostgreSQL sabe converter `double precision` em `numeric` (com arredondamento para 2 casas).",
+    "De `text` para `timestamptz` não há conversão implícita: escreva a expressão com `USING criado_em::timestamptz`. Sem fuso no texto, vale o fuso da sessão (UTC aqui).",
+    "Para o flag, o `USING` pode ser uma expressão qualquer sobre a coluna antiga: `USING (conciliado = 'S')` devolve `true` ou `false`. Vários `ALTER COLUMN` podem ir no mesmo `ALTER TABLE`, separados por vírgula."
+  ]
+}

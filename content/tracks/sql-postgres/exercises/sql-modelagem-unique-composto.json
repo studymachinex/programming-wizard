@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-unique-composto",
+  "language": "sql",
+  "title": "UNIQUE composto: uma avaliação por cliente e produto",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "ddl",
+    "unique",
+    "constraint",
+    "identity"
+  ],
+  "estimatedMinutes": 12,
+  "statement": "## Contexto\n\nClientes podem avaliar produtos, mas cada cliente só pode avaliar **um mesmo produto uma vez**. Um cliente pode avaliar vários produtos, e um produto pode ser avaliado por vários clientes. Uma restrição `UNIQUE` em cada coluna separadamente impediria os dois casos legítimos.\n\n## O que fazer\n\nCrie a tabela `avaliacoes`:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `id` | `integer` | chave primária, gerada automaticamente (`GENERATED ALWAYS AS IDENTITY`) |\n| `cliente_id` | `integer` | obrigatório |\n| `produto_id` | `integer` | obrigatório |\n| `nota` | `integer` | obrigatório, de 1 a 5 |\n| `comentario` | `text` | opcional |\n\nE garanta que o **par** (`cliente_id`, `produto_id`) não se repete.\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Não declare chaves estrangeiras (as tabelas de clientes e produtos não fazem parte deste exercício).\n- Inserções sem informar `id` precisam funcionar.",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\n",
+  "starterCode": "-- Crie a tabela avaliacoes\nCREATE TABLE avaliacoes (\n  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  produto_id integer NOT NULL,\n  nota       integer NOT NULL CHECK (nota BETWEEN 1 AND 5),\n  comentario text\n);",
+  "solutionCode": "CREATE TABLE avaliacoes (\n  id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  produto_id integer NOT NULL,\n  nota       integer NOT NULL CHECK (nota BETWEEN 1 AND 5),\n  comentario text,\n  UNIQUE (cliente_id, produto_id)\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$mesmo par duas vezes$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (1, 10, 5), (1, 10, 4)$c$, NULL),\n  (2, $d$mesmo cliente, produtos diferentes$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (1, 10, 5), (1, 11, 4)$c$, NULL),\n  (3, $d$mesmo produto, clientes diferentes$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (1, 10, 5), (2, 10, 4)$c$, NULL),\n  (4, $d$cliente nulo$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (NULL, 10, 5)$c$, NULL),\n  (5, $d$produto nulo$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (1, NULL, 5)$c$, NULL),\n  (6, $d$nota 0$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (1, 10, 0)$c$, NULL),\n  (7, $d$nota 6$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (1, 10, 6)$c$, NULL),\n  (8, $d$id automático$d$, $c$INSERT INTO avaliacoes (cliente_id, produto_id, nota) VALUES (1, 10, 5), (2, 10, 5)$c$, $l$SELECT string_agg(id::text, ',' ORDER BY id) FROM avaliacoes$l$)\n) AS t(n, descricao, cmd, leitura)\nORDER BY n;"
+  },
+  "hints": [
+    "`UNIQUE (cliente_id, produto_id)` como constraint de tabela trata o **par** como a chave: dois pares só colidem se as duas colunas forem iguais.",
+    "Dois `UNIQUE` separados, um em cada coluna, impediriam um cliente de avaliar dois produtos. Não é o que o negócio quer.",
+    "Num `UNIQUE`, linhas com `NULL` numa das colunas **não** colidem (`NULL` nunca é igual a `NULL`). Por isso as duas colunas precisam ser `NOT NULL` para a regra valer de verdade."
+  ]
+}

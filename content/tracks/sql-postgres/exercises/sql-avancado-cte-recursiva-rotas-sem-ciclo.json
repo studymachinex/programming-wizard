@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-cte-recursiva-rotas-sem-ciclo",
+  "language": "sql",
+  "title": "CTE recursiva em grafo: menor distância sem entrar em ciclo",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "cte-recursiva",
+    "grafo",
+    "caminho",
+    "ciclo",
+    "array"
+  ],
+  "estimatedMinutes": 35,
+  "statement": "## Contexto\n\nA transportadora tem uma malha de rotas **de mão única** entre cidades (`rotas`: `origem`, `destino`, `km`). Há rotas de ida e volta, e até um circuito (A leva a B, B leva a C, C volta a A). Uma busca recursiva ingênua, seguindo as rotas a partir de um ponto, **nunca termina** no circuito: ela gira para sempre.\n\nPara saber a distância mínima por estrada de Campinas até cada cidade alcançável, é preciso gerar os caminhos e **não revisitar uma cidade que já está no caminho**, guardando a lista de cidades percorridas num array.\n\nTabela disponível: `rotas` (`origem`, `destino`, `km`).\n\n## O que fazer\n\nEncontre todas as cidades alcançáveis a partir de `'Campinas'` e a menor distância total em km até cada uma. Campinas não aparece como destino.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `destino` | cidade alcançável |\n| `km_total` | menor soma de `km` entre Campinas e ela |\n\nOrdene por `km_total` crescente e, em caso de empate, por `destino`.\n\n## Restrições\n\n- Use `WITH RECURSIVE`, com um array dos nós visitados para impedir ciclos (o `CYCLE` do PostgreSQL 14+ também vale).\n- Cidades inalcançáveis a partir de Campinas não aparecem.",
+  "setupSql": "CREATE TABLE rotas (\n  origem  text NOT NULL,\n  destino text NOT NULL,\n  km      integer NOT NULL,\n  PRIMARY KEY (origem, destino)\n);\nINSERT INTO rotas (origem, destino, km) VALUES\n  ('Campinas',  'São Paulo',      100),\n  ('Campinas',  'Santos',         190),\n  ('São Paulo', 'Santos',          70),\n  ('Santos',    'São Paulo',       70),\n  ('São Paulo', 'Rio de Janeiro', 430),\n  ('Santos',    'Rio de Janeiro', 500),\n  ('Rio de Janeiro', 'São Paulo', 430),\n  ('Rio de Janeiro', 'Campinas',  500),\n  ('Curitiba',  'Florianópolis',  300);\n",
+  "starterCode": "-- Distâncias a partir de Campinas (hoje só as rotas diretas)\nSELECT destino, km AS km_total\nFROM rotas\nWHERE origem = 'Campinas'\nORDER BY km_total, destino;",
+  "solutionCode": "WITH RECURSIVE caminhos AS (\n  SELECT destino, km, ARRAY[origem, destino] AS visitados\n  FROM rotas\n  WHERE origem = 'Campinas'\n  UNION ALL\n  SELECT r.destino, c.km + r.km, c.visitados || r.destino\n  FROM caminhos c\n  JOIN rotas r ON r.origem = c.destino\n  WHERE NOT r.destino = ANY (c.visitados)\n)\nSELECT destino, MIN(km) AS km_total\nFROM caminhos\nGROUP BY destino\nORDER BY km_total, destino;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Mantenha no próprio registro recursivo um array `visitados` com as cidades já percorridas naquele caminho: comece com `ARRAY[origem, destino]` e acrescente `|| r.destino` a cada passo.",
+    "Na parte recursiva, a condição `WHERE NOT r.destino = ANY (c.visitados)` impede de voltar a uma cidade do caminho atual. É isso que faz o circuito terminar (inclusive o retorno a Campinas).",
+    "A CTE gera **todos** os caminhos, com distâncias diferentes até a mesma cidade. A menor é a resposta: `GROUP BY destino` com `MIN(km)` na consulta final."
+  ]
+}

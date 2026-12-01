@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-cte-simples-meses-acima-da-media",
+  "language": "sql",
+  "title": "CTE: meses acima da média mensal",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "cte",
+    "with",
+    "agregacao",
+    "date_trunc"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nA diretoria quer saber em quais meses o faturamento ficou **acima da média dos meses**. Calcular o faturamento mensal e, na mesma consulta, a média desses totais exige dois níveis de agregação. Uma CTE (`WITH`) dá um nome ao primeiro nível e deixa a consulta legível.\n\nCuidado com a média errada: a média **dos pedidos** (ticket médio) não é a média **dos meses**.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\nSome os pedidos com `status = 'pago'` por mês de `criado_em`, calcule a média dos totais mensais e devolva só os meses cujo total é **estritamente maior** que essa média.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `mes` | primeiro dia do mês (tipo `date`) |\n| `faturamento` | soma dos pedidos pagos do mês |\n| `media_mensal` | média dos totais mensais (de todos os meses com pedidos pagos), com 2 casas decimais |\n\nOrdene por `mes` crescente.\n\n## Restrições\n\n- Use uma CTE para o faturamento mensal.\n- Sem `HAVING` com subconsulta repetindo a agregação inteira.",
+  "setupSql": "CREATE TABLE pedidos (\n  id          integer PRIMARY KEY,\n  cliente_id  integer,\n  criado_em   date NOT NULL,\n  status      text NOT NULL,\n  total       numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom       text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 2, '2025-05-10', 'pago', 420.00, '2025-05-13', NULL),\n(14, 4, '2025-09-05', 'pago', 700.00, '2025-09-09', NULL);\n",
+  "starterCode": "-- Meses com faturamento acima da média\nWITH mensal AS (\n  SELECT date_trunc('month', criado_em)::date AS mes, SUM(total) AS faturamento\n  FROM pedidos\n  WHERE status = 'pago'\n  GROUP BY 1\n)\nSELECT mes, faturamento\nFROM mensal\nWHERE faturamento > (SELECT AVG(total) FROM pedidos WHERE status = 'pago')\nORDER BY mes;",
+  "solutionCode": "WITH mensal AS (\n  SELECT date_trunc('month', criado_em)::date AS mes, SUM(total) AS faturamento\n  FROM pedidos\n  WHERE status = 'pago'\n  GROUP BY 1\n), media AS (\n  SELECT AVG(faturamento) AS media_mensal FROM mensal\n)\nSELECT m.mes, m.faturamento, ROUND(a.media_mensal, 2) AS media_mensal\nFROM mensal m\nCROSS JOIN media a\nWHERE m.faturamento > a.media_mensal\nORDER BY m.mes;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Primeiro nível: a CTE `mensal` agrupa por `date_trunc('month', criado_em)`. Segundo nível: a média é calculada **sobre as linhas da CTE**, não sobre `pedidos`.",
+    "Uma segunda CTE com `SELECT AVG(faturamento) FROM mensal` devolve uma linha só; um `CROSS JOIN` leva essa média para cada mês, e o `WHERE` compara.",
+    "Alternativa sem CROSS JOIN: a função de janela `AVG(faturamento) OVER ()` na própria CTE, filtrando depois numa subconsulta."
+  ]
+}

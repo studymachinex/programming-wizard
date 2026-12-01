@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-subquery-correlacionada",
+  "language": "sql",
+  "title": "Subconsulta correlacionada: pedidos acima da média do próprio cliente",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "subquery",
+    "correlacionada",
+    "avg",
+    "join"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO time antifraude quer revisar pedidos **fora do padrão do cliente**: aqueles cujo valor passa da média dos pedidos pagos **do próprio cliente**. Comparar com a média geral da loja não serve: um pedido de R$ 200 é normal para quem sempre gasta R$ 500 e atípico para quem gasta R$ 50.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`). Pedidos de balcão têm `cliente_id` nulo.\n\n## O que fazer\n\nPara cada pedido pago de um cliente, compare o total com a média dos pedidos pagos **desse mesmo cliente** e devolva apenas os pedidos com total **estritamente maior** que a média. Cliente com um único pedido pago, ou com todos os pedidos de mesmo valor, não gera linhas.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `pedido_id` | id do pedido |\n| `cliente_id` | id do cliente |\n| `total` | total do pedido |\n| `media_cliente` | média dos pedidos pagos do cliente, com 2 casas decimais |\n\nOrdene por `pedido_id` crescente.\n\n## Restrições\n\n- Conte só pedidos com `status = 'pago'`, tanto na média quanto nos candidatos.\n- Pedidos de balcão (sem cliente) não entram.\n- Pode usar subconsulta correlacionada ou `JOIN` com uma tabela derivada; o resultado deve ser o mesmo.",
+  "setupSql": "CREATE TABLE pedidos (\n  id          integer PRIMARY KEY,\n  cliente_id  integer,\n  criado_em   date NOT NULL,\n  status      text NOT NULL,\n  total       numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom       text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 2, '2025-08-20', 'pago', 200.00, '2025-08-23', NULL),\n(14, 6, '2025-08-22', 'pago', 150.00, '2025-08-25', NULL),\n(15, NULL, '2025-08-26', 'pago', 35.00, '2025-08-26', NULL);\n",
+  "starterCode": "-- Pedidos acima da média do cliente (hoje compara com a média geral)\nSELECT p.id AS pedido_id, p.cliente_id, p.total,\n       ROUND((SELECT AVG(total) FROM pedidos WHERE status = 'pago'), 2) AS media_cliente\nFROM pedidos p\nWHERE p.status = 'pago'\n  AND p.total > (SELECT AVG(total) FROM pedidos WHERE status = 'pago')\nORDER BY p.id;",
+  "solutionCode": "SELECT p.id AS pedido_id,\n       p.cliente_id,\n       p.total,\n       ROUND(m.media, 2) AS media_cliente\nFROM pedidos p\nJOIN (\n  SELECT cliente_id, AVG(total) AS media\n  FROM pedidos\n  WHERE status = 'pago' AND cliente_id IS NOT NULL\n  GROUP BY cliente_id\n) m ON m.cliente_id = p.cliente_id\nWHERE p.status = 'pago'\n  AND p.total > m.media\nORDER BY p.id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Uma subconsulta **correlacionada** referencia a linha de fora: `(SELECT AVG(x.total) FROM pedidos x WHERE x.cliente_id = p.cliente_id AND x.status = 'pago')` recalcula a média para cada pedido `p`.",
+    "A alternativa costuma ser mais rápida: calcule a média por cliente uma vez só numa tabela derivada (`GROUP BY cliente_id`) e faça `JOIN` com os pedidos.",
+    "Pedido de balcão tem `cliente_id` nulo, e `NULL = NULL` nunca é verdadeiro: tanto a correlação quanto o `JOIN` já o descartam. Cliente com um pedido só tem total igual à média, e `>` estrito o elimina."
+  ]
+}

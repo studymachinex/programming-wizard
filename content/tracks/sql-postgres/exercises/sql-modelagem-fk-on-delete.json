@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-fk-on-delete",
+  "language": "sql",
+  "title": "Chaves estrangeiras e ON DELETE: restringir, propagar ou anular",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "ddl",
+    "foreign-key",
+    "on-delete",
+    "cascade",
+    "set-null"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nA tabela `clientes` já existe (`id` chave primária, `nome`) e tem dois clientes. Falta ligar o resto do modelo, e cada ligação tem uma regra diferente para quando o cliente ou o pedido é apagado:\n\n- **Pedidos** pertencem a um cliente. Um cliente que **tem pedidos não pode ser apagado** (histórico fiscal).\n- **Itens** pertencem a um pedido. Ao apagar um pedido, seus itens **somem junto**.\n- **Avaliações** são do cliente, mas devem sobreviver a ele. Ao apagar o cliente, a avaliação **fica** e o `cliente_id` vira nulo.\n\n## O que fazer\n\nCrie as três tabelas, com chaves estrangeiras e o comportamento de `ON DELETE` certo em cada uma:\n\n| tabela | colunas |\n|---|---|\n| `pedidos` | `id integer` (PK), `cliente_id integer` obrigatório (FK para `clientes`), `total numeric(10,2)` obrigatório |\n| `itens_pedido` | `id integer` (PK), `pedido_id integer` obrigatório (FK para `pedidos`), `produto text` obrigatório, `quantidade integer` obrigatório |\n| `avaliacoes` | `id integer` (PK), `cliente_id integer` **opcional** (FK para `clientes`), `nota integer` obrigatório |\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Não altere a tabela `clientes`.\n- Cada chave estrangeira deve referenciar a chave primária da tabela pai.",
+  "setupSql": "CREATE TABLE clientes (\n  id   integer PRIMARY KEY,\n  nome text NOT NULL\n);\nINSERT INTO clientes (id, nome) VALUES (1, 'Ana Lima'), (2, 'Bruno Souza');\n",
+  "starterCode": "-- Crie pedidos, itens_pedido e avaliacoes (as FKs ainda usam o comportamento padrão)\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL REFERENCES clientes (id),\n  total      numeric(10,2) NOT NULL\n);\nCREATE TABLE itens_pedido (\n  id         integer PRIMARY KEY,\n  pedido_id  integer NOT NULL REFERENCES pedidos (id),\n  produto    text NOT NULL,\n  quantidade integer NOT NULL\n);\nCREATE TABLE avaliacoes (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id),\n  nota       integer NOT NULL\n);",
+  "solutionCode": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL REFERENCES clientes (id) ON DELETE RESTRICT,\n  total      numeric(10,2) NOT NULL\n);\nCREATE TABLE itens_pedido (\n  id         integer PRIMARY KEY,\n  pedido_id  integer NOT NULL REFERENCES pedidos (id) ON DELETE CASCADE,\n  produto    text NOT NULL,\n  quantidade integer NOT NULL\n);\nCREATE TABLE avaliacoes (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id) ON DELETE SET NULL,\n  nota       integer NOT NULL\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$pedido de cliente que não existe$d$, $c$INSERT INTO pedidos (id, cliente_id, total) VALUES (1, 99, 10)$c$, NULL),\n  (2, $d$item de pedido que não existe$d$, $c$INSERT INTO itens_pedido (id, pedido_id, produto, quantidade) VALUES (1, 99, 'Mouse', 1)$c$, NULL),\n  (3, $d$apagar cliente que tem pedido$d$, $c$INSERT INTO pedidos (id, cliente_id, total) VALUES (1, 1, 10); DELETE FROM clientes WHERE id = 1$c$, NULL),\n  (4, $d$apagar cliente sem pedido$d$, $c$DELETE FROM clientes WHERE id = 2$c$, NULL),\n  (5, $d$apagar pedido leva os itens$d$, $c$INSERT INTO pedidos (id, cliente_id, total) VALUES (1, 1, 30); INSERT INTO itens_pedido (id, pedido_id, produto, quantidade) VALUES (1, 1, 'Mouse', 2), (2, 1, 'Cabo', 1); DELETE FROM pedidos WHERE id = 1$c$, $l$SELECT count(*)::text FROM itens_pedido$l$),\n  (6, $d$apagar cliente mantém a avaliação com cliente nulo$d$, $c$INSERT INTO avaliacoes (id, cliente_id, nota) VALUES (1, 2, 5); DELETE FROM clientes WHERE id = 2$c$, $l$SELECT count(*)::text || '/' || count(cliente_id)::text FROM avaliacoes$l$),\n  (7, $d$avaliação sem cliente é aceita$d$, $c$INSERT INTO avaliacoes (id, cliente_id, nota) VALUES (1, NULL, 4)$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nORDER BY n;"
+  },
+  "hints": [
+    "O comportamento padrão de uma FK (`NO ACTION`) já impede apagar o pai que tem filhos. Escrever `ON DELETE RESTRICT` deixa a intenção explícita na tabela de pedidos.",
+    "`ON DELETE CASCADE` apaga os filhos junto com o pai: é o certo para itens que não existem sem o pedido. Use com critério: é um `DELETE` em cadeia.",
+    "`ON DELETE SET NULL` exige que a coluna da FK aceite `NULL`. Por isso `avaliacoes.cliente_id` é opcional, e `pedidos.cliente_id` (obrigatória) não poderia usar essa opção."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-lateral-ultimos-3-pedidos-por-cliente",
+  "language": "sql",
+  "title": "LATERAL: os 3 últimos pedidos de cada cliente",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "lateral",
+    "join-lateral",
+    "top-n",
+    "limit",
+    "left-join"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nA tela do cliente mostra os **3 pedidos mais recentes** dele. Um `LIMIT 3` comum corta o resultado inteiro, e um `ROW_NUMBER` numera todos os pedidos de todos os clientes antes de filtrar. O `JOIN LATERAL` permite uma subconsulta que **enxerga a linha da tabela à esquerda**: para cada cliente, ela busca só os 3 pedidos mais recentes dele (e, com um índice em `pedidos(cliente_id, criado_em)`, lê só essas linhas).\n\nClientes sem pedido também devem aparecer, com as colunas do pedido nulas.\n\nTabelas disponíveis: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`) e `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\nPara cada cliente, traga seus 3 pedidos mais recentes (em qualquer status), do mais novo para o mais antigo. Se houver empate na data, vale o maior `id` primeiro.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `nome` | nome do cliente |\n| `pedido_id` | id do pedido (nulo se o cliente não tem pedidos) |\n| `criado_em` | data do pedido (nula se não há pedido) |\n| `total` | total do pedido (nulo se não há pedido) |\n\nOrdene por `cliente_id`, depois pelo pedido mais recente primeiro (`criado_em` e `pedido_id` decrescentes).\n\n## Restrições\n\n- Use `LEFT JOIN LATERAL (...) ON true`.\n- O `LIMIT 3` vai **dentro** da subconsulta lateral.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\n\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id),\n  criado_em  date NOT NULL,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom      text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 1, '2025-07-01', 'pago', 20.00, '2025-07-03', NULL),\n(14, 1, '2025-08-01', 'cancelado', 30.00, NULL, NULL),\n(15, 1, '2025-08-20', 'pago', 40.00, '2025-08-22', NULL);\n",
+  "starterCode": "-- Últimos pedidos por cliente (hoje devolve todos, sem limite por cliente)\nSELECT c.id AS cliente_id, c.nome, p.id AS pedido_id, p.criado_em, p.total\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nORDER BY c.id, p.criado_em DESC NULLS LAST, p.id DESC;",
+  "solutionCode": "SELECT c.id AS cliente_id, c.nome, u.pedido_id, u.criado_em, u.total\nFROM clientes c\nLEFT JOIN LATERAL (\n  SELECT p.id AS pedido_id, p.criado_em, p.total\n  FROM pedidos p\n  WHERE p.cliente_id = c.id\n  ORDER BY p.criado_em DESC, p.id DESC\n  LIMIT 3\n) u ON true\nORDER BY c.id, u.criado_em DESC NULLS LAST, u.pedido_id DESC;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Em um `JOIN LATERAL`, a subconsulta pode referenciar colunas das tabelas anteriores do `FROM` (aqui, `c.id`). É como um laço: a subconsulta roda uma vez para cada cliente.",
+    "Dentro da subconsulta, `ORDER BY criado_em DESC, id DESC LIMIT 3` pega os 3 mais recentes **daquele cliente**. O `LIMIT` ali vale por cliente, e não para o resultado todo.",
+    "Um `JOIN LATERAL` comum descarta clientes cuja subconsulta não devolve linhas. Para mantê-los, use `LEFT JOIN LATERAL (...) ON true`; a condição `ON true` é só obrigatória pela sintaxe."
+  ]
+}

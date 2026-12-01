@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-tabela-associativa-nn",
+  "language": "sql",
+  "title": "Muitos para muitos: a tabela associativa",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "ddl",
+    "n-n",
+    "chave-composta",
+    "foreign-key",
+    "cascade"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nUm produto pode estar em várias categorias (um mouse é \"Periféricos\" e \"Escritório\") e uma categoria tem vários produtos. Esse relacionamento N:N não cabe numa coluna de nenhuma das duas tabelas: precisa de uma **tabela associativa**.\n\nAs tabelas `produtos` e `categorias` já existem, cada uma com `id` como chave primária e algumas linhas.\n\n## O que fazer\n\nCrie a tabela `produto_categoria` com **exatamente** estas duas colunas, nesta ordem, e nada mais:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `produto_id` | `integer` | FK para `produtos`; apagar o produto remove suas associações |\n| `categoria_id` | `integer` | FK para `categorias`; apagar a categoria remove suas associações |\n\nA **chave primária é composta** pelas duas colunas, nessa ordem: o mesmo par não pode existir duas vezes.\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Sem coluna `id` própria: o par já identifica a linha.\n- Não altere `produtos` nem `categorias`.",
+  "setupSql": "CREATE TABLE produtos (id integer PRIMARY KEY, nome text NOT NULL);\nINSERT INTO produtos (id, nome) VALUES (1, 'Mouse'), (2, 'Teclado');\nCREATE TABLE categorias (id integer PRIMARY KEY, nome text NOT NULL);\nINSERT INTO categorias (id, nome) VALUES (1, 'Periféricos'), (2, 'Escritório');\n",
+  "starterCode": "-- Crie a tabela associativa (sem chave nem integridade ainda)\nCREATE TABLE produto_categoria (\n  produto_id   integer,\n  categoria_id integer\n);",
+  "solutionCode": "CREATE TABLE produto_categoria (\n  produto_id   integer NOT NULL REFERENCES produtos (id) ON DELETE CASCADE,\n  categoria_id integer NOT NULL REFERENCES categorias (id) ON DELETE CASCADE,\n  PRIMARY KEY (produto_id, categoria_id)\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT * FROM (\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$mesmo par duas vezes$d$, $c$INSERT INTO produto_categoria VALUES (1, 1), (1, 1)$c$, NULL),\n  (2, $d$um produto em duas categorias$d$, $c$INSERT INTO produto_categoria VALUES (1, 1), (1, 2)$c$, NULL),\n  (3, $d$uma categoria com dois produtos$d$, $c$INSERT INTO produto_categoria VALUES (1, 1), (2, 1)$c$, NULL),\n  (4, $d$produto que não existe$d$, $c$INSERT INTO produto_categoria VALUES (99, 1)$c$, NULL),\n  (5, $d$categoria que não existe$d$, $c$INSERT INTO produto_categoria VALUES (1, 99)$c$, NULL),\n  (6, $d$apagar produto remove as associações$d$, $c$INSERT INTO produto_categoria VALUES (1, 1), (1, 2); DELETE FROM produtos WHERE id = 1$c$, $l$SELECT count(*)::text FROM produto_categoria$l$),\n  (7, $d$apagar categoria remove as associações$d$, $c$INSERT INTO produto_categoria VALUES (1, 1), (2, 1); DELETE FROM categorias WHERE id = 1$c$, $l$SELECT count(*)::text FROM produto_categoria$l$)\n) AS t(n, descricao, cmd, leitura)\nUNION ALL\nSELECT 100, 'colunas', string_agg(column_name, ',' ORDER BY ordinal_position)\nFROM information_schema.columns\nWHERE table_schema = current_schema() AND table_name = 'produto_categoria'\nUNION ALL\nSELECT 101, 'chave primária', string_agg(a.attname, ',' ORDER BY k.ord)\nFROM pg_constraint c\nCROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k(attnum, ord)\nJOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum\nWHERE c.conrelid = to_regclass('produto_categoria') AND c.contype = 'p'\n) x\nORDER BY n;"
+  },
+  "hints": [
+    "Uma tabela associativa costuma ter só as chaves das duas pontas. A **chave primária composta** `PRIMARY KEY (produto_id, categoria_id)` já impede o par repetido e dispensa uma coluna `id`.",
+    "Cada coluna precisa da sua própria FK (`REFERENCES produtos (id)` e `REFERENCES categorias (id)`). Uma FK composta não serve: são dois relacionamentos independentes.",
+    "Sem `ON DELETE CASCADE` em cada FK, apagar um produto que tenha categorias seria bloqueado, deixando o catálogo travado."
+  ]
+}

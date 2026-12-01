@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-normalizar-tabela-repetida",
+  "language": "sql",
+  "title": "Normalizar: tirar o cliente repetido da tabela de vendas",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "ddl",
+    "normalizacao",
+    "insert-select",
+    "foreign-key",
+    "migracao"
+  ],
+  "estimatedMinutes": 30,
+  "statement": "## Contexto\n\nA tabela `vendas_planas` veio de uma planilha: a cada venda, ela repete o nome, o e-mail e a cidade do cliente. Corrigir o e-mail de uma cliente exige atualizar várias linhas, e é fácil esquecer uma. Para normalizar, os dados do cliente precisam morar numa tabela só, e a venda aponta para ela.\n\nTabela existente: `vendas_planas` (`id`, `cliente_nome`, `cliente_email`, `cliente_cidade`, `produto`, `valor`). O `cliente_email` identifica o cliente.\n\n## O que fazer\n\n1. Crie `clientes`: `id integer GENERATED ALWAYS AS IDENTITY` (PK), `nome text` obrigatório, `email text` obrigatório e **único**, `cidade text` opcional.\n2. Crie `vendas`: `id integer` (PK), `cliente_id integer` obrigatório (FK para `clientes`), `produto text` obrigatório, `valor numeric(10,2)` obrigatório.\n3. **Migre os dados**: cada cliente distinto entra uma única vez em `clientes`; cada venda entra em `vendas` com o mesmo `id`, apontando para o cliente certo.\n4. Remova `vendas_planas`.\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu código: contagens, as vendas ligadas aos clientes (por nome e e-mail, sem depender dos ids gerados) e testes de integridade.\n\n## Restrições\n\n- Os ids dos clientes são gerados pelo banco; não os escreva à mão.\n- Não digite os dados das vendas à mão: use `INSERT ... SELECT` a partir de `vendas_planas`.",
+  "setupSql": "CREATE TABLE vendas_planas (\n  id             integer PRIMARY KEY,\n  cliente_nome   text NOT NULL,\n  cliente_email  text NOT NULL,\n  cliente_cidade text,\n  produto        text NOT NULL,\n  valor          numeric(10,2) NOT NULL\n);\nINSERT INTO vendas_planas (id, cliente_nome, cliente_email, cliente_cidade, produto, valor) VALUES\n  (1, 'Ana Lima',    'ana@loja.example',    'São Paulo',      'Teclado',   150.00),\n  (2, 'Ana Lima',    'ana@loja.example',    'São Paulo',      'Mouse',      80.00),\n  (3, 'Bruno Souza', 'bruno@loja.example',  'Rio de Janeiro', 'Monitor',   900.00),\n  (4, 'Ana Lima',    'ana@loja.example',    'São Paulo',      'Cabo HDMI',  30.00),\n  (5, 'Elisa Prado', 'elisa@loja.example',  NULL,             'Webcam',    200.00),\n  (6, 'Bruno Souza', 'bruno@loja.example',  'Rio de Janeiro', 'Mouse',      80.00);\n",
+  "starterCode": "-- Crie as duas tabelas (falta migrar os dados e remover a tabela plana)\nCREATE TABLE clientes (\n  id     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  nome   text NOT NULL,\n  email  text NOT NULL UNIQUE,\n  cidade text\n);\nCREATE TABLE vendas (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL REFERENCES clientes (id),\n  produto    text NOT NULL,\n  valor      numeric(10,2) NOT NULL\n);",
+  "solutionCode": "CREATE TABLE clientes (\n  id     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  nome   text NOT NULL,\n  email  text NOT NULL UNIQUE,\n  cidade text\n);\nCREATE TABLE vendas (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL REFERENCES clientes (id),\n  produto    text NOT NULL,\n  valor      numeric(10,2) NOT NULL\n);\nINSERT INTO clientes (nome, email, cidade)\nSELECT DISTINCT cliente_nome, cliente_email, cliente_cidade\nFROM vendas_planas;\nINSERT INTO vendas (id, cliente_id, produto, valor)\nSELECT v.id, c.id, v.produto, v.valor\nFROM vendas_planas v\nJOIN clientes c ON c.email = v.cliente_email;\nDROP TABLE vendas_planas;",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT * FROM (\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$e-mail de cliente repetido$d$, $c$INSERT INTO clientes (nome, email) VALUES ('X', 'dup@loja.example'), ('Y', 'dup@loja.example')$c$, NULL),\n  (2, $d$venda de cliente que não existe$d$, $c$INSERT INTO vendas (id, cliente_id, produto, valor) VALUES (99, 123456, 'Item', 1)$c$, NULL),\n  (3, $d$cliente novo entra sem informar id$d$, $c$INSERT INTO clientes (nome, email) VALUES ('Novo', 'novo@loja.example')$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nUNION ALL\nSELECT 100, 'clientes', count(*)::text FROM clientes\nUNION ALL\nSELECT 101, 'vendas', count(*)::text FROM vendas\nUNION ALL\nSELECT 102, 'tabela plana removida', (to_regclass('vendas_planas') IS NULL)::text\nUNION ALL\nSELECT 200 + v.id, 'venda ' || v.id,\n       c.nome || ' | ' || c.email || ' | ' || COALESCE(c.cidade, '-') || ' | ' || v.produto || ' | ' || v.valor::text\nFROM vendas v\nJOIN clientes c ON c.id = v.cliente_id\n) x\nORDER BY n;"
+  },
+  "hints": [
+    "Comece pelos clientes: `INSERT INTO clientes (nome, email, cidade) SELECT DISTINCT cliente_nome, cliente_email, cliente_cidade FROM vendas_planas`. O `id` é gerado pela identidade, então não entra na lista.",
+    "Para as vendas, o `cliente_id` novo precisa ser descoberto por um `JOIN` entre `vendas_planas` e `clientes` usando o e-mail (a chave natural): `JOIN clientes c ON c.email = v.cliente_email`.",
+    "Só remova `vendas_planas` (`DROP TABLE`) depois das duas cargas. A ordem do código importa: tabelas, depois dados, depois limpeza."
+  ]
+}

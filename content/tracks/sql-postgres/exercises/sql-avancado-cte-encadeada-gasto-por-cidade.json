@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-cte-encadeada-gasto-por-cidade",
+  "language": "sql",
+  "title": "CTEs encadeadas: clientes acima do gasto médio, por cidade",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "cte",
+    "with",
+    "join",
+    "coalesce",
+    "agregacao"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nO marketing quer concentrar uma campanha de fidelidade nos clientes que gastam **mais que o cliente médio**, mas agrupados por cidade, para escolher onde fazer o evento. O problema tem três passos que dependem um do outro: gasto por cliente, gasto médio entre os clientes, e a contagem por cidade. Cada passo vira uma CTE que lê a anterior.\n\nTabelas disponíveis: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`) e `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\n1. Some o gasto de cada cliente que tem pedidos pagos (só `status = 'pago'`).\n2. Calcule a **média desses gastos** (entre os clientes que gastaram algo).\n3. Fique com os clientes cujo gasto é estritamente maior que a média e agrupe por cidade. Cidade nula aparece como `(sem cidade)`.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cidade` | cidade do cliente, ou `(sem cidade)` |\n| `clientes` | quantos clientes acima da média há na cidade |\n| `gasto_total` | soma do gasto desses clientes |\n\nOrdene por `gasto_total` decrescente e, em caso de empate, por `cidade`.\n\n## Restrições\n\n- Use ao menos duas CTEs encadeadas (uma lendo a outra).\n- Clientes sem pedido pago não entram em nenhum passo, nem na média.",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\n\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer REFERENCES clientes (id),\n  criado_em  date NOT NULL,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom      text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 7, '2025-08-20', 'pago', 300.00, '2025-08-23', NULL),\n(14, 3, '2025-08-21', 'pago', 250.00, '2025-08-24', NULL),\n(15, 1, '2025-08-22', 'pago', 100.00, '2025-08-25', NULL);\n",
+  "starterCode": "-- Clientes acima do gasto médio, por cidade\nWITH gasto AS (\n  SELECT c.id, c.cidade, SUM(p.total) AS gasto\n  FROM clientes c\n  JOIN pedidos p ON p.cliente_id = c.id\n  GROUP BY c.id, c.cidade\n)\nSELECT cidade, COUNT(*) AS clientes, SUM(gasto) AS gasto_total\nFROM gasto\nGROUP BY cidade\nORDER BY gasto_total DESC, cidade;",
+  "solutionCode": "WITH gasto AS (\n  SELECT c.id, c.cidade, SUM(p.total) AS gasto\n  FROM clientes c\n  JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'pago'\n  GROUP BY c.id, c.cidade\n), media AS (\n  SELECT AVG(gasto) AS media_gasto FROM gasto\n)\nSELECT COALESCE(g.cidade, '(sem cidade)') AS cidade,\n       COUNT(*) AS clientes,\n       SUM(g.gasto) AS gasto_total\nFROM gasto g\nCROSS JOIN media m\nWHERE g.gasto > m.media_gasto\nGROUP BY COALESCE(g.cidade, '(sem cidade)')\nORDER BY gasto_total DESC, cidade;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Escreva as CTEs em ordem de dependência: `gasto` (um linha por cliente), `media` (uma linha, lida de `gasto`) e a consulta final, que usa as duas.",
+    "O filtro `status = 'pago'` tem de valer antes de somar. Colocado no `ON` do join (ou no `WHERE`, já que é um `JOIN` interno) ele evita contar pedidos pendentes ou cancelados.",
+    "Agrupe pela mesma expressão que aparece no `SELECT`: `COALESCE(cidade, '(sem cidade)')`. Clientes de cidade nula formam um grupo próprio."
+  ]
+}

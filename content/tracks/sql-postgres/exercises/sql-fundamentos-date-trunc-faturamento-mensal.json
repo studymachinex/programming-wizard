@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-date-trunc-faturamento-mensal",
+  "language": "sql",
+  "title": "Faturamento mensal com date_trunc e limites de data",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "date_trunc",
+    "timestamp",
+    "group-by",
+    "datas"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO financeiro fecha o trimestre (julho, agosto e setembro de 2025) e quer o faturamento **por mês** dos pedidos pagos. A coluna `criado_em` é `timestamp`, com horas: há pedidos feitos às 23h do último dia do mês, e eles precisam cair no mês certo.\n\nA consulta no editor usa `BETWEEN '2025-07-01' AND '2025-09-30'`. Como `'2025-09-30'` vira `2025-09-30 00:00:00`, pedidos feitos naquele dia depois da meia-noite ficam de fora.\n\nTabela disponível: `pedidos` (`id`, `criado_em` timestamp, `status`, `total`).\n\n## O que fazer\n\nSome os pedidos com `status = 'pago'` criados de 01/07/2025 até o fim de 30/09/2025, agrupados por mês.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `mes` | primeiro dia do mês, tipo `date` (por exemplo `2025-07-01`) |\n| `pedidos` | quantidade de pedidos pagos no mês |\n| `faturamento` | soma dos totais no mês |\n\nOrdene por `mes` crescente.\n\n## Restrições\n\n- Use `date_trunc('month', ...)` para agrupar.\n- O intervalo deve ser semiaberto (`>= início` e `< início do mês seguinte`), sem `BETWEEN`.",
+  "setupSql": "CREATE TABLE pedidos (\n  id        integer PRIMARY KEY,\n  criado_em timestamp NOT NULL,\n  status    text NOT NULL,\n  total     numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, criado_em, status, total) VALUES\n  (1,  '2025-06-30 23:59:00', 'pago',      50.00),\n  (2,  '2025-07-01 00:00:00', 'pago',     100.00),\n  (3,  '2025-07-15 10:30:00', 'pago',     200.00),\n  (4,  '2025-07-31 23:30:00', 'pago',      80.00),\n  (5,  '2025-08-05 09:00:00', 'cancelado', 500.00),\n  (6,  '2025-08-20 14:00:00', 'pago',     120.00),\n  (7,  '2025-08-31 22:15:00', 'pago',      60.00),\n  (8,  '2025-09-10 08:00:00', 'pago',      90.00),\n  (9,  '2025-09-30 23:45:00', 'pago',      40.00),\n  (10, '2025-10-01 00:00:00', 'pago',      70.00);\n",
+  "starterCode": "-- Faturamento mensal do 3º trimestre de 2025\nSELECT date_trunc('month', criado_em)::date AS mes,\n       COUNT(*) AS pedidos,\n       SUM(total) AS faturamento\nFROM pedidos\nWHERE status = 'pago'\n  AND criado_em BETWEEN '2025-07-01' AND '2025-09-30'\nGROUP BY 1\nORDER BY 1;",
+  "solutionCode": "SELECT date_trunc('month', criado_em)::date AS mes,\n       COUNT(*) AS pedidos,\n       SUM(total) AS faturamento\nFROM pedidos\nWHERE status = 'pago'\n  AND criado_em >= '2025-07-01'\n  AND criado_em <  '2025-10-01'\nGROUP BY 1\nORDER BY 1;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`'2025-09-30'` comparado com um `timestamp` vale meia-noite do dia 30. Tudo que aconteceu depois disso no dia 30 fica fora de um `BETWEEN` que termina nessa data.",
+    "O padrão confiável é o intervalo semiaberto: `criado_em >= '2025-07-01' AND criado_em < '2025-10-01'`. Ele não depende de quantos dias o mês tem nem da precisão da hora.",
+    "`date_trunc('month', ts)` devolve o primeiro instante do mês como `timestamp`; acrescente `::date` para a coluna sair como data."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-returning-arquivar-pedidos-cancelados",
+  "language": "sql",
+  "title": "DELETE ... RETURNING numa CTE: mover linhas sem perder nenhuma",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "returning",
+    "cte",
+    "delete",
+    "insert",
+    "arquivamento"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nTodo mês os pedidos cancelados saem da tabela quente (`pedidos`) e vão para a tabela de arquivo (`pedidos_arquivo`). Fazer um `INSERT ... SELECT` e depois um `DELETE` em comandos separados abre uma janela em que um pedido pode estar nas duas tabelas ou em nenhuma. O PostgreSQL permite **mover** as linhas de forma atômica: um `DELETE ... RETURNING` dentro de uma CTE devolve as linhas apagadas, e o `INSERT` principal as lê.\n\nTabelas existentes:\n\n- `pedidos` (`id`, `cliente_id`, `status`, `total`);\n- `pedidos_arquivo` (`id`, `cliente_id`, `status`, `total`, `motivo` com padrão `'cancelado'`).\n\n## O que fazer\n\nEm **um único comando**, apague de `pedidos` todos os pedidos com `status = 'cancelado'` e insira essas mesmas linhas em `pedidos_arquivo` (as quatro primeiras colunas; `motivo` fica com o padrão).\n\n## Formato de saída\n\nO resultado é o **estado do banco**: o conteúdo das duas tabelas depois do seu comando.\n\n## Restrições\n\n- Um único comando: `WITH ... AS (DELETE ... RETURNING ...) INSERT ...`.\n- Não escreva ids à mão; pedidos que não estão cancelados ficam em `pedidos`.",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, status, total) VALUES\n  (1, 1, 'pago',      150.00),\n  (2, 2, 'cancelado', 320.00),\n  (3, 3, 'pendente',  210.00),\n  (4, 5, 'pago',       89.90),\n  (5, 8, 'cancelado',  75.00),\n  (6, 9, 'enviado',    59.00);\nCREATE TABLE pedidos_arquivo (\n  id         integer PRIMARY KEY,\n  cliente_id integer,\n  status     text NOT NULL,\n  total      numeric(10,2) NOT NULL,\n  motivo     text NOT NULL DEFAULT 'cancelado'\n);\n",
+  "starterCode": "-- Copia os cancelados para o arquivo (falta tirá-los de pedidos)\nINSERT INTO pedidos_arquivo (id, cliente_id, status, total)\nSELECT id, cliente_id, status, total\nFROM pedidos\nWHERE status = 'cancelado';",
+  "solutionCode": "WITH movidos AS (\n  DELETE FROM pedidos\n  WHERE status = 'cancelado'\n  RETURNING id, cliente_id, status, total\n)\nINSERT INTO pedidos_arquivo (id, cliente_id, status, total)\nSELECT id, cliente_id, status, total\nFROM movidos;",
+  "check": {
+    "mode": "state",
+    "query": "\nSELECT 'pedidos' AS tabela, id, status || ' / ' || total::text AS dados FROM pedidos\nUNION ALL\nSELECT 'arquivo', id, status || ' / ' || total::text || ' / ' || motivo FROM pedidos_arquivo\nORDER BY 1, 2"
+  },
+  "hints": [
+    "Um `DELETE` pode devolver as linhas apagadas com `RETURNING colunas`. Colocado numa CTE (`WITH movidos AS (DELETE ... RETURNING ...)`), ele vira uma tabela que o comando principal pode ler.",
+    "O comando principal é um `INSERT INTO pedidos_arquivo (...) SELECT ... FROM movidos`. O `DELETE` e o `INSERT` rodam no mesmo comando, com o mesmo instantâneo de dados: não há momento em que a linha esteja nas duas tabelas ou em nenhuma.",
+    "A lista de colunas do `INSERT` omite `motivo` de propósito: a coluna tem `DEFAULT 'cancelado'`, que o banco aplica sozinho."
+  ]
+}

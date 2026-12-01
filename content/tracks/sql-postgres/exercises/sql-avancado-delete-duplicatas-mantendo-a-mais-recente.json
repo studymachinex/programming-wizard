@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-delete-duplicatas-mantendo-a-mais-recente",
+  "language": "sql",
+  "title": "Remover duplicatas mantendo a linha mais recente",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "delete",
+    "duplicatas",
+    "row_number",
+    "lower",
+    "dedupe"
+  ],
+  "estimatedMinutes": 30,
+  "statement": "## Contexto\n\nA tabela `contatos` acumulou cadastros duplicados: o mesmo e-mail escrito com maiúsculas diferentes aparece em várias linhas. A regra de limpeza é: para cada e-mail (**ignorando maiúsculas e minúsculas**), manter **apenas o registro mais recente** (maior `atualizado_em`; no empate de data, o de maior `id`) e apagar os demais.\n\nContatos **sem e-mail** (`NULL`) não são duplicados entre si, pois não há o que comparar, e **não podem ser apagados**.\n\nTabela existente: `contatos` (`id`, `nome`, `email`, `atualizado_em`).\n\n## O que fazer\n\nEscreva um `DELETE` que remova as duplicatas segundo a regra acima.\n\n## Formato de saída\n\nO resultado é o **estado do banco**: as linhas restantes de `contatos` (`id`, `email`), ordenadas por `id`, depois do seu comando.\n\n## Restrições\n\n- Não escreva ids à mão: o comando precisa funcionar para qualquer conteúdo da tabela.\n- Linhas sem e-mail permanecem.",
+  "setupSql": "CREATE TABLE contatos (\n  id            integer PRIMARY KEY,\n  nome          text NOT NULL,\n  email         text,\n  atualizado_em date NOT NULL\n);\nINSERT INTO contatos (id, nome, email, atualizado_em) VALUES\n  (1, 'Ana Lima',    'ana@loja.example',   '2025-01-01'),\n  (2, 'Ana L.',      'Ana@Loja.example',   '2025-03-01'),\n  (3, 'Ana Lima',    'ana@loja.example',   '2025-03-01'),\n  (4, 'Bruno Souza', 'bruno@loja.example', '2025-02-01'),\n  (5, 'Carla Dias',  NULL,                 '2025-02-10'),\n  (6, 'Carla D.',    NULL,                 '2025-04-10'),\n  (7, 'Diego Rocha', 'diego@loja.example', '2025-01-10'),\n  (8, 'Diego R.',    'diego@loja.example', '2025-01-05'),\n  (9, 'Elisa Prado', 'elisa@loja.example', '2025-04-01');\n",
+  "starterCode": "-- Remover duplicatas de e-mail mantendo o maior id\nDELETE FROM contatos\nWHERE id NOT IN (SELECT MAX(id) FROM contatos GROUP BY email);",
+  "solutionCode": "DELETE FROM contatos\nWHERE id IN (\n  SELECT id\n  FROM (\n    SELECT id,\n           ROW_NUMBER() OVER (PARTITION BY lower(email) ORDER BY atualizado_em DESC, id DESC) AS posicao\n    FROM contatos\n    WHERE email IS NOT NULL\n  ) t\n  WHERE posicao > 1\n);",
+  "check": {
+    "mode": "state",
+    "query": "SELECT id, email FROM contatos ORDER BY id"
+  },
+  "hints": [
+    "Numere as linhas de cada e-mail com `ROW_NUMBER() OVER (PARTITION BY lower(email) ORDER BY atualizado_em DESC, id DESC)`: a posição 1 é a que fica, as demais (posição > 1) são as duplicatas a apagar.",
+    "O `DELETE` não aceita função de janela direto. Use uma subconsulta que devolve os ids a apagar: `DELETE FROM contatos WHERE id IN (SELECT id FROM (...) t WHERE posicao > 1)`.",
+    "Contatos com e-mail nulo formariam um grupo único no `PARTITION BY` e seriam apagados menos um. Exclua-os da subconsulta com `WHERE email IS NOT NULL`. Dica: rode primeiro a subconsulta como `SELECT` para ver o que será apagado."
+  ]
+}

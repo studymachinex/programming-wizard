@@ -1,0 +1,30 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-migracao-fk-com-orfaos",
+  "language": "sql",
+  "title": "Adicionar uma FK a uma tabela com dados órfãos",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "ddl",
+    "foreign-key",
+    "migracao",
+    "orfaos",
+    "update",
+    "alter-table"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nA tabela `pedidos` foi criada sem chave estrangeira, e com o tempo entraram pedidos apontando para clientes que **não existem** (cadastros apagados na mão). Tentar adicionar a FK direto falha, porque o banco confere as linhas já existentes. A equipe decidiu **preservar todos os pedidos** e desligar os órfãos do cliente, sem apagar nada.\n\nTabelas existentes: `clientes` (`id` PK, `nome`) e `pedidos` (`id` PK, `cliente_id integer` opcional, `total`). Pedidos de balcão têm `cliente_id` nulo, e isso é legítimo.\n\n## O que fazer\n\n1. Ponha `cliente_id = NULL` nos pedidos cujo `cliente_id` não nulo não corresponde a nenhum cliente. Não mexa nos demais.\n2. Adicione a chave estrangeira de `pedidos.cliente_id` para `clientes (id)`, **validada** (sem `NOT VALID`).\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu código: os 6 pedidos (com o `cliente_id` de cada um), a FK e as inserções de teste (desfeitas em seguida).\n\n## Restrições\n\n- Nenhum pedido pode ser apagado.\n- Pedidos de clientes que existem, e pedidos de balcão, ficam intactos.\n- Não escreva os ids dos pedidos órfãos à mão: a consulta precisa funcionar para qualquer conjunto de órfãos.",
+  "setupSql": "CREATE TABLE clientes (id integer PRIMARY KEY, nome text NOT NULL);\nINSERT INTO clientes (id, nome) VALUES (1, 'Ana Lima'), (2, 'Bruno Souza'), (3, 'Carla Dias');\nCREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, total) VALUES\n  (1, 1,    100.00),\n  (2, 1,     50.00),\n  (3, 2,     75.00),\n  (4, 7,     20.00),\n  (5, NULL,  35.00),\n  (6, 99,    10.00);\n",
+  "starterCode": "-- A FK direta falha por causa dos pedidos órfãos\nALTER TABLE pedidos\n  ADD CONSTRAINT pedidos_cliente_fk FOREIGN KEY (cliente_id) REFERENCES clientes (id);",
+  "solutionCode": "UPDATE pedidos\nSET cliente_id = NULL\nWHERE cliente_id IS NOT NULL\n  AND NOT EXISTS (SELECT 1 FROM clientes c WHERE c.id = pedidos.cliente_id);\n\nALTER TABLE pedidos\n  ADD CONSTRAINT pedidos_cliente_fk FOREIGN KEY (cliente_id) REFERENCES clientes (id);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT * FROM (\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$pedido de cliente inexistente é recusado$d$, $c$INSERT INTO pedidos (id, cliente_id, total) VALUES (10, 999, 1)$c$, NULL),\n  (2, $d$pedido de balcão continua aceito$d$, $c$INSERT INTO pedidos (id, cliente_id, total) VALUES (10, NULL, 1)$c$, NULL),\n  (3, $d$pedido de cliente existente é aceito$d$, $c$INSERT INTO pedidos (id, cliente_id, total) VALUES (10, 3, 1)$c$, NULL),\n  (4, $d$não dá para apagar cliente com pedidos$d$, $c$DELETE FROM clientes WHERE id = 1$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nUNION ALL\nSELECT 100 + id, 'pedido ' || id, COALESCE(cliente_id::text, 'nulo') || ' | ' || total::text\nFROM pedidos\nUNION ALL\nSELECT 200, 'chaves estrangeiras (quantidade / validada)', count(*)::text || ' / ' || bool_and(convalidated)::text\nFROM pg_constraint\nWHERE conrelid = to_regclass('pedidos') AND contype = 'f'\n) x\nORDER BY n;"
+  },
+  "hints": [
+    "A FK falha porque o banco confere as linhas existentes ao criá-la. Primeiro corrija os dados, depois crie a constraint.",
+    "Os órfãos são os pedidos com `cliente_id IS NOT NULL` **e** sem cliente correspondente: um `UPDATE ... WHERE cliente_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM clientes c WHERE c.id = pedidos.cliente_id)`. Usar `NOT IN` também funciona aqui porque `clientes.id` nunca é nulo.",
+    "O `NOT VALID` criaria a FK sem conferir o passado (útil em tabelas gigantes, seguido de `VALIDATE CONSTRAINT`). Neste exercício, a FK deve nascer validada."
+  ]
+}

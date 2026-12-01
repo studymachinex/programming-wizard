@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-percentile-cont-mediana-por-cidade",
+  "language": "sql",
+  "title": "Mediana e P90 com percentile_cont",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "percentile_cont",
+    "mediana",
+    "within-group",
+    "agregacao",
+    "outlier"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nO time de preços olha o valor típico dos pedidos por cidade. A **média** é puxada por pedidos atípicos (uma compra corporativa de R$ 5.000 entre pedidos de R$ 100 muda tudo), então o relatório deve usar a **mediana** e o **percentil 90**. Em SQL, são **agregados de conjunto ordenado**: `percentile_cont(fração) WITHIN GROUP (ORDER BY coluna)`, que interpola entre valores vizinhos.\n\nTabela disponível: `pedidos_cidade` (`id`, `cidade`, `total`).\n\n## O que fazer\n\nPara cada cidade, calcule a quantidade de pedidos, a mediana (percentil 50) e o percentil 90 dos totais, com interpolação linear.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cidade` | cidade |\n| `pedidos` | quantidade de pedidos |\n| `mediana` | `percentile_cont(0.5)` arredondado a 2 casas |\n| `p90` | `percentile_cont(0.9)` arredondado a 2 casas |\n\nOrdene por `cidade` (A a Z).\n\n## Restrições\n\n- Use `percentile_cont` (não `AVG`) e `GROUP BY cidade`.\n- Uma única consulta.",
+  "setupSql": "CREATE TABLE pedidos_cidade (\n  id     integer PRIMARY KEY,\n  cidade text NOT NULL,\n  total  numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos_cidade (id, cidade, total) VALUES\n  (1, 'São Paulo',  100.00),\n  (2, 'São Paulo',  120.00),\n  (3, 'São Paulo',  130.00),\n  (4, 'São Paulo', 5000.00),\n  (5, 'Recife',     200.00),\n  (6, 'Recife',     220.00),\n  (7, 'Curitiba',    90.00);\n",
+  "starterCode": "-- Valor típico por cidade (hoje usa a média)\nSELECT cidade,\n       COUNT(*) AS pedidos,\n       ROUND(AVG(total), 2) AS mediana,\n       ROUND(AVG(total), 2) AS p90\nFROM pedidos_cidade\nGROUP BY cidade\nORDER BY cidade;",
+  "solutionCode": "SELECT cidade,\n       COUNT(*) AS pedidos,\n       ROUND((percentile_cont(0.5) WITHIN GROUP (ORDER BY total))::numeric, 2) AS mediana,\n       ROUND((percentile_cont(0.9) WITHIN GROUP (ORDER BY total))::numeric, 2) AS p90\nFROM pedidos_cidade\nGROUP BY cidade\nORDER BY cidade;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "A sintaxe é `percentile_cont(0.5) WITHIN GROUP (ORDER BY total)`: a fração vai entre parênteses e a coluna a ordenar vai no `WITHIN GROUP`.",
+    "Em São Paulo a média é 1337,50 e a mediana 125,00: a mediana ignora o pedido de 5000. O p90 de 4 valores fica na posição 0,9 × 3 = 2,7 da lista ordenada e é interpolado entre o 3º e o 4º.",
+    "`percentile_cont` devolve `double precision` para entradas `numeric`. Converta com `::numeric` antes do `ROUND(..., 2)`. `percentile_disc` devolveria um valor real da lista, sem interpolar."
+  ]
+}

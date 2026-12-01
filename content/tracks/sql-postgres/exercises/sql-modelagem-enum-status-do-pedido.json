@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-enum-status-do-pedido",
+  "language": "sql",
+  "title": "ENUM: o status do pedido com ordem própria",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "ddl",
+    "enum",
+    "create-type",
+    "default"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO status do pedido hoje é um `text` livre, e já apareceu \"Pago\", \"pago \" e \"pgo\" no relatório. O time decidiu usar um tipo `ENUM`, que restringe os valores possíveis e ainda dá uma **ordem** ao ciclo de vida do pedido: comparar `'enviado' > 'pago'` passa a fazer sentido.\n\n## O que fazer\n\n1. Crie o tipo `status_pedido` como `ENUM` com estes rótulos, **nesta ordem**: `pendente`, `pago`, `enviado`, `entregue`, `cancelado`.\n2. Crie a tabela `pedidos` com `id integer` (chave primária) e `status status_pedido` **obrigatório**, com padrão `'pendente'`.\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- O tipo deve se chamar exatamente `status_pedido`, e a coluna da tabela deve usá-lo.\n- Não use `CHECK` nem `text` para o status.",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\n",
+  "starterCode": "-- Crie o tipo e a tabela (por enquanto o status é texto livre)\nCREATE TABLE pedidos (\n  id     integer PRIMARY KEY,\n  status text NOT NULL DEFAULT 'pendente'\n);",
+  "solutionCode": "CREATE TYPE status_pedido AS ENUM ('pendente', 'pago', 'enviado', 'entregue', 'cancelado');\nCREATE TABLE pedidos (\n  id     integer PRIMARY KEY,\n  status status_pedido NOT NULL DEFAULT 'pendente'\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT * FROM (\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$status padrão$d$, $c$INSERT INTO pedidos (id) VALUES (1)$c$, $l$SELECT status::text FROM pedidos WHERE id = 1$l$),\n  (2, $d$status válido$d$, $c$INSERT INTO pedidos (id, status) VALUES (1, 'enviado')$c$, NULL),\n  (3, $d$status inventado$d$, $c$INSERT INTO pedidos (id, status) VALUES (1, 'devolvido')$c$, NULL),\n  (4, $d$status com maiúscula$d$, $c$INSERT INTO pedidos (id, status) VALUES (1, 'Pago')$c$, NULL),\n  (5, $d$status nulo$d$, $c$INSERT INTO pedidos (id, status) VALUES (1, NULL)$c$, NULL),\n  (6, $d$enviado vem depois de pago$d$, $c$SELECT 1$c$, $l$SELECT ('enviado'::status_pedido > 'pago'::status_pedido)::text$l$),\n  (7, $d$cancelado é o último$d$, $c$SELECT 1$c$, $l$SELECT (max(s))::text FROM unnest(enum_range(NULL::status_pedido)) s$l$)\n) AS t(n, descricao, cmd, leitura)\nUNION ALL\nSELECT 100 + e.enumsortorder::int, 'rótulo ' || e.enumsortorder::int, e.enumlabel\nFROM pg_enum e\nJOIN pg_type t ON t.oid = e.enumtypid\nWHERE t.typname = 'status_pedido' AND t.typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = current_schema())\nUNION ALL\nSELECT 200, 'tipo da coluna status', udt_name\nFROM information_schema.columns\nWHERE table_schema = current_schema() AND table_name = 'pedidos' AND column_name = 'status'\n) x\nORDER BY n;"
+  },
+  "hints": [
+    "`CREATE TYPE status_pedido AS ENUM ('a', 'b', ...)` cria o tipo; a ordem em que você escreve os rótulos vira a ordem de comparação e de `ORDER BY`.",
+    "Use o tipo na coluna como qualquer outro: `status status_pedido NOT NULL DEFAULT 'pendente'`. O literal do padrão é convertido para o enum automaticamente.",
+    "Trade-off: um `ENUM` garante os valores e ocupa 4 bytes, mas só aceita novos rótulos com `ALTER TYPE ... ADD VALUE` (e remover rótulo é difícil). Um `CHECK (status IN (...))` é mais fácil de evoluir, mas não dá ordem entre os valores."
+  ]
+}

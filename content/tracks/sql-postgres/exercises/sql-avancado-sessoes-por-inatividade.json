@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-sessoes-por-inatividade",
+  "language": "sql",
+  "title": "Sessionização: agrupar eventos por intervalo de inatividade",
+  "difficulty": "especialista",
+  "tags": [
+    "sql",
+    "window-function",
+    "lag",
+    "sessionizacao",
+    "running-sum",
+    "interval"
+  ],
+  "estimatedMinutes": 40,
+  "statement": "## Contexto\n\nO time de produto quer contar **sessões de uso** a partir do log de eventos do app. Não há identificador de sessão: uma sessão é uma sequência de eventos do mesmo usuário em que **nenhum intervalo entre dois eventos seguidos passa de 30 minutos**. Um intervalo **maior que 30 minutos** (estritamente) começa uma nova sessão; um intervalo de exatamente 30 minutos ainda é a mesma sessão.\n\nA construção usa duas funções de janela em sequência: `LAG` marca onde começa uma sessão nova (1) ou não (0), e uma **soma acumulada** dessas marcas numera as sessões.\n\nTabela disponível: `eventos` (`id`, `usuario_id`, `ts` timestamp). Não há dois eventos do mesmo usuário no mesmo instante.\n\n## O que fazer\n\nNumere as sessões de cada usuário a partir de 1, pela ordem do tempo, e resuma cada uma.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `usuario_id` | id do usuário |\n| `sessao` | número da sessão do usuário (1, 2, 3...) |\n| `inicio` | instante do primeiro evento da sessão |\n| `fim` | instante do último evento da sessão |\n| `eventos` | quantidade de eventos da sessão |\n\nOrdene por `usuario_id` e depois por `sessao`.\n\n## Restrições\n\n- Sem laços procedurais: use funções de janela (e `GROUP BY` no fim).\n- O primeiro evento de cada usuário (sem evento anterior) abre a sessão 1.",
+  "setupSql": "CREATE TABLE eventos (\n  id         integer PRIMARY KEY,\n  usuario_id integer NOT NULL,\n  ts         timestamp NOT NULL\n);\nINSERT INTO eventos (id, usuario_id, ts) VALUES\n  (1,  1, '2025-08-10 10:00:00'),\n  (2,  1, '2025-08-10 10:10:00'),\n  (3,  1, '2025-08-10 10:25:00'),\n  (4,  1, '2025-08-10 10:55:00'),\n  (5,  1, '2025-08-10 11:30:00'),\n  (6,  1, '2025-08-10 11:31:00'),\n  (7,  2, '2025-08-10 09:00:00'),\n  (8,  2, '2025-08-10 12:00:00');\n",
+  "starterCode": "-- Sessões por usuário (hoje agrupa por dia, tratando cada dia como uma sessão)\nSELECT usuario_id, 1 AS sessao, MIN(ts) AS inicio, MAX(ts) AS fim, COUNT(*) AS eventos\nFROM eventos\nGROUP BY usuario_id, ts::date\nORDER BY usuario_id, sessao;",
+  "solutionCode": "WITH marcados AS (\n  SELECT usuario_id, ts,\n         CASE\n           WHEN ts - LAG(ts) OVER (PARTITION BY usuario_id ORDER BY ts) > interval '30 minutes' THEN 1\n           ELSE 0\n         END AS nova_sessao\n  FROM eventos\n), numerados AS (\n  SELECT usuario_id, ts,\n         1 + SUM(nova_sessao) OVER (PARTITION BY usuario_id ORDER BY ts ROWS UNBOUNDED PRECEDING) AS sessao\n  FROM marcados\n)\nSELECT usuario_id, sessao, MIN(ts) AS inicio, MAX(ts) AS fim, COUNT(*) AS eventos\nFROM numerados\nGROUP BY usuario_id, sessao\nORDER BY usuario_id, sessao;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Passo 1: para cada evento, `ts - LAG(ts) OVER (PARTITION BY usuario_id ORDER BY ts)` é o tempo desde o evento anterior do mesmo usuário (`NULL` no primeiro). Marque `1` se esse intervalo for maior que `interval '30 minutes'`, senão `0` (o `CASE` já manda `NULL` para o `ELSE`).",
+    "Passo 2: a soma acumulada das marcas, na mesma partição e ordem, numera as sessões: a cada `1` o número sobe. Some `1` para a primeira sessão ser a de número 1 e use um frame explícito (`ROWS UNBOUNDED PRECEDING`).",
+    "Passo 3: com o número de sessão em cada linha, um `GROUP BY usuario_id, sessao` calcula `MIN(ts)`, `MAX(ts)` e `COUNT(*)`. Como uma função de janela não pode receber outra de janela, cada passo vira uma CTE."
+  ]
+}

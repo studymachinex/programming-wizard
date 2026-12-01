@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-first-last-value-frame-completo",
+  "language": "sql",
+  "title": "FIRST_VALUE e LAST_VALUE: o frame que esconde o último valor",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "window-function",
+    "first_value",
+    "last_value",
+    "frame",
+    "partition-by"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nPara cada pedido, o CRM quer mostrar o **valor do primeiro pedido do cliente** e o **valor do último pedido do cliente**, e a diferença do pedido atual para o primeiro, para acompanhar se o cliente está gastando mais ou menos com o tempo.\n\n`FIRST_VALUE` funciona de primeira. Já `LAST_VALUE` costuma devolver o valor **da própria linha**, porque o frame padrão da janela com `ORDER BY` termina na linha atual: o \"último\" que ele enxerga é a linha corrente.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em` date, `total`). Nenhum cliente tem dois pedidos no mesmo dia.\n\n## O que fazer\n\nPara cada pedido, calcule o total do primeiro e do último pedido do mesmo cliente (por data) e a diferença para o primeiro.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `pedido_id` | id do pedido |\n| `criado_em` | data do pedido |\n| `total` | total do pedido |\n| `primeiro_total` | total do primeiro pedido do cliente |\n| `ultimo_total` | total do último pedido do cliente |\n| `dif_vs_primeiro` | `total - primeiro_total` |\n\nOrdene por `cliente_id` e depois por `criado_em`.\n\n## Restrições\n\n- Use `FIRST_VALUE` e `LAST_VALUE` com `PARTITION BY cliente_id`.\n- Ajuste o frame para que `LAST_VALUE` enxergue a partição inteira.",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  criado_em  date NOT NULL,\n  total      numeric(10,2) NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, total) VALUES\n  (1, 1, '2025-01-05', 100.00),\n  (2, 1, '2025-01-20', 150.00),\n  (3, 1, '2025-04-01',  80.00),\n  (4, 2, '2025-02-01', 200.00),\n  (5, 2, '2025-03-03',  50.00),\n  (6, 3, '2025-05-05',  70.00);\n",
+  "starterCode": "-- Primeiro e último pedido de cada cliente\nSELECT cliente_id, id AS pedido_id, criado_em, total,\n       FIRST_VALUE(total) OVER (PARTITION BY cliente_id ORDER BY criado_em) AS primeiro_total,\n       LAST_VALUE(total)  OVER (PARTITION BY cliente_id ORDER BY criado_em) AS ultimo_total,\n       total - FIRST_VALUE(total) OVER (PARTITION BY cliente_id ORDER BY criado_em) AS dif_vs_primeiro\nFROM pedidos\nORDER BY cliente_id, criado_em;",
+  "solutionCode": "SELECT cliente_id, id AS pedido_id, criado_em, total,\n       FIRST_VALUE(total) OVER w AS primeiro_total,\n       LAST_VALUE(total)  OVER w AS ultimo_total,\n       total - FIRST_VALUE(total) OVER w AS dif_vs_primeiro\nFROM pedidos\nWINDOW w AS (\n  PARTITION BY cliente_id\n  ORDER BY criado_em\n  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n)\nORDER BY cliente_id, criado_em;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "O frame padrão de uma janela com `ORDER BY` é `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. O \"último valor\" desse frame é sempre o da linha corrente: por isso o `LAST_VALUE` parece não fazer nada.",
+    "Declare o frame inteiro: `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`. Aí o `LAST_VALUE` enxerga até o fim da partição.",
+    "Como as três colunas usam a mesma janela, nomeie-a uma vez com `WINDOW w AS (...)` e use `OVER w` em cada função."
+  ]
+}

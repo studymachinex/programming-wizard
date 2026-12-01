@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-lead-clientes-que-voltam-em-30-dias",
+  "language": "sql",
+  "title": "LEAD: quem comprou de novo em até 30 dias",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "window-function",
+    "lead",
+    "partition-by",
+    "recompra"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nO time de retenção quer medir a **recompra rápida**: pares de pedidos consecutivos do mesmo cliente com no máximo 30 dias de distância. Para cada pedido é preciso olhar o **próximo pedido do mesmo cliente**, e a função `LEAD` faz isso dentro de cada partição.\n\nO mesmo cliente pode fazer dois pedidos no mesmo dia; nesse caso a ordem entre eles é pelo `id`.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em` date).\n\n## O que fazer\n\nPara cada pedido, descubra o próximo pedido do mesmo cliente (ordenando por `criado_em` e, no empate, por `id`) e a distância em dias. Devolva só os pares com **no máximo 30 dias** de distância (0 dias conta).\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `pedido_id` | id do pedido atual |\n| `proximo_pedido_id` | id do pedido seguinte do mesmo cliente |\n| `dias_ate_proximo` | dias entre os dois pedidos (inteiro) |\n\nOrdene por `cliente_id` e depois por `pedido_id`.\n\n## Restrições\n\n- Use `LEAD` com `PARTITION BY cliente_id`; sem auto-join.\n- O último pedido de cada cliente não tem próximo e não aparece.",
+  "setupSql": "CREATE TABLE pedidos (\n  id         integer PRIMARY KEY,\n  cliente_id integer NOT NULL,\n  criado_em  date NOT NULL\n);\nINSERT INTO pedidos (id, cliente_id, criado_em) VALUES\n  (1, 1, '2025-01-05'),\n  (2, 1, '2025-01-20'),\n  (3, 1, '2025-04-01'),\n  (4, 2, '2025-02-01'),\n  (5, 2, '2025-02-01'),\n  (6, 2, '2025-03-03'),\n  (7, 3, '2025-05-05');\n",
+  "starterCode": "-- Pedidos seguidos por recompra em até 30 dias\nSELECT cliente_id, pedido_id, proximo_pedido_id, dias_ate_proximo\nFROM (\n  SELECT cliente_id, id AS pedido_id,\n         LEAD(id) OVER (ORDER BY criado_em, id) AS proximo_pedido_id,\n         LEAD(criado_em) OVER (ORDER BY criado_em, id) - criado_em AS dias_ate_proximo\n  FROM pedidos\n) t\nWHERE dias_ate_proximo <= 30\nORDER BY cliente_id, pedido_id;",
+  "solutionCode": "SELECT cliente_id, pedido_id, proximo_pedido_id, dias_ate_proximo\nFROM (\n  SELECT cliente_id,\n         id AS pedido_id,\n         LEAD(id) OVER w AS proximo_pedido_id,\n         LEAD(criado_em) OVER w - criado_em AS dias_ate_proximo\n  FROM pedidos\n  WINDOW w AS (PARTITION BY cliente_id ORDER BY criado_em, id)\n) t\nWHERE dias_ate_proximo <= 30\nORDER BY cliente_id, pedido_id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Sem `PARTITION BY cliente_id`, o `LEAD` olha o próximo pedido da tabela inteira, que muitas vezes é de **outro cliente**. A partição reinicia a janela a cada cliente.",
+    "Subtrair duas `date` devolve um inteiro de dias: `LEAD(criado_em) OVER (...) - criado_em`. Para o último pedido de cada cliente o resultado é `NULL`, e `NULL <= 30` não passa no filtro.",
+    "Filtre por fora, numa subconsulta ou CTE: a coluna calculada pela janela não existe ainda no `WHERE`. Se repetir o `OVER (...)` cansa, dê um nome com `WINDOW w AS (...)`."
+  ]
+}

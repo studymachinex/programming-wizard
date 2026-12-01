@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-distinct-on-ultimo-pedido",
+  "language": "sql",
+  "title": "DISTINCT ON: o último pedido de cada cliente",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "distinct-on",
+    "top-1",
+    "ordenacao",
+    "desempate"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO CRM quer mostrar, para cada cliente, o **pedido mais recente** (qualquer status), para a equipe de atendimento saber quando foi o último contato de compra. O PostgreSQL tem o `DISTINCT ON`, que mantém a primeira linha de cada grupo segundo a ordenação.\n\nHá um desempate a resolver: o cliente 5 fez dois pedidos no **mesmo dia**. Vale o de maior `id` (o criado depois).\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`). Pedidos de balcão têm `cliente_id` nulo e ficam de fora.\n\n## O que fazer\n\nDevolva uma linha por cliente que tem pelo menos um pedido, com os dados do pedido mais recente.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `pedido_id` | id do pedido mais recente |\n| `criado_em` | data desse pedido |\n| `total` | total desse pedido |\n\nOrdene por `cliente_id` crescente.\n\n## Restrições\n\n- Use `DISTINCT ON (cliente_id)`; sem `GROUP BY` e sem funções de janela.\n- O desempate (mesma data) é pelo maior `id`.",
+  "setupSql": "CREATE TABLE pedidos (\n  id          integer PRIMARY KEY,\n  cliente_id  integer,\n  criado_em   date NOT NULL,\n  status      text NOT NULL,\n  total       numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom       text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 5, '2025-07-20', 'pago', 40.00, '2025-07-23', NULL),\n(14, NULL, '2025-08-30', 'pago', 35.00, '2025-08-30', NULL);\n",
+  "starterCode": "-- Pedido mais recente de cada cliente\nSELECT DISTINCT ON (cliente_id)\n       cliente_id, id AS pedido_id, criado_em, total\nFROM pedidos\nORDER BY cliente_id, criado_em;",
+  "solutionCode": "SELECT DISTINCT ON (cliente_id)\n       cliente_id, id AS pedido_id, criado_em, total\nFROM pedidos\nWHERE cliente_id IS NOT NULL\nORDER BY cliente_id, criado_em DESC, id DESC;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`DISTINCT ON (cliente_id)` guarda a **primeira** linha de cada `cliente_id` segundo o `ORDER BY`. Quem decide qual linha é a primeira é a ordenação.",
+    "A ordenação precisa começar por `cliente_id` e depois pedir o mais recente primeiro: `ORDER BY cliente_id, criado_em DESC`. Acrescente `id DESC` para o desempate do mesmo dia.",
+    "Os pedidos de balcão têm `cliente_id` nulo, e o `DISTINCT ON` trata todos os nulos como um grupo. Filtre-os com `WHERE cliente_id IS NOT NULL`."
+  ]
+}

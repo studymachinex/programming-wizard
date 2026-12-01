@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-duplicatas-chave-natural",
+  "language": "sql",
+  "title": "Duplicatas por chave natural: o e-mail que se repete",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "duplicatas",
+    "group-by",
+    "having",
+    "string_agg",
+    "lower"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nDepois de importar uma planilha de contatos, o time de dados suspeita que o mesmo cliente entrou mais de uma vez. A chave natural é o **e-mail**, mas a planilha tem e-mails com maiúsculas e espaços sobrando, e contatos sem e-mail (que não podem ser considerados duplicados entre si, pois não há o que comparar).\n\nTabela disponível: `contatos_importados` (`id`, `nome`, `email`).\n\n## O que fazer\n\nEncontre os e-mails que aparecem em mais de um contato, depois de normalizar: remover espaços das pontas e converter para minúsculas.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `email_normalizado` | e-mail em minúsculas e sem espaços nas pontas |\n| `ocorrencias` | quantos contatos têm esse e-mail |\n| `ids` | ids dos contatos, separados por vírgula e ordenados (por exemplo `1,2,9`) |\n\nOrdene por `ocorrencias` decrescente e, em caso de empate, por `email_normalizado`.\n\n## Restrições\n\n- Contatos com `email` nulo ficam de fora.\n- Só aparecem e-mails com 2 ou mais ocorrências.\n- Para a lista de ids use `string_agg(id::text, ',' ORDER BY id)`.",
+  "setupSql": "CREATE TABLE contatos_importados (\n  id    integer PRIMARY KEY,\n  nome  text NOT NULL,\n  email text\n);\nINSERT INTO contatos_importados (id, nome, email) VALUES\n  (1, 'Ana Lima',     'ana@loja.example'),\n  (2, 'Ana L.',       '  ANA@loja.example '),\n  (3, 'Bruno Souza',  'bruno@loja.example'),\n  (4, 'Carla Dias',   NULL),\n  (5, 'Carla D.',     NULL),\n  (6, 'Diego Rocha',  'diego@loja.example'),\n  (7, 'Diego R.',     'Diego@Loja.example'),\n  (8, 'Elisa Prado',  'elisa@loja.example'),\n  (9, 'Ana Lima',     'ana@loja.example');\n",
+  "starterCode": "-- E-mails repetidos entre os contatos importados\nSELECT email AS email_normalizado,\n       COUNT(*) AS ocorrencias,\n       string_agg(id::text, ',' ORDER BY id) AS ids\nFROM contatos_importados\nGROUP BY email\nORDER BY ocorrencias DESC, email_normalizado;",
+  "solutionCode": "SELECT lower(btrim(email)) AS email_normalizado,\n       COUNT(*) AS ocorrencias,\n       string_agg(id::text, ',' ORDER BY id) AS ids\nFROM contatos_importados\nWHERE email IS NOT NULL\nGROUP BY lower(btrim(email))\nHAVING COUNT(*) > 1\nORDER BY ocorrencias DESC, email_normalizado;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Agrupe pela expressão normalizada, não pela coluna crua: `GROUP BY lower(btrim(email))`. Assim `'  ANA@loja.example '` e `'ana@loja.example'` caem no mesmo grupo.",
+    "`HAVING COUNT(*) > 1` mantém só os grupos com repetição. Um `WHERE` não serviria: a contagem só existe depois do agrupamento.",
+    "`NULL` forma um grupo próprio no `GROUP BY` e passaria no `HAVING` com 2 contatos. Tire os nulos com `WHERE email IS NOT NULL` antes de agrupar."
+  ]
+}

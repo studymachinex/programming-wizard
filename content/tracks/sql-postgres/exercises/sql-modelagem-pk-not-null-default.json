@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-pk-not-null-default",
+  "language": "sql",
+  "title": "Primeira tabela: chave primária, NOT NULL e DEFAULT",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "ddl",
+    "primary-key",
+    "not-null",
+    "default",
+    "numeric"
+  ],
+  "estimatedMinutes": 10,
+  "statement": "## Contexto\n\nA loja vai ganhar um catálogo próprio. Antes de qualquer dado entrar, a tabela precisa impedir o lixo clássico: produto sem nome, dois produtos com o mesmo id, preço com fração de centavo e produto sem estoque informado.\n\n## O que fazer\n\nCrie a tabela `produtos` com estas colunas:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `id` | `integer` | chave primária |\n| `nome` | `text` | obrigatório |\n| `preco` | `numeric(10,2)` | obrigatório |\n| `estoque` | `integer` | obrigatório, padrão `0` |\n| `ativo` | `boolean` | obrigatório, padrão `true` |\n\n## Formato de saída\n\nO resultado do exercício é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Use os nomes e os tipos da tabela acima, sem colunas extras.\n- Linhas inseridas só com `id`, `nome` e `preco` precisam funcionar (as demais colunas vêm do padrão).",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\n",
+  "starterCode": "-- Crie a tabela produtos (hoje sem nenhuma regra)\nCREATE TABLE produtos (\n  id      integer,\n  nome    text,\n  preco   numeric(10,2),\n  estoque integer,\n  ativo   boolean\n);",
+  "solutionCode": "CREATE TABLE produtos (\n  id      integer PRIMARY KEY,\n  nome    text NOT NULL,\n  preco   numeric(10,2) NOT NULL,\n  estoque integer NOT NULL DEFAULT 0,\n  ativo   boolean NOT NULL DEFAULT true\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$insere só com id, nome e preco$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (1, 'Teclado', 150)$c$, NULL),\n  (2, $d$estoque padrão$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (1, 'Teclado', 150)$c$, $l$SELECT estoque::text FROM produtos WHERE id = 1$l$),\n  (3, $d$ativo padrão$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (1, 'Teclado', 150)$c$, $l$SELECT ativo::text FROM produtos WHERE id = 1$l$),\n  (4, $d$preço guarda só centavos$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (4, 'Cabo', 19.999)$c$, $l$SELECT preco::text FROM produtos WHERE id = 4$l$),\n  (5, $d$id repetido$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (1, 'A', 1), (1, 'B', 2)$c$, NULL),\n  (6, $d$id nulo$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (NULL, 'A', 1)$c$, NULL),\n  (7, $d$nome nulo$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (2, NULL, 1)$c$, NULL),\n  (8, $d$preço nulo$d$, $c$INSERT INTO produtos (id, nome, preco) VALUES (3, 'A', NULL)$c$, NULL),\n  (9, $d$estoque nulo explícito$d$, $c$INSERT INTO produtos (id, nome, preco, estoque) VALUES (5, 'A', 1, NULL)$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nORDER BY n;"
+  },
+  "hints": [
+    "`PRIMARY KEY` já implica `NOT NULL` e unicidade: uma única palavra cobre o id repetido e o id nulo.",
+    "`NOT NULL` vai na definição de cada coluna obrigatória. Uma coluna com `DEFAULT` ainda aceita `NULL` se você inserir `NULL` explicitamente: para impedir isso, combine `NOT NULL DEFAULT 0`.",
+    "`numeric(10,2)` arredonda para 2 casas ao gravar: 19.999 vira 20.00. Já `real` e `double precision` guardariam aproximações binárias, o que é inaceitável para dinheiro."
+  ]
+}

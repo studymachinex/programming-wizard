@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-union-all-extrato-liquido",
+  "language": "sql",
+  "title": "UNION que apaga linhas: o extrato líquido",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "union",
+    "union-all",
+    "duplicatas",
+    "sum"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO financeiro monta o **saldo líquido por cliente** (pagamentos recebidos menos estornos) juntando duas tabelas num único extrato e somando. A consulta do editor usa `UNION`, e os saldos saem errados: `UNION` elimina linhas **idênticas**, e dois pagamentos legítimos de mesmo valor do mesmo cliente viram um só.\n\nOs extratos exportados do gateway trazem só o cliente e o valor, sem identificador de linha.\n\nTabelas disponíveis: `pagamentos` (`cliente_id`, `valor`) e `estornos` (`cliente_id`, `valor`). Os valores de `estornos` são positivos (o valor devolvido).\n\n## O que fazer\n\nPara cada cliente que aparece em pelo menos uma das tabelas, calcule `soma dos pagamentos - soma dos estornos`.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `saldo_liquido` | pagamentos menos estornos |\n\nOrdene por `cliente_id` crescente.\n\n## Restrições\n\n- Monte o extrato com um operador de conjunto (`UNION ALL` ou `UNION`) e some depois; não use `JOIN` entre as duas tabelas.\n- Estornos entram no extrato com o sinal negativo.",
+  "setupSql": "CREATE TABLE pagamentos (\n  cliente_id integer NOT NULL,\n  valor      numeric(10,2) NOT NULL\n);\nINSERT INTO pagamentos (cliente_id, valor) VALUES\n  (1, 50.00), (1, 50.00), (2, 80.00), (3, 30.00), (3, 20.00), (4, 15.00);\nCREATE TABLE estornos (\n  cliente_id integer NOT NULL,\n  valor      numeric(10,2) NOT NULL\n);\nINSERT INTO estornos (cliente_id, valor) VALUES\n  (1, 50.00), (3, 20.00), (5, 10.00);\n",
+  "starterCode": "-- Saldo líquido por cliente (pagamentos - estornos)\nSELECT cliente_id, SUM(valor) AS saldo_liquido\nFROM (\n  SELECT cliente_id, valor FROM pagamentos\n  UNION\n  SELECT cliente_id, -valor FROM estornos\n) extrato\nGROUP BY cliente_id\nORDER BY cliente_id;",
+  "solutionCode": "SELECT cliente_id, SUM(valor) AS saldo_liquido\nFROM (\n  SELECT cliente_id, valor FROM pagamentos\n  UNION ALL\n  SELECT cliente_id, -valor FROM estornos\n) extrato\nGROUP BY cliente_id\nORDER BY cliente_id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`UNION` faz um `DISTINCT` sobre o resultado inteiro. Dois pagamentos de `(1, 50.00)` viram uma linha, e o saldo do cliente 1 sai errado.",
+    "`UNION ALL` só concatena, sem remover nada, e por isso também é mais barato. Use-o sempre que as linhas repetidas são dados válidos.",
+    "Quando as colunas das duas partes batem, só falta cuidar do sinal: o estorno entra como `-valor`. Um cliente que só tem estorno (o 5) também aparece, com saldo negativo."
+  ]
+}

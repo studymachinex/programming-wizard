@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-unique-parcial-soft-delete",
+  "language": "sql",
+  "title": "Índice único parcial: e-mail único só entre usuários ativos",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "ddl",
+    "unique-index",
+    "indice-parcial",
+    "soft-delete",
+    "lower"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nUsuários não são apagados de verdade: a aplicação preenche `removido_em` (exclusão lógica). Um `UNIQUE` simples em `email` trava o caso mais comum: a pessoa removeu a conta e agora quer se cadastrar de novo com o mesmo e-mail. Além disso, `Ana@Loja.example` e `ana@loja.example` são o mesmo endereço.\n\nA regra correta é: **entre os usuários ativos** (`removido_em` nulo), o e-mail é único, ignorando maiúsculas e minúsculas. Entre os removidos, pode repetir.\n\n## O que fazer\n\nCrie a tabela `usuarios` e o índice que garante a regra:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `id` | `integer` | chave primária |\n| `email` | `text` | obrigatório |\n| `removido_em` | `date` | opcional (nulo = usuário ativo) |\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Use um `CREATE UNIQUE INDEX` **parcial** (com `WHERE`) sobre uma **expressão** (`lower(email)`).\n- Não use `UNIQUE` na coluna nem gatilhos.",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\n",
+  "starterCode": "-- Crie a tabela usuarios (o UNIQUE simples bloqueia quem volta a se cadastrar)\nCREATE TABLE usuarios (\n  id          integer PRIMARY KEY,\n  email       text NOT NULL UNIQUE,\n  removido_em date\n);",
+  "solutionCode": "CREATE TABLE usuarios (\n  id          integer PRIMARY KEY,\n  email       text NOT NULL,\n  removido_em date\n);\nCREATE UNIQUE INDEX usuarios_email_ativo_uk ON usuarios (lower(email)) WHERE removido_em IS NULL;",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$dois ativos com o mesmo e-mail em caixas diferentes$d$, $c$INSERT INTO usuarios VALUES (1, 'Ana@Loja.example', NULL), (2, 'ana@loja.example', NULL)$c$, NULL),\n  (2, $d$removido e ativo com o mesmo e-mail$d$, $c$INSERT INTO usuarios VALUES (1, 'ana@loja.example', '2025-05-01'), (2, 'ana@loja.example', NULL)$c$, NULL),\n  (3, $d$dois removidos com o mesmo e-mail$d$, $c$INSERT INTO usuarios VALUES (1, 'ana@loja.example', '2025-05-01'), (2, 'ana@loja.example', '2025-06-01')$c$, NULL),\n  (4, $d$reativar um removido que duplicaria o ativo$d$, $c$INSERT INTO usuarios VALUES (1, 'ana@loja.example', NULL), (2, 'ana@loja.example', '2025-05-01'); UPDATE usuarios SET removido_em = NULL WHERE id = 2$c$, NULL),\n  (5, $d$e-mails diferentes ativos$d$, $c$INSERT INTO usuarios VALUES (1, 'ana@loja.example', NULL), (2, 'bruno@loja.example', NULL)$c$, NULL),\n  (6, $d$e-mail nulo$d$, $c$INSERT INTO usuarios VALUES (1, NULL, NULL)$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nORDER BY n;"
+  },
+  "hints": [
+    "Um índice único pode ter um `WHERE`: só as linhas que satisfazem o predicado entram no índice e participam da unicidade. Aqui, `WHERE removido_em IS NULL`.",
+    "A unicidade também pode ser sobre uma expressão: `CREATE UNIQUE INDEX nome ON usuarios (lower(email)) WHERE ...`. Assim `Ana@Loja.example` e `ana@loja.example` colidem.",
+    "Um `UNIQUE` de coluna não aceita `WHERE`, por isso a tabela fica sem ele e a regra vai num `CREATE UNIQUE INDEX` à parte. O mesmo índice cuida do `UPDATE` que reativa uma conta."
+  ]
+}

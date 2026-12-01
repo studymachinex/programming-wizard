@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-update-from-reajuste-por-categoria",
+  "language": "sql",
+  "title": "UPDATE ... FROM: reajuste de preços a partir de outra tabela",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "update-from",
+    "update",
+    "join",
+    "reajuste",
+    "round"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO comercial enviou uma tabela de reajustes por categoria (`reajustes`: `categoria_id`, `percentual`), com percentuais positivos e negativos. Cada produto cujo `categoria_id` aparece nessa tabela deve ter o preço atualizado; os demais (incluindo os sem categoria) ficam intactos. Atualizar produto por produto com um laço na aplicação é lento e fácil de errar: o PostgreSQL tem `UPDATE ... FROM` para atualizar a partir de um join.\n\nTabelas existentes: `produtos` (`id`, `nome`, `categoria_id` opcional, `preco` `numeric(10,2)`) e `reajustes` (`categoria_id` chave primária, `percentual` `numeric`).\n\n## O que fazer\n\nAplique, em um único `UPDATE`, o novo preço: `preco * (1 + percentual / 100)`, arredondado para 2 casas decimais.\n\n## Formato de saída\n\nO resultado é o **estado do banco**: a tabela `produtos` (`id`, `preco`), ordenada por `id`, depois do seu comando.\n\n## Restrições\n\n- Um único `UPDATE ... FROM ... WHERE`.\n- Produtos de categorias que não estão em `reajustes` (e produtos sem categoria) não podem mudar.",
+  "setupSql": "CREATE TABLE produtos (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  categoria_id integer,\n  preco        numeric(10,2) NOT NULL\n);\nINSERT INTO produtos (id, nome, categoria_id, preco) VALUES\n  (1, 'Teclado',   1, 150.00),\n  (2, 'Mouse',     1,  80.00),\n  (3, 'Monitor',   2, 900.00),\n  (4, 'Cabo HDMI', 3,  30.00),\n  (5, 'Webcam',    NULL, 200.00),\n  (6, 'Headset',   2, 250.50);\nCREATE TABLE reajustes (\n  categoria_id integer PRIMARY KEY,\n  percentual   numeric NOT NULL\n);\nINSERT INTO reajustes (categoria_id, percentual) VALUES (1, 10), (2, -5), (9, 20);\n",
+  "starterCode": "-- Aplicar os reajustes (hoje todos recebem 10%)\nUPDATE produtos\nSET preco = ROUND(preco * 1.10, 2);",
+  "solutionCode": "UPDATE produtos p\nSET preco = ROUND(p.preco * (1 + r.percentual / 100.0), 2)\nFROM reajustes r\nWHERE r.categoria_id = p.categoria_id;",
+  "check": {
+    "mode": "state",
+    "query": "SELECT id, preco FROM produtos ORDER BY id"
+  },
+  "hints": [
+    "A forma é `UPDATE tabela SET coluna = expressão FROM outra_tabela WHERE ligação`. As colunas de `FROM` podem ser usadas no `SET`.",
+    "A ligação entre as tabelas vai no `WHERE` (`WHERE r.categoria_id = p.categoria_id`). Ela é o que limita a atualização aos produtos que casam; sem ela o `UPDATE` juntaria todo mundo com todo mundo.",
+    "Produtos sem categoria têm `categoria_id` nulo e nunca casam com `=`, então ficam de fora sem tratamento extra. Use `100.0` na divisão para não truncar o percentual."
+  ]
+}

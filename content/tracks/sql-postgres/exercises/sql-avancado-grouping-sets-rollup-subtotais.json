@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-grouping-sets-rollup-subtotais",
+  "language": "sql",
+  "title": "ROLLUP e GROUPING: subtotais e total geral",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "rollup",
+    "grouping-sets",
+    "grouping",
+    "subtotal",
+    "null"
+  ],
+  "estimatedMinutes": 30,
+  "statement": "## Contexto\n\nO relatório de vendas por região e canal precisa trazer, na mesma consulta, as linhas de detalhe, o **subtotal de cada região** e o **total geral**. Fazer isso com três consultas e `UNION ALL` varre a tabela três vezes; `GROUP BY ROLLUP (regiao, canal)` faz tudo numa varredura só.\n\nHá uma armadilha: nas linhas de subtotal, as colunas \"recolhidas\" aparecem como `NULL`, e uma região **realmente nula** nos dados (venda sem região) também aparece como `NULL`. A função `GROUPING(coluna)` distingue os dois casos: vale 1 quando a coluna foi recolhida pelo `ROLLUP` e 0 quando é um valor da tabela.\n\nTabela disponível: `vendas_regionais` (`regiao` pode ser nula, `canal`, `valor`).\n\n## O que fazer\n\nGere detalhes, subtotais por região e total geral com os rótulos abaixo.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `regiao` | a região; `(sem região)` para região nula nos dados; `TOTAL` na linha do total geral |\n| `canal` | o canal; `subtotal` nas linhas de subtotal e no total geral |\n| `total` | soma de `valor` |\n\nOrdem das linhas: regiões em ordem alfabética (cada uma com seus canais em ordem alfabética e a linha `subtotal` por último), depois `(sem região)`, e por fim `TOTAL`.\n\n## Restrições\n\n- Uma única consulta com `GROUP BY ROLLUP` (ou `GROUPING SETS` equivalente).\n- Use `GROUPING()` para os rótulos; não confunda `NULL` dos dados com `NULL` do rollup.",
+  "setupSql": "CREATE TABLE vendas_regionais (\n  regiao text,\n  canal  text NOT NULL,\n  valor  numeric(10,2) NOT NULL\n);\nINSERT INTO vendas_regionais (regiao, canal, valor) VALUES\n  ('Sul',   'loja',   100.00),\n  ('Sul',   'loja',    50.00),\n  ('Sul',   'online',  70.00),\n  ('Norte', 'online',  40.00),\n  ('Norte', 'loja',    30.00),\n  (NULL,    'online',  20.00);\n",
+  "starterCode": "-- Vendas por região e canal (ainda sem subtotais nem total geral)\nSELECT COALESCE(regiao, '(sem região)') AS regiao, canal, SUM(valor) AS total\nFROM vendas_regionais\nGROUP BY regiao, canal\nORDER BY regiao, canal;",
+  "solutionCode": "SELECT CASE WHEN GROUPING(regiao) = 1 THEN 'TOTAL' ELSE COALESCE(regiao, '(sem região)') END AS regiao,\n       CASE WHEN GROUPING(canal) = 1 THEN 'subtotal' ELSE canal END AS canal,\n       SUM(valor) AS total\nFROM vendas_regionais\nGROUP BY ROLLUP (regiao, canal)\nORDER BY GROUPING(regiao), (regiao IS NULL), regiao, GROUPING(canal), canal;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`GROUP BY ROLLUP (regiao, canal)` produz os agrupamentos (regiao, canal), (regiao) e () (vazio, o total geral). É o mesmo que `GROUPING SETS ((regiao, canal), (regiao), ())`.",
+    "Para rotular, use `CASE WHEN GROUPING(regiao) = 1 THEN 'TOTAL' ELSE COALESCE(regiao, '(sem região)') END`. Só o `GROUPING` sabe se o `NULL` veio do rollup ou dos dados.",
+    "Para ordenar, comece por `GROUPING(regiao)` (total geral por último) e por `(regiao IS NULL)` (a região nula depois das outras); depois `regiao`, `GROUPING(canal)` (subtotal depois dos detalhes) e `canal`."
+  ]
+}

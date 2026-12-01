@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-exclusao-reservas-sem-sobreposicao",
+  "language": "sql",
+  "title": "Constraint de exclusão: reservas que não se sobrepõem",
+  "difficulty": "dificil",
+  "tags": [
+    "sql",
+    "ddl",
+    "exclude",
+    "gist",
+    "daterange",
+    "constraint"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nO auditório da empresa é reservado por períodos de datas. A aplicação checa se há conflito antes de inserir, mas duas reservas simultâneas ainda conseguem passar pela checagem ao mesmo tempo. A garantia precisa estar no banco, e um `UNIQUE` não resolve: dois períodos podem se sobrepor sem serem iguais.\n\nPara isso o PostgreSQL tem a **constraint de exclusão** (`EXCLUDE`), que rejeita linhas cujo par de valores satisfaz um operador, como \"se sobrepõe\" (`&&`).\n\n## O que fazer\n\nCrie a tabela `reservas_auditorio`:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `id` | `integer` | chave primária |\n| `evento` | `text` | obrigatório |\n| `periodo` | `daterange` | obrigatório |\n\ne uma constraint `EXCLUDE USING gist` que impeça dois períodos de se sobreporem. Como o intervalo `daterange` padrão é fechado à esquerda e aberto à direita (`[inicio, fim)`), uma reserva que termina em 5/9 e outra que começa em 5/9 **não** se sobrepõem.\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Não use extensões (não há `btree_gist` aqui). Como só há um auditório, a exclusão é só pelo `periodo`.\n- Use um índice `GiST`; um `CHECK` ou `UNIQUE` não resolve este problema.",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\n",
+  "starterCode": "-- Crie a tabela das reservas (ainda sem proteção contra sobreposição)\nCREATE TABLE reservas_auditorio (\n  id      integer PRIMARY KEY,\n  evento  text NOT NULL,\n  periodo daterange NOT NULL\n);",
+  "solutionCode": "CREATE TABLE reservas_auditorio (\n  id      integer PRIMARY KEY,\n  evento  text NOT NULL,\n  periodo daterange NOT NULL,\n  EXCLUDE USING gist (periodo WITH &&)\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT * FROM (\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$sobreposição parcial$d$, $c$INSERT INTO reservas_auditorio VALUES (1, 'Treinamento', daterange('2025-09-01', '2025-09-05')), (2, 'Palestra', daterange('2025-09-04', '2025-09-08'))$c$, NULL),\n  (2, $d$uma reserva dentro da outra$d$, $c$INSERT INTO reservas_auditorio VALUES (1, 'Semana', daterange('2025-09-01', '2025-09-10')), (2, 'Reunião', daterange('2025-09-03', '2025-09-05'))$c$, NULL),\n  (3, $d$mesmo período$d$, $c$INSERT INTO reservas_auditorio VALUES (1, 'A', daterange('2025-09-01', '2025-09-05')), (2, 'B', daterange('2025-09-01', '2025-09-05'))$c$, NULL),\n  (4, $d$uma começa quando a outra termina$d$, $c$INSERT INTO reservas_auditorio VALUES (1, 'A', daterange('2025-09-01', '2025-09-05')), (2, 'B', daterange('2025-09-05', '2025-09-08'))$c$, NULL),\n  (5, $d$períodos separados$d$, $c$INSERT INTO reservas_auditorio VALUES (1, 'A', daterange('2025-09-01', '2025-09-03')), (2, 'B', daterange('2025-10-01', '2025-10-03'))$c$, NULL),\n  (6, $d$mover uma reserva para cima de outra$d$, $c$INSERT INTO reservas_auditorio VALUES (1, 'A', daterange('2025-09-01', '2025-09-03')), (2, 'B', daterange('2025-09-10', '2025-09-12')); UPDATE reservas_auditorio SET periodo = daterange('2025-09-02', '2025-09-11') WHERE id = 2$c$, NULL),\n  (7, $d$período nulo$d$, $c$INSERT INTO reservas_auditorio VALUES (1, 'A', NULL)$c$, NULL)\n) AS t(n, descricao, cmd, leitura)\nUNION ALL\nSELECT 100, 'constraints de exclusão', count(*)::text\nFROM pg_constraint\nWHERE conrelid = to_regclass('reservas_auditorio') AND contype = 'x'\n) x\nORDER BY n;"
+  },
+  "hints": [
+    "A sintaxe é `EXCLUDE USING gist (coluna WITH operador)`. O operador `&&` significa \"os intervalos têm ao menos um ponto em comum\".",
+    "Os tipos de intervalo (`daterange`, `tstzrange`, ...) já têm suporte a `GiST` sem extensão. Só ao misturar uma coluna comum (como `sala_id WITH =`) na mesma exclusão é que se precisa da extensão `btree_gist`.",
+    "Com o `daterange` padrão `[)`, o dia final não pertence ao intervalo. Por isso \"termina em 5/9\" e \"começa em 5/9\" não colidem, o que é o desejado para reservas de dias inteiros."
+  ]
+}

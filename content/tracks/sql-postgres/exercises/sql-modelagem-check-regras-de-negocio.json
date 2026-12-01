@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-modelagem-check-regras-de-negocio",
+  "language": "sql",
+  "title": "CHECK: regras de negócio dentro da tabela",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "ddl",
+    "check",
+    "constraint",
+    "null"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO marketing cadastra cupons de desconto à mão e já houve um com 150% de desconto e outro que venceu antes de começar. As regras precisam morar no banco, e não só na tela de cadastro.\n\n## O que fazer\n\nCrie a tabela `cupons`:\n\n| coluna | tipo | regras |\n|---|---|---|\n| `codigo` | `text` | chave primária; **sempre em maiúsculas** (`codigo = upper(codigo)`) |\n| `percentual` | `integer` | obrigatório; de 1 a 90, inclusive |\n| `valido_de` | `date` | obrigatório |\n| `valido_ate` | `date` | opcional (nulo = sem validade); quando informado, não pode ser anterior a `valido_de` |\n| `usos_maximos` | `integer` | obrigatório |\n| `usos` | `integer` | obrigatório, padrão `0`; nunca negativo e nunca maior que `usos_maximos` |\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu DDL. A verificação cria linhas de teste, confere o que o banco aceita ou rejeita e desfaz tudo em seguida.\n\n## Restrições\n\n- Use `CHECK` para todas as regras de valor (a regra entre duas colunas é uma constraint de tabela).\n- Um cupom sem `valido_ate` (sem validade) precisa continuar sendo aceito.",
+  "setupSql": "-- O banco começa vazio: você cria as tabelas.\n",
+  "starterCode": "-- Crie a tabela cupons (hoje sem nenhuma regra de valor)\nCREATE TABLE cupons (\n  codigo       text PRIMARY KEY,\n  percentual   integer NOT NULL,\n  valido_de    date NOT NULL,\n  valido_ate   date,\n  usos_maximos integer NOT NULL,\n  usos         integer NOT NULL DEFAULT 0\n);",
+  "solutionCode": "CREATE TABLE cupons (\n  codigo       text PRIMARY KEY CHECK (codigo = upper(codigo)),\n  percentual   integer NOT NULL CHECK (percentual BETWEEN 1 AND 90),\n  valido_de    date NOT NULL,\n  valido_ate   date,\n  usos_maximos integer NOT NULL,\n  usos         integer NOT NULL DEFAULT 0 CHECK (usos >= 0),\n  CHECK (valido_ate >= valido_de),\n  CHECK (usos <= usos_maximos)\n);",
+  "check": {
+    "mode": "state",
+    "query": "CREATE FUNCTION pg_temp.tenta(cmd text, leitura text DEFAULT NULL) RETURNS text\nLANGUAGE plpgsql AS $f$\nDECLARE v text := 'aceito';\nBEGIN\n  BEGIN\n    EXECUTE cmd;\n    IF leitura IS NOT NULL THEN EXECUTE leitura INTO v; END IF;\n    RAISE EXCEPTION 'desfazer';\n  EXCEPTION\n    WHEN raise_exception THEN RETURN COALESCE(v, '(nulo)');\n    WHEN OTHERS THEN RETURN 'rejeitado ' || SQLSTATE;\n  END;\nEND $f$;\nSELECT n, descricao, pg_temp.tenta(cmd, leitura) AS resultado\nFROM (VALUES\n  (1, $d$cupom completo$d$, $c$INSERT INTO cupons VALUES ('BEMVINDO', 10, '2025-01-01', '2025-12-31', 100, 0)$c$, NULL),\n  (2, $d$cupom sem validade (valido_ate nulo)$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos) VALUES ('SEMFIM', 15, '2025-01-01', 50)$c$, NULL),\n  (3, $d$percentual 90 é o limite$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos) VALUES ('MAX', 90, '2025-01-01', 5)$c$, NULL),\n  (4, $d$percentual 0$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos) VALUES ('ZERO', 0, '2025-01-01', 5)$c$, NULL),\n  (5, $d$percentual 91$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos) VALUES ('DEMAIS', 91, '2025-01-01', 5)$c$, NULL),\n  (6, $d$código em minúsculas$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos) VALUES ('frete0', 10, '2025-01-01', 5)$c$, NULL),\n  (7, $d$vence antes de começar$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, valido_ate, usos_maximos) VALUES ('ERRO', 10, '2025-06-01', '2025-05-01', 5)$c$, NULL),\n  (8, $d$válido por um dia só$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, valido_ate, usos_maximos) VALUES ('UMDIA', 10, '2025-06-01', '2025-06-01', 5)$c$, NULL),\n  (9, $d$usos acima do máximo$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos, usos) VALUES ('USOS', 10, '2025-01-01', 5, 6)$c$, NULL),\n  (10, $d$usos negativo$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos, usos) VALUES ('NEG', 10, '2025-01-01', 5, -1)$c$, NULL),\n  (11, $d$usos padrão$d$, $c$INSERT INTO cupons (codigo, percentual, valido_de, usos_maximos) VALUES ('PAD', 10, '2025-01-01', 5)$c$, $l$SELECT usos::text FROM cupons WHERE codigo = 'PAD'$l$)\n) AS t(n, descricao, cmd, leitura)\nORDER BY n;"
+  },
+  "hints": [
+    "Uma regra sobre uma coluna pode ficar na própria coluna (`percentual integer CHECK (percentual BETWEEN 1 AND 90)`). Uma regra que compara duas colunas vai como constraint de tabela, depois das colunas.",
+    "O `CHECK` só **rejeita** quando a condição dá `false`. Com `valido_ate` nulo, `valido_ate >= valido_de` dá `NULL` (desconhecido) e a linha é aceita, que é exatamente o que o enunciado quer.",
+    "Para o código em maiúsculas use `CHECK (codigo = upper(codigo))`. Para `usos`, duas regras: `usos >= 0` e `usos <= usos_maximos`."
+  ]
+}

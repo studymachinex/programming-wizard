@@ -216,12 +216,22 @@
         "exercises/sql-fundamentos-order-by-empate.json",
         "exercises/sql-fundamentos-paginacao-limit-offset.json",
         "exercises/sql-fundamentos-inner-vs-left.json",
+        "exercises/sql-fundamentos-coalesce-etiquetas.json",
         "exercises/sql-fundamentos-anti-join-not-exists.json",
         "exercises/sql-fundamentos-full-join-conciliacao.json",
         "exercises/sql-fundamentos-self-join-gerente.json",
         "exercises/sql-fundamentos-group-by-having.json",
         "exercises/sql-fundamentos-count-star-vs-coluna.json",
-        "exercises/sql-fundamentos-count-distinct.json"
+        "exercises/sql-fundamentos-count-distinct.json",
+        "exercises/sql-fundamentos-case-faixas-de-valor.json",
+        "exercises/sql-fundamentos-date-trunc-faturamento-mensal.json",
+        "exercises/sql-fundamentos-distinct-on-ultimo-pedido.json",
+        "exercises/sql-fundamentos-duplicatas-chave-natural.json",
+        "exercises/sql-fundamentos-filter-agregacao-condicional.json",
+        "exercises/sql-fundamentos-intervalos-prazo-de-entrega.json",
+        "exercises/sql-fundamentos-left-join-filtro-no-on.json",
+        "exercises/sql-fundamentos-nullif-divisao-por-zero.json",
+        "exercises/sql-fundamentos-union-all-extrato-liquido.json"
       ]
     },
     {
@@ -372,7 +382,20 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/sql-modelagem-check-regras-de-negocio.json",
+        "exercises/sql-modelagem-pk-not-null-default.json",
+        "exercises/sql-modelagem-unique-composto.json",
+        "exercises/sql-modelagem-coluna-gerada.json",
+        "exercises/sql-modelagem-enum-status-do-pedido.json",
+        "exercises/sql-modelagem-fk-on-delete.json",
+        "exercises/sql-modelagem-normalizar-tabela-repetida.json",
+        "exercises/sql-modelagem-tabela-associativa-nn.json",
+        "exercises/sql-modelagem-tipos-certos-para-dinheiro-e-tempo.json",
+        "exercises/sql-modelagem-exclusao-reservas-sem-sobreposicao.json",
+        "exercises/sql-modelagem-migracao-fk-com-orfaos.json",
+        "exercises/sql-modelagem-unique-parcial-soft-delete.json"
+      ]
     },
     {
       "slug": "consultas-avancadas",
@@ -569,7 +592,33 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/sql-avancado-cte-simples-meses-acima-da-media.json",
+        "exercises/sql-avancado-percentual-do-total-janela.json",
+        "exercises/sql-avancado-cte-encadeada-gasto-por-cidade.json",
+        "exercises/sql-avancado-cte-recursiva-arvore-de-categorias.json",
+        "exercises/sql-avancado-lag-variacao-mes-a-mes.json",
+        "exercises/sql-avancado-lead-clientes-que-voltam-em-30-dias.json",
+        "exercises/sql-avancado-ntile-quartis-de-clientes.json",
+        "exercises/sql-avancado-pivot-com-filter-faturamento-por-cidade.json",
+        "exercises/sql-avancado-rank-vs-dense-rank-premiacao.json",
+        "exercises/sql-avancado-returning-arquivar-pedidos-cancelados.json",
+        "exercises/sql-avancado-running-total-acumulado-no-mes.json",
+        "exercises/sql-avancado-subquery-correlacionada.json",
+        "exercises/sql-avancado-top-n-por-grupo.json",
+        "exercises/sql-avancado-update-from-reajuste-por-categoria.json",
+        "exercises/sql-avancado-upsert-recebimento-de-estoque.json",
+        "exercises/sql-avancado-cte-recursiva-rotas-sem-ciclo.json",
+        "exercises/sql-avancado-cte-recursiva-subordinados-diretos-e-indiretos.json",
+        "exercises/sql-avancado-delete-duplicatas-mantendo-a-mais-recente.json",
+        "exercises/sql-avancado-first-last-value-frame-completo.json",
+        "exercises/sql-avancado-gaps-and-islands-sequencias-de-acesso.json",
+        "exercises/sql-avancado-grouping-sets-rollup-subtotais.json",
+        "exercises/sql-avancado-lateral-ultimos-3-pedidos-por-cliente.json",
+        "exercises/sql-avancado-media-movel-com-frame-range.json",
+        "exercises/sql-avancado-percentile-cont-mediana-por-cidade.json",
+        "exercises/sql-avancado-sessoes-por-inatividade.json"
+      ]
     },
     {
       "slug": "performance",

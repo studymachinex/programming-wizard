@@ -1,0 +1,27 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-case-faixas-de-valor",
+  "language": "sql",
+  "title": "CASE: faixas de valor com limites exatos",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "case",
+    "group-by",
+    "faixas"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nO financeiro classifica os pedidos em faixas para o relatório de ticket:\n\n- `cancelado`: qualquer pedido com status `cancelado`, independentemente do valor;\n- `baixo`: total **menor que** R$ 100,00;\n- `medio`: total de R$ 100,00 até **menos de** R$ 300,00;\n- `alto`: total a partir de R$ 300,00.\n\nOs limites fazem parte de cada faixa de forma exata: um pedido de exatamente R$ 100,00 é `medio` e um de exatamente R$ 300,00 é `alto`. Pedidos pendentes e enviados também entram, pelo valor.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`).\n\n## O que fazer\n\nConte os pedidos e some os totais por faixa.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `faixa` | `baixo`, `medio`, `alto` ou `cancelado` |\n| `qtd` | quantidade de pedidos na faixa |\n| `soma_total` | soma dos totais da faixa |\n\nOrdene as faixas nesta ordem fixa: `baixo`, `medio`, `alto`, `cancelado` (não é ordem alfabética).\n\n## Restrições\n\n- Uma única consulta; a classificação deve ser feita com `CASE`.\n- Não escreva ids de pedidos na consulta.",
+  "setupSql": "CREATE TABLE pedidos (\n  id          integer PRIMARY KEY,\n  cliente_id  integer,\n  criado_em   date NOT NULL,\n  status      text NOT NULL,\n  total       numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom       text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 4, '2025-08-20', 'pago', 100.00, '2025-08-23', NULL),\n(14, 7, '2025-08-21', 'pago', 300.00, '2025-08-24', NULL);\n",
+  "starterCode": "-- Pedidos por faixa de valor\nSELECT CASE\n         WHEN total < 100 THEN 'baixo'\n         WHEN total <= 300 THEN 'medio'\n         ELSE 'alto'\n       END AS faixa,\n       COUNT(*) AS qtd,\n       SUM(total) AS soma_total\nFROM pedidos\nGROUP BY 1\nORDER BY faixa;",
+  "solutionCode": "SELECT faixa, COUNT(*) AS qtd, SUM(total) AS soma_total\nFROM (\n  SELECT total,\n         CASE\n           WHEN status = 'cancelado' THEN 'cancelado'\n           WHEN total < 100 THEN 'baixo'\n           WHEN total < 300 THEN 'medio'\n           ELSE 'alto'\n         END AS faixa\n  FROM pedidos\n) t\nGROUP BY faixa\nORDER BY array_position(ARRAY['baixo', 'medio', 'alto', 'cancelado'], faixa);",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "O `CASE` avalia os ramos de cima para baixo e para no primeiro verdadeiro. Coloque o teste de `cancelado` **antes** dos testes de valor.",
+    "Cuidado com os limites: `< 300` deixa o pedido de exatamente 300,00 cair em `alto`, como pede o enunciado; `<= 300` o colocaria em `medio`.",
+    "Para ordenar fora do alfabeto, use uma expressão no `ORDER BY`. Um alias só pode ser usado sozinho no `ORDER BY`, então ou repita o `CASE` ou calcule a faixa numa subconsulta e use `array_position(ARRAY[...], faixa)`."
+  ]
+}

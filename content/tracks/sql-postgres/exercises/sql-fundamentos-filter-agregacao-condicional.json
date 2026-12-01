@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-filter-agregacao-condicional",
+  "language": "sql",
+  "title": "Painel por cliente com FILTER",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "filter",
+    "agregacao-condicional",
+    "count",
+    "sum"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO time de atendimento quer um painel com uma linha por cliente mostrando, lado a lado, quantos pedidos ele fez no total, quantos foram pagos, quantos foram cancelados e quanto ele pagou. Fazer uma consulta para cada número seria lento e deixaria os totais inconsistentes: tudo deve vir de **uma varredura** da tabela.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em`, `status`, `total`, `entregue_em`, `cupom`). Pedidos de balcão têm `cliente_id` nulo.\n\n## O que fazer\n\nAgrupe por cliente e calcule os quatro indicadores com agregações condicionais (`FILTER` ou `CASE` dentro do agregado).\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `cliente_id` | id do cliente |\n| `qtd_pedidos` | todos os pedidos do cliente, em qualquer status |\n| `qtd_pagos` | pedidos com status `pago` |\n| `qtd_cancelados` | pedidos com status `cancelado` |\n| `total_pago` | soma de `total` dos pedidos pagos (0 se não houver, nunca `NULL`) |\n\nOrdene por `cliente_id` crescente. Pedidos de balcão (sem cliente) ficam de fora.\n\n## Restrições\n\n- Uma única consulta, com um único `GROUP BY` e sem subconsultas nem `UNION`.",
+  "setupSql": "CREATE TABLE pedidos (\n  id          integer PRIMARY KEY,\n  cliente_id  integer,\n  criado_em   date NOT NULL,\n  status      text NOT NULL,\n  total       numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom       text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 10, '2025-08-22', 'cancelado',  99.00, NULL, NULL),\n(14, 4,  '2025-08-25', 'pendente',   70.00, NULL, NULL),\n(15, NULL, '2025-08-26', 'pago',     35.00, '2025-08-26', NULL);\n",
+  "starterCode": "-- Painel por cliente\nSELECT cliente_id,\n       COUNT(*) AS qtd_pedidos,\n       COUNT(*) AS qtd_pagos,\n       COUNT(*) AS qtd_cancelados,\n       SUM(total) AS total_pago\nFROM pedidos\nGROUP BY cliente_id\nORDER BY cliente_id;",
+  "solutionCode": "SELECT cliente_id,\n       COUNT(*) AS qtd_pedidos,\n       COUNT(*) FILTER (WHERE status = 'pago') AS qtd_pagos,\n       COUNT(*) FILTER (WHERE status = 'cancelado') AS qtd_cancelados,\n       COALESCE(SUM(total) FILTER (WHERE status = 'pago'), 0) AS total_pago\nFROM pedidos\nWHERE cliente_id IS NOT NULL\nGROUP BY cliente_id\nORDER BY cliente_id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`COUNT(*) FILTER (WHERE status = 'pago')` conta só as linhas do grupo que satisfazem a condição, sem tirar as outras dos demais agregados.",
+    "O mesmo vale para `SUM(total) FILTER (WHERE ...)`. Se nenhuma linha do grupo passar no filtro, a soma é `NULL`: use `COALESCE` para devolver 0.",
+    "Pedidos de balcão têm `cliente_id` nulo e formariam um grupo próprio. Tire-os com um `WHERE` comum, que vale para todos os agregados."
+  ]
+}

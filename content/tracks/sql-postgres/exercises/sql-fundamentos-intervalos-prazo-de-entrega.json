@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-intervalos-prazo-de-entrega",
+  "language": "sql",
+  "title": "Entregas atrasadas: intervalos, horas e limite exato",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "interval",
+    "timestamp",
+    "extract",
+    "sla"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nA transportadora se compromete a entregar em **até 72 horas** depois da criação do pedido. O time de logística quer a lista dos pedidos entregues **fora do prazo**: uma entrega que levou exatamente 72 horas ainda está no prazo; 72 horas e 1 minuto já é atraso.\n\nA consulta do editor compara apenas as **datas** (dia da entrega menos dia da criação). Isso ignora a hora e classifica errado os pedidos perto do limite.\n\nTabela disponível: `entregas` (`id`, `criado_em` timestamp, `entregue_em` timestamp, que é `NULL` para pedidos ainda em trânsito).\n\n## O que fazer\n\nListe as entregas concluídas cujo tempo entre `criado_em` e `entregue_em` é **estritamente maior** que 72 horas. Entregas em trânsito não entram.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `id` | id da entrega |\n| `horas_ate_entrega` | horas decorridas, arredondadas para 2 casas decimais |\n\nOrdene por `horas_ate_entrega` decrescente e, em caso de empate, por `id`.\n\n## Restrições\n\n- Compare usando `interval '72 hours'` (ou `interval '3 days'`); não converta para data.\n- Para as horas, use `extract(epoch FROM ...)` (segundos) dividido por 3600.",
+  "setupSql": "CREATE TABLE entregas (\n  id          integer PRIMARY KEY,\n  criado_em   timestamp NOT NULL,\n  entregue_em timestamp\n);\nINSERT INTO entregas (id, criado_em, entregue_em) VALUES\n  (1, '2025-08-01 10:00:00', '2025-08-04 10:00:00'),\n  (2, '2025-08-01 10:00:00', '2025-08-04 10:01:00'),\n  (3, '2025-08-02 23:50:00', '2025-08-05 08:10:00'),\n  (4, '2025-08-01 23:00:00', '2025-08-05 01:00:00'),\n  (5, '2025-08-03 08:00:00', '2025-08-06 20:00:00'),\n  (6, '2025-08-07 12:00:00', NULL),\n  (7, '2025-08-10 00:00:00', '2025-08-20 00:00:00'),\n  (8, '2025-08-12 09:30:00', '2025-08-13 09:30:00');\n",
+  "starterCode": "-- Entregas fora do prazo de 72 horas\nSELECT id,\n       ROUND(extract(epoch FROM entregue_em - criado_em) / 3600, 2) AS horas_ate_entrega\nFROM entregas\nWHERE entregue_em::date - criado_em::date > 3\nORDER BY horas_ate_entrega DESC, id;",
+  "solutionCode": "SELECT id,\n       ROUND(extract(epoch FROM entregue_em - criado_em) / 3600, 2) AS horas_ate_entrega\nFROM entregas\nWHERE entregue_em - criado_em > interval '72 hours'\nORDER BY horas_ate_entrega DESC, id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Subtrair dois `timestamp` dá um `interval` com dias e horas. Subtrair duas `date` dá um inteiro de dias, perdendo a hora.",
+    "Compare o intervalo direto com um literal: `entregue_em - criado_em > interval '72 hours'`. O `>` estrito deixa a entrega de exatamente 72 h no prazo.",
+    "`extract(epoch FROM um_interval)` devolve os segundos; divida por 3600 e arredonde com `ROUND(x, 2)`. Entregas com `entregue_em` nulo dão `NULL` na comparação e são descartadas sozinhas."
+  ]
+}

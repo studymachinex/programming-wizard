@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-upsert-recebimento-de-estoque",
+  "language": "sql",
+  "title": "UPSERT: somar o recebimento ao estoque (ou criar o item)",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "upsert",
+    "on-conflict",
+    "insert-select",
+    "excluded",
+    "group-by"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nQuando um lote de mercadoria chega, o sistema precisa **somar a quantidade recebida ao estoque** do produto, ou **criar o produto no estoque** se ele ainda não estiver lá. Fazer um `SELECT` para decidir e depois um `INSERT` ou `UPDATE` tem corrida entre transações. O PostgreSQL resolve isso numa instrução só: `INSERT ... ON CONFLICT DO UPDATE` (o \"upsert\").\n\nO lote chegou na tabela `recebimentos`, com **o mesmo produto em mais de uma linha** (duas notas fiscais do mesmo item). Um upsert com duas linhas para a mesma chave **no mesmo comando** é recusado pelo PostgreSQL.\n\nTabelas existentes: `estoque` (`produto_id` chave primária, `quantidade`) e `recebimentos` (`produto_id`, `quantidade`; sem chave).\n\n## O que fazer\n\nEm **um único comando** `INSERT`, aplique o lote em `estoque`: produto que já existe tem a quantidade somada; produto novo é inserido.\n\n## Formato de saída\n\nO resultado é o **estado do banco** depois do seu comando: a tabela `estoque` (`produto_id`, `quantidade`), ordenada por `produto_id`.\n\n## Restrições\n\n- Um único `INSERT ... SELECT ... ON CONFLICT`. Não use `UPDATE` separado.\n- Não altere nem apague `recebimentos`.",
+  "setupSql": "CREATE TABLE estoque (\n  produto_id integer PRIMARY KEY,\n  quantidade integer NOT NULL CHECK (quantidade >= 0)\n);\nINSERT INTO estoque (produto_id, quantidade) VALUES (1, 10), (2, 5);\nCREATE TABLE recebimentos (\n  produto_id integer NOT NULL,\n  quantidade integer NOT NULL\n);\nINSERT INTO recebimentos (produto_id, quantidade) VALUES (1, 5), (1, 3), (3, 8), (4, 2);\n",
+  "starterCode": "-- Aplicar o lote no estoque (esta versão não trata produto existente)\nINSERT INTO estoque (produto_id, quantidade)\nSELECT produto_id, quantidade FROM recebimentos;",
+  "solutionCode": "INSERT INTO estoque (produto_id, quantidade)\nSELECT produto_id, SUM(quantidade)\nFROM recebimentos\nGROUP BY produto_id\nON CONFLICT (produto_id)\nDO UPDATE SET quantidade = estoque.quantidade + EXCLUDED.quantidade;",
+  "check": {
+    "mode": "state",
+    "query": "SELECT produto_id, quantidade FROM estoque ORDER BY produto_id"
+  },
+  "hints": [
+    "`ON CONFLICT (produto_id) DO UPDATE SET ...` diz o que fazer quando a linha que está sendo inserida bate com uma chave já existente. Dentro do `SET`, `estoque.quantidade` é o valor atual e `EXCLUDED.quantidade` é o valor que se tentou inserir.",
+    "Um `INSERT ... ON CONFLICT DO UPDATE` não pode afetar a mesma linha duas vezes: se `recebimentos` tem o produto 1 em duas linhas, o comando falha. Agrupe antes: `SELECT produto_id, SUM(quantidade) ... GROUP BY produto_id`.",
+    "A soma é `estoque.quantidade + EXCLUDED.quantidade`. Se você escrever só `SET quantidade = EXCLUDED.quantidade`, o recebimento **substitui** o estoque em vez de somar."
+  ]
+}

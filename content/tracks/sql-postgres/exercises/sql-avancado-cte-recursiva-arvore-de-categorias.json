@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-cte-recursiva-arvore-de-categorias",
+  "language": "sql",
+  "title": "CTE recursiva: a árvore de categorias com caminho e nível",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "cte-recursiva",
+    "hierarquia",
+    "arvore",
+    "with-recursive"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nAs categorias do catálogo formam uma árvore: cada categoria tem um `pai_id` (nulo nas raízes). Um item \"Notebooks\" fica em \"Computadores\", que fica em \"Eletrônicos\". Para o menu do site é preciso listar **todas as categorias com o caminho completo** e o nível de profundidade. Uma quantidade de `JOIN` fixa não resolve, porque a profundidade da árvore não é conhecida de antemão: é um trabalho para `WITH RECURSIVE`.\n\nTabela disponível: `categorias` (`id`, `nome`, `pai_id`).\n\n## O que fazer\n\nPercorra a árvore a partir das raízes e devolva uma linha por categoria.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `id` | id da categoria |\n| `caminho` | nomes da raiz até a categoria, separados por ` > ` (espaço, sinal de maior, espaço) |\n| `nivel` | 1 para raízes, 2 para filhas das raízes, e assim por diante |\n\nOrdene por `caminho` (A a Z).\n\n## Restrições\n\n- Use `WITH RECURSIVE`: um termo âncora (as raízes) e um termo recursivo (os filhos).\n- Todas as categorias devem aparecer, em qualquer profundidade.",
+  "setupSql": "CREATE TABLE categorias (\n  id     integer PRIMARY KEY,\n  nome   text NOT NULL,\n  pai_id integer REFERENCES categorias (id)\n);\nINSERT INTO categorias (id, nome, pai_id) VALUES\n  (1, 'Eletrônicos',  NULL),\n  (2, 'Computadores', 1),\n  (3, 'Notebooks',    2),\n  (4, 'Periféricos',  2),\n  (5, 'Mouses',       4),\n  (6, 'Casa',         NULL),\n  (7, 'Cozinha',      6),\n  (8, 'Livros',       NULL);\n",
+  "starterCode": "-- Categorias com caminho e nível (só funciona até o segundo nível)\nSELECT c.id,\n       COALESCE(p.nome || ' > ', '') || c.nome AS caminho,\n       CASE WHEN p.id IS NULL THEN 1 ELSE 2 END AS nivel\nFROM categorias c\nLEFT JOIN categorias p ON p.id = c.pai_id\nORDER BY caminho;",
+  "solutionCode": "WITH RECURSIVE arvore AS (\n  SELECT id, nome::text AS caminho, 1 AS nivel\n  FROM categorias\n  WHERE pai_id IS NULL\n  UNION ALL\n  SELECT c.id, a.caminho || ' > ' || c.nome, a.nivel + 1\n  FROM categorias c\n  JOIN arvore a ON c.pai_id = a.id\n)\nSELECT id, caminho, nivel\nFROM arvore\nORDER BY caminho;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "A CTE recursiva tem duas partes ligadas por `UNION ALL`: a âncora (`WHERE pai_id IS NULL`, as raízes) e o passo recursivo, que faz `JOIN` da tabela com a própria CTE e acrescenta mais um nível.",
+    "No passo recursivo, `JOIN arvore a ON c.pai_id = a.id` liga cada categoria ao pai já encontrado. Monte o caminho com `a.caminho || ' > ' || c.nome` e o nível com `a.nivel + 1`.",
+    "A coluna recursiva precisa ter o mesmo tipo na âncora e no passo: converta o nome da âncora com `nome::text` para o `||` não causar conflito de tipos."
+  ]
+}

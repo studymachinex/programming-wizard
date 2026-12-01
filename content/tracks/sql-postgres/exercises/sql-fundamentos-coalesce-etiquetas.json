@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-fundamentos-coalesce-etiquetas",
+  "language": "sql",
+  "title": "COALESCE e concatenação com NULL",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "coalesce",
+    "null",
+    "concatenacao",
+    "self-join"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO time de CRM vai imprimir etiquetas e uma planilha de contatos. Em PostgreSQL, concatenar com `||` qualquer valor `NULL` dá `NULL` para a expressão inteira, e a etiqueta de quem não informou a cidade sai em branco. Os valores ausentes precisam virar texto legível.\n\nTabela disponível: `clientes` (`id`, `nome`, `email`, `cidade`, `criado_em`, `indicado_por`). A coluna `indicado_por` guarda o `id` de outro cliente (ou `NULL` se o cliente chegou sozinho).\n\n## O que fazer\n\nMonte uma linha por cliente com as colunas abaixo.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `id` | id do cliente |\n| `etiqueta` | `Nome (cidade)`; se a cidade for nula, `Nome (cidade não informada)` |\n| `contato` | o e-mail, ou `sem e-mail` quando nulo |\n| `origem` | `indicado por <nome de quem indicou>`, ou `orgânico` se ninguém indicou |\n\nOrdene por `id` crescente. Os 10 clientes devem aparecer.\n\n## Restrições\n\n- Uma única consulta; não use `CASE` (resolva com `COALESCE`).",
+  "setupSql": "CREATE TABLE clientes (\n  id           integer PRIMARY KEY,\n  nome         text NOT NULL,\n  email        text,\n  cidade       text,\n  criado_em    date NOT NULL,\n  indicado_por integer REFERENCES clientes (id)\n);\nINSERT INTO clientes (id, nome, email, cidade, criado_em, indicado_por) VALUES\n  (1,  'Ana Lima',     'ana@loja.example',    'São Paulo',      '2025-01-10', NULL),\n  (2,  'Bruno Souza',  'bruno@loja.example',  'Rio de Janeiro', '2025-01-15', 1),\n  (3,  'Carla Dias',   NULL,                  'São Paulo',      '2025-02-02', 1),\n  (4,  'Diego Rocha',  'diego@loja.example',  NULL,             '2025-02-20', 2),\n  (5,  'Elisa Prado',  'elisa@loja.example',  'Curitiba',       '2025-03-05', NULL),\n  (6,  'Fabio Neri',   'fabio@loja.example',  'Recife',         '2025-03-18', 3),\n  (7,  'Gabi Torres',  'gabi@loja.example',   NULL,             '2025-04-01', NULL),\n  (8,  'Heitor Alves', 'heitor@loja.example', 'São Paulo',      '2025-04-12', 5),\n  (9,  'Iara Mota',    'iara@loja.example',   'Curitiba',       '2025-05-03', 5),\n  (10, 'Jonas Pires',  NULL,                  'Recife',         '2025-05-21', NULL);\n",
+  "starterCode": "-- Etiquetas e contatos\nSELECT id,\n       nome || ' (' || cidade || ')' AS etiqueta,\n       email AS contato,\n       indicado_por AS origem\nFROM clientes\nORDER BY id;",
+  "solutionCode": "SELECT c.id,\n       c.nome || ' (' || COALESCE(c.cidade, 'cidade não informada') || ')' AS etiqueta,\n       COALESCE(c.email, 'sem e-mail') AS contato,\n       COALESCE('indicado por ' || i.nome, 'orgânico') AS origem\nFROM clientes c\nLEFT JOIN clientes i ON i.id = c.indicado_por\nORDER BY c.id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`COALESCE(a, b, ...)` devolve o primeiro argumento que não é nulo. Use-o dentro da concatenação para trocar a cidade ausente pelo texto pedido.",
+    "O nome de quem indicou está em outra linha da mesma tabela: faça um `LEFT JOIN clientes i ON i.id = c.indicado_por`. Com `LEFT`, quem chegou sozinho continua na saída.",
+    "Truque útil: `'indicado por ' || i.nome` é `NULL` quando `i.nome` é nulo, então `COALESCE('indicado por ' || i.nome, 'orgânico')` resolve a coluna `origem` de uma vez."
+  ]
+}

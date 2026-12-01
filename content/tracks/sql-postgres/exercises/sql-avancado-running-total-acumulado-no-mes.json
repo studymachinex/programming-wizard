@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-running-total-acumulado-no-mes",
+  "language": "sql",
+  "title": "Total acumulado no mês e a armadilha do frame padrão",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "window-function",
+    "running-total",
+    "frame",
+    "rows-between",
+    "partition-by"
+  ],
+  "estimatedMinutes": 25,
+  "statement": "## Contexto\n\nO financeiro acompanha o **faturamento acumulado dentro do mês**, pedido a pedido, e o acumulado recomeça do zero no primeiro pedido de cada mês. Existem pedidos pagos no **mesmo dia**: para cada linha, o acumulado deve incluir só os pedidos até aquela linha, na ordem `criado_em`, `id`.\n\nUm detalhe do SQL: com `ORDER BY` na janela e sem frame explícito, o padrão é `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, que trata as linhas **empatadas no `ORDER BY` como um bloco só**. Duas linhas do mesmo dia ficam com o mesmo acumulado, o que pode mudar o resultado quando a ordem da janela empata.\n\nTabela disponível: `pedidos` (`id`, `cliente_id`, `criado_em` date, `status`, `total`).\n\n## O que fazer\n\nPara cada pedido pago, calcule o acumulado dos totais dos pedidos pagos do mesmo mês, até a linha (inclusive), ordenado por `criado_em` e depois por `id`.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `mes` | primeiro dia do mês do pedido (`date`) |\n| `id` | id do pedido |\n| `criado_em` | data do pedido |\n| `total` | total do pedido |\n| `acumulado_mes` | soma dos totais dos pedidos pagos do mês até esta linha |\n\nOrdene por `criado_em` e depois por `id`.\n\n## Restrições\n\n- Uma função de janela com `PARTITION BY` no mês; sem auto-join nem subconsulta correlacionada.\n- Use um frame explícito para que dois pedidos do mesmo dia não recebam o mesmo acumulado.",
+  "setupSql": "CREATE TABLE pedidos (\n  id          integer PRIMARY KEY,\n  cliente_id  integer,\n  criado_em   date NOT NULL,\n  status      text NOT NULL,\n  total       numeric(10,2) NOT NULL,\n  entregue_em date,\n  cupom       text\n);\nINSERT INTO pedidos (id, cliente_id, criado_em, status, total, entregue_em, cupom) VALUES\n(1,  1, '2025-06-01', 'pago',      150.00, '2025-06-04', NULL),\n(2,  1, '2025-06-15', 'pago',       89.90, '2025-06-18', 'BEMVINDO'),\n(3,  2, '2025-06-03', 'pago',      150.00, '2025-06-07', NULL),\n(4,  2, '2025-07-01', 'cancelado', 320.00, NULL,         NULL),\n(5,  3, '2025-07-02', 'pago',       45.50, '2025-07-05', 'FRETE0'),\n(6,  3, '2025-07-10', 'pendente',  210.00, NULL,         NULL),\n(7,  5, '2025-07-11', 'pago',       89.90, '2025-07-15', 'BEMVINDO'),\n(8,  5, '2025-07-20', 'pago',      600.00, '2025-07-25', NULL),\n(9,  6, '2025-08-01', 'pago',      150.00, '2025-08-04', NULL),\n(10, 8, '2025-08-09', 'enviado',    75.00, NULL,         NULL),\n(11, 8, '2025-08-15', 'pago',      130.00, '2025-08-18', 'FRETE0'),\n(12, 9, '2025-08-15', 'pago',       59.00, '2025-08-17', NULL),\n(13, 2, '2025-08-31', 'pago', 40.00, '2025-09-02', NULL),\n(14, 4, '2025-09-01', 'pago', 60.00, '2025-09-03', NULL);\n",
+  "starterCode": "-- Acumulado de pedidos pagos dentro do mês\nSELECT date_trunc('month', criado_em)::date AS mes,\n       id, criado_em, total,\n       SUM(total) OVER (PARTITION BY date_trunc('month', criado_em) ORDER BY criado_em) AS acumulado_mes\nFROM pedidos\nWHERE status = 'pago'\nORDER BY criado_em, id;",
+  "solutionCode": "SELECT date_trunc('month', criado_em)::date AS mes,\n       id, criado_em, total,\n       SUM(total) OVER (\n         PARTITION BY date_trunc('month', criado_em)\n         ORDER BY criado_em, id\n         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n       ) AS acumulado_mes\nFROM pedidos\nWHERE status = 'pago'\nORDER BY criado_em, id;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`PARTITION BY date_trunc('month', criado_em)` faz o acumulado recomeçar a cada mês. O `WHERE status = 'pago'` filtra as linhas **antes** da janela, então só pagos entram na soma.",
+    "O frame padrão com `ORDER BY` é `RANGE`: linhas com o mesmo valor de ordenação são pares e entram juntas. Acrescentar `id` ao `ORDER BY` da janela e `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` dá um acumulado linha a linha.",
+    "`ROWS` conta linhas físicas; `RANGE` conta valores. Para totais acumulados \"até esta linha\", `ROWS` é quase sempre o que se quer."
+  ]
+}

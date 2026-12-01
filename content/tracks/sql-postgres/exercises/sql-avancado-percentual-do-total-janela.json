@@ -1,0 +1,28 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-percentual-do-total-janela",
+  "language": "sql",
+  "title": "Participação no total com função de janela sobre agregado",
+  "difficulty": "facil",
+  "tags": [
+    "sql",
+    "window-function",
+    "sum-over",
+    "percentual",
+    "group-by"
+  ],
+  "estimatedMinutes": 15,
+  "statement": "## Contexto\n\nO time de produto quer ver quanto cada produto representa do faturamento total. A conta é `faturamento do produto / faturamento de tudo`, e o denominador é um número único para todas as linhas. Em vez de uma subconsulta, uma **função de janela** sem partição (`OVER ()`) traz o total geral ao lado de cada grupo.\n\nTabela disponível: `vendas` (`id`, `produto`, `valor`), uma linha por item vendido.\n\n## O que fazer\n\nSome o valor por produto e calcule o percentual de cada produto sobre o total de todas as vendas, com 1 casa decimal.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `produto` | nome do produto |\n| `faturamento` | soma dos valores do produto |\n| `pct_total` | `faturamento / total geral * 100`, com 1 casa decimal |\n\nOrdene por `faturamento` decrescente e, em caso de empate, por `produto` (A a Z).\n\n## Restrições\n\n- Uma única consulta com `GROUP BY` e uma função de janela; sem subconsulta nem CTE.\n- A janela é calculada **depois** do agrupamento: ela enxerga as linhas já agregadas.",
+  "setupSql": "CREATE TABLE vendas (\n  id      integer PRIMARY KEY,\n  produto text NOT NULL,\n  valor   numeric(10,2) NOT NULL\n);\nINSERT INTO vendas (id, produto, valor) VALUES\n  (1,  'Teclado',   150.00),\n  (2,  'Mouse',      80.00),\n  (3,  'Monitor',   900.00),\n  (4,  'Teclado',   150.00),\n  (5,  'Cabo HDMI',  30.00),\n  (6,  'Mouse',      80.00),\n  (7,  'Webcam',    200.00),\n  (8,  'Monitor',   900.00),\n  (9,  'Mouse',      80.00),\n  (10, 'Webcam',     50.00);\n",
+  "starterCode": "-- Participação de cada produto no faturamento\nSELECT produto,\n       SUM(valor) AS faturamento,\n       ROUND(100.0 * SUM(valor) / SUM(valor), 1) AS pct_total\nFROM vendas\nGROUP BY produto\nORDER BY faturamento DESC, produto;",
+  "solutionCode": "SELECT produto,\n       SUM(valor) AS faturamento,\n       ROUND(100.0 * SUM(valor) / SUM(SUM(valor)) OVER (), 1) AS pct_total\nFROM vendas\nGROUP BY produto\nORDER BY faturamento DESC, produto;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "Um agregado comum não enxerga outras linhas do resultado. Uma função de janela `OVER ()` enxerga todas as linhas (já agrupadas) de uma vez, sem colapsá-las.",
+    "Dá para usar um agregado **dentro** de uma função de janela quando há `GROUP BY`: `SUM(SUM(valor)) OVER ()` soma os totais dos grupos, ou seja, o total geral.",
+    "Multiplique por `100.0` (e não `100`) para a divisão sair em `numeric` e depois arredonde com `ROUND(..., 1)`."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "track": "sql-postgres",
+  "slug": "sql-avancado-top-n-por-grupo",
+  "language": "sql",
+  "title": "Top-N por grupo com ROW_NUMBER",
+  "difficulty": "medio",
+  "tags": [
+    "sql",
+    "window-function",
+    "row_number",
+    "top-n",
+    "partition-by",
+    "desempate"
+  ],
+  "estimatedMinutes": 20,
+  "statement": "## Contexto\n\nA vitrine de cada categoria mostra os **2 produtos de maior faturamento**. O `LIMIT` corta o resultado inteiro, não cada categoria; para pegar \"os N melhores de cada grupo\" a ferramenta é uma função de janela com `PARTITION BY` seguida de um filtro.\n\nHá empates de faturamento, e a vitrine só tem 2 vagas: o desempate é o **nome do produto (A a Z)**.\n\nTabela disponível: `vendas_produto` (`categoria`, `produto`, `faturamento`), uma linha por produto.\n\n## O que fazer\n\nPara cada categoria, devolva os 2 produtos de maior faturamento e a posição deles (1 ou 2). Categorias com menos de 2 produtos devolvem o que houver.\n\n## Formato de saída\n\n| coluna | conteúdo |\n|---|---|\n| `categoria` | categoria |\n| `produto` | produto |\n| `faturamento` | faturamento do produto |\n| `posicao` | 1 ou 2, a posição dentro da categoria |\n\nOrdene por `categoria` (A a Z) e depois por `posicao`.\n\n## Restrições\n\n- Exatamente 2 linhas por categoria (quando houver), mesmo com empate: use `ROW_NUMBER` com o desempate pedido.\n- Não filtre por nomes escritos à mão.",
+  "setupSql": "CREATE TABLE vendas_produto (\n  categoria   text NOT NULL,\n  produto     text NOT NULL,\n  faturamento numeric(10,2) NOT NULL,\n  PRIMARY KEY (categoria, produto)\n);\nINSERT INTO vendas_produto (categoria, produto, faturamento) VALUES\n  ('Periféricos', 'Teclado',    900.00),\n  ('Periféricos', 'Mouse',      800.00),\n  ('Periféricos', 'Webcam',     800.00),\n  ('Periféricos', 'Headset',    300.00),\n  ('Monitores',   'Monitor 27', 2000.00),\n  ('Monitores',   'Monitor 24', 1200.00),\n  ('Monitores',   'Monitor 32', 1500.00),\n  ('Cabos',       'Cabo HDMI',   150.00);\n",
+  "starterCode": "-- Os 2 produtos de maior faturamento por categoria\nSELECT categoria, produto, faturamento, 1 AS posicao\nFROM vendas_produto\nORDER BY faturamento DESC, produto\nLIMIT 2;",
+  "solutionCode": "SELECT categoria, produto, faturamento, posicao\nFROM (\n  SELECT categoria, produto, faturamento,\n         ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY faturamento DESC, produto) AS posicao\n  FROM vendas_produto\n) t\nWHERE posicao <= 2\nORDER BY categoria, posicao;",
+  "check": {
+    "mode": "result",
+    "ordered": true
+  },
+  "hints": [
+    "`ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY faturamento DESC, produto)` numera 1, 2, 3... dentro de cada categoria. O `produto` no `ORDER BY` da janela é o desempate.",
+    "Não se pode filtrar por uma função de janela no mesmo `SELECT` (o `WHERE` roda antes). Coloque a consulta com a janela numa subconsulta ou CTE e filtre `posicao <= 2` por fora.",
+    "Se a regra fosse \"todos que empatam entre os 2 primeiros\", você usaria `RANK` ou `DENSE_RANK`. Aqui há só 2 vagas, e `ROW_NUMBER` nunca repete números."
+  ]
+}
