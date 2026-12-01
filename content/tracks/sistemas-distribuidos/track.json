@@ -580,7 +580,13 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/dist-crdt-contadores.json",
+        "exercises/dist-consistent-hashing-vnodes.json",
+        "exercises/dist-quorum-read-repair.json",
+        "exercises/dist-hinted-handoff.json",
+        "exercises/dist-anti-entropia-merkle.json"
+      ]
     },
     {
       "slug": "arquitetura",
