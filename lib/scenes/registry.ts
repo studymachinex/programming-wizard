@@ -22,6 +22,10 @@ const LOADERS: Record<string, Loader> = {
   "system-design-interview/notificacoes": () => import("./system-design/casos-sociais").then((m) => m.notificacoes),
   "system-design-interview/pagamentos-e-idempotencia": () => import("./system-design/casos-sociais").then((m) => m.pagamentosEIdempotencia),
   "system-design-interview/airbnb-reservas": () => import("./system-design/casos-sociais").then((m) => m.airbnbReservas),
+  "system-design-interview/uber-matching-geospatial": () => import("./system-design/casos-escala").then((m) => m.uberMatchingGeospatial),
+  "system-design-interview/doordash-rastreamento": () => import("./system-design/casos-escala").then((m) => m.doordashRastreamento),
+  "system-design-interview/netflix-streaming": () => import("./system-design/casos-escala").then((m) => m.netflixStreaming),
+  "system-design-interview/google-search": () => import("./system-design/casos-escala").then((m) => m.googleSearch),
 
   // Fase 1: trilha Redes para Backend.
   "redes-backend/cliente-servidor-e-requisicao": () => import("./redes/fundamentos").then((m) => m.caminhoDaRequisicao),
