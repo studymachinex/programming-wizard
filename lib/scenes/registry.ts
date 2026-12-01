@@ -15,6 +15,8 @@ const LOADERS: Record<string, Loader> = {
   "system-design-interview/escala-de-banco": () => import("./system-design/fundamentos").then((m) => m.escalaDeBanco),
   "system-design-interview/filas-streams-e-async": () => import("./system-design/fundamentos").then((m) => m.filasStreamsEAsync),
   "system-design-interview/rate-limiting-e-consistent-hashing": () => import("./system-design/fundamentos").then((m) => m.rateLimitingEConsistentHashing),
+  "system-design-interview/url-shortener": () => import("./system-design/casos").then((m) => m.urlShortener),
+  "system-design-interview/rate-limiter-distribuido": () => import("./system-design/casos").then((m) => m.rateLimiterDistribuido),
 
   // Fase 1: trilha Redes para Backend.
   "redes-backend/cliente-servidor-e-requisicao": () => import("./redes/fundamentos").then((m) => m.caminhoDaRequisicao),
