@@ -554,10 +554,10 @@ type Q26 = {
 
 function entidades26(q: Q26): IsoEntity[] {
   const out: IsoEntity[] = [
-    zc("z-infra", 0, -16, "ns infra", "sky"),
-    zc("z-loja", -11, 0, "ns loja", "mana"),
-    zc("z-cat", 11, 0, "ns catalogo", "arcane"),
-    users("users", ...at(0, -30), 3, "usuários"),
+    zc("z-infra", 0, -13, "ns infra", "sky"),
+    zc("z-loja", -9, 0, "ns loja", "mana"),
+    zc("z-cat", 9, 0, "ns catalogo", "arcane"),
+    users("users", ...at(0, -26), 3, "usuários"),
   ];
   if (q.ing) out.push(box("ing", ...SL.left, "file-text", "Ingress único", { parent: "z-infra", size: "sm", tone: "violet", status: "warn", badges: [badge("host + TLS + regras", "warn")] }));
   if (q.cls) out.push(box("cls", ...SL.left, "layers", "GatewayClass", { parent: "z-infra", size: "sm", tone: "zinc", status: q.cls.status, badges: q.cls.badges }));
