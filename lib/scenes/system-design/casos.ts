@@ -536,3 +536,269 @@ export const rateLimiterDistribuido: SceneDef = {
     },
   ],
 };
+
+// =====================================================================================
+// Cena: chat estilo WhatsApp (iso, sem terminal)
+// =====================================================================================
+
+type Q7 = {
+  svc?: boolean;
+  db?: boolean;
+  pres?: boolean;
+  push?: boolean;
+  ws3?: boolean;
+  biaLabel?: string;
+  biaStatus?: Status;
+  status?: Record<string, Status | undefined>;
+  badges?: Record<string, Badge[] | undefined>;
+};
+
+function chat(q: Q7): IsoEntity[] {
+  const s = q.status ?? {};
+  const b = q.badges ?? {};
+  const out: IsoEntity[] = [
+    users("ana", ...at(0, -8.5), 1, "Ana", { status: s.ana }),
+    box("ws1", ...at(6.5, -8.5), "server", "gateway WS 1", { size: "md", tone: "mana", status: s.ws1, badges: b.ws1 }),
+    users("bia", ...at(0, 8.5), 1, q.biaLabel ?? "Bia", { status: q.biaStatus }),
+    box("ws2", ...at(6.5, 8.5), "server", "gateway WS 2", { size: "md", tone: "mana", status: s.ws2, badges: b.ws2 }),
+  ];
+  if (q.svc) out.push(box("svc", ...at(13, -8.5), "cog", "serviço de mensagens", { size: "md", tone: "arcane", status: s.svc, badges: b.svc }));
+  if (q.db) out.push(box("db", ...at(19.5, -8.5), "database", "mensagens (Cassandra)", { size: "md", tone: "ember", status: s.db, badges: b.db }));
+  if (q.pres) out.push(box("pres", ...at(13, 8.5), "zap", "presença (Redis)", { size: "md", tone: "rose", status: s.pres, badges: b.pres }));
+  if (q.push) out.push(box("push", ...at(19.5, 8.5), "mail", "push (APNs/FCM)", { size: "md", tone: "sky", status: s.push, badges: b.push }));
+  if (q.ws3) out.push(box("ws3", ...at(6.5, 17.5), "server", "gateway WS 3", { size: "md", tone: "mana", status: s.ws3, badges: b.ws3 }));
+  return out;
+}
+
+const L7_BASE: IsoLink[] = [link("ana", "ws1"), link("bia", "ws2")];
+const L7_SVC: IsoLink[] = [...L7_BASE, link("ws1", "svc"), link("svc", "db"), link("svc", "ws2"), link("svc", "pres")];
+
+export const chatWhatsapp: SceneDef = {
+  title: "Chat estilo WhatsApp: conexões, presença e entrega offline",
+  summary: "Acompanhe uma mensagem de Ana para Bia: WebSocket em servidores diferentes, roteamento por presença, ACK, e o caminho quando Bia está offline.",
+  goals: [
+    { text: "Entender conexões persistentes e o limite por servidor", step: 1 },
+    { text: "Rotear por presença entre servidores", step: 4 },
+    { text: "Entregar com ACK e retry", step: 5 },
+    { text: "Cobrir offline, reconexão e grupos", step: 8 },
+  ],
+  steps: [
+    // 1
+    {
+      kind: "contexto",
+      nav: "Conexões abertas",
+      title: "Cem milhões de conexões abertas ao mesmo tempo",
+      body: [
+        "O sistema tem **100 milhões de usuários online** ao mesmo tempo, cada um com uma conexão **WebSocket** aberta. REST (pedir, receber, fechar) não serve: o servidor precisa **empurrar** a mensagem no instante em que ela chega.",
+        "Cada servidor de gateway mantém ≈ 1 milhão de conexões (com epoll ou Erlang): 100 M ÷ 1 M = **100 servidores**, com margem para 3x. Ana e Bia, no exemplo, caíram em servidores diferentes.",
+      ],
+      metrics: m3(["Conexões online", "100 milhões"], ["Por servidor", "≈ 1 milhão"], ["Servidores", "100 (margem 3x)"]),
+      focus: ["ana", "ws1", "bia", "ws2"],
+      stage: {
+        mode: "iso",
+        entities: chat({ badges: { ws1: [badge("1 M conexões")], ws2: [badge("1 M conexões")] } }),
+        links: L7_BASE,
+      },
+    },
+    // 2
+    {
+      kind: "conceito",
+      nav: "Presença",
+      title: "Cada conexão vive num servidor, e a presença diz qual",
+      body: [
+        "Uma conexão existe em **um** servidor, e quem quiser falar com Bia precisa saber qual. O gateway registra a presença no Redis (`presenca:bia = ws2`) com **TTL**, renovado por heartbeat: se a conexão cai e o heartbeat para, a chave expira.",
+        "A presença é efêmera e não é fonte de verdade: um dado velho atrasa a entrega em tempo real, mas não perde a mensagem.",
+      ],
+      metrics: m3(["Presença", "bia → ws2"], ["Validade", "TTL + heartbeat"], ["Fonte da verdade", "não é", "warn"]),
+      focus: ["bia", "ws2", "pres"],
+      stage: {
+        mode: "iso",
+        entities: chat({ pres: true, status: { pres: "new" }, badges: { pres: [badge("bia → ws2 (TTL)", "info")] } }),
+        links: [...L7_BASE, link("ws2", "pres")],
+        flows: [flow("ws2", "pres", 1, { kind: "data" })],
+      },
+    },
+    // 3
+    {
+      kind: "solucao",
+      nav: "Enviar e persistir",
+      title: "Ana envia: id do cliente, ordem por conversa e gravação",
+      body: [
+        "Ana envia a mensagem com um `clientMsgId` (idempotência: se o app reenviar, o servidor reconhece). O gateway autentica e a publica na partição da conversa; o serviço de mensagens atribui `(conversaId, sequencia)` e **persiste antes de qualquer entrega**.",
+        "A ordem vale **por conversa**, não global: partição por `conversaId`, sem consenso global. O armazenamento é wide-column (Cassandra ou Scylla): escrita alta, leitura por partição.",
+      ],
+      metrics: m3(["Ordem", "por conversa", "ok"], ["Gravação", "antes de entregar", "ok"], ["Idempotência", "clientMsgId"]),
+      focus: ["ana", "svc", "db"],
+      stage: {
+        mode: "iso",
+        entities: chat({ svc: true, db: true, pres: true, status: { svc: "new", db: "new" }, badges: { db: [badge("(conversaId, sequencia)", "info")] } }),
+        links: L7_SVC,
+        flows: [flow("ana", "svc", 2, { via: ["ws1"] }), flow("svc", "db", 2, { kind: "data" })],
+      },
+    },
+    // 4
+    {
+      kind: "conceito",
+      nav: "Rotear",
+      title: "O roteador consulta a presença e publica no canal do servidor",
+      body: [
+        "O serviço pergunta à presença: `bia → ws2`. Em vez de conhecer cada conexão, ele publica a mensagem no **canal do servidor** (`gw:ws2`, pub/sub); só o ws2 a recebe e a entrega pela conexão aberta de Bia.",
+        "Se Ana e Bia estiverem no mesmo gateway, a entrega é local. A presença só importa quando os dois lados estão em servidores diferentes.",
+      ],
+      metrics: m3(["Meta de entrega", "< 500 ms (p99)"], ["Consulta", "1 leitura no Redis"], ["Canal", "gw:ws2"]),
+      focus: ["svc", "pres", "ws2", "bia"],
+      stage: {
+        mode: "iso",
+        entities: chat({ svc: true, db: true, pres: true, status: { pres: "hi", ws2: "hi" }, badges: { pres: [badge("bia → ws2", "info")], ws2: [badge("canal gw:ws2", "info")] } }),
+        links: L7_SVC,
+        flows: [flow("svc", "pres", 1), flow("svc", "ws2", 2, { kind: "data" }), flow("ws2", "bia", 2, { kind: "data" })],
+      },
+    },
+    // 5
+    {
+      kind: "solucao",
+      nav: "ACK",
+      title: "Bia devolve um ACK, e só então a mensagem vale como entregue",
+      body: [
+        "Quando o app de Bia recebe, devolve um **ACK**. Só então o serviço marca a mensagem como entregue (e Ana vê o segundo tique). Sem ACK, há **retry com backoff**: a mensagem continua guardada, e a entrega pode se repetir.",
+        "Por isso o cliente deduplica pelo `clientMsgId` e pela sequência: o retry pode entregar a mesma mensagem duas vezes.",
+      ],
+      metrics: m3(["Estado", "entregue", "ok"], ["Sem ACK", "retry com backoff"], ["Duplicata", "descartada no cliente"]),
+      focus: ["bia", "ws2", "svc"],
+      stage: {
+        mode: "iso",
+        entities: chat({ svc: true, db: true, pres: true, status: { bia: "ok", db: "ok" }, badges: { db: [badge("entregue", "ok")], ws2: [badge("ACK de Bia", "ok")] } }),
+        links: L7_SVC,
+        flows: [flow("bia", "svc", 2, { via: ["ws2"], kind: "data" }), flow("svc", "db", 1)],
+      },
+    },
+    // 6
+    {
+      kind: "problema",
+      nav: "Bia offline",
+      title: "Bia perde o sinal e não há conexão para empurrar",
+      body: [
+        "Bia fica sem rede. O heartbeat para, a chave de presença expira e o roteador **não encontra nenhum servidor** para ela. Entregar em tempo real é impossível agora.",
+        "A mensagem não pode se perder nem esperar numa conexão que não existe. Como o serviço já a gravou, o que falta é avisar Bia e entregar quando ela voltar.",
+      ],
+      metrics: m3(["Presença de Bia", "sem entrada", "bad"], ["Mensagem", "gravada, não entregue", "warn"], ["Entrega em tempo real", "impossível", "bad"]),
+      focus: ["bia", "pres"],
+      stage: {
+        mode: "iso",
+        entities: chat({
+          svc: true,
+          db: true,
+          pres: true,
+          biaLabel: "Bia (offline)",
+          biaStatus: "dead",
+          status: { pres: "warn", db: "hi" },
+          badges: { pres: [badge("bia: sem entrada", "warn")], db: [badge("não entregue", "warn")] },
+        }),
+        links: [link("ana", "ws1"), link("ws1", "svc"), link("svc", "db"), link("svc", "pres")],
+        flows: [flow("svc", "pres", 1, { kind: "bad" })],
+      },
+    },
+    // 7
+    {
+      kind: "solucao",
+      nav: "Guardar e avisar",
+      title: "A mensagem fica guardada e o push avisa Bia",
+      body: [
+        "A mensagem permanece na caixa de Bia: armazenamento append-only, com uma fila por usuário. O serviço dispara uma **notificação push** (APNs ou FCM) que só avisa que há mensagem nova.",
+        "Com criptografia ponta a ponta (chaves por dispositivo), o servidor não lê o texto, mas continua roteando e guardando o conteúdo cifrado.",
+      ],
+      metrics: m3(["Mensagem", "guardada", "ok"], ["Push", "enviado", "ok"], ["Tique de Ana", "1 (enviado)"]),
+      focus: ["svc", "push", "bia"],
+      stage: {
+        mode: "iso",
+        entities: chat({
+          svc: true,
+          db: true,
+          pres: true,
+          push: true,
+          biaLabel: "Bia (offline)",
+          biaStatus: "dead",
+          status: { push: "new", db: "ok" },
+          badges: { db: [badge("caixa de Bia", "ok")] },
+        }),
+        links: [link("ana", "ws1"), link("ws1", "svc"), link("svc", "db"), link("svc", "pres"), link("svc", "push")],
+        flows: [flow("svc", "push", 2, { kind: "data" })],
+      },
+    },
+    // 8
+    {
+      kind: "conceito",
+      nav: "Reconexão e cursor",
+      title: "Bia volta, conecta em outro servidor e sincroniza pelo cursor",
+      body: [
+        "Bia reabre o app e conecta ao gateway 3. A presença passa a `bia → ws3`, e o app pede as mensagens **depois do seu cursor** (cada dispositivo tem o seu). O serviço entrega em ordem, e o ACK atualiza o cursor.",
+        "Quando um servidor inteiro cai, milhões de clientes reconectam de uma vez: o app usa backoff com jitter para o pico de reconexão não virar um segundo incidente.",
+      ],
+      metrics: m3(["Presença", "bia → ws3", "ok"], ["Sincronização", "depois do cursor"], ["Pico de reconexão", "backoff + jitter"]),
+      focus: ["bia", "ws3", "svc"],
+      stage: {
+        mode: "iso",
+        entities: chat({
+          svc: true,
+          db: true,
+          pres: true,
+          push: true,
+          ws3: true,
+          status: { ws3: "new", bia: "ok", push: "muted" },
+          badges: { pres: [badge("bia → ws3", "ok")], ws3: [badge("cursor de Bia", "info")] },
+        }),
+        links: [link("ana", "ws1"), link("ws1", "svc"), link("svc", "db"), link("svc", "pres"), link("svc", "ws3"), link("bia", "ws3")],
+        flows: [flow("bia", "svc", 1, { via: ["ws3"] }), flow("svc", "bia", 2, { via: ["ws3"], kind: "data" })],
+      },
+    },
+    // 9
+    {
+      kind: "tradeoff",
+      nav: "Grupos grandes",
+      title: "Um grupo de mil membros vira mil entregas",
+      body: [
+        "Em um grupo de **1.000 membros**, uma mensagem vira 1.000 entregas. O fan-out precisa ser **assíncrono e limitado**: o serviço grava uma vez e distribui pelos canais dos servidores onde há membros conectados, em vez de empurrar tudo de um único ponto.",
+        "Multi-dispositivo segue a mesma lógica: cada dispositivo tem o seu cursor e recebe a sua cópia. Os membros offline recebem pelo caminho do push e da sincronização.",
+      ],
+      metrics: m3(["Gravação", "1 por mensagem", "ok"], ["Entregas", "1.000, assíncronas"], ["Tamanho do grupo", "limitado", "warn"]),
+      focus: ["svc", "ws1", "ws2", "ws3"],
+      stage: {
+        mode: "iso",
+        entities: chat({
+          svc: true,
+          db: true,
+          pres: true,
+          ws3: true,
+          status: { svc: "hi" },
+          badges: { svc: [badge("fan-out assíncrono", "info")] },
+        }),
+        links: [link("ws1", "svc"), link("svc", "db"), link("svc", "ws2"), link("svc", "ws3"), link("svc", "pres")],
+        flows: [flow("svc", "ws1", 2, { kind: "data" }), flow("svc", "ws2", 2, { kind: "data" }), flow("svc", "ws3", 2, { kind: "data" })],
+      },
+    },
+    // 10
+    {
+      kind: "resumo",
+      nav: "Resumo",
+      title: "Conexão persistente, presença efêmera e entrega com ACK",
+      body: [
+        "Gateways de WebSocket seguram as conexões, a presença (Redis com TTL) diz onde cada usuário está, o serviço de mensagens grava com ordem por conversa e entrega com ACK e retry; offline vira push mais sincronização por cursor.",
+        "Com 50 mil mensagens por segundo de ≈ 200 bytes, são 10 MB/s e ≈ 864 GB por dia. Os gargalos são conexões (descritores de arquivo e memória), fan-out de grupos e picos de reconexão.",
+      ],
+      changes: ["Diagrama completo, sem animação", "Presença, push e cursor"],
+      metrics: m3(["Entrega", "com ACK e retry", "ok"], ["Offline", "push + cursor"], ["Ordem", "por conversa"]),
+      stage: {
+        mode: "iso",
+        entities: chat({
+          svc: true,
+          db: true,
+          pres: true,
+          push: true,
+          ws3: true,
+          status: { ws1: "ok", ws2: "ok", ws3: "ok", svc: "ok", db: "ok", pres: "ok", push: "ok" },
+        }),
+        links: [...L7_BASE, link("ws1", "svc"), link("svc", "db"), link("svc", "ws2"), link("svc", "ws3"), link("svc", "pres"), link("svc", "push")],
+      },
+    },
+  ],
+};
