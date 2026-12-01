@@ -13,6 +13,8 @@ const LOADERS: Record<string, Loader> = {
   // Fase 4: cenas nas aulas de system design (SD1: building blocks e designs clássicos).
   "system-design-interview/caching-em-todas-as-camadas": () => import("./system-design/fundamentos").then((m) => m.cachingEmTodasAsCamadas),
   "system-design-interview/escala-de-banco": () => import("./system-design/fundamentos").then((m) => m.escalaDeBanco),
+  "system-design-interview/filas-streams-e-async": () => import("./system-design/fundamentos").then((m) => m.filasStreamsEAsync),
+  "system-design-interview/rate-limiting-e-consistent-hashing": () => import("./system-design/fundamentos").then((m) => m.rateLimitingEConsistentHashing),
 
   // Fase 1: trilha Redes para Backend.
   "redes-backend/cliente-servidor-e-requisicao": () => import("./redes/fundamentos").then((m) => m.caminhoDaRequisicao),

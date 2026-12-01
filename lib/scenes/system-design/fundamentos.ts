@@ -1,7 +1,7 @@
 /**
  * Cenas dos módulos de fundamentos de system design (building blocks), todas isométricas.
  * cachingEmTodasAsCamadas: shell bash (curl e redis-cli). Chave: system-design-interview/caching-em-todas-as-camadas.
- * escalaDeBanco: sem terminal. Chave: system-design-interview/escala-de-banco.
+ * escalaDeBanco, filasStreamsEAsync e rateLimitingEConsistentHashing: sem terminal; chaves com o slug da aula.
  */
 import type { Badge, IsoEntity, IsoLink, Metric, SceneDef, Status } from "../types";
 import { box, flow, link, users } from "../kit/common";
@@ -577,6 +577,585 @@ export const escalaDeBanco: SceneDef = {
         }),
         links: L_SHARD,
       },
+    },
+  ],
+};
+
+// =====================================================================================
+// Cena: filas, streams e async (iso, sem terminal)
+// =====================================================================================
+
+type Q3 = {
+  grupo?: boolean; // tópico com 2 partições e 3 consumidores (um ocioso)
+  fila?: boolean;
+  worker?: boolean;
+  provX?: number;
+  processed?: boolean;
+  dlq?: boolean;
+  status?: Record<string, Status | undefined>;
+  badges?: Record<string, Badge[] | undefined>;
+  meter?: Record<string, number | undefined>;
+};
+
+function filas(q: Q3): IsoEntity[] {
+  const s = q.status ?? {};
+  const b = q.badges ?? {};
+  const m = q.meter ?? {};
+  const g = q.grupo;
+  const out: IsoEntity[] = [box("api", ...at(0, 0), "server", "API de checkout", { size: "md", tone: "arcane", status: s.api, badges: b.api })];
+  if (q.fila) out.push(box("fila", ...at(6.5, 0), "list", "fila", { size: "md", tone: "sky", status: s.fila, badges: b.fila, meter: m.fila }));
+  if (g) {
+    out.push(box("p0", ...at(6.5, -5), "list", "partição 0", { size: "sm", tone: "sky", status: s.p0, badges: b.p0 }));
+    out.push(box("p1", ...at(6.5, 5), "list", "partição 1", { size: "sm", tone: "sky", status: s.p1, badges: b.p1 }));
+  }
+  if (q.worker) out.push(box("c0", ...at(13, g ? -5 : 0), "cog", "consumidor 1", { size: "md", tone: "rune", status: s.c0, badges: b.c0 }));
+  if (g) {
+    out.push(box("c1", ...at(13, 5), "cog", "consumidor 2", { size: "md", tone: "rune", status: s.c1, badges: b.c1 }));
+    out.push(box("c2", ...at(13, 15), "cog", "consumidor 3", { size: "md", tone: "rune", status: s.c2, badges: b.c2 }));
+  }
+  out.push(box("prov", ...at(q.provX ?? 19.5, g ? -5 : 0), "mail", "provedor de e-mail", { size: "md", tone: "ember", status: s.prov, badges: b.prov }));
+  if (q.processed) out.push(box("proc", ...at(19.5, 5), "database", "processed(event_id)", { size: "md", tone: "violet", status: s.proc, badges: b.proc }));
+  if (q.dlq) out.push(box("dlq", ...at(13, -15), "alert", "DLQ", { size: "md", tone: "rose", status: s.dlq, badges: b.dlq }));
+  return out;
+}
+
+const m3 = (a: [string, string | number, Metric["tone"]?], b: [string, string | number, Metric["tone"]?], c: [string, string | number, Metric["tone"]?]): Metric[] => [
+  { id: "a", label: a[0], value: a[1], tone: a[2] },
+  { id: "b", label: b[0], value: b[1], tone: b[2] },
+  { id: "c", label: c[0], value: c[1], tone: c[2] },
+];
+
+const L3_SYNC: IsoLink[] = [link("api", "prov")];
+const L3_FILA: IsoLink[] = [link("api", "fila"), link("fila", "c0"), link("c0", "prov")];
+const L3_GRUPO: IsoLink[] = [link("api", "p0"), link("api", "p1"), link("p0", "c0"), link("p1", "c1"), link("c0", "prov"), link("c1", "prov")];
+
+export const filasStreamsEAsync: SceneDef = {
+  title: "Filas, streams e async: absorver o pico sem perder o controle",
+  summary: "Acompanhe o checkout trocar uma chamada síncrona por uma fila e veja o lag, o consumer group, a idempotência, o retry e a DLQ.",
+  goals: [
+    { text: "Entender o que a fila resolve e o que ela cobra", step: 4 },
+    { text: "Ligar partições ao paralelismo do consumer group", step: 5 },
+    { text: "Projetar o consumidor para sobreviver à reentrega", step: 7 },
+    { text: "Usar backoff, jitter e DLQ em vez de retry infinito", step: 9 },
+  ],
+  steps: [
+    // 1
+    {
+      kind: "contexto",
+      nav: "Tudo síncrono",
+      title: "O checkout espera o provedor de e-mail",
+      body: [
+        "No checkout, a API cria o pedido, reserva estoque, debita o cartão e **chama o provedor de e-mail antes de responder**. O provedor tem p99 de 2 s; quando ele degrada, o checkout inteiro degrada junto.",
+        "E o cliente que clica duas vezes porque o botão não responde acaba criando dois pedidos. Publicar um evento e responder rápido parece a saída óbvia.",
+      ],
+      metrics: m3(["Checkout (p99)", "≥ 2 s", "bad"], ["E-mail", "no caminho crítico", "warn"], ["Acoplamento", "total"]),
+      focus: ["api", "prov"],
+      stage: {
+        mode: "iso",
+        entities: filas({ provX: 13, status: { prov: "warn" }, badges: { prov: [badge("p99 de 2 s", "warn")] } }),
+        links: L3_SYNC,
+        flows: [flow("api", "prov", 2, { kind: "heavy" })],
+      },
+    },
+    // 2
+    {
+      kind: "solucao",
+      nav: "Publica e responde",
+      title: "Publicar na fila e responder",
+      body: [
+        "A API grava o pedido, **publica `order.created` na fila** e responde: o checkout cai para ≈ **150 ms**. Um consumidor lê a fila e chama o provedor no seu próprio ritmo.",
+        "A fila não elimina o trabalho: ela só muda quando e onde ele acontece, e cobra por isso com duplicatas, ordem e operação.",
+      ],
+      metrics: m3(["Checkout", "≈ 150 ms", "ok"], ["E-mail", "assíncrono"], ["Lag da fila", 0, "ok"]),
+      focus: ["api", "fila", "c0"],
+      stage: {
+        mode: "iso",
+        entities: filas({ fila: true, worker: true, status: { fila: "new", c0: "new" } }),
+        links: L3_FILA,
+        flows: [flow("api", "fila", 2), flow("fila", "c0", 2), flow("c0", "prov", 1)],
+      },
+    },
+    // 3
+    {
+      kind: "problema",
+      nav: "Lag crescendo",
+      title: "O produtor é mais rápido que o consumidor",
+      body: [
+        "No pico, o checkout publica **100 pedidos por segundo**. O provedor degradou e o consumidor só consegue enviar **50 por segundo**. A diferença de 50 por segundo vira **lag**: a fila cresce, e em um minuto são 3.000 mensagens esperando.",
+        "Os números são ilustrativos; o ponto é que o lag precisa ser medido. Se ele cresce para sempre, o SLA acaba e a retenção estoura antes de as mensagens serem lidas.",
+      ],
+      metrics: m3(["Entrada", "100/s"], ["Saída", "50/s", "bad"], ["Lag", "+ 50/s", "bad"]),
+      focus: ["fila", "c0"],
+      stage: {
+        mode: "iso",
+        entities: filas({
+          fila: true,
+          worker: true,
+          status: { fila: "warn", c0: "warn" },
+          badges: { fila: [badge("lag 3.000 em 1 min", "warn")], c0: [badge("50/s", "warn")] },
+          meter: { fila: 75 },
+        }),
+        links: L3_FILA,
+        flows: [flow("api", "fila", 4), flow("fila", "c0", 1), flow("c0", "prov", 1)],
+      },
+    },
+    // 4
+    {
+      kind: "tradeoff",
+      nav: "Absorve, não cura",
+      title: "A fila absorve o pico, mas não cria capacidade",
+      body: [
+        "Enquanto o pico dura, a fila **absorve** a diferença e o checkout continua em 150 ms. Passado o pico (média de ≈ 12 pedidos por segundo), o consumidor drena o acúmulo e o lag volta a zero.",
+        "Se o excesso for permanente, é preciso escalar consumidores. Sem capacidade, a saída é **backpressure** na entrada: limitar o tamanho da fila, responder `429` ou descartar tráfego de baixa prioridade (*load shedding*).",
+      ],
+      callout: { kind: "atencao", text: "Fila para esconder latência só adia o trabalho. Se o usuário precisa do resultado agora, assíncrono não resolve." },
+      metrics: m3(["Entrada", "≈ 12/s (média)", "ok"], ["Saída", "50/s", "ok"], ["Lag", "drenando", "ok"]),
+      focus: ["fila", "c0"],
+      stage: {
+        mode: "iso",
+        entities: filas({
+          fila: true,
+          worker: true,
+          status: { fila: "ok", c0: "ok" },
+          badges: { fila: [badge("lag 3.000 → 0", "ok")], c0: [badge("50/s", "ok")] },
+          meter: { fila: 30 },
+        }),
+        links: L3_FILA,
+        flows: [flow("api", "fila", 1), flow("fila", "c0", 3), flow("c0", "prov", 2)],
+      },
+    },
+    // 5
+    {
+      kind: "conceito",
+      nav: "Consumer group",
+      title: "Partições dividem o trabalho entre os consumidores",
+      body: [
+        "O tópico é dividido em **partições**, e as partições são distribuídas entre os consumidores de um **grupo**. Cada partição é lida por **um** consumidor do grupo, então o paralelismo escala sem dois consumidores lerem a mesma mensagem.",
+        "A chave de partição (`order_id`) manda sempre o mesmo pedido para a mesma partição, e a ordem se mantém por pedido. Aqui, com 2 partições e 3 consumidores, o terceiro fica **ocioso**.",
+      ],
+      callout: { kind: "chave", text: "Paralelismo máximo = número de partições. Um grupo com 12 consumidores e 6 partições deixa 6 ociosos." },
+      changes: ["+ 2 partições (chave order_id)", "+ consumidor 2 e 3 no grupo", "Consumidor 3 ocioso"],
+      metrics: m3(["Partições", 2], ["Consumidores", 3], ["Ociosos", 1, "warn"]),
+      focus: ["p0", "p1", "c2"],
+      stage: {
+        mode: "iso",
+        entities: filas({
+          grupo: true,
+          worker: true,
+          status: { p0: "new", p1: "new", c1: "new", c2: "muted" },
+          badges: { c2: [badge("ocioso", "warn")] },
+        }),
+        links: L3_GRUPO,
+        flows: [flow("api", "p0", 1), flow("api", "p1", 1), flow("p0", "c0", 2), flow("p1", "c1", 2), flow("c0", "prov", 1), flow("c1", "prov", 1)],
+      },
+    },
+    // 6
+    {
+      kind: "problema",
+      nav: "At-least-once",
+      title: "O consumidor cai antes do commit e a mensagem volta",
+      body: [
+        "O consumidor lê a mensagem, envia o e-mail e só depois **confirma o offset**. Se ele cair entre o envio e o commit, a mensagem **é entregue de novo** e o cliente recebe o mesmo e-mail duas vezes.",
+        "É a garantia **at-least-once**, a padrão: nada se perde, mas pode repetir. *Exactly-once* de ponta a ponta é ilusório quando o efeito é externo, como e-mail ou cobrança.",
+      ],
+      metrics: m3(["Entregas da mesma mensagem", 2, "warn"], ["E-mails enviados", 2, "bad"], ["Offset", "não confirmado", "warn"]),
+      focus: ["c0", "prov", "p0"],
+      stage: {
+        mode: "iso",
+        entities: filas({
+          grupo: true,
+          worker: true,
+          status: { c0: "bad", prov: "warn", c2: "muted" },
+          badges: { c0: [badge("caiu antes do commit", "bad")], prov: [badge("2 e-mails iguais", "warn")], c2: [badge("ocioso", "warn")] },
+        }),
+        links: L3_GRUPO,
+        flows: [flow("p0", "c0", 2, { kind: "bad" }), flow("c0", "prov", 1), flow("p1", "c1", 1)],
+      },
+    },
+    // 7
+    {
+      kind: "solucao",
+      nav: "Idempotência",
+      title: "Entrega pode repetir; o efeito acontece uma vez",
+      body: [
+        "A saída é separar **entrega** de **efeito**. O consumidor registra o `event_id` numa tabela `processed` na mesma transação do efeito (ou envia o id ao provedor como chave de idempotência) e só age se o registro for novo.",
+        "Na segunda entrega, o `event_id` já existe: o consumidor descarta a repetição e confirma o offset. O cliente recebe um e-mail só.",
+      ],
+      metrics: m3(["Entregas da mensagem", 2], ["E-mails enviados", 1, "ok"], ["Repetições", "descartadas", "ok"]),
+      focus: ["c0", "proc"],
+      stage: {
+        mode: "iso",
+        entities: filas({
+          grupo: true,
+          worker: true,
+          processed: true,
+          status: { c0: "ok", proc: "new", c2: "muted" },
+          badges: { proc: [badge("event_id repetido: ignora", "ok")], c2: [badge("ocioso", "warn")] },
+        }),
+        links: [...L3_GRUPO, link("c0", "proc")],
+        flows: [flow("p0", "c0", 2), flow("c0", "proc", 2), flow("c0", "prov", 1), flow("p1", "c1", 1)],
+      },
+    },
+    // 8
+    {
+      kind: "problema",
+      nav: "Retry sem fim",
+      title: "Uma mensagem ruim trava a partição",
+      body: [
+        "Uma mensagem com endereço inválido faz o provedor responder erro toda vez. O consumidor tenta de novo, **sem pausa e sem limite**, e a partição inteira fica presa atrás dela enquanto o lag das demais cresce.",
+        "Retry imediato e infinito transforma um erro em tempestade: se muitos consumidores repetem no mesmo instante, derrubam o serviço que tentavam proteger.",
+      ],
+      metrics: m3(["Tentativas", "sem limite", "bad"], ["Partição 0", "travada", "bad"], ["Lag", "crescendo", "bad"]),
+      focus: ["c0", "prov", "p0"],
+      stage: {
+        mode: "iso",
+        entities: filas({
+          grupo: true,
+          worker: true,
+          processed: true,
+          status: { p0: "bad", c0: "warn", prov: "bad", c2: "muted" },
+          badges: { p0: [badge("presa na mensagem ruim", "bad")], prov: [badge("erro 4xx", "bad")], c2: [badge("ocioso", "warn")] },
+        }),
+        links: [...L3_GRUPO, link("c0", "proc")],
+        flows: [flow("p0", "c0", 1), flow("c0", "prov", 4, { kind: "bad" }), flow("p1", "c1", 1)],
+      },
+    },
+    // 9
+    {
+      kind: "solucao",
+      nav: "Backoff e DLQ",
+      title: "Backoff com jitter e, depois de N tentativas, a DLQ",
+      body: [
+        "Cada nova tentativa espera mais que a anterior (**backoff exponencial**) e com um sorteio a mais (**jitter**), para os consumidores não tentarem juntos. Depois de N tentativas, a mensagem vai para a **dead-letter queue** com o contexto do erro, e a partição volta a andar.",
+        "DLQ sem alarme é um cemitério silencioso: alerta na profundidade da DLQ e um caminho de reprocessamento fazem parte do desenho.",
+      ],
+      callout: { kind: "chave", text: "Cada mensagem tem um número máximo de tentativas. Depois dele, vai para a DLQ e alguém é avisado." },
+      metrics: m3(["Tentativas", "1 s, 2 s, 4 s (± jitter)"], ["Partição 0", "liberada", "ok"], ["DLQ", "1 mensagem + alarme", "warn"]),
+      focus: ["c0", "dlq", "p0"],
+      stage: {
+        mode: "iso",
+        entities: filas({
+          grupo: true,
+          worker: true,
+          processed: true,
+          dlq: true,
+          status: { p0: "ok", c0: "ok", dlq: "new", c2: "muted" },
+          badges: { dlq: [badge("alarme de profundidade", "warn")], c2: [badge("ocioso", "warn")] },
+        }),
+        links: [...L3_GRUPO, link("c0", "proc"), link("c0", "dlq", { style: "dashed", tone: "rose" })],
+        flows: [flow("p0", "c0", 2), flow("c0", "dlq", 1, { kind: "bad" }), flow("c0", "prov", 1), flow("p1", "c1", 1)],
+      },
+    },
+    // 10
+    {
+      kind: "resumo",
+      nav: "Resumo",
+      title: "A fila desacopla, e o desacoplamento tem custo",
+      body: [
+        "A fila absorve picos e isola falhas, e cobra com duplicatas (**consumidor idempotente**), ordem só por partição, **lag** para monitorar, retries com limite e uma DLQ com alarme.",
+        "Com 1 milhão de pedidos por dia (≈ 12/s na média, 100/s no pico), o broker sobra. O gargalo real é o consumidor que depende do provedor externo, limitado a 500/s: ele precisa de rate limit próprio e de DLQ.",
+      ],
+      changes: ["Diagrama completo", "Partição, consumidor, idempotência e DLQ"],
+      metrics: m3(["Entrega", "at-least-once"], ["Efeito", "idempotente", "ok"], ["Falha", "DLQ com alarme", "ok"]),
+      stage: {
+        mode: "iso",
+        entities: filas({
+          grupo: true,
+          worker: true,
+          processed: true,
+          dlq: true,
+          status: { p0: "ok", p1: "ok", c0: "ok", c1: "ok", proc: "ok", dlq: "ok", c2: "muted" },
+          badges: { c2: [badge("ocioso", "warn")] },
+        }),
+        links: [...L3_GRUPO, link("c0", "proc"), link("c0", "dlq", { style: "dashed", tone: "rose" })],
+      },
+    },
+  ],
+};
+
+// =====================================================================================
+// Cena: rate limiting e consistent hashing (iso, sem terminal)
+// =====================================================================================
+
+type Q4 = {
+  pods?: boolean;
+  redis?: boolean;
+  shards?: boolean;
+  shardD?: boolean;
+  badges?: Record<string, Badge[] | undefined>;
+  status?: Record<string, Status | undefined>;
+};
+
+function limitador(q: Q4): IsoEntity[] {
+  const b = q.badges ?? {};
+  const s = q.status ?? {};
+  const out: IsoEntity[] = [];
+  if (q.pods) {
+    out.push(users("tenant", ...at(0, 0), 6, "tenant: 40 mil req/s"));
+    out.push(box("pod1", ...at(8, -9), "server", "pod 1", { size: "md", tone: "arcane", badges: b.pod1 }));
+    out.push(box("pod2", ...at(10.5, 0), "server", "pod 2", { size: "md", tone: "arcane", badges: b.pod2 }));
+    out.push(box("pod3", ...at(8, 9), "server", "pod 3", { size: "md", tone: "arcane", badges: b.pod3 }));
+  }
+  if (q.redis) out.push(box("redis", ...at(20, 0), "zap", "Redis", { size: "md", tone: "rose", badges: b.redis }));
+  if (q.shards) {
+    out.push(box("A", ...at(0, 0), "database", "shard A", { size: "md", tone: "arcane", status: s.A, badges: b.A }));
+    out.push(box("B", ...at(6.5, 0), "database", "shard B", { size: "md", tone: "mana", status: s.B, badges: b.B }));
+    out.push(box("C", ...at(13, 0), "database", "shard C", { size: "md", tone: "rune", status: s.C, badges: b.C }));
+    if (q.shardD) out.push(box("D", ...at(19.5, 0), "database", "shard D", { size: "md", tone: "ember", status: s.D ?? "new", badges: b.D }));
+  }
+  return out;
+}
+
+// ---------- anel de hash ----------
+
+type RingNode = { id: string; deg: number; phys: string };
+const PHYS_TONE: Record<string, "arcane" | "mana" | "rune" | "ember"> = { A: "arcane", B: "mana", C: "rune", D: "ember" };
+const KEYS = [40, 80, 150, 185, 220, 270, 320];
+const RU = 14;
+const RV = 14;
+const ringAt = (deg: number): [number, number] => {
+  const t = (deg * Math.PI) / 180;
+  return at(RU * Math.sin(t), -RV * Math.cos(t));
+};
+
+/** Dono de uma chave: o primeiro nó no sentido horário (ângulo maior, com volta ao início). */
+function ownerOf(deg: number, nodes: RingNode[]): RingNode {
+  const sorted = [...nodes].sort((a, b) => a.deg - b.deg);
+  return sorted.find((n) => n.deg >= deg) ?? sorted[0];
+}
+
+function anel(nodes: RingNode[], o: { newIds?: string[]; moved?: number[]; sizeNodes?: "sm" | "md" } = {}): { entities: IsoEntity[]; links: IsoLink[] } {
+  const entities: IsoEntity[] = [];
+  const links: IsoLink[] = [];
+  for (const n of nodes) {
+    entities.push(
+      box(n.id, ...ringAt(n.deg), "database", n.id.length > 1 ? n.id : `nó ${n.id}`, {
+        size: o.sizeNodes ?? "md",
+        tone: PHYS_TONE[n.phys],
+        status: o.newIds?.includes(n.id) ? "new" : undefined,
+      }),
+    );
+  }
+  KEYS.forEach((deg, i) => {
+    const owner = ownerOf(deg, nodes);
+    const id = `k${i + 1}`;
+    const moved = o.moved?.includes(i + 1);
+    entities.push(box(id, ...ringAt(deg), "file", id, { size: "sm", tone: PHYS_TONE[owner.phys], status: moved ? "hi" : undefined }));
+    links.push(link(id, owner.id, { style: "dashed", tone: PHYS_TONE[owner.phys] }));
+  });
+  return { entities, links };
+}
+
+const countOwners = (nodes: RingNode[]): Record<string, number> => {
+  const c: Record<string, number> = { A: 0, B: 0, C: 0, D: 0 };
+  for (const deg of KEYS) c[ownerOf(deg, nodes).phys] += 1;
+  return c;
+};
+
+const N_EVEN: RingNode[] = [
+  { id: "A", deg: 0, phys: "A" },
+  { id: "B", deg: 120, phys: "B" },
+  { id: "C", deg: 240, phys: "C" },
+];
+const N_EVEN_D: RingNode[] = [...N_EVEN, { id: "D", deg: 200, phys: "D" }];
+const N_SKEW: RingNode[] = [
+  { id: "A", deg: 20, phys: "A" },
+  { id: "B", deg: 110, phys: "B" },
+  { id: "C", deg: 130, phys: "C" },
+];
+const N_VN: RingNode[] = [
+  { id: "A1", deg: 167, phys: "A" },
+  { id: "A2", deg: 300, phys: "A" },
+  { id: "B1", deg: 60, phys: "B" },
+  { id: "B2", deg: 200, phys: "B" },
+  { id: "C1", deg: 125, phys: "C" },
+  { id: "C2", deg: 240, phys: "C" },
+];
+const N_VN_D: RingNode[] = [...N_VN, { id: "D1", deg: 105, phys: "D" }, { id: "D2", deg: 355, phys: "D" }];
+
+const movedKeys = (before: RingNode[], after: RingNode[]): number[] =>
+  KEYS.flatMap((deg, i) => (ownerOf(deg, before).phys !== ownerOf(deg, after).phys ? [i + 1] : []));
+
+const R_EVEN = anel(N_EVEN);
+const R_EVEN_D = anel(N_EVEN_D, { newIds: ["D"], moved: movedKeys(N_EVEN, N_EVEN_D) });
+const R_SKEW = anel(N_SKEW);
+const R_VN = anel(N_VN, { sizeNodes: "sm" });
+const R_VN_D = anel(N_VN_D, { sizeNodes: "sm", newIds: ["D1", "D2"], moved: movedKeys(N_VN, N_VN_D) });
+
+const CNT_SKEW = countOwners(N_SKEW);
+const CNT_VN = countOwners(N_VN);
+const MOVED_EVEN = movedKeys(N_EVEN, N_EVEN_D).length;
+const MOVED_VN = movedKeys(N_VN, N_VN_D).length;
+
+export const rateLimitingEConsistentHashing: SceneDef = {
+  title: "Rate limiting e consistent hashing: limite global e anel de hash",
+  summary: "Do contador por pod ao limite atômico no Redis, e de `hash % N` ao anel com nós virtuais, em que um nó novo move só ≈ K/N das chaves.",
+  goals: [
+    { text: "Ver por que o limite por pod não vale para o cluster", step: 1 },
+    { text: "Entender por que hash % N remapeia quase tudo", step: 4 },
+    { text: "Entender o anel e o movimento de ≈ K/N", step: 6 },
+    { text: "Ver o que os nós virtuais resolvem", step: 8 },
+  ],
+  steps: [
+    // 1
+    {
+      kind: "contexto",
+      nav: "Limite por pod",
+      title: "Cada pod conta por conta própria",
+      body: [
+        "Um tenant mal configurado manda 40 mil requisições por segundo e derruba os vizinhos. O limite é de **1.000 por minuto**, mas cada pod conta sozinho, em memória.",
+        "Com 100 pods, cada um libera 1.000 por minuto: o tenant passa **100 mil por minuto**, cem vezes o limite configurado.",
+      ],
+      metrics: m3(["Limite configurado", "1.000/min"], ["Limite efetivo", "100.000/min", "bad"], ["Pods", "100 (3 no desenho)"]),
+      focus: ["tenant", "pod1", "pod2", "pod3"],
+      stage: {
+        mode: "iso",
+        entities: limitador({
+          pods: true,
+          badges: { pod1: [badge("1.000/min", "warn")], pod2: [badge("1.000/min", "warn")], pod3: [badge("1.000/min", "warn")] },
+        }),
+        links: [link("tenant", "pod1"), link("tenant", "pod2"), link("tenant", "pod3")],
+        flows: [flow("tenant", "pod1", 3, { kind: "heavy" }), flow("tenant", "pod2", 3, { kind: "heavy" }), flow("tenant", "pod3", 3, { kind: "heavy" })],
+      },
+    },
+    // 2
+    {
+      kind: "solucao",
+      nav: "Estado atômico",
+      title: "O contador sai do pod e vai para o Redis",
+      body: [
+        "O estado do limite passa para um lugar compartilhado. No Redis, um **script Lua** lê o balde de tokens (*token bucket*), decide e grava numa única execução atômica: nada de `GET` seguido de `SET`, em que duas instâncias leem 999 e ambas liberam.",
+        "A chave é o tenant (`rl:tenant-42`), não o pod, então o limite vale para o cluster. O preço é uma chamada de rede por requisição: a 100 mil RPS, um Redis só não basta, e o cluster tem **10 shards**.",
+      ],
+      metrics: m3(["Limite efetivo", "1.000/min", "ok"], ["Decisão", "atômica", "ok"], ["Shards de Redis", 10]),
+      focus: ["pod2", "redis"],
+      stage: {
+        mode: "iso",
+        entities: limitador({ pods: true, redis: true, badges: { redis: [badge("EVAL atômico", "ok")] } }),
+        links: [link("tenant", "pod1"), link("tenant", "pod2"), link("tenant", "pod3"), link("pod1", "redis"), link("pod2", "redis"), link("pod3", "redis")],
+        flows: [flow("tenant", "pod2", 2), flow("pod1", "redis", 1), flow("pod2", "redis", 1), flow("pod3", "redis", 1)],
+      },
+    },
+    // 3
+    {
+      kind: "problema",
+      nav: "Quem guarda?",
+      title: "Qual shard guarda a chave rl:tenant-42?",
+      body: [
+        "Com vários shards, cada chave precisa de um dono. O jeito ingênuo é `hash(chave) % N`. No exemplo, 12 chaves têm hash de 0 a 11, e com 3 shards cada um guarda 4.",
+        "Funciona enquanto N não muda. O problema aparece quando a frota cresce ou perde um nó.",
+      ],
+      metrics: m3(["Regra", "hash % 3"], ["Chaves", 12], ["Por shard", "4 cada", "ok"]),
+      focus: ["A", "B", "C"],
+      stage: {
+        mode: "iso",
+        entities: limitador({
+          shards: true,
+          badges: { A: [badge("0 · 3 · 6 · 9")], B: [badge("1 · 4 · 7 · 10")], C: [badge("2 · 5 · 8 · 11")] },
+        }),
+      },
+    },
+    // 4
+    {
+      kind: "problema",
+      nav: "Entra o quarto",
+      title: "Mudar N remapeia quase todas as chaves",
+      body: [
+        "Entra o shard D e a regra vira `hash % 4`. Das 12 chaves, só **3** (0, 1 e 2) continuam onde estavam: **9 de 12 (75%) mudam de dono**.",
+        "Em um cache, é um *miss storm*: quase tudo precisa ser recarregado de uma vez. Em dados, é mover três quartos do conjunto. Era preciso um esquema em que o dono de uma chave não dependa de N.",
+      ],
+      callout: { kind: "atencao", text: "Com hash % N, trocar de 3 para 4 nós move 75% das chaves." },
+      metrics: m3(["Regra", "hash % 4", "warn"], ["Chaves que mudaram", "9 de 12", "bad"], ["Hit ratio do cache", "despenca", "bad"]),
+      focus: ["A", "D"],
+      stage: {
+        mode: "iso",
+        entities: limitador({
+          shards: true,
+          shardD: true,
+          status: { A: "warn", B: "warn", C: "warn" },
+          badges: { A: [badge("0 · 4 · 8", "warn")], B: [badge("1 · 5 · 9", "warn")], C: [badge("2 · 6 · 10", "warn")], D: [badge("3 · 7 · 11", "warn")] },
+        }),
+      },
+    },
+    // 5
+    {
+      kind: "conceito",
+      nav: "O anel",
+      title: "Nós e chaves no mesmo anel de hash",
+      body: [
+        "No **consistent hashing**, nós e chaves ocupam posições de um mesmo anel. Cada chave pertence ao **primeiro nó no sentido horário**. Como o dono depende dos vizinhos no anel e não de N, mudar a frota mexe só numa parte do anel.",
+        "Aqui, 3 nós e 7 chaves: a chave segue o tracejado até o nó que a guarda, e a cor mostra o dono.",
+      ],
+      changes: ["+ anel com 3 nós e 7 chaves", "Dono = próximo nó no sentido horário"],
+      metrics: m3(["Nós", 3], ["Chaves", 7], ["Dono da chave", "1º nó horário"]),
+      stage: { mode: "iso", entities: R_EVEN.entities, links: R_EVEN.links },
+    },
+    // 6
+    {
+      kind: "solucao",
+      nav: "Entra um nó",
+      title: "Um nó novo leva só as chaves do seu trecho",
+      body: [
+        `O nó D entra no anel entre B e C. Só as chaves **entre o antecessor (B) e D** mudam de dono: aqui, ${MOVED_EVEN} das 7. Em média, adicionar um nó move ≈ **K/N** chaves (K = número de chaves, N = número de nós).`,
+        "As demais continuam onde estavam: no cache, o hit ratio cai um pouco, não desaba; nos dados, migra-se só o trecho vizinho.",
+      ],
+      callout: { kind: "chave", text: `Com hash % N, trocar de 3 para 4 nós move 75% das chaves; no anel, move ≈ K/N (aqui, ${MOVED_EVEN} de 7).` },
+      changes: ["+ nó D no anel", `${MOVED_EVEN} de 7 chaves mudam de dono`],
+      metrics: m3(["Chaves que mudaram", `${MOVED_EVEN} de 7`, "ok"], ["Esperado", "≈ K/N"], ["Com hash % N", "75%", "bad"]),
+      focus: ["D", "k3", "k4"],
+      stage: { mode: "iso", entities: R_EVEN_D.entities, links: R_EVEN_D.links },
+    },
+    // 7
+    {
+      kind: "problema",
+      nav: "Sem nós virtuais",
+      title: "Um nó por posição: o azar do hash desequilibra",
+      body: [
+        `Cada nó cai numa posição aleatória do anel. Com poucos nós, é fácil um deles ficar com um arco enorme: aqui, o nó A guarda **${CNT_SKEW.A} das 7 chaves** e o nó C não guarda **nenhuma**.`,
+        "Sem nós virtuais a distribuição fica irregular e um nó vira hotspot, justamente o que o hashing deveria evitar.",
+      ],
+      changes: ["Nós em posições desiguais", `A guarda ${CNT_SKEW.A} chaves; C, nenhuma`],
+      metrics: m3(["Chaves no nó A", `${CNT_SKEW.A} de 7`, "bad"], ["Chaves no nó B", `${CNT_SKEW.B} de 7`], ["Chaves no nó C", `${CNT_SKEW.C} de 7`, "bad"]),
+      stage: { mode: "iso", entities: R_SKEW.entities, links: R_SKEW.links },
+    },
+    // 8
+    {
+      kind: "solucao",
+      nav: "Nós virtuais",
+      title: "Cada nó físico aparece em várias posições",
+      body: [
+        `Com **nós virtuais** (*vnodes*), cada servidor ocupa várias posições do anel (aqui 2; em produção, dezenas ou centenas, como 150). Os arcos ficam curtos e a carga se espalha: A, B e C passam a guardar ${CNT_VN.A}, ${CNT_VN.B} e ${CNT_VN.C} chaves.`,
+        "Os vnodes também permitem **pesos**: uma máquina maior recebe mais posições e, com elas, mais chaves.",
+      ],
+      changes: ["Nós A, B e C com 2 posições cada", `Distribuição ${CNT_VN.A} / ${CNT_VN.B} / ${CNT_VN.C}`],
+      metrics: m3(["Chaves no nó A", `${CNT_VN.A} de 7`, "ok"], ["Chaves no nó B", `${CNT_VN.B} de 7`, "ok"], ["Chaves no nó C", `${CNT_VN.C} de 7`, "ok"]),
+      stage: { mode: "iso", entities: R_VN.entities, links: R_VN.links },
+    },
+    // 9
+    {
+      kind: "solucao",
+      nav: "Entra com vnodes",
+      title: "O nó novo tira um pouco de cada vizinho",
+      body: [
+        `O nó D também entra com 2 posições, e cada uma captura um trecho pequeno: uma chave vem de C e outra vem de B. Movem-se **${MOVED_VN} de 7** (≈ K/N), e o custo da migração se divide entre vários nós em vez de cair sobre um só.`,
+        "É o que a aula usa nas duas pontas: o anel distribui as chaves do limitador entre os shards de Redis e o mesmo anel serve ao cache de sessão.",
+      ],
+      changes: ["+ nó D com 2 posições", `${MOVED_VN} chaves mudam de dono, de nós diferentes`],
+      metrics: m3(["Chaves que mudaram", `${MOVED_VN} de 7`, "ok"], ["Vindas de", "C e B"], ["Migração", "dividida", "ok"]),
+      stage: { mode: "iso", entities: R_VN_D.entities, links: R_VN_D.links },
+    },
+    // 10
+    {
+      kind: "resumo",
+      nav: "Resumo",
+      title: "Limite atômico, chaves estáveis",
+      body: [
+        "Rate limiting distribuído é um problema de **atomicidade**: o estado vive num lugar compartilhado e a decisão é uma operação única (script Lua), não `GET` mais `SET`. O consistent hashing distribui as chaves entre os shards e sobrevive a mudanças na frota.",
+        "Na aula: 10 shards, ≈ 150 vnodes por shard e, se um shard cair, bucket local com 20% da cota e load shedding. Para pagamento, a política é *fail-closed*: sem limitador, a requisição é rejeitada.",
+      ],
+      changes: ["Anel com vnodes e 4 nós", "Chave estável: só ≈ K/N muda"],
+      metrics: m3(["Limite", "atômico no Redis", "ok"], ["Chaves", "anel com vnodes", "ok"], ["Falha do shard", "bucket local 20%"]),
+      stage: { mode: "iso", entities: R_VN_D.entities.map((e) => (e.type === "box" && e.status === "new" ? { ...e, status: undefined } : e)), links: R_VN_D.links },
     },
   ],
 };
