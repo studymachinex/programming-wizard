@@ -10,6 +10,10 @@ const LOADERS: Record<string, Loader> = {
   // Fase 0 (piloto): cenas anexadas a aulas que já existem (as chaves das Fases 2 e 3 foram trocadas ao fechar cada fase).
   "system-design-interview/load-balancer-cdn-dns": () => import("./system-design/building-blocks").then((m) => m.resolucaoDns),
 
+  // Fase 4: cenas nas aulas de system design (SD1: building blocks e designs clássicos).
+  "system-design-interview/caching-em-todas-as-camadas": () => import("./system-design/fundamentos").then((m) => m.cachingEmTodasAsCamadas),
+  "system-design-interview/escala-de-banco": () => import("./system-design/fundamentos").then((m) => m.escalaDeBanco),
+
   // Fase 1: trilha Redes para Backend.
   "redes-backend/cliente-servidor-e-requisicao": () => import("./redes/fundamentos").then((m) => m.caminhoDaRequisicao),
   "redes-backend/modelo-osi-e-encapsulamento": () => import("./redes/fundamentos").then((m) => m.encapsulamento),
