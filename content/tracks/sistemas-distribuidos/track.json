@@ -585,7 +585,12 @@
         "exercises/dist-consistent-hashing-vnodes.json",
         "exercises/dist-quorum-read-repair.json",
         "exercises/dist-hinted-handoff.json",
-        "exercises/dist-anti-entropia-merkle.json"
+        "exercises/dist-anti-entropia-merkle.json",
+        "exercises/dist-saga-compensacao.json",
+        "exercises/dist-rebalanceamento-particoes.json",
+        "exercises/dist-crdt-lww-orset.json",
+        "exercises/dist-outbox-relay.json",
+        "exercises/dist-2pc-coordenador-cai.json"
       ]
     },
     {
