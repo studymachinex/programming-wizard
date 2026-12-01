@@ -683,7 +683,7 @@ export const troubleshooting: SceneDef = {
       nav: "Selector errado",
       title: "O selector do Service não casa com os labels",
       body: [
-        "O Service `api-selector` procura `app=apii`, e os pods se chamam `app=api`: nenhum casa, e os endpoints ficam `<none>`. O `describe svc` mostra `Selector: app=apii` e `Endpoints:` vazio.",
+        "O Service `api-selector` procura `app=apii`, e os pods têm o label `app=api`: nenhum casa, e os endpoints ficam `<none>`. O `describe svc` mostra `Selector: app=apii` e `Endpoints:` vazio.",
         "Confira com `kubectl get pods --show-labels` e corrija o selector. Não é preciso reiniciar nada: o controller de EndpointSlice reage na hora.",
       ],
       cmd: "kubectl describe svc api-selector",
@@ -707,7 +707,7 @@ export const troubleshooting: SceneDef = {
       ],
       cmd: "kubectl describe pod api-doente",
       changes: ["api-doente: Running 0/1 (readiness 404)", "EndpointSlice: ready=false", "targetPort errado: endpoints existem, conexão recusada"],
-      metrics: m40("2/3", "1 endpoint", "warn"),
+      metrics: m40("2/3", "2 endpoints", "warn"),
       focus: ["api-2", "svc"],
       terminal: {
         suggest: ["kubectl describe pod api-doente"],

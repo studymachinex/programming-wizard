@@ -100,8 +100,9 @@ export function IsoStage({
     return [b.minX - MARGIN, b.minY - MARGIN, b.maxX - b.minX + MARGIN * 2, b.maxY - b.minY + MARGIN * 2] as const;
   }, [stage]);
   const focusView = useMemo(() => {
+    // Lista vazia desliga o foco (o resumo mostra sempre o diagrama inteiro).
     const ids = focus ?? defaultFocus(stage);
-    const b = ids ? focusBounds(stage, ids) : null;
+    const b = ids && ids.length ? focusBounds(stage, ids) : null;
     return b ? ([b.minX - MARGIN, b.minY - MARGIN, b.maxX - b.minX + MARGIN * 2, b.maxY - b.minY + MARGIN * 2] as const) : null;
   }, [stage, focus]);
 

@@ -268,7 +268,7 @@ export function ScenePlayer({ def, track, lesson }: { def: SceneDef; track: stri
 
   const stageNode =
     mode === "iso" ? (
-      <IsoStage stage={current.stage as Extract<SceneStep["stage"], { mode: "iso" }>} epoch={epoch} reduced={reduced} paused={paused} focus={current.focus} ariaLabel={ariaOf(current)} />
+      <IsoStage stage={current.stage as Extract<SceneStep["stage"], { mode: "iso" }>} epoch={epoch} reduced={reduced} paused={paused} focus={current.kind === "resumo" ? [] : current.focus} ariaLabel={ariaOf(current)} />
     ) : mode === "sequence" ? (
       <SequenceStage
         stage={current.stage as Extract<SceneStep["stage"], { mode: "sequence" }>}
