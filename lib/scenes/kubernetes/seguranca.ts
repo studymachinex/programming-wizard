@@ -39,14 +39,14 @@ type Q35 = {
   who?: { label?: string; status?: Status };
 };
 
-const SUBJ = at(0, 22);
-const RB_LOJA = at(-11, 13);
-const RB_DEV = at(11, 13);
-const ROLE = at(0, 13);
-const NODES_AT = at(0, -16);
+const SUBJ = at(0, 18);
+const RB_LOJA = at(-9, 12);
+const RB_DEV = at(9, 12);
+const ROLE = at(0, 12);
+const NODES_AT = at(0, -12);
 
 function entidades35(q: Q35): IsoEntity[] {
-  const out: IsoEntity[] = [zc("z-loja", -11, 0, "ns loja", "mana"), zc("z-dev", 11, 0, "ns dev", "arcane"), users("maria", ...SUBJ, 1, q.who?.label ?? "maria (grupo devs)")];
+  const out: IsoEntity[] = [zc("z-loja", -9, 0, "ns loja", "mana"), zc("z-dev", 9, 0, "ns dev", "arcane"), users("maria", ...SUBJ, 1, q.who?.label ?? "maria (grupo devs)")];
   out.push(sub("loja-pods", "z-loja", "top", "pods", "mana"), sub("loja-sec", "z-loja", "right", "secrets", "mana", { icon: "lock" }));
   out.push(sub("dev-pods", "z-dev", "top", "pods", "arcane"), sub("dev-sec", "z-dev", "right", "secrets", "arcane", { icon: "lock" }));
   if (q.extra) out.push(sub("loja-log", "z-loja", "left", "pods/log", "mana", { icon: "file-text" }), sub("loja-exec", "z-loja", "bottom", "pods/exec", "mana", { icon: "terminal" }));
@@ -549,12 +549,12 @@ type Q37 = {
   dev?: boolean;
 };
 
-const ADM_AT = at(0, 14);
-const DEV_AT = at(0, 25);
+const ADM_AT = at(0, 11);
+const DEV_AT = at(0, 18);
 
 function entidades37(q: Q37): IsoEntity[] {
   const lab = q.labels ?? ["ns infra", "ns prod", "ns stage"];
-  const out: IsoEntity[] = [zc("z-infra", 0, -16, lab[0], "sky"), zc("z-prod", -11, 0, lab[1], "mana"), zc("z-stage", 11, 0, lab[2], "arcane")];
+  const out: IsoEntity[] = [zc("z-infra", 0, -13, lab[0], "sky"), zc("z-prod", -9, 0, lab[1], "mana"), zc("z-stage", 9, 0, lab[2], "arcane")];
   if (q.dev !== false) out.push(users("dev", ...DEV_AT, 1, "quem aplica o YAML"));
   if (q.admission) out.push(box("adm", ...ADM_AT, "shield", "Pod Security (admission)", { size: "md", tone: "ember", status: q.admission.status, badges: q.admission.badges }));
   const p = q.pods ?? {};

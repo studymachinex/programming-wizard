@@ -525,7 +525,7 @@ const zc = (id: string, u: number, v: number, label: string, tone: Tone, o: { st
   const [cx, cy] = at(u, v);
   return zone(id, cx - Z / 2, cy - Z / 2, Z, Z, { label, tone, dashed: true, status: o.status });
 };
-const POL_AT = { deny: at(-17, 13), db: at(-11, 13), api: at(-5, 13), eg: at(-17, 22), dns: at(-11, 22) } as const;
+const POL_AT = { deny: at(-15, 12), db: at(-9, 12), api: at(-3, 12), eg: at(-15, 19), dns: at(-9, 19) } as const;
 
 type Pol = { status?: Status; label?: string; badges?: Badge[] };
 type Q34 = {
@@ -540,7 +540,7 @@ type Q34 = {
 };
 
 function entidades34(q: Q34): IsoEntity[] {
-  const out: IsoEntity[] = [zc("z-loja", -11, 0, "ns loja", "mana"), zc("z-dev", 11, 0, "ns dev", "arcane"), zc("z-sys", 0, -16, "ns kube-system", "sky")];
+  const out: IsoEntity[] = [zc("z-loja", -9, 0, "ns loja", "mana"), zc("z-dev", 9, 0, "ns dev", "arcane"), zc("z-sys", 0, -13, "ns kube-system", "sky")];
   const p = (id: "web" | "api" | "db" | "batch" | "web-dev" | "dns", parent: string, slot: Slot34, label: string, tone: Tone) => {
     const [x, y] = SL[slot];
     const iso = q.isolados && parent === "z-loja" ? [badge("isolado", "warn")] : undefined;
