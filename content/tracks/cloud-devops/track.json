@@ -328,7 +328,13 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/cloud-custo-mensal.json",
+        "exercises/cloud-cidr-subredes.json",
+        "exercises/cloud-security-group.json",
+        "exercises/cloud-menor-privilegio.json",
+        "exercises/cloud-iam-avaliacao.json"
+      ]
     },
     {
       "slug": "sre",
