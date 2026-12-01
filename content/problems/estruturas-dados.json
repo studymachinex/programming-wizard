@@ -876,6 +876,30 @@
     "description": "Atribua (linha, coluna) a cada nó por DFS ou BFS e agrupe por coluna, desempatando por linha e depois por valor. O difícil é a regra de desempate; ordene as tuplas ou use um mapa ordenado por coluna. O(n log n)."
   },
   {
+    "slug": "dsa-last-stone-weight",
+    "title": "Last Stone Weight",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/last-stone-weight/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Heap / Simulação",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Simulação com max-heap: tire as duas maiores pedras, devolva a diferença e repita. Em Java, lembre que PriorityQueue é min-heap e inverta o comparador. Meta: O(n log n)."
+  },
+  {
+    "slug": "dsa-kth-largest-element-in-a-stream",
+    "title": "Kth Largest Element in a Stream",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Heap / Top-K em fluxo",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Top-k online: um min-heap de tamanho k cujo topo é sempre a resposta. Cada add custa O(log k) e a memória fica em O(k). Explique por que um array ordenado a cada inserção não escala."
+  },
+  {
     "slug": "dsa-kth-largest-element",
     "title": "Kth Largest Element in an Array",
     "platform": "LeetCode",
@@ -900,6 +924,30 @@
     "description": "Simule com max-heap das contagens e uma fila de espera para o cooldown. Depois descubra a fórmula fechada com a tarefa mais frequente. Saber as duas é o que diferencia a resposta."
   },
   {
+    "slug": "dsa-k-closest-points-to-origin",
+    "title": "K Closest Points to Origin",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/k-closest-points-to-origin/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Heap / Top-K",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Top-k com max-heap de tamanho k: o topo é o pior dos k melhores e sai quando aparece algo mais próximo. Compare com ordenar tudo (O(n log n)) e com quickselect (O(n) médio). Compare distâncias ao quadrado para evitar raiz."
+  },
+  {
+    "slug": "dsa-kth-smallest-element-in-a-sorted-matrix",
+    "title": "Kth Smallest Element in a Sorted Matrix",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Heap / K-way merge",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Cada linha ordenada é uma lista: coloque o primeiro de cada uma no min-heap e avance a que saiu, k vezes. Meta O(k log n). Depois resolva com busca binária sobre o valor e compare."
+  },
+  {
     "slug": "dsa-single-threaded-cpu",
     "title": "Single-Threaded CPU",
     "platform": "LeetCode",
@@ -912,6 +960,30 @@
     "description": "Escalonador com dois critérios: tarefas ordenadas por chegada e um min-heap por (duração, índice) das disponíveis. Cuidado com o tempo ocioso: se o heap esvaziar, pule o relógio para a próxima chegada. Use long para o tempo."
   },
   {
+    "slug": "dsa-find-k-pairs-with-smallest-sums",
+    "title": "Find K Pairs with Smallest Sums",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Heap / K pares menores",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Com dois arrays ordenados, o menor par é (0,0) e os próximos candidatos são vizinhos dele. Expanda a fronteira com um min-heap e evite duplicatas sem conjunto visitado. Meta: O(k log k)."
+  },
+  {
+    "slug": "dsa-reorganize-string",
+    "title": "Reorganize String",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/reorganize-string/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Heap / Guloso",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Sempre posicione o caractere mais frequente que não seja o último usado, segurando o anterior fora do heap por um passo. Prove a condição de impossibilidade: contagem máxima maior que (n+1)/2. Meta: O(n log k), com k letras distintas."
+  },
+  {
     "slug": "dsa-merge-k-sorted-lists",
     "title": "Merge k Sorted Lists",
     "platform": "LeetCode",
@@ -922,6 +994,78 @@
     "moduleSlug": "arvores-e-heaps",
     "pattern": "heap",
     "description": "Min-heap de k ponteiros versus merge divide-and-conquer. Compare O(N log k) e o custo de manter k referências. É o mesmo padrão de merge de arquivos ordenados e de resultados de shards em bancos distribuídos."
+  },
+  {
+    "slug": "dsa-find-median-from-data-stream",
+    "title": "Find Median from Data Stream",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-median-from-data-stream/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Heap / Duas heaps",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Clássico das duas heaps: um max-heap com a metade menor e um min-heap com a maior, sempre balanceados com diferença de no máximo um. A mediana sai dos topos em O(1) e cada inserção custa O(log n). Discuta o que muda se os valores couberem em uma faixa pequena."
+  },
+  {
+    "slug": "dsa-sliding-window-median",
+    "title": "Sliding Window Median",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/sliding-window-median/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Heap / Lazy deletion",
+    "moduleSlug": "arvores-e-heaps",
+    "pattern": "heap",
+    "description": "Duas heaps como na mediana em fluxo, mas elementos saem da janela e o heap não remove do meio. Use remoção preguiçosa: marque o que saiu e só descarte quando chegar ao topo, mantendo contadores de balanço. Meta: O(n log k) amortizado."
+  },
+  {
+    "slug": "dsa-flood-fill",
+    "title": "Flood Fill",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/flood-fill/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "DFS / BFS em grid",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Pintar a região conexa a partir de um pixel: DFS ou BFS com checagem de limites e de cor. Cuide do caso em que a cor nova é igual à original, que causa laço infinito. Meta: O(m*n)."
+  },
+  {
+    "slug": "dsa-find-if-path-exists-in-graph",
+    "title": "Find if Path Exists in Graph",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-if-path-exists-in-graph/",
+    "difficulty": "facil",
+    "level": 1,
+    "topic": "Conectividade / BFS",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Existe caminho entre dois vértices? Monte a lista de adjacência e faça BFS ou DFS com conjunto de visitados. Resolva também com union-find e compare quando cada um vale a pena. Meta: O(V+E)."
+  },
+  {
+    "slug": "dsa-island-perimeter",
+    "title": "Island Perimeter",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/island-perimeter/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Grid / Contagem de arestas",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Não precisa de travessia: cada célula de terra contribui com 4 lados e perde 2 por cada vizinho de terra já contado. Treine a leitura de um grid como grafo implícito em O(m*n)."
+  },
+  {
+    "slug": "dsa-find-the-town-judge",
+    "title": "Find the Town Judge",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-the-town-judge/",
+    "difficulty": "facil",
+    "level": 2,
+    "topic": "Grafo dirigido / Grau",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Um grafo de confiança em que o juiz tem grau de entrada n-1 e de saída 0. Um único array de saldo (entrada menos saída) resolve em O(n + E) e é a introdução ao uso de graus."
   },
   {
     "slug": "dsa-course-schedule",
@@ -960,6 +1104,102 @@
     "description": "Agora devolva a ordem e não só se é possível. Com Kahn, se a ordem tiver menos que n cursos, existe ciclo. Follow-up comum: devolva os cursos do ciclo, usando DFS com cores (branco, cinza, preto) e a pilha de recursão."
   },
   {
+    "slug": "dsa-max-area-of-island",
+    "title": "Max Area of Island",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/max-area-of-island/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "DFS em grid",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Variação do número de ilhas: a DFS devolve o tamanho do componente. Marque visitado in-place, e discuta recursão versus pilha explícita para evitar estouro em grids grandes. Meta: O(m*n)."
+  },
+  {
+    "slug": "dsa-rotting-oranges",
+    "title": "Rotting Oranges",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/rotting-oranges/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "BFS multi-source",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "BFS multi-source: coloque todas as laranjas podres na fila no tempo 0 e expanda por níveis; cada nível é um minuto. No fim, qualquer laranja fresca restante significa -1. Meta: O(m*n)."
+  },
+  {
+    "slug": "dsa-shortest-path-in-binary-matrix",
+    "title": "Shortest Path in Binary Matrix",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "BFS / Menor caminho em grid",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "BFS num grid binário com 8 direções: o primeiro momento em que se alcança o destino é o menor caminho. Marque visitado ao enfileirar, não ao desenfileirar. Discuta por que DFS não serve e quando A* ajudaria."
+  },
+  {
+    "slug": "dsa-clone-graph",
+    "title": "Clone Graph",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/clone-graph/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "DFS / Clonar grafo",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Copiar um grafo com ciclos exige um mapa do nó original para o clone, criado antes de visitar os vizinhos. Sem ele, o ciclo gera recursão infinita ou nós duplicados. Meta: O(V+E)."
+  },
+  {
+    "slug": "dsa-is-graph-bipartite",
+    "title": "Is Graph Bipartite?",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/is-graph-bipartite/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Bipartido / Coloração",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Tente colorir o grafo com duas cores por BFS ou DFS: uma aresta entre vértices da mesma cor refuta. Lembre de iniciar a busca em cada componente. Equivale a dizer que não há ciclo ímpar. Meta: O(V+E)."
+  },
+  {
+    "slug": "dsa-pacific-atlantic-water-flow",
+    "title": "Pacific Atlantic Water Flow",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "DFS multi-source reverso",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Em vez de testar cada célula, parta das bordas de cada oceano e suba para células iguais ou mais altas. A interseção dos dois conjuntos alcançados é a resposta. Inverter a direção da busca reduz de O((mn)^2) para O(m*n)."
+  },
+  {
+    "slug": "dsa-redundant-connection",
+    "title": "Redundant Connection",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/redundant-connection/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Union-find",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Processe as arestas em ordem com union-find: a primeira que liga dois vértices já conectados fecha o ciclo. Implemente com compressão de caminho e união por tamanho para quase O(1) amortizado."
+  },
+  {
+    "slug": "dsa-find-eventual-safe-states",
+    "title": "Find Eventual Safe States",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/find-eventual-safe-states/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "DFS / Ciclo em grafo dirigido",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Um nó é seguro se todo caminho dele termina em terminais. DFS com três cores (não visitado, em visita, seguro) detecta ciclos; a alternativa é Kahn sobre o grafo reverso. Meta: O(V+E)."
+  },
+  {
     "slug": "dsa-word-ladder",
     "title": "Word Ladder",
     "platform": "LeetCode",
@@ -970,6 +1210,30 @@
     "moduleSlug": "grafos",
     "pattern": "graphs",
     "description": "Grafo implícito: cada palavra é um nó, e as arestas são palavras a uma letra de distância. BFS dá o menor caminho. Gere vizinhos trocando cada posição por a–z em vez de comparar todos os pares, e mencione o BFS bidirecional como otimização."
+  },
+  {
+    "slug": "dsa-longest-increasing-path-in-a-matrix",
+    "title": "Longest Increasing Path in a Matrix",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "DFS + memoização / Topológica",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "O grafo implícito de células para vizinhas maiores é um DAG: DFS com memoização do melhor caminho a partir de cada célula resolve em O(m*n). Compare com Kahn por camadas e explique por que não precisa de visitados."
+  },
+  {
+    "slug": "dsa-making-a-large-island",
+    "title": "Making A Large Island",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/making-a-large-island/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Componentes / Union-find",
+    "moduleSlug": "grafos",
+    "pattern": "graphs",
+    "description": "Rotule cada ilha com seu tamanho primeiro, depois, para cada zero, some os tamanhos das ilhas distintas vizinhas mais um. Atenção para não contar a mesma ilha duas vezes. Meta: O(m*n)."
   },
   {
     "slug": "dsa-merge-intervals",

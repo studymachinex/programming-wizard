@@ -456,6 +456,90 @@
     "description": "DFS com marcação e desmarcação no grid. O detalhe que separa a solução correta da lenta é restaurar a célula ao voltar. Analise complexidade O(m·n·4^L) e poda por caractere."
   },
   {
+    "slug": "adv-letter-combinations-of-a-phone-number",
+    "title": "Letter Combinations of a Phone Number",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Backtracking / Produto cartesiano",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "O esqueleto mais simples de backtracking: um nível da recursão por dígito, um ramo por letra. Treine o caso vazio e a construção do caminho sem copiar strings a cada passo. O número de saídas é exponencial, então a meta é O(4^n * n)."
+  },
+  {
+    "slug": "adv-generate-parentheses",
+    "title": "Generate Parentheses",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/generate-parentheses/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Backtracking / Geração com poda",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Em vez de gerar tudo e filtrar, só abra se ainda restam aberturas e só feche se houver mais abertas que fechadas. A poda mantém só sequências válidas, e o total é o número de Catalan. Compare com a solução por DP."
+  },
+  {
+    "slug": "adv-combinations",
+    "title": "Combinations",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/combinations/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Backtracking / Combinações",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Escolha k números de 1 a n sem se importar com a ordem: avance um índice inicial para nunca repetir conjuntos. Poda quando não sobram números suficientes para completar k. Meta: O(C(n,k) * k)."
+  },
+  {
+    "slug": "adv-subsets-ii",
+    "title": "Subsets II",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/subsets-ii/",
+    "difficulty": "medio",
+    "level": 3,
+    "topic": "Backtracking / Subconjuntos com repetidos",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Subconjuntos de um array com duplicatas: ordene e, em cada nível, pule valores iguais ao anterior já tentado naquele mesmo nível. É a regra central para qualquer backtracking com repetição. Meta: O(2^n * n)."
+  },
+  {
+    "slug": "adv-combination-sum-ii",
+    "title": "Combination Sum II",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/combination-sum-ii/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Backtracking / Combinações com repetidos",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Cada elemento só pode ser usado uma vez e há duplicatas: ordene, avance o índice e pule iguais no mesmo nível. Pare cedo quando a soma restante fica negativa. Compare com o Combination Sum, em que o mesmo número pode se repetir."
+  },
+  {
+    "slug": "adv-permutations-ii",
+    "title": "Permutations II",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/permutations-ii/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Backtracking / Permutações com repetidos",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Permutações de um multiconjunto sem resultados repetidos: ordene e use um vetor de usados, só permitindo uma duplicata se a anterior igual já está em uso. Alternativa: contador de frequências. Meta: O(n * n!)."
+  },
+  {
+    "slug": "adv-palindrome-partitioning",
+    "title": "Palindrome Partitioning",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/palindrome-partitioning/",
+    "difficulty": "medio",
+    "level": 4,
+    "topic": "Backtracking / Partição",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Backtracking de partição: escolha o próximo corte, só siga se o prefixo for palíndromo e recurse no resto. Pré-compute uma tabela de palíndromos por DP para testar em O(1). Meta: O(n * 2^n)."
+  },
+  {
     "slug": "adv-n-queens",
     "title": "N-Queens",
     "platform": "LeetCode",
@@ -466,6 +550,30 @@
     "moduleSlug": "padroes-classicos",
     "pattern": "backtracking",
     "description": "Coloque n rainhas sem ataques usando sets de colunas e diagonais. Treine representação de estado (r+c e r-c), poda e reconstrução da solução. Compare com a versão que valida o tabuleiro a cada passo."
+  },
+  {
+    "slug": "adv-sudoku-solver",
+    "title": "Sudoku Solver",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/sudoku-solver/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Backtracking / Restrições",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Preencha célula a célula tentando 1 a 9 e desfaça ao falhar. Mantenha máscaras de bits por linha, coluna e caixa e escolha primeiro a célula com menos candidatos para podar muito. Discuta por que o pior caso é exponencial e na prática roda em milissegundos."
+  },
+  {
+    "slug": "adv-expression-add-operators",
+    "title": "Expression Add Operators",
+    "platform": "LeetCode",
+    "url": "https://leetcode.com/problems/expression-add-operators/",
+    "difficulty": "dificil",
+    "level": 5,
+    "topic": "Backtracking / Expressões",
+    "moduleSlug": "padroes-classicos",
+    "pattern": "backtracking",
+    "description": "Insira +, - ou * entre dígitos para atingir um alvo. O desafio é a precedência da multiplicação: carregue o último termo para desfazê-lo ao multiplicar, em vez de reavaliar a expressão. Cuidado com zeros à esquerda e overflow."
   },
   {
     "slug": "adv-network-delay-time",
