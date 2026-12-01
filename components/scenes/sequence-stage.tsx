@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ICONS, TONE } from "@/lib/scenes/iso";
 import type { SeqMessage, SequenceStage as SequenceStageData } from "@/lib/scenes/types";
 
@@ -105,8 +106,22 @@ export function SequenceStage({
     el.scrollTo({ top, left, behavior: reduced ? "auto" : "smooth" });
   }, [lastNewAt, lastNewMidX, zoom, epoch, stage, fit, reduced]);
 
+  // Celular: quando as lanes passam da largura, sombra e seta na borda indicam que há mais para o lado.
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const updateEdges = useCallback(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+  }, []);
+  useEffect(() => {
+    updateEdges();
+  }, [updateEdges, size.w, totalW, zoom, stage]);
+
   return (
-    <div ref={wrapRef} className={fit ? "h-full w-full overflow-auto" : "max-h-[min(62vh,520px)] w-full overflow-auto"}>
+    <div className={fit ? "relative h-full w-full" : "relative w-full"}>
+      <div ref={wrapRef} onScroll={updateEdges} className={fit ? "h-full w-full overflow-auto" : "max-h-[min(62vh,520px)] w-full overflow-auto"}>
       {/* Cabeçalho das lanes fixo no topo da rolagem vertical (e rolando junto na horizontal),
           para a pessoa sempre saber de quem para quem vai cada seta. */}
       <svg
@@ -280,6 +295,17 @@ export function SequenceStage({
           );
         })}
       </svg>
+      </div>
+      {edges.left && (
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-start bg-gradient-to-r from-[#0b0814] to-transparent pl-0.5">
+          <ChevronLeft className="h-5 w-5 text-arcane-200/80" />
+        </div>
+      )}
+      {edges.right && (
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-[#0b0814] to-transparent pr-0.5">
+          <ChevronRight className="h-5 w-5 text-arcane-200/80" />
+        </div>
+      )}
     </div>
   );
 }
