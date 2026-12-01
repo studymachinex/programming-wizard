@@ -45,9 +45,9 @@ function entidades27(q: Q27): IsoEntity[] {
   if (q.secret) out.push(box("secret", ...at(11, 3.9), "lock", "Secret db", { size: "md", tone: "rose", status: q.secret.status, badges: q.secret.badges }));
   if (q.protecoes) {
     out.push(
-      box("p-rbac", ...at(5, -6), "shield", "RBAC", { size: "sm", tone: "sky", status: "ok", badges: [badge("get secrets", "info")] }),
-      box("p-etcd", ...at(13, -6), "database", "etcd cifrado", { size: "sm", tone: "sky", status: "ok", badges: [badge("API server", "info")] }),
-      box("p-cofre", ...at(21, -6), "key", "Cofre externo", { size: "sm", tone: "sky", status: "ok" }),
+      box("p-rbac", ...at(3, -6), "shield", "RBAC", { size: "sm", tone: "sky", status: "ok", badges: [badge("get secrets", "info")] }),
+      box("p-etcd", ...at(7, -6), "database", "etcd cifrado", { size: "sm", tone: "sky", status: "ok", badges: [badge("API server", "info")] }),
+      box("p-cofre", ...at(11, -6), "key", "Cofre externo", { size: "sm", tone: "sky", status: "ok" }),
     );
   }
   return out;
