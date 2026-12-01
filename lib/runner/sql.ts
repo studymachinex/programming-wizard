@@ -46,7 +46,8 @@ export type SqlRunResult =
 
 export const MAX_CODE_CHARS = 20_000;
 const DISPLAY_ROWS = 50;
-const MAX_COMPARE_ROWS = 100_000;
+/** Teto de linhas lidas em memória por consulta (aluno e referência): além disso, a consulta é recusada. */
+export const MAX_ROWS = 10_000;
 const STATEMENT_TIMEOUT_MS = 3_000;
 
 // ------------------------------------------------------------------ conexão
@@ -144,6 +145,64 @@ function stripSql(code: string): string {
     }
   }
   return out;
+}
+
+/**
+ * Acha a última instrução do código (separada por `;` fora de strings, comentários e `$$`).
+ * Devolve o texto dela, sem comentários/strings (para classificar), e a posição de início em `code`.
+ */
+function lastStatement(code: string): { start: number; end: number; plain: string } | null {
+  const cuts: number[] = [];
+  let i = 0;
+  while (i < code.length) {
+    const c = code[i];
+    const next = code[i + 1];
+    if (c === "-" && next === "-") {
+      while (i < code.length && code[i] !== "\n") i++;
+    } else if (c === "/" && next === "*") {
+      let depth = 1;
+      i += 2;
+      while (i < code.length && depth > 0) {
+        if (code[i] === "/" && code[i + 1] === "*") (depth++, (i += 2));
+        else if (code[i] === "*" && code[i + 1] === "/") (depth--, (i += 2));
+        else i++;
+      }
+    } else if (c === "'") {
+      i++;
+      while (i < code.length) {
+        if (code[i] === "'" && code[i + 1] === "'") i += 2;
+        else if (code[i] === "'") break;
+        else i++;
+      }
+      i++;
+    } else if (c === '"') {
+      i++;
+      while (i < code.length) {
+        if (code[i] === '"' && code[i + 1] === '"') i += 2;
+        else if (code[i] === '"') break;
+        else i++;
+      }
+      i++;
+    } else if (c === "$") {
+      const tag = /^\$[A-Za-z_\u0080-\uffff]*[A-Za-z0-9_\u0080-\uffff]*\$/.exec(code.slice(i, i + 80));
+      const m = tag && !/^\$\d/.test(tag[0]) ? tag[0] : null;
+      if (m) {
+        const end = code.indexOf(m, i + m.length);
+        i = end === -1 ? code.length : end + m.length;
+      } else i++;
+    } else {
+      if (c === ";") cuts.push(i);
+      i++;
+    }
+  }
+  const bounds = [-1, ...cuts, code.length];
+  for (let k = bounds.length - 1; k > 0; k--) {
+    const start = bounds[k - 1] + 1;
+    const end = bounds[k];
+    const plain = stripSql(code.slice(start, end)).trim();
+    if (plain) return { start, end, plain };
+  }
+  return null;
 }
 
 const REFUSALS: { test: RegExp; message: string }[] = [
@@ -286,15 +345,64 @@ async function query(client: pg.PoolClient, text: string): Promise<pg.QueryResul
 function toTable(results: pg.QueryResult[]): RawTable | null {
   for (let i = results.length - 1; i >= 0; i--) {
     const r = results[i];
-    if (r.fields && r.fields.length > 0) {
-      return {
-        columns: r.fields.map((f) => f.name),
-        types: r.fields.map((f) => f.dataTypeID),
-        rows: (r.rows as Cell[][]).map((row) => row.map((v, c) => canonical(v === undefined ? null : v, r.fields[c].dataTypeID))),
-      };
-    }
+    if (r.fields && r.fields.length > 0) return fromResult(r);
   }
   return null;
+}
+
+function fromResult(r: pg.QueryResult): RawTable {
+  return {
+    columns: r.fields.map((f) => f.name),
+    types: r.fields.map((f) => f.dataTypeID),
+    rows: (r.rows as Cell[][]).map((row) => row.map((v, c) => canonical(v === undefined ? null : v, r.fields[c].dataTypeID))),
+  };
+}
+
+const CURSOR = "pw_cursor";
+const CURSOR_PREFIX = `DECLARE ${CURSOR} NO SCROLL CURSOR FOR `;
+
+/** A instrução é uma consulta que cabe num cursor (SELECT/WITH/VALUES/TABLE, sem INTO nem escrita). */
+function isCursorQuery(plain: string): boolean {
+  const p = plain.replace(/\s+/g, " ").toLowerCase();
+  if (!/^(select|with|values|table|\()/.test(p)) return false;
+  if (/\b(insert|update|delete|merge)\b/.test(p.replace(/\bfor\s+(no\s+key\s+)?update\b/g, ""))) return false;
+  if (/^select\b/.test(p) && /\binto\b/.test(p)) return false;
+  if (/\bbegin\s+atomic\b/.test(p)) return false;
+  return true;
+}
+
+const tooManyRows = (who: "student" | "reference" | "check") =>
+  new RunnerError({
+    language: "sql",
+    status: "error",
+    kind: who === "student" ? "refused" : "internal",
+    durationMs: 0,
+    message:
+      who === "student"
+        ? `A consulta devolveu mais de ${MAX_ROWS.toLocaleString("pt-BR").replace(/\u00a0|\./g, " ")} linhas; confira os JOINs e os filtros, ou agregue o resultado.`
+        : "A solução de referência ou a verificação do exercício devolveu linhas demais. Avise o autor do exercício.",
+  });
+
+/**
+ * Roda o código e devolve a tabela da última instrução que devolve linhas. Se a última instrução é uma
+ * consulta, ela roda por cursor e só lê `MAX_ROWS + 1` linhas: uma consulta que gera milhões de linhas
+ * falha rápido, sem encher a memória do Node. O restante do código roda como antes.
+ */
+async function runCapped(client: pg.PoolClient, code: string, who: "student" | "reference" | "check"): Promise<RawTable | null> {
+  const last = lastStatement(code);
+  if (!last || !isCursorQuery(last.plain)) return toTable(await query(client, code));
+  if (last.start > 0 && code.slice(0, last.start).trim()) await query(client, code.slice(0, last.start));
+  try {
+    await client.query(CURSOR_PREFIX + code.slice(last.start, last.end));
+  } catch (error) {
+    const e = error as PgError;
+    if (e.position) e.position = String(Number(e.position) - CURSOR_PREFIX.length + last.start);
+    throw error;
+  }
+  const res = (await client.query({ text: `FETCH FORWARD ${MAX_ROWS + 1} FROM ${CURSOR}`, rowMode: "array", types: typeParsers } as pg.QueryConfig)) as unknown as pg.QueryResult;
+  if (res.rows.length > MAX_ROWS) throw tooManyRows(who);
+  await client.query(`CLOSE ${CURSOR}`);
+  return fromResult(res);
 }
 
 class RunnerError extends Error {
@@ -337,15 +445,16 @@ async function inTransaction<T>(setupSql: string, body: (tx: Tx) => Promise<T>):
 type Outcome = { table: RawTable | null; planNodes?: string[] };
 
 /** Roda o código e, conforme o modo, a consulta de verificação. */
-async function runOnce(code: string, setupSql: string, check: SqlCheck): Promise<Outcome> {
+async function runOnce(code: string, setupSql: string, check: SqlCheck, who: "student" | "reference"): Promise<Outcome> {
   return inTransaction(setupSql, async (tx) => {
-    let results: pg.QueryResult[];
+    let table: RawTable | null;
     try {
-      results = await tx.query(code);
+      table = await runCapped(tx.client, code, who);
     } catch (error) {
+      if (error instanceof RunnerError) throw error;
       throw new RunnerError(translateError(error, code));
     }
-    if (check.mode === "result") return { table: toTable(results) };
+    if (check.mode === "result") return { table };
     try {
       if (check.mode === "plan") {
         const tables = await tx.client.query("SELECT quote_ident(tablename) AS t FROM pg_tables WHERE schemaname = $1", [tx.schema]);
@@ -362,10 +471,11 @@ async function runOnce(code: string, setupSql: string, check: SqlCheck): Promise
           for (const child of (node["Plans"] as Record<string, unknown>[] | undefined) ?? []) walk(child);
         };
         walk(root);
-        return { table: toTable(await tx.query(check.query)), planNodes: nodes };
+        return { table: await runCapped(tx.client, check.query, "check"), planNodes: nodes };
       }
-      return { table: toTable(await tx.query(check.query)) };
+      return { table: await runCapped(tx.client, check.query, "check") };
     } catch (error) {
+      if (error instanceof RunnerError) throw error;
       const translated = translateError(error, null);
       throw new RunnerError({ ...translated, message: `Falha na verificação do resultado: ${translated.message}`, line: undefined });
     }
@@ -471,8 +581,8 @@ export async function runSqlExercise({
   if (refusal) return fail({ kind: "refused", message: refusal });
 
   try {
-    const studentOutcome = await runOnce(code, setupSql, check);
-    const referenceOutcome = await runOnce(solutionCode, setupSql, check);
+    const studentOutcome = await runOnce(code, setupSql, check, "student");
+    const referenceOutcome = await runOnce(solutionCode, setupSql, check, "reference");
     const reference = referenceOutcome.table;
     const student = studentOutcome.table;
 
@@ -484,10 +594,6 @@ export async function runSqlExercise({
         detail: check.mode === "result" ? "O último comando precisa ser um SELECT (ou devolver linhas com RETURNING)." : undefined,
       });
     }
-    if (student.rows.length > MAX_COMPARE_ROWS) {
-      return fail({ kind: "refused", message: `A consulta devolveu linhas demais (mais de ${MAX_COMPARE_ROWS}). Filtre ou agregue o resultado.` });
-    }
-
     const ordered = check.mode === "result" ? check.ordered : check.mode === "state";
     const diff = compare(student, reference, ordered);
 

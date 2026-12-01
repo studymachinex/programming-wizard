@@ -77,6 +77,39 @@ async function main() {
   r = await run("SELECT to_regclass('vazou')::text AS r", { mode: "result", ordered: false }, "SELECT NULL::text AS r");
   expect("nada persiste", status(r) === "passed", r);
 
+
+  // teto de linhas lidas (cursor)
+  const rss0 = process.memoryUsage().rss;
+  const t0 = Date.now();
+  r = await run("SELECT g FROM generate_series(1, 5000000) g", { mode: "result", ordered: false }, ref);
+  const rssGrowthMb = (process.memoryUsage().rss - rss0) / 1024 / 1024;
+  expect("5 milhões de linhas: erro claro", r.status === "error" && r.message.includes("mais de 10 000 linhas") && r.message.includes("JOINs"), r);
+  expect("5 milhões de linhas: rápido e leve", Date.now() - t0 < 2500 && rssGrowthMb < 150, { ms: Date.now() - t0, rssGrowthMb });
+  r = await run("SELECT g FROM generate_series(1, 10000) g", { mode: "result", ordered: false }, "SELECT g FROM generate_series(1, 10000) g");
+  expect("exatamente 10 000 linhas passa", status(r) === "passed", r);
+  r = await run("SELECT g FROM generate_series(1, 10001) g", { mode: "result", ordered: false }, "SELECT g FROM generate_series(1, 10000) g");
+  expect("10 001 linhas recusa", r.status === "error" && r.message.includes("10 000"), r);
+  r = await run("SELECT a.g FROM generate_series(1, 3000) a(g), generate_series(1, 3000) b(g) ORDER BY 1", { mode: "result", ordered: false }, ref);
+  expect("produto cartesiano com ORDER BY não passa de 3 s nem estoura", r.status === "error", r);
+  r = await run("CREATE TABLE x AS SELECT g FROM generate_series(1, 5) g;\nSELECT count(*) AS n FROM x; -- fim", { mode: "result", ordered: false }, "SELECT 5::bigint AS n");
+  expect("instruções antes da consulta + comentário no fim", status(r) === "passed", r);
+  r = await run("INSERT INTO t VALUES (9, 'z', 1) RETURNING id", { mode: "result", ordered: false }, "SELECT 9 AS id");
+  expect("INSERT ... RETURNING continua sem cursor", status(r) === "passed", r);
+  r = await run("WITH n AS (INSERT INTO t VALUES (9, 'z', 1) RETURNING id) SELECT id FROM n", { mode: "result", ordered: false }, "SELECT 9 AS id");
+  expect("WITH com INSERT cai no caminho sem cursor", status(r) === "passed", r);
+  r = await run("SELECT 'a;b' AS x; SELECT 1 AS id, $$;$$ AS p", { mode: "result", ordered: false }, "SELECT 1 AS id, ';' AS p");
+  expect("ponto e vírgula em string não separa", status(r) === "passed", r);
+  r = await run("SELECT 1;\nSELECT id,\n  nada FROM t", { mode: "result", ordered: false }, ref);
+  expect("linha do erro na última consulta (cursor)", r.status === "error" && r.message === "Coluna inexistente" && r.line === 3, r);
+  r = await run("SELECT id FROM t WHERE id = 1/0", { mode: "result", ordered: false }, ref);
+  expect("erro de execução na consulta por cursor", r.status === "error" && r.message === "Divisão por zero", r);
+  r = await run("VALUES (1, 'a')", { mode: "result", ordered: false }, "SELECT 1 AS column1, 'a' AS column2");
+  expect("VALUES e TABLE por cursor", status(r) === "passed", r);
+  r = await run("TABLE t", { mode: "result", ordered: false }, "SELECT * FROM t");
+  expect("TABLE por cursor", status(r) === "passed", r);
+  r = await run("SELECT id FROM t WHERE id = 1 FOR UPDATE", { mode: "result", ordered: false }, "SELECT 1 AS id");
+  expect("SELECT FOR UPDATE", status(r) === "passed", r);
+
   console.log(failures ? `\n${failures} falha(s)` : "\ntudo certo");
   process.exitCode = failures ? 1 : 0;
 }
