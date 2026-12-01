@@ -676,7 +676,7 @@ export const pagamentosEIdempotencia: SceneDef = {
         { id: "i2", from: "api", to: "db", at: 2, label: "busca chave k-81" },
         { id: "i3", from: "db", to: "api", at: 3, label: "APROVADO + resposta guardada", tone: "ok" },
         { id: "i4", from: "api", to: "app", at: 4, label: "201: mesmo pagamento (pgto_81)", tone: "ok" },
-      ], { notes: [note("adq", 2, "não é chamado", "ok")] }),
+      ], { notes: [note("adq", 5, "não é chamado", "ok")] }),
     },
     // 7
     {
@@ -693,7 +693,7 @@ export const pagamentosEIdempotencia: SceneDef = {
         { id: "c2", from: "api", to: "db", at: 1, label: "busca chave k-81" },
         { id: "c3", from: "db", to: "api", at: 2, label: "hash do corpo difere", tone: "bad" },
         { id: "c4", from: "api", to: "app", at: 3, label: "409 Conflict", tone: "bad" },
-      ], { notes: [note("adq", 2, "não é chamado", "ok")] }),
+      ], { notes: [note("adq", 4, "não é chamado", "ok")] }),
     },
     // 8
     {

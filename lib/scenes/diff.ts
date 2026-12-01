@@ -88,7 +88,8 @@ function seqItems(prev: SequenceStage, next: SequenceStage): string[] {
 
 /**
  * No primeiro passo devolve []. Se `next.changes` existir, ele vence. Senão gera até 4 itens,
- * por prioridade: métricas, entidades, status, fluxos ruins e (sequência/camadas) itens novos.
+ * por prioridade: métricas, entidades, status, fluxos ruins e (sequência/camadas) itens novos;
+ * sem nenhum desses, lista os indicadores que passaram a aparecer.
  * Se o modo do palco mudou entre os passos devolve [] (o texto do passo explica a troca).
  */
 export function computeChanges(prev: SceneStep | null, next: SceneStep): string[] {
@@ -113,6 +114,12 @@ export function computeChanges(prev: SceneStep | null, next: SceneStep): string[
     items.push(...layers.status, ...layers.added);
   } else if (prev.stage.mode === "sequence" && next.stage.mode === "sequence") {
     items.push(...seqItems(prev.stage, next.stage));
+  }
+
+  // Sem nenhuma outra mudança, os indicadores que passaram a aparecer contam o que mudou no passo.
+  if (items.length === 0) {
+    const oldLabels = new Set((prev.metrics ?? []).map((m) => m.label));
+    for (const m of next.metrics ?? []) if (!oldLabels.has(m.label)) items.push(`${m.label}: ${m.value}`);
   }
 
   return [...new Set(items)].slice(0, MAX_ITEMS);
