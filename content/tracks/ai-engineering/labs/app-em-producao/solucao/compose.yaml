@@ -19,8 +19,10 @@ services:
       PRECO_ENTRADA_USD_MILHAO: ${PRECO_ENTRADA_USD_MILHAO:-0}
       PRECO_SAIDA_USD_MILHAO: ${PRECO_SAIDA_USD_MILHAO:-0}
       TRACE_ARQUIVO: /traces/trace.jsonl
-    extra_hosts:
-      - "host.docker.internal:host-gateway" # no Linux o nome não existe sem isto
+    # Só no Linux com o Docker Engine puro: descomente, e faça o Ollama escutar fora do 127.0.0.1 (veja o README).
+    # No Docker Desktop e no Rancher Desktop o nome já existe, e no Rancher esta linha o faz apontar para o lugar errado.
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
     volumes:
       - traces:/traces
     healthcheck:

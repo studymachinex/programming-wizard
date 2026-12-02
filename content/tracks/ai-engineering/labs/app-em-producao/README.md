@@ -50,7 +50,7 @@ Rota inexistente dá `404` e método errado dá `405` com `Allow`. O `id` de ent
 
 - **Dockerfile**: imagem base com **versão fixa** (nunca `latest`); copie só `solucao.py`, `apoio.py` e `dados/`; `USER` sem privilégio; `CMD` na **forma de lista** (`["python", "solucao.py"]`): na forma de texto o Docker roda `sh -c` e o sinal de encerramento nunca chega ao Python; nenhum `ENV` ou `ARG` com segredo.
 - **compose.yaml**: serviço `api` com `healthcheck` explícito (`/vivo` ou `/pronto`, com `interval`, `timeout` e `retries`; a imagem `python:slim` não tem `curl`, então use o próprio Python); limites de memória e de CPU; configuração por variáveis de ambiente (com `HOST=0.0.0.0` dentro do container); a porta publicada **só no loopback** (`127.0.0.1:8000:8000`); e nenhum segredo literal no arquivo.
-- **O Ollama: no host ou como serviço opcional?** Rode **no host** por padrão: ele usa a GPU direto, os modelos baixados já estão lá (são vários GB) e um container novo exigiria o runtime de GPU configurado no Docker. Por isso a API chama `http://host.docker.internal:11434` (no Linux o nome só existe com `extra_hosts: host.docker.internal:host-gateway`). Mas o compose também define o serviço `ollama` atrás de um **profile** (`--profile ollama`), com healthcheck, e a API declara `depends_on: ollama: condition: service_healthy` com `required: false`: sem o profile a dependência é ignorada, com o profile a API espera o Ollama ficar saudável. É a diferença entre "subiu" e "está pronto" que você acabou de implementar em `/pronto`, agora no orquestrador.
+- **O Ollama: no host ou como serviço opcional?** Rode **no host** por padrão: ele usa a GPU direto, os modelos baixados já estão lá (são vários GB) e um container novo exigiria o runtime de GPU configurado no Docker. Por isso a API chama `http://host.docker.internal:11434` (o Docker Desktop e o Rancher Desktop já criam esse nome; para o Linux, veja "Se `/pronto` disser que o servidor de modelos não responde"). Mas o compose também define o serviço `ollama` atrás de um **profile** (`--profile ollama`), com healthcheck, e a API declara `depends_on: ollama: condition: service_healthy` com `required: false`: sem o profile a dependência é ignorada, com o profile a API espera o Ollama ficar saudável. É a diferença entre "subiu" e "está pronto" que você acabou de implementar em `/pronto`, agora no orquestrador.
 
 ## Como é avaliado
 
@@ -98,6 +98,11 @@ docker compose stop                  # o tempo até parar mostra se o SIGTERM ch
 ```
 
 O que observar: o container fica `healthy` mesmo com o Ollama parado (o healthcheck da API é `/vivo`) e `/pronto` mostra `503`; `docker compose exec api id` mostra um usuário sem privilégio; o trace fica no volume `traces`; `docker compose stop` termina em segundos e não em 30 (se demorar o prazo todo, o seu `CMD` está engolindo o sinal). Com o Ollama dentro do compose: `OLLAMA_URL=http://ollama:11434 docker compose --profile ollama up --build` (os modelos precisam ser baixados no volume do serviço).
+
+**Se `/pronto` disser que o servidor de modelos não responde** com o Ollama ligado no host, o container não está chegando até ele:
+
+- **Docker Desktop ou Rancher Desktop:** não use `extra_hosts` com `host-gateway`. O nome `host.docker.internal` já aponta para a sua máquina; no Rancher Desktop, a linha o troca pelo endereço da rede interna do Docker, onde não há Ollama.
+- **Linux com o Docker Engine:** o nome não existe, então acrescente `extra_hosts: ["host.docker.internal:host-gateway"]`. Isso não basta: por padrão o Ollama só escuta em `127.0.0.1`, e o container chega pela rede do Docker. Faça-o escutar nesse endereço (`OLLAMA_HOST=172.17.0.1`, o padrão da rede `docker0`; confira com `ip addr show docker0`). Evite `0.0.0.0`: o Ollama não tem senha, e a rede inteira passaria a usar o seu modelo.
 
 ## O que observar
 
