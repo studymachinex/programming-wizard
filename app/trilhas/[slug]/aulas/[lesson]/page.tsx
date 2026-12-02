@@ -11,7 +11,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getLessonDetail, getTrackOutline } from "@/lib/data";
-import { cn, pct } from "@/lib/utils";import { Markdown, extractHeadings } from "@/components/markdown";
+import { cacheDel } from "@/lib/redis";
+import { cn, pct } from "@/lib/utils";
+import { Markdown, extractHeadings } from "@/components/markdown";
 import { LessonActions } from "@/components/lesson-actions";
 import { LessonQuiz } from "@/components/lesson-quiz";
 import { LessonActivities, type LessonActivityView } from "@/components/lesson-activities";
@@ -39,17 +41,27 @@ export async function generateMetadata({
   return { title: data?.title ?? "Aula", description: data?.summary };
 }
 
+function outlineHasLesson(
+  track: { modules: { id: string; lessons: { id: string }[] }[] },
+  lesson: { id: string; module: { id: string } },
+) {
+  return track.modules.some((m) => m.id === lesson.module.id && m.lessons.some((l) => l.id === lesson.id));
+}
+
 export default async function LessonPage({
   params,
 }: {
   params: Promise<{ slug: string; lesson: string }>;
 }) {
   const { slug: trackSlug, lesson: lessonSlug } = await params;
-  const [track, lesson] = await Promise.all([
-    getTrackOutline(trackSlug),
-    getLessonDetail(trackSlug, lessonSlug),
-  ]);
-  if (!track || !lesson) notFound();
+  const load = () => Promise.all([getTrackOutline(trackSlug), getLessonDetail(trackSlug, lessonSlug)]);
+  let [track, lesson] = await load();
+  // Depois de um `npm run seed`, a ementa e a aula em cache podem ser de versões diferentes do conteúdo.
+  if (track && lesson && !outlineHasLesson(track, lesson)) {
+    await cacheDel(`pw:outline:v2:${trackSlug}`, `pw:lesson:v2:${trackSlug}:${lessonSlug}`);
+    [track, lesson] = await load();
+  }
+  if (!track || !lesson || !outlineHasLesson(track, lesson)) notFound();
   const [attemptStats, timerTargets] = await Promise.all([
     getAttemptStats("activity", lesson.activities.map((a) => a.id)),
     getTimerTargets(),
@@ -69,8 +81,7 @@ export default async function LessonPage({
   const activities: LessonActivityView[] = lesson.activities.map((activity) => ({
     id: activity.id,
     kind: activity.kind,
-    // `language` só aparece nos tipos depois de `prisma generate`.
-    language: (activity as { language?: string }).language ?? "java",
+    language: activity.language,
     title: activity.title,
     statement: activity.statement,
     starterCode: activity.starterCode,

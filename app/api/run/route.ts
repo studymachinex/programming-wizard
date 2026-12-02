@@ -67,7 +67,7 @@ export async function POST(request: Request) {
 
   const activity = await prisma.lessonActivity.findUnique({ where: { id: body.id } });
   if (!activity || activity.kind !== "code") return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
-  const result = (activity as { language?: string }).language === "python" ? await runPythonTests({ code: body.code, tests: activity.tests }) : await runJavaTests({ code: body.code, tests: activity.tests });
+  const result = activity.language === "python" ? await runPythonTests({ code: body.code, tests: activity.tests }) : await runJavaTests({ code: body.code, tests: activity.tests });
   const existing = await prisma.activityProgress.findUnique({ where: { profileId_activityId: { profileId: PROFILE_ID, activityId: activity.id } } });
   const wasDone = existing?.status === "done";
   await prisma.activityProgress.upsert({

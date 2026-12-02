@@ -481,6 +481,7 @@ export async function getLessonDetail(trackSlug: string, lessonSlug: string) {
           select: {
             id: true,
             kind: true,
+            language: true,
             title: true,
             statement: true,
             starterCode: true,
