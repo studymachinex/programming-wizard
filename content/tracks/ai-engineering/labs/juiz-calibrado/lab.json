@@ -1,0 +1,17 @@
+{
+  "slug": "juiz-calibrado",
+  "title": "Juiz com rubrica calibrado",
+  "summary": "Construa um LLM como juiz com rubrica para respostas de um assistente de políticas, calibre-o em um conjunto de rótulos de referência e meça o kappa de Cohen em outro conjunto, de teste, com 40 casos.",
+  "moduleSlug": "avaliacao",
+  "order": 1,
+  "estimatedMinutes": 90,
+  "metrica": "Kappa de Cohen entre o veredito do juiz e os rótulos de referência no conjunto de teste (40 casos), com IC de 95% por bootstrap e concordância bruta por fatia",
+  "notaMinima": 0.55,
+  "calibrado": true,
+  "requer": ["chat"],
+  "takeaways": [
+    "Concordância bruta engana: o kappa desconta o acaso e mostra se o juiz distingue de fato as respostas boas das ruins.",
+    "Calibre em um conjunto e meça em outro: o kappa na calibração é otimista por construção.",
+    "Um modelo pequeno julga melhor critério por critério, com a decisão final em código, do que com um veredito único."
+  ]
+}
