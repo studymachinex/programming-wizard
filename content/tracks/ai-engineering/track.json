@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 18,
+  "estimatedHours": 33,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -21,8 +21,8 @@
     {
       "slug": "python-para-java",
       "title": "Python para quem vem do Java",
-      "description": "O modelo mental do Python para um dev Java: nomes e objetos, coleções, funções, decorators, context managers, dataclasses e validação com pydantic, tudo com testes pytest.",
-      "estimatedHours": 8,
+      "description": "O modelo mental do Python para um dev Java: nomes e objetos, coleções, funções, decorators, context managers, tipos e pydantic, geradores e async, pytest e numpy, tudo com testes determinísticos.",
+      "estimatedHours": 14,
       "lessons": [
         {
           "slug": "modelo-mental-python",
@@ -167,6 +167,150 @@
               "explanation": "Repita só erros transitórios (limite de taxa, timeout, 5xx) e deixe os demais propagarem imediatamente."
             }
           ]
+        },
+        {
+          "slug": "tipos-e-dados-estruturados",
+          "title": "Tipos e dados estruturados: dataclass, Enum, Protocol e pydantic",
+          "summary": "Type hints que documentam sem validar, dataclass e Enum para o domínio, Protocol para trocar implementações e pydantic v2 para validar o que vem de fora.",
+          "minutes": 30,
+          "file": "lessons/tipos-e-dados-estruturados.md",
+          "takeaways": [
+            "Type hints não são verificados em runtime: dados externos passam por validação",
+            "dataclass dentro do domínio, pydantic na fronteira com o mundo",
+            "Protocol é tipagem estrutural: basta ter os métodos, sem herdar",
+            "Use `extra=\"forbid\"` quando campos inventados devem virar erro"
+          ],
+          "quiz": [
+            {
+              "question": "O que acontece ao chamar uma função anotada com `x: int` passando `\"abc\"`?",
+              "options": [
+                "O Python levanta `TypeError` antes de executar a função",
+                "Nada é verificado pelo interpretador: a função roda e pode falhar mais adiante",
+                "O Python converte \"abc\" para 0",
+                "O código nem importa"
+              ],
+              "answer": 1,
+              "explanation": "Type hints são lidos por editores e verificadores estáticos, não pelo interpretador. Quem valida em runtime é o código, por exemplo o pydantic."
+            },
+            {
+              "question": "Qual a vantagem do `Protocol` sobre uma classe base abstrata para trocar um repositório por um falso nos testes?",
+              "options": [
+                "O Protocol é mais rápido em runtime",
+                "A implementação falsa só precisa ter os métodos certos, sem herdar de nada",
+                "O Protocol impede qualquer implementação além da principal",
+                "O Protocol valida os tipos dos argumentos em runtime"
+              ],
+              "answer": 1,
+              "explanation": "Tipagem estrutural: qualquer objeto com os métodos do protocolo serve, o que facilita injetar falsos sem acoplar a uma hierarquia."
+            },
+            {
+              "question": "Um modelo pydantic padrão recebe um JSON com um campo extra que você não declarou. O que acontece?",
+              "options": [
+                "Levanta ValidationError sempre",
+                "O campo é ignorado em silêncio, a não ser que se configure `extra=\"forbid\"`",
+                "O campo é adicionado ao objeto",
+                "O pydantic reescreve o schema"
+              ],
+              "answer": 1,
+              "explanation": "Por padrão campos extras são ignorados. Com `ConfigDict(extra=\"forbid\")` viram erro, útil para devolver ao modelo uma mensagem de reparo."
+            }
+          ]
+        },
+        {
+          "slug": "iteradores-geradores-e-async",
+          "title": "Iteradores, geradores e async: streaming e concorrência de espera",
+          "summary": "Geradores com yield para paginar e fazer streaming sem carregar tudo, e asyncio com gather, semáforo e timeout para muitas chamadas de rede ao mesmo tempo.",
+          "minutes": 30,
+          "file": "lessons/iteradores-geradores-e-async.md",
+          "takeaways": [
+            "Um gerador só trabalha quando alguém pede o próximo item e se esgota depois de consumido",
+            "Valide argumentos fora do gerador para o erro aparecer na chamada",
+            "Semáforo limita a concorrência; wait_for aplica timeout por chamada",
+            "Código bloqueante dentro de async def trava o laço de eventos inteiro"
+          ],
+          "quiz": [
+            {
+              "question": "O que o código `g = stream(); list(g); list(g)` devolve na segunda chamada a `list(g)`, sendo `stream` um gerador?",
+              "options": [
+                "A mesma lista da primeira chamada",
+                "Uma lista vazia, porque o gerador já foi consumido",
+                "Levanta StopIteration",
+                "Reinicia o gerador do começo"
+              ],
+              "answer": 1,
+              "explanation": "Geradores se esgotam. Para percorrer de novo é preciso chamar a função geradora outra vez ou materializar o resultado."
+            },
+            {
+              "question": "Por que usar `asyncio.Semaphore` ao disparar 800 chamadas a um provedor de modelo?",
+              "options": [
+                "Para que as chamadas rodem em threads diferentes",
+                "Para limitar quantas ficam em andamento ao mesmo tempo e não estourar o limite de requisições",
+                "Para que os resultados saiam ordenados",
+                "Para evitar o uso de await"
+              ],
+              "answer": 1,
+              "explanation": "O semáforo controla a concorrência. Sem ele as 800 começariam juntas e o provedor responderia com erro 429."
+            },
+            {
+              "question": "O que acontece se uma corrotina chama `time.sleep(2)` ou `requests.get(...)` diretamente?",
+              "options": [
+                "Só aquela corrotina espera; as outras seguem",
+                "O laço de eventos inteiro fica bloqueado, e os timeouts das outras podem estourar",
+                "O Python converte a chamada em assíncrona",
+                "Nada, são equivalentes a await"
+              ],
+              "answer": 1,
+              "explanation": "O laço roda numa thread só. Uma chamada bloqueante o congela; use um cliente assíncrono ou `asyncio.to_thread`."
+            }
+          ]
+        },
+        {
+          "slug": "pytest-e-numpy",
+          "title": "pytest e numpy em uma hora: fixtures, parametrize, arrays e broadcasting",
+          "summary": "Testes com fixture, parametrize, approx e raises, e numpy com formato, broadcasting e produto de matrizes para tirar laços do caminho.",
+          "minutes": 30,
+          "file": "lessons/pytest-e-numpy.md",
+          "takeaways": [
+            "Fixtures são injetadas pelo nome do parâmetro; parametrize roda o mesmo teste com várias entradas",
+            "Compare floats com pytest.approx ou np.allclose, nunca com ==",
+            "Conferir o shape evita bugs silenciosos de broadcasting",
+            "Busca por similaridade é um produto de matrizes sobre vetores normalizados"
+          ],
+          "quiz": [
+            {
+              "question": "Qual a forma correta de testar que uma função levanta `ValueError` com mensagem contendo \"negativos\"?",
+              "options": [
+                "`assert func(-1) == ValueError`",
+                "`with pytest.raises(ValueError, match=\"negativos\"): func(-1)`",
+                "`try: func(-1) except: pass`",
+                "`assert not func(-1)`"
+              ],
+              "answer": 1,
+              "explanation": "`pytest.raises` exige a exceção e `match` confere a mensagem com uma expressão regular."
+            },
+            {
+              "question": "Qual o formato do resultado de `a + b`, com `a` de formato (3,) e `b` de formato (3, 1)?",
+              "options": [
+                "(3,)",
+                "(3, 1)",
+                "(3, 3)",
+                "Erro de formato"
+              ],
+              "answer": 2,
+              "explanation": "O broadcasting alinha as dimensões pela direita e estica as de tamanho 1, produzindo uma matriz 3x3 sem aviso, uma fonte clássica de bugs silenciosos."
+            },
+            {
+              "question": "Por que `np.linalg.norm(A, axis=1, keepdims=True)` é preferível a `keepdims=False` ao normalizar linhas?",
+              "options": [
+                "Porque é mais rápido",
+                "Porque mantém o formato (n, 1), que permite dividir a matriz (n, d) por ele com broadcasting correto",
+                "Porque evita NaN",
+                "Porque converte para float32"
+              ],
+              "answer": 1,
+              "explanation": "Com keepdims o resultado tem formato (n, 1) e a divisão linha a linha funciona; sem ele o formato é (n,) e o broadcasting faria outra coisa ou falharia."
+            }
+          ]
         }
       ],
       "exercises": [
@@ -179,7 +323,327 @@
         "exercises/ai-py-cache-ttl-decorator.json",
         "exercises/ai-py-context-manager-medida.json",
         "exercises/ai-py-dataclass-imutavel.json",
-        "exercises/ai-py-pydantic-validacao.json"
+        "exercises/ai-py-pydantic-validacao.json",
+        "exercises/ai-py-protocol-repositorio.json",
+        "exercises/ai-py-enum-maquina-estados.json",
+        "exercises/ai-py-gerador-paginacao.json",
+        "exercises/ai-py-gerador-lotes.json",
+        "exercises/ai-py-parser-sse.json",
+        "exercises/ai-py-asyncio-limite.json",
+        "exercises/ai-py-numpy-normalizar-l2.json",
+        "exercises/ai-py-numpy-topk-argpartition.json",
+        "exercises/ai-py-pandas-agrupar-pivotar.json",
+        "exercises/ai-py-escrever-testes-pytest.json"
+      ]
+    },
+    {
+      "slug": "llm-por-dentro",
+      "title": "Como um LLM funciona",
+      "description": "Tokens e BPE, embeddings e atenção, amostragem, janela de contexto, KV cache e latência, família de modelos e quantização, custo e escolha de modelo, com exercícios numéricos de ordem de grandeza.",
+      "estimatedHours": 9,
+      "lessons": [
+        {
+          "slug": "tokens-e-bpe",
+          "title": "Tokens: BPE e por que contar tokens importa",
+          "summary": "O vocabulário de subpalavras aprendido por BPE, por que a mesma frase custa tokens diferentes em cada idioma e modelo, e como orçar o contexto.",
+          "minutes": 25,
+          "file": "lessons/tokens-e-bpe.md",
+          "takeaways": [
+            "Custo, limite de contexto e velocidade são medidos em tokens, não em palavras",
+            "BPE conta o par de símbolos vizinhos mais frequente e o funde, repetidamente",
+            "Contagens de modelos diferentes não são intercambiáveis: use o tokenizador do modelo",
+            "Reserve espaço para a resposta e uma margem sobre a sua contagem local"
+          ],
+          "quiz": [
+            {
+              "question": "Em cada rodada do BPE, o que o algoritmo faz?",
+              "options": [
+                "Remove a palavra mais rara do vocabulário",
+                "Funde num símbolo novo o par de símbolos vizinhos mais frequente no corpus",
+                "Divide a palavra mais longa em duas",
+                "Troca cada palavra por um número aleatório"
+              ],
+              "answer": 1,
+              "explanation": "O BPE conta pares adjacentes ponderados pela frequência, funde o mais frequente e repete até atingir o tamanho de vocabulário desejado."
+            },
+            {
+              "question": "Por que o mesmo texto em português costuma custar mais tokens que em inglês?",
+              "options": [
+                "Porque o português tem mais palavras",
+                "Porque os vocabulários são treinados com mais texto em inglês, então palavras do português se quebram em mais pedaços",
+                "Porque os provedores cobram mais por acentos",
+                "Porque o português usa mais pontuação"
+              ],
+              "answer": 1,
+              "explanation": "O vocabulário reflete o corpus de treino. Palavras menos frequentes nele viram mais tokens."
+            },
+            {
+              "question": "Por que reservar uma margem sobre a contagem local de tokens antes de enviar a requisição?",
+              "options": [
+                "Porque o servidor conta tokens que você não vê (marcadores de papel, ferramentas, esquema de saída)",
+                "Porque a contagem local é sempre menor por causa de acentos",
+                "Porque os tokens expiram",
+                "Porque a janela de contexto muda a cada minuto"
+              ],
+              "answer": 0,
+              "explanation": "A contagem do servidor inclui sobrecarga que o seu cálculo local ignora; sem margem, aparecem erros de contexto de tempos em tempos."
+            }
+          ]
+        },
+        {
+          "slug": "embeddings-e-atencao",
+          "title": "Embeddings e atenção na intuição certa",
+          "summary": "Embeddings como posição no espaço, cosseno como medida de proximidade, e a atenção como média ponderada de valores com pesos calculados por query e key.",
+          "minutes": 30,
+          "file": "lessons/embeddings-e-atencao.md",
+          "takeaways": [
+            "Embedding transforma significado em posição: parecido fica perto",
+            "Cosseno mede o ângulo entre vetores e independe da escala",
+            "Atenção: pesos do softmax sobre query x key misturam os values",
+            "O custo da atenção cresce com o quadrado do contexto; o meio do prompt é o pior lugar para o que importa"
+          ],
+          "quiz": [
+            {
+              "question": "Quando dois embeddings têm cosseno próximo de 0, o que isso indica?",
+              "options": [
+                "Que são quase idênticos",
+                "Que são opostos",
+                "Que praticamente não têm relação (direções ortogonais)",
+                "Que têm a mesma norma"
+              ],
+              "answer": 2,
+              "explanation": "Cosseno 1 é mesma direção, -1 é oposta e 0 é ortogonal, sem relação semântica captada."
+            },
+            {
+              "question": "Por que o custo da atenção cresce com o quadrado do tamanho do contexto?",
+              "options": [
+                "Porque o vocabulário cresce junto",
+                "Porque cada posição se compara com todas as outras, formando uma matriz n x n",
+                "Porque o modelo repete o prompt n vezes",
+                "Porque a temperatura aumenta"
+              ],
+              "answer": 1,
+              "explanation": "A matriz de pesos tem uma linha por posição e uma coluna por posição: dobrar o contexto quadruplica as comparações."
+            },
+            {
+              "question": "Por que não se pode misturar, no mesmo índice, embeddings de dois modelos diferentes?",
+              "options": [
+                "Porque os arquivos têm formatos diferentes",
+                "Porque cada modelo define o seu próprio espaço, então as distâncias entre vetores de modelos diferentes não têm significado",
+                "Porque o cosseno só funciona com um modelo",
+                "Porque o índice fica mais lento"
+              ],
+              "answer": 1,
+              "explanation": "Os espaços vetoriais são aprendidos separadamente; trocar o modelo exige recalcular todos os vetores do índice."
+            }
+          ]
+        },
+        {
+          "slug": "gerando-texto-amostragem",
+          "title": "Gerando texto: logits, temperatura, top-k, top-p e semente",
+          "summary": "Como logits viram um token escolhido, o que cada parâmetro de amostragem faz e por que temperature=0 ainda pode produzir textos diferentes.",
+          "minutes": 30,
+          "file": "lessons/gerando-texto-amostragem.md",
+          "takeaways": [
+            "Temperatura divide os logits antes do softmax; T=0 é a escolha gulosa",
+            "Top-k e top-p cortam a cauda improvável antes do sorteio",
+            "A semente torna o sorteio reproduzível, mas não os logits",
+            "Testes não devem exigir texto idêntico de um modelo real"
+          ],
+          "quiz": [
+            {
+              "question": "O que acontece com a distribuição de probabilidade quando se reduz a temperatura de 1,0 para 0,2?",
+              "options": [
+                "Fica mais achatada, com mais variedade",
+                "Fica mais pontuda: o token mais provável domina",
+                "Não muda, só a semente muda",
+                "Os tokens são embaralhados"
+              ],
+              "answer": 1,
+              "explanation": "Dividir os logits por um T menor amplia as diferenças, concentrando a probabilidade nos tokens mais prováveis."
+            },
+            {
+              "question": "Qual a diferença entre top-k e top-p?",
+              "options": [
+                "Nenhuma, são nomes do mesmo parâmetro",
+                "Top-k mantém um número fixo de tokens; top-p mantém o menor conjunto cuja probabilidade acumulada atinge p",
+                "Top-k é para texto e top-p para código",
+                "Top-p ordena por frequência no corpus"
+              ],
+              "answer": 1,
+              "explanation": "O conjunto do top-p se adapta à confiança do modelo; o do top-k tem tamanho fixo."
+            },
+            {
+              "question": "Por que `temperature=0` não garante saída idêntica entre duas chamadas?",
+              "options": [
+                "Porque o modelo sorteia mesmo assim",
+                "Porque diferenças numéricas minúsculas (ordem de soma, lote) podem desempatar de outro jeito tokens quase empatados, e o texto diverge dali em diante",
+                "Porque a temperatura 0 é ignorada pelos provedores",
+                "Porque o prompt muda a cada chamada"
+              ],
+              "answer": 1,
+              "explanation": "Em ponto flutuante, a ordem das operações varia com o lote no servidor. Num quase-empate isso muda o token escolhido e o restante da geração."
+            }
+          ]
+        },
+        {
+          "slug": "contexto-kv-cache-latencia",
+          "title": "Janela de contexto, KV cache e latência: prefill e decode",
+          "summary": "As duas fases da geração, o TTFT, a memória do KV cache por contexto e por usuário, e como o cache de prompt reduz o prefill.",
+          "minutes": 30,
+          "file": "lessons/contexto-kv-cache-latencia.md",
+          "takeaways": [
+            "Prefill lê o prompt em paralelo; decode gera um token por vez",
+            "TTFT = rede + prefill + um passo de decode",
+            "O KV cache cresce linearmente com o contexto e com as conversas simultâneas",
+            "Cache de prompt só reaproveita um prefixo idêntico: conteúdo estável no início"
+          ],
+          "quiz": [
+            {
+              "question": "Um prompt de 20 mil tokens com resposta de 20 tokens é dominado por qual fase?",
+              "options": [
+                "Decode",
+                "Prefill",
+                "Rede",
+                "Nenhuma, todas pesam igual"
+              ],
+              "answer": 1,
+              "explanation": "O prefill processa o prompt inteiro e cresce com o tamanho dele; o decode, com o tamanho da resposta."
+            },
+            {
+              "question": "O que o KV cache guarda?",
+              "options": [
+                "As respostas anteriores do usuário",
+                "As chaves e valores da atenção de cada token já processado, para não recalculá-los a cada passo",
+                "Os pesos do modelo",
+                "O prompt de sistema em texto"
+              ],
+              "answer": 1,
+              "explanation": "Evita recalcular K e V de todos os tokens anteriores a cada novo token; ocupa memória proporcional ao contexto e ao número de conversas."
+            },
+            {
+              "question": "Por que um timestamp no início do prompt prejudica o cache de prompt?",
+              "options": [
+                "Porque aumenta o número de tokens",
+                "Porque o cache só reaproveita um prefixo idêntico, e um valor que muda a cada requisição invalida tudo que vem depois",
+                "Porque o provedor bloqueia datas",
+                "Porque o prefill fica mais lento sempre"
+              ],
+              "answer": 1,
+              "explanation": "O reaproveitamento exige prefixo idêntico. Conteúdo variável deve ficar no fim do prompt."
+            }
+          ]
+        },
+        {
+          "slug": "familia-de-modelos-quantizacao",
+          "title": "Família de modelos: base, instruct, raciocínio e quantização",
+          "summary": "Diferença entre base e instruct, o custo do raciocínio, o efeito do tamanho e o que a quantização Q4/Q5/Q8 troca em memória e qualidade.",
+          "minutes": 25,
+          "file": "lessons/familia-de-modelos-quantizacao.md",
+          "takeaways": [
+            "Base continua texto; instruct segue instruções: produtos usam instruct",
+            "Modelos de raciocínio gastam tokens ocultos: mais latência e custo",
+            "Memória dos pesos = parâmetros x bits efetivos / 8",
+            "A qualidade de uma quantização só se confirma com a sua avaliação"
+          ],
+          "quiz": [
+            {
+              "question": "Qual a principal diferença entre um modelo base e um modelo instruct?",
+              "options": [
+                "O base é maior",
+                "O base apenas prevê a continuação do texto; o instruct foi ajustado para seguir instruções e conversar",
+                "O instruct só funciona em inglês",
+                "O base não usa tokens"
+              ],
+              "answer": 1,
+              "explanation": "O ajuste com exemplos de instrução e preferências humanas transforma o modelo base em um assistente."
+            },
+            {
+              "question": "Qual o custo do uso de um modelo de raciocínio?",
+              "options": [
+                "Nenhum, ele é mais rápido",
+                "Mais latência e custo, porque gera uma cadeia de pensamento longa (cobrada como saída) antes da resposta",
+                "Ele usa mais memória de disco",
+                "Ele não aceita prompts longos"
+              ],
+              "answer": 1,
+              "explanation": "Os tokens de raciocínio são gerados e geralmente cobrados como saída, mesmo quando não aparecem."
+            },
+            {
+              "question": "Um modelo de 8 bilhões de parâmetros quantizado a 4,5 bits efetivos ocupa aproximadamente quantos GB de pesos?",
+              "options": [
+                "2,25 GB",
+                "4,5 GB",
+                "9 GB",
+                "36 GB"
+              ],
+              "answer": 1,
+              "explanation": "8e9 x 4,5 / 8 bytes = 4,5 GB. Cada bilhão de parâmetros a N bits ocupa N/8 GB."
+            }
+          ]
+        },
+        {
+          "slug": "custo-e-escolha-de-modelo",
+          "title": "Custo e escolha de modelo: preço por token, cache, batch e cascata",
+          "summary": "A conta de custo por requisição e por mês, quando o cache de prompt compensa, como funciona uma cascata de modelos e como escolher por restrições.",
+          "minutes": 30,
+          "file": "lessons/custo-e-escolha-de-modelo.md",
+          "takeaways": [
+            "Custo = tokens x preço, com a saída bem mais cara que a entrada",
+            "Cache de prompt compensa acima de um ponto de equilíbrio de acertos",
+            "Na cascata, quem escala paga os dois modelos",
+            "Escolha o modelo mais barato que cumpre qualidade, p95 e contexto, medidos por você"
+          ],
+          "quiz": [
+            {
+              "question": "Num prompt de 6.400 tokens de entrada, dos quais 6.000 são um prefixo fixo, qual otimização costuma reduzir mais a conta?",
+              "options": [
+                "Trocar a temperatura",
+                "Usar cache de prompt no prefixo fixo",
+                "Aumentar max_tokens",
+                "Enviar a pergunta em maiúsculas"
+              ],
+              "answer": 1,
+              "explanation": "A maior parte do custo de entrada está no prefixo repetido, exatamente o que o cache de prompt desconta."
+            },
+            {
+              "question": "Por que o cache de prompt pode sair mais caro que não usá-lo?",
+              "options": [
+                "Porque a leitura do cache custa mais que a entrada",
+                "Porque a escrita no cache custa mais que a entrada normal, e com poucos acertos essa diferença não se paga",
+                "Porque o cache apaga a resposta",
+                "Porque o provedor cobra por consulta ao cache"
+              ],
+              "answer": 1,
+              "explanation": "Cada falha de cache grava o prefixo a um preço maior. Abaixo do ponto de equilíbrio de acertos, a economia da leitura não compensa."
+            },
+            {
+              "question": "Numa cascata em que 75% das requisições se resolvem no modelo barato, o que acontece com as outras 25%?",
+              "options": [
+                "São descartadas",
+                "Pagam o modelo barato e depois o caro",
+                "Pagam só o modelo caro",
+                "Ficam sem resposta"
+              ],
+              "answer": 1,
+              "explanation": "A requisição escalada já gastou a chamada ao modelo barato; o custo médio inclui esse desperdício."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-llm-bpe-brinquedo.json",
+        "exercises/ai-llm-cortar-historico.json",
+        "exercises/ai-llm-amostragem-temperatura.json",
+        "exercises/ai-llm-atencao-scaled-dot-product.json",
+        "exercises/ai-llm-memoria-pesos-kv-cache.json",
+        "exercises/ai-llm-latencia-prefill-decode.json",
+        "exercises/ai-llm-custo-cache-prompt.json",
+        "exercises/ai-llm-escolher-modelo.json",
+        "exercises/ai-llm-memoria-resumo.json",
+        "exercises/ai-llm-perplexidade.json",
+        "exercises/ai-llm-logit-bias.json",
+        "exercises/ai-llm-determinismo-semente.json"
       ]
     },
     {

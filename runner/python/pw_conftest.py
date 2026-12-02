@@ -29,12 +29,30 @@ def _blocked(*_args, **_kwargs):
     raise RuntimeError(_NO_NET)
 
 
+_connect_original = socket.socket.connect
+_socketpair_original = socket.socketpair
+
 socket.socket.connect = _blocked  # type: ignore[method-assign]
 socket.socket.connect_ex = _blocked  # type: ignore[method-assign]
 socket.create_connection = _blocked
 socket.getaddrinfo = _blocked
 socket.gethostbyname = _blocked
 socket.gethostbyname_ex = _blocked
+
+
+def _socketpair(*args, **kwargs):
+    """O laço de eventos do asyncio cria um par de sockets locais; no Windows isso usa `connect` em loopback.
+
+    Libera o `connect` só durante a criação do par, que não toca a rede.
+    """
+    socket.socket.connect = _connect_original  # type: ignore[method-assign]
+    try:
+        return _socketpair_original(*args, **kwargs)
+    finally:
+        socket.socket.connect = _blocked  # type: ignore[method-assign]
+
+
+socket.socketpair = _socketpair
 
 
 # --------------------------------------------------------------------------- sementes
