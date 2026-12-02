@@ -14,3 +14,9 @@ challenges/.workspaces
 
 # cache de consultas ao LeetCode (scripts/check-problems.ts)
 scripts/.cache
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+labs-workspace/
