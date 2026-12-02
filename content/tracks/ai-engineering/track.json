@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 105,
+  "estimatedHours": 113,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -2808,6 +2808,172 @@
         "exercises/ai-ops-shadow-traffic.json",
         "exercises/ai-ops-spans-aninhados.json",
         "exercises/ai-ops-versionamento-reprodutivel.json"
+      ]
+    },
+    {
+      "slug": "documentos-multimodal",
+      "title": "Documentos e multimodal",
+      "description": "Pipelines de documentos com LLM: extração com validação cruzada, classificação com confiança, resumo com checklist, lote com revisão humana, estrutura de PDF e tabelas, avaliação com normalização e roteamento por custo entre texto, OCR e modelos multimodais.",
+      "estimatedHours": 8,
+      "lessons": [
+        {
+          "slug": "processar-documentos-com-llm",
+          "title": "Processar documentos com LLM: extração, classificação, resumo",
+          "summary": "Como transformar documento em dado com um modelo e decidir o que entra: validação cruzada, limiar de confiança calibrado e fila de revisão humana, com uma régua para cada tarefa.",
+          "minutes": 25,
+          "file": "lessons/processar-documentos-com-llm.md",
+          "takeaways": [
+            "Extração, classificação e resumo têm réguas diferentes: acerto por campo, precisão por faixa de confiança e cobertura de checklist",
+            "Validação cruzada (soma dos itens, datas, dígitos verificadores) pega o erro que JSON válido esconde",
+            "Dinheiro em Decimal com arredondamento explícito, nunca em float",
+            "O limiar de confiança se escolhe com amostras conferidas e vira configuração de negócio",
+            "Três baldes: aprovado, revisão humana com motivo e falha"
+          ],
+          "quiz": [
+            {
+              "question": "Um modelo extrai uma nota fiscal e devolve JSON válido com todos os campos, mas o total não bate com a soma dos itens. O que o pipeline deve fazer?",
+              "options": [
+                "Aceitar, porque o formato está correto",
+                "Mandar para revisão com o motivo, mesmo que a confiança declarada seja alta",
+                "Arredondar o total para cobrir a diferença",
+                "Descartar o documento sem registro"
+              ],
+              "answer": 1,
+              "explanation": "Validação de formato não pega erro de conteúdo. A regra cruzada detecta a divergência, e o documento vai para a fila de revisão com o motivo anotado."
+            },
+            {
+              "question": "Como escolher o limiar de confiança para aprovar documentos automaticamente?",
+              "options": [
+                "Usar 0,5, que é o padrão das probabilidades",
+                "Pedir ao modelo para escolher",
+                "Medir a precisão por faixa de confiança em amostras conferidas por uma pessoa e escolher o menor limiar que atinge a meta do negócio",
+                "Usar o maior valor possível, para nunca errar"
+              ],
+              "answer": 2,
+              "explanation": "A confiança do modelo é um ranking, não uma probabilidade calibrada. A escolha vem de dados rotulados e do trade-off entre precisão e quantos documentos passam sozinhos."
+            },
+            {
+              "question": "Por que usar Decimal e não float para somar os itens de uma nota?",
+              "options": [
+                "Decimal é mais rápido",
+                "Float não representa 0,10 exatamente e a soma cai em meios centavos ambíguos, gerando falsos alarmes ou erros escondidos",
+                "Decimal aceita mais casas decimais que o banco de dados",
+                "O Python proíbe float em comparações"
+              ],
+              "answer": 1,
+              "explanation": "A representação binária do float acumula erro (3 x 0,10 não é exatamente 0,30). Com Decimal criado a partir do texto e arredondamento explícito, a comparação é determinística."
+            }
+          ]
+        },
+        {
+          "slug": "pdf-tabelas-ocr-e-layout",
+          "title": "PDFs, tabelas, OCR e layout: o que se perde e como recuperar estrutura",
+          "summary": "De onde vem o texto de um PDF (camada de texto, OCR), como reconstruir linhas, colunas, seções e páginas a partir de coordenadas e como usar validadores para pegar erros de OCR.",
+          "minutes": 25,
+          "file": "lessons/pdf-tabelas-ocr-e-layout.md",
+          "takeaways": [
+            "PDF guarda onde cada trecho é desenhado, não o significado: a estrutura precisa ser reconstruída",
+            "Decida a origem do texto por página: camada de texto, OCR ou modelo com visão",
+            "Linhas vêm do centro vertical com tolerância; colunas, da sobreposição horizontal com o cabeçalho",
+            "Cabeçalho e rodapé repetidos poluem os chunks e devem ser removidos antes",
+            "Guardar página e caixa junto do dado viabiliza citação e revisão rápida",
+            "Dígitos verificadores e somas detectam (e às vezes corrigem) erros de OCR"
+          ],
+          "quiz": [
+            {
+              "question": "Por que o texto extraído de uma tabela em PDF pode sair com colunas misturadas?",
+              "options": [
+                "O PDF não permite tabelas",
+                "O texto vem na ordem em que foi desenhado, não na ordem de leitura; a estrutura está nas coordenadas",
+                "O modelo não sabe ler números",
+                "Tabelas são sempre imagens"
+              ],
+              "answer": 1,
+              "explanation": "O PDF registra posições de desenho. Para recuperar linhas e colunas é preciso usar as caixas (x0, y0, x1, y1) dos blocos."
+            },
+            {
+              "question": "Qual é o papel da tolerância vertical ao agrupar blocos em linhas?",
+              "options": [
+                "Acelerar o processamento",
+                "Absorver o pequeno desvio de y que o OCR produz entre células da mesma linha",
+                "Separar páginas diferentes",
+                "Remover o cabeçalho"
+              ],
+              "answer": 1,
+              "explanation": "Células da mesma linha raramente têm o mesmo y exato; sem tolerância, uma linha vira várias. Tolerância grande demais funde linhas vizinhas."
+            },
+            {
+              "question": "Como um dígito verificador ajuda no OCR de um CNPJ?",
+              "options": [
+                "Torna o OCR mais rápido",
+                "Permite detectar leituras erradas e testar correções típicas (O por 0, l por 1), enviando para revisão o que não validar",
+                "Dispensa a revisão humana",
+                "Substitui o scan por texto digital"
+              ],
+              "answer": 1,
+              "explanation": "A regra é um detector barato: se a leitura não valida, tenta-se desfazer confusões típicas; se ainda assim não valida, vai para uma pessoa."
+            }
+          ]
+        },
+        {
+          "slug": "multimodal-imagens-audio-e-custo",
+          "title": "Multimodal: imagens, áudio e fala, custo e quando vale",
+          "summary": "Como imagens e áudio entram no modelo, quanto custam e como decidir por página ou por minuto entre texto direto, OCR, transcrição e modelo multimodal.",
+          "minutes": 25,
+          "file": "lessons/multimodal-imagens-audio-e-custo.md",
+          "takeaways": [
+            "O custo de uma imagem cresce com a área, com um teto por lado: acima dele só há banda e latência",
+            "Um PDF enviado inteiro a um modelo com visão paga a imagem de todas as páginas, até as de texto simples",
+            "Transcrever áudio e trabalhar sobre o texto é o padrão; modelo de áudio entra quando o jeito de falar importa",
+            "O custo mensal é dominado pela fração de páginas que vão para a rota mais cara",
+            "Imagem e voz carregam dado pessoal e entram na política de retenção"
+          ],
+          "quiz": [
+            {
+              "question": "Uma imagem muito acima do teto de tamanho do provedor é enviada sem redimensionar. O que acontece?",
+              "options": [
+                "O modelo enxerga mais detalhes",
+                "O provedor reduz a imagem; você paga banda e latência a mais sem ganho de qualidade",
+                "A requisição é sempre gratuita",
+                "O custo cai"
+              ],
+              "answer": 1,
+              "explanation": "Acima do teto por lado o provedor redimensiona. O ganho de resolução se perde e o custo de transferência e a latência continuam."
+            },
+            {
+              "question": "Qual estratégia reduz mais o custo de processar 100 mil páginas mistas por mês?",
+              "options": [
+                "Enviar todas para o modelo com visão",
+                "Rotear por página: texto direto quando há camada de texto, OCR para scans limpos e modelo com visão só para o que precisa",
+                "Trocar o modelo por um maior",
+                "Aumentar a resolução das imagens"
+              ],
+              "answer": 1,
+              "explanation": "O custo é dominado pela fração de páginas na rota mais cara; roteamento controla essa fração."
+            },
+            {
+              "question": "Para analisar reuniões gravadas e responder perguntas sobre elas, qual é o caminho padrão?",
+              "options": [
+                "Mandar o áudio para um modelo de áudio a cada pergunta",
+                "Transcrever com carimbos de tempo, guardar a transcrição e trabalhar sobre o texto",
+                "Descartar o áudio e pedir um resumo à equipe",
+                "Converter o áudio em imagem"
+              ],
+              "answer": 1,
+              "explanation": "A transcrição é barata, auditável e reutilizável; os tempos permitem citar o trecho. Modelo de áudio fica para quando tom e entonação fazem parte do requisito."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-doc-avaliacao-normalizacao.json",
+        "exercises/ai-doc-chunking-pagina-secao.json",
+        "exercises/ai-doc-classificacao-hierarquica.json",
+        "exercises/ai-doc-extracao-validacao-cruzada.json",
+        "exercises/ai-doc-lote-retry-revisao.json",
+        "exercises/ai-doc-resumo-cobertura.json",
+        "exercises/ai-doc-roteamento-paginas.json",
+        "exercises/ai-doc-tabela-de-blocos.json"
       ]
     }
   ]
