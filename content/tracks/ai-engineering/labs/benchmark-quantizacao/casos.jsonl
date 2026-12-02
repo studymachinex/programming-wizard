@@ -1,0 +1,30 @@
+{"id": "p01", "fatia": "um_passo", "entrada": {"pergunta": "Uma caixa tem 12 canetas. Quantas canetas há em 7 caixas?"}, "referencia": {"resposta": 84}}
+{"id": "p02", "fatia": "um_passo", "entrada": {"pergunta": "Um ônibus mantém 45 km por hora. Quantos quilômetros percorre em 4 horas?"}, "referencia": {"resposta": 180}}
+{"id": "p03", "fatia": "um_passo", "entrada": {"pergunta": "Ana tinha R$ 200 e gastou R$ 76. Quantos reais sobraram?"}, "referencia": {"resposta": 124}}
+{"id": "p04", "fatia": "um_passo", "entrada": {"pergunta": "Uma receita usa 250 g de farinha por bolo. Quantos gramas de farinha são necessários para 6 bolos?"}, "referencia": {"resposta": 1500}}
+{"id": "p05", "fatia": "um_passo", "entrada": {"pergunta": "Um reservatório com 360 litros é dividido igualmente em 9 galões. Quantos litros ficam em cada galão?"}, "referencia": {"resposta": 40}}
+{"id": "p06", "fatia": "um_passo", "entrada": {"pergunta": "Um livro tem 480 páginas e Maria já leu 35% dele. Quantas páginas ela leu?"}, "referencia": {"resposta": 168}}
+{"id": "p07", "fatia": "um_passo", "entrada": {"pergunta": "Um produto de R$ 80 recebe 15% de desconto. De quantos reais é o desconto?"}, "referencia": {"resposta": 12}}
+{"id": "p08", "fatia": "um_passo", "entrada": {"pergunta": "Uma equipe tem 18 pessoas e cada uma recebe 3 cafés. Quantos cafés são servidos?"}, "referencia": {"resposta": 54}}
+{"id": "p09", "fatia": "um_passo", "entrada": {"pergunta": "Qual é a metade de 1250?"}, "referencia": {"resposta": 625}}
+{"id": "p10", "fatia": "um_passo", "entrada": {"pergunta": "Um relógio atrasa 4 minutos por dia. Quantos minutos ele atrasa em 15 dias?"}, "referencia": {"resposta": 60}}
+{"id": "p11", "fatia": "dois_passos", "entrada": {"pergunta": "Pedro compra 3 cadernos de R$ 14 cada e paga com uma nota de R$ 100. Quantos reais recebe de troco?"}, "referencia": {"resposta": 58}}
+{"id": "p12", "fatia": "dois_passos", "entrada": {"pergunta": "Um carro percorre 90 km em 1,5 hora e depois mais 60 km em 1 hora. Qual a velocidade média do percurso inteiro, em km/h?"}, "referencia": {"resposta": 60}}
+{"id": "p13", "fatia": "dois_passos", "entrada": {"pergunta": "Uma loja vende 25 camisetas a R$ 32 cada e 10 bonés a R$ 18 cada. Qual a receita total, em reais?"}, "referencia": {"resposta": 980}}
+{"id": "p14", "fatia": "dois_passos", "entrada": {"pergunta": "Um salário de R$ 3000 recebe aumento de 10% e, depois, um desconto de R$ 150. Qual o valor final, em reais?"}, "referencia": {"resposta": 3150}}
+{"id": "p15", "fatia": "dois_passos", "entrada": {"pergunta": "Uma turma tem 40 alunos e 60% são meninas. Quantos meninos há na turma?"}, "referencia": {"resposta": 16}}
+{"id": "p16", "fatia": "dois_passos", "entrada": {"pergunta": "Um trabalhador ganha R$ 25 por hora, trabalha 8 horas por dia e 5 dias na semana. Quantos reais ganha na semana?"}, "referencia": {"resposta": 1000}}
+{"id": "p17", "fatia": "dois_passos", "entrada": {"pergunta": "Uma piscina tem capacidade de 12 m³ e já contém 3 m³. Uma torneira enche 3 m³ por hora. Em quantas horas a piscina fica cheia?"}, "referencia": {"resposta": 3}}
+{"id": "p18", "fatia": "dois_passos", "entrada": {"pergunta": "João corre 5 km por dia de segunda a sexta e 8 km no sábado. Quantos quilômetros corre por semana?"}, "referencia": {"resposta": 33}}
+{"id": "p19", "fatia": "dois_passos", "entrada": {"pergunta": "Um pacote de 500 folhas custa R$ 30. Quantos reais custam 2000 folhas?"}, "referencia": {"resposta": 120}}
+{"id": "p20", "fatia": "dois_passos", "entrada": {"pergunta": "Em uma festa havia 120 pessoas. Saíram 25% delas e depois chegaram 10 pessoas. Quantas pessoas há agora?"}, "referencia": {"resposta": 100}}
+{"id": "p21", "fatia": "tres_passos", "entrada": {"pergunta": "Uma loja compra um produto por R$ 120 e o vende com lucro de 25%. Depois dá 10% de desconto sobre o preço de venda. Qual o preço final, em reais?"}, "referencia": {"resposta": 135}}
+{"id": "p22", "fatia": "tres_passos", "entrada": {"pergunta": "Um tanque de 450 litros começa vazio. Uma torneira enche 20 litros por minuto e um ralo esvazia 5 litros por minuto ao mesmo tempo. Em quantos minutos o tanque enche?"}, "referencia": {"resposta": 30}}
+{"id": "p23", "fatia": "tres_passos", "entrada": {"pergunta": "Luísa investe R$ 1000 a 10% ao ano, com juros compostos. Quantos reais ela tem depois de 2 anos?"}, "referencia": {"resposta": 1210}}
+{"id": "p24", "fatia": "tres_passos", "entrada": {"pergunta": "Uma viagem de 300 km é feita assim: 120 km a 60 km/h e o restante a 90 km/h. Quantas horas dura a viagem toda?"}, "referencia": {"resposta": 4}}
+{"id": "p25", "fatia": "tres_passos", "entrada": {"pergunta": "Cinco amigos dividem igualmente uma conta de R$ 275 que já inclui 10% de gorjeta sobre o consumo. Quantos reais cada um pagou só pelo consumo, sem a gorjeta?"}, "referencia": {"resposta": 50}}
+{"id": "p26", "fatia": "tres_passos", "entrada": {"pergunta": "Um estoque tinha 200 itens. Na semana 1 venderam 35% deles; na semana 2, 20% do que restava. Quantos itens restam?"}, "referencia": {"resposta": 104}}
+{"id": "p27", "fatia": "tres_passos", "entrada": {"pergunta": "Um ciclista anda 3 horas a 20 km/h e depois 2 horas a 15 km/h. Qual a velocidade média, em km/h?"}, "referencia": {"resposta": 18}}
+{"id": "p28", "fatia": "tres_passos", "entrada": {"pergunta": "A idade de Marta é o triplo da idade de Lia. Daqui a 5 anos, a soma das duas idades será 50. Qual a idade atual de Marta?"}, "referencia": {"resposta": 30}}
+{"id": "p29", "fatia": "tres_passos", "entrada": {"pergunta": "Uma máquina faz 40 peças por hora e trabalha 8 horas por dia. 5% das peças saem com defeito. Quantas peças boas ela faz em 3 dias?"}, "referencia": {"resposta": 912}}
+{"id": "p30", "fatia": "tres_passos", "entrada": {"pergunta": "Um grupo de 6 pessoas gasta R$ 18 por pessoa no almoço e R$ 7 por pessoa no café, e usa um vale de R$ 30 no total. Quantos reais pagam ao todo?"}, "referencia": {"resposta": 120}}

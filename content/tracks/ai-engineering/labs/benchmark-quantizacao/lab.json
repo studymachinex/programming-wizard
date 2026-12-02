@@ -1,0 +1,18 @@
+{
+  "slug": "benchmark-quantizacao",
+  "title": "Benchmark de quantizações do mesmo modelo",
+  "summary": "Meça duas quantizações do mesmo modelo (Q4_K_M e Q8_0) na mesma tarefa, com TTFT, tokens por segundo sem o aquecimento, qualidade com intervalo e teste pareado, e escreva uma conclusão que os números sustentem.",
+  "moduleSlug": "ia-local",
+  "order": 1,
+  "estimatedMinutes": 90,
+  "metrica": "Consistência do relatório com os próprios dados brutos: 12 verificações (campos, aquecimento descartado, intervalos recalculados, qualidade pareada e conclusão coerente), a mesma nota em qualquer hardware",
+  "notaMinima": 0.85,
+  "calibrado": true,
+  "requer": ["chat", "gpu"],
+  "modelos": ["qwen3.5:4b-q4_K_M", "qwen3.5:4b-q8_0"],
+  "takeaways": [
+    "Descarte o aquecimento e resuma com mediana, p95 e um intervalo: um número solto de uma execução não diz nada.",
+    "Velocidade sem qualidade é meia resposta: compare as duas variantes nos mesmos casos, de forma pareada.",
+    "A conclusão honesta segue os intervalos: se eles se sobrepõem, a resposta é \"não dá para afirmar\", e não a variante de que você gosta."
+  ]
+}

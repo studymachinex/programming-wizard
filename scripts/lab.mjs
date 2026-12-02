@@ -172,6 +172,7 @@ async function preflight(lab) {
   if (version.includes("pwlab-fake")) fail("Esse servidor é o servidor falso da pwlab (só para testes); ele não vale para avaliar. Aponte OLLAMA_URL para um Ollama de verdade.");
   const has = (n) => names.includes(n) || names.includes(`${n}:latest`);
   const needed = [[model, "o modelo de chat"], ...((lab.requer ?? []).includes("embeddings") ? [[embed, "o modelo de embeddings"]] : [])];
+  for (const extra of lab.modelos ?? []) needed.push([extra, "um modelo extra que este laboratório compara"]);
   for (const [n, what] of needed) {
     if (!has(n)) fail(`${what} "${n}" não foi baixado neste Ollama.\n  Rode: ollama pull ${n}\n  (ou escolha outro com OLLAMA_MODEL / OLLAMA_EMBED_MODEL no .env). Nada foi avaliado nem gravado.`);
   }

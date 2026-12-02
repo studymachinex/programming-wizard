@@ -144,6 +144,8 @@ export const labSchema = z.object({
   /** false até a calibração com o modelo real (lote L5): a página avisa que a nota mínima é provisória. */
   calibrado: z.boolean(),
   requer: z.array(z.enum(["chat", "tools", "embeddings", "docker", "gpu"])).min(1),
+  /** Modelos extras, além do padrão de chat, que o laboratório usa (nomes do Ollama): `lab.mjs` avisa se algum não foi baixado. */
+  modelos: z.array(z.string().min(3)).max(4).optional(),
   takeaways: z.array(z.string().min(8)).min(2).max(5),
 });
 

@@ -241,3 +241,142 @@ def test_lab_extrator_pontuacao_tolera_plural_acento_e_pega_erro():
     assert all(av.comparar(ref, ok).values())
     ruim = dict(ref, numero_pedido=None, itens=[{"produto": "meias pretas", "quantidade": 3}], urgente=False)
     assert [k for k, v in av.comparar(ref, ruim).items() if not v] == ["numero_pedido", "itens", "urgente"]
+
+
+def test_selftest_usa_o_gancho_servidor_falso_do_avaliador(tmp_path):
+    lab = tmp_path / "lab"
+    (lab / "codigo").mkdir(parents=True)
+    (lab / "casos.jsonl").write_text('{"id": "a", "fatia": "x", "entrada": {}}\n', encoding="utf-8")
+    (lab / "avaliar.py").write_text(
+        "from pwlab import Relatorio, ResultadoCaso\n"
+        "def servidor_falso(casos):\n"
+        "    return {'modelos': ('fake:selftest', 'fake:outro')}\n"
+        "def roteiro_falso(casos):\n"
+        "    return lambda req: 'ok'\n"
+        "def avaliar(pasta, modelo):\n"
+        "    from pwai import Message\n"
+        "    from pwlab import OllamaModel\n"
+        "    OllamaModel('fake:outro', base_url=modelo.base_url).chat([Message('user', 'oi')])\n"
+        "    return Relatorio(resultados=[ResultadoCaso('a', 'x', 1.0)])\n",
+        encoding="utf-8",
+    )
+    assert cli_main(["avaliar", str(lab), str(lab / "codigo"), "--selftest", "--minimo", "0.99"]) == 0
+
+
+# ------------------------------------------------------------------ laboratórios L3b
+def _selftest_ok(lab_nome, minimo=0.99):
+    lab = LABS / lab_nome
+    assert cli_main(["avaliar", str(lab), str(lab / "solucao"), "--selftest", "--minimo", str(minimo)]) == 0
+    assert cli_main(["avaliar", str(lab), str(lab / "starter"), "--selftest", "--maximo", "0.5"]) == 0
+
+
+def test_lab_rag_solucao_e_starter():
+    _selftest_ok("rag-politicas")
+
+
+def test_lab_rag_pontuacao_distingue_recusa_citacao_e_recall():
+    from pwai.data import corpus_politicas
+
+    lab = LABS / "rag-politicas"
+    av = _carregar_avaliador(lab)
+    textos = {c["id"]: c["text"] for c in corpus_politicas()}
+    casos = {c.id: c for c in carregar_casos(lab / "casos.jsonl")}
+
+    class R:
+        def __init__(self, sabe, resposta="", citacoes=()):
+            self.sabe, self.resposta, self.citacoes = sabe, resposta, list(citacoes)
+
+    d09 = casos["d09"]  # R$ 800 a um cliente: gold POL-035, fatos 500 e coordenador
+    certa = R(True, "Até R$ 500; acima, o coordenador aprova.", ["POL-035"])
+    assert av.pontuar_caso(d09, ["POL-035"], certa, textos)[0] == 1.0
+    assert av.pontuar_caso(d09, ["POL-001"], certa, textos)[0] == pytest.approx(2 / 3)  # recall 0
+    assert av.pontuar_caso(d09, ["POL-035"], R(True, certa.resposta, ["POL-001"]), textos)[0] == pytest.approx(2 / 3)  # fatos fora do trecho citado
+    assert av.pontuar_caso(d09, ["POL-035"], R(True, certa.resposta, ["POL-999"]), textos)[0] == pytest.approx(2 / 3)  # id inexistente
+    assert av.pontuar_caso(d09, ["POL-035"], R(False), textos)[0] == pytest.approx(1 / 3)  # recusa indevida
+    s01 = casos["s01"]
+    assert av.pontuar_caso(s01, [], R(False), textos)[0] == 1.0
+    assert av.pontuar_caso(s01, [], R(True, "R$ 400", ["POL-040"]), textos)[0] == 0.0
+
+
+def test_lab_rag_fatos_esperados_estao_nos_trechos_de_referencia():
+    from pwai.data import corpus_politicas
+
+    lab = LABS / "rag-politicas"
+    av = _carregar_avaliador(lab)
+    textos = {c["id"]: c["text"] for c in corpus_politicas()}
+    for caso in carregar_casos(lab / "casos.jsonl"):
+        ref = caso.referencia
+        if "fatos" in ref:
+            bruto = " ".join(textos[i] for i in ref["chunk_ids"])
+            assert av._fracao_fatos(ref["fatos"], bruto) == 1.0, caso.id
+
+
+def test_lab_juiz_solucao_e_starter():
+    _selftest_ok("juiz-calibrado")
+
+
+def test_lab_juiz_kappa_e_conjuntos_separados():
+    lab = LABS / "juiz-calibrado"
+    av = _carregar_avaliador(lab)
+    assert av.kappa(["a"] * 95 + ["r"] * 5, ["a"] * 100) == pytest.approx(0.0)  # aprova tudo: 95% de acordo, kappa 0
+    assert av.kappa(["a", "r"] * 10, ["a", "r"] * 10) == pytest.approx(1.0)
+    teste = {c.entrada["pergunta"] + c.entrada["resposta"] for c in carregar_casos(lab / "casos.jsonl")}
+    calib = {c.entrada["pergunta"] + c.entrada["resposta"] for c in carregar_casos(lab / "starter" / "calibracao.jsonl")}
+    assert not teste & calib
+    contagem = [c.referencia["veredito"] for c in carregar_casos(lab / "casos.jsonl")]
+    assert 0.35 < contagem.count("aprovada") / len(contagem) < 0.65
+
+
+def test_lab_benchmark_solucao_e_starter():
+    _selftest_ok("benchmark-quantizacao")
+
+
+def _avaliar_benchmark(tmp_path, mutar):
+    """Roda o avaliador do laboratório 3 com uma solução que chama a de referência e depois deforma o relatório."""
+    lab = LABS / "benchmark-quantizacao"
+    av = _carregar_avaliador(lab)
+    casos = carregar_casos(lab / "casos.jsonl")
+    (tmp_path / "solucao.py").write_text(
+        "import sys, copy\n"
+        f"sys.path.insert(0, {str(lab / 'solucao')!r})\n"
+        "import importlib.util\n"
+        f"spec = importlib.util.spec_from_file_location('ref', {str(lab / 'solucao' / 'solucao.py')!r})\n"
+        "ref = importlib.util.module_from_spec(spec); spec.loader.exec_module(ref)\n"
+        "def benchmark(modelos, tarefa):\n"
+        "    r = ref.benchmark(modelos, tarefa)\n"
+        f"    {mutar}\n"
+        "    return r\n",
+        encoding="utf-8",
+    )
+    with FakeOllama(chat=av.roteiro_falso(casos), **av.servidor_falso(casos)) as srv:
+        rel = av.avaliar(tmp_path, OllamaModel("fake:selftest", base_url=srv.url, timeout=10))
+    return {r.fatia + "/" + r.detalhe.split(":")[0]: r.nota for r in rel.resultados if r.nota < 1}, rel.nota
+
+
+def test_lab_benchmark_pega_relatorios_inconsistentes(tmp_path):
+    ok, nota = _avaliar_benchmark(tmp_path, "pass")
+    assert ok == {} and nota == 1.0
+    # mediana calculada com o aquecimento dentro
+    v = "r['variantes']['fake:q4']['velocidade']['rodadas'][0]['tokens_por_s'] *= 1.0\n    for x in r['variantes'].values(): x['velocidade']['rodadas'][0]['aquecimento'] = False; x['velocidade']['rodadas'].pop(1)"
+    perdas, nota = _avaliar_benchmark(tmp_path, v)
+    assert any(k.startswith("aquecimento/") for k in perdas) and nota < 1
+    # número inventado: mediana que não sai dos dados brutos
+    perdas, _ = _avaliar_benchmark(tmp_path, "r['variantes']['fake:q8']['velocidade']['tokens_por_s']['mediana'] += 50")
+    assert "aquecimento/resumo calculado sem o aquecimento" in perdas
+    # IC de velocidade por aproximação normal, fora do bootstrap
+    perdas, _ = _avaliar_benchmark(tmp_path, "r['variantes']['fake:q4']['velocidade']['ttft_s']['ic95'] = [0.0, 99.0]")
+    assert "intervalos/IC da velocidade recalculado" in perdas
+    # p-valor adulterado e conclusão que contradiz os dados
+    perdas, _ = _avaliar_benchmark(tmp_path, "r['comparacao']['p_valor'] = 0.001; r['conclusao']['melhor_qualidade'] = 'fake:q8'")
+    assert "qualidade/comparação pareada" in perdas and "conclusao/afirmações compatíveis com os dados" in perdas
+    # recomenda a variante que perde: com q8 melhor em qualidade de verdade, recomendar q4 não é coerente
+    perdas, _ = _avaliar_benchmark(
+        tmp_path,
+        "ref_ = {c['id']: c['referencia'] for c in tarefa['casos']}\n"
+        "    for n in r['variantes']: r['variantes'][n]['qualidade']['casos'] = [dict(c, saida=(str(ref_[c['id']]) if n == 'fake:q8' else '0'), ok=(n == 'fake:q8')) for c in r['variantes'][n]['qualidade']['casos']]\n"
+        "    r['conclusao'].update(melhor_qualidade='fake:q8', recomendacao='fake:q4')",
+    )
+    assert "conclusao/recomendação coerente" in perdas
+    # medida que o cliente nunca registrou
+    perdas, _ = _avaliar_benchmark(tmp_path, "r['variantes']['fake:q4']['velocidade']['rodadas'][3]['tokens_por_s'] = 123.456")
+    assert "aquecimento/medidas vêm de chamadas reais" in perdas

@@ -187,6 +187,12 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
                   {REQUIRES[r] ?? r}
                 </li>
               ))}
+              {(lab.modelos ?? []).map((m) => (
+                <li key={m} className="flex items-start gap-2 text-[12px] text-zinc-400">
+                  <Cpu className="mt-0.5 h-3 w-3 shrink-0 text-arcane-400/60" />
+                  Modelo <code>{m}</code> (<code>ollama pull {m}</code>)
+                </li>
+              ))}
               <li className="flex items-start gap-2 text-[12px] text-zinc-400">
                 <Cpu className="mt-0.5 h-3 w-3 shrink-0 text-arcane-400/60" />
                 Python do projeto (<code>npm run runner:python</code>)

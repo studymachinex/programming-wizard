@@ -58,7 +58,7 @@ npm run lab:avaliar -- juiz-calibrado
 
 ## O que observar
 
-1. **O juiz ingênuo.** Comece com um prompt de uma linha ("a resposta está correta?"). Veja a matriz de confusão: provavelmente quase tudo vira "aprovada". A concordância bruta parece razoável e o kappa denuncia.
+1. **O juiz ingênuo.** Comece com um prompt de uma linha ("a resposta está correta?"). Veja a matriz de confusão: a grande maioria vira "aprovada" (no laboratório, algo como 8 em cada 10 respostas). Como o juiz aprova quase tudo, ele acerta as aprovadas e erra as reprovadas: a concordância fica perto de 50% e o kappa, perto de zero, que é o que ele merece.
 2. **Justificativa antes ou depois.** Troque a ordem dos campos no schema e meça de novo na calibração. Com um modelo de 4B, a ordem importa.
 3. **Um critério por vez.** Em vez de um veredito único, peça um booleano por critério e decida em código. Compare. O que cada critério pega e o que deixa passar?
 4. **Onde ele erra.** Leia as justificativas dos desacordos. Que tipo de caso engana o juiz: unidade trocada, fato inventado que soa plausível, omissão de condição? Isso decide o que melhorar na rubrica.
