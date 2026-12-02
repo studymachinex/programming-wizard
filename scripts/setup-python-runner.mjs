@@ -64,10 +64,11 @@ if (stamped) {
   const python = findPython();
   if (!python) fail("Não achei Python >= 3.11. Instale o Python ou aponte PYTHON=<caminho> no .env.");
   console.log(`Python ${python.version} (${[python.cmd, ...python.pre].join(" ")})`);
-  if (!existsSync(venvPython)) {
+  // Sem pip, o venv ficou pela metade (criação interrompida): refaz do zero.
+  if (!existsSync(venvPython) || run(venvPython, ["-m", "pip", "--version"]).status !== 0) {
     mkdirSync(path.dirname(VENV), { recursive: true });
     console.log("Criando o venv em .runner/py ...");
-    const r = run(python.cmd, [...python.pre, "-m", "venv", VENV], { stdio: "inherit" });
+    const r = run(python.cmd, [...python.pre, "-m", "venv", "--clear", VENV], { stdio: "inherit" });
     if (r.status !== 0) fail("Falha ao criar o venv.");
   }
   console.log("Instalando dependências (pode demorar na primeira vez) ...");

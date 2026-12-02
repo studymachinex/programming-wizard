@@ -12,6 +12,8 @@ import { PASSOS_AMBIENTE, type EstadoAmbiente, type PassoAmbiente } from "./ambi
 const ROOT = process.cwd();
 const SCRIPT = path.join(ROOT, "scripts", "ambiente.mjs");
 const TRAVA = path.join(ROOT, ".runner", "ambiente", "trava.json");
+/** A trava vale com o processo vivo e o arquivo renovado há pouco (igual a TRAVA_VALE_MS em scripts/ambiente.mjs). */
+const TRAVA_VALE_MS = 60_000;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Nada do navegador vira argumento: só valores destas listas chegam ao spawn. */
@@ -84,7 +86,7 @@ function pidVivo(pid: unknown): boolean {
 
 export function instalacaoEmAndamento(): boolean {
   try {
-    return pidVivo(JSON.parse(fs.readFileSync(TRAVA, "utf8")).pid);
+    return pidVivo(JSON.parse(fs.readFileSync(TRAVA, "utf8")).pid) && Date.now() - fs.statSync(TRAVA).mtimeMs < TRAVA_VALE_MS;
   } catch {
     return false;
   }

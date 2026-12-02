@@ -144,3 +144,24 @@ test("trava de processo morto é descartada", () => {
   assert.equal(e.progresso.status, "interrompido");
   assert.equal(rodar(["instalar"], "faltando").status, 0);
 });
+
+test("trava antiga com o pid reaproveitado por outro programa: não vale, e cancelar não encerra esse programa", async () => {
+  limpa();
+  fs.mkdirSync(SIM_DIR, { recursive: true });
+  const outro = spawn(process.execPath, ["-e", "setInterval(()=>{},1000)"], { stdio: "ignore", windowsHide: true });
+  try {
+    const trava = path.join(SIM_DIR, "trava.json");
+    fs.writeFileSync(trava, JSON.stringify({ pid: outro.pid, em: "2000-01-01T00:00:00Z" }));
+    const antiga = new Date(Date.now() - 10 * 60_000);
+    fs.utimesSync(trava, antiga, antiga);
+    fs.writeFileSync(path.join(SIM_DIR, "estado.json"), JSON.stringify({ status: "instalando", pid: outro.pid, filhoPid: outro.pid, passos: ["python"], passoAtual: "python", linhas: [], erro: null }));
+    assert.equal(estadoJson("faltando").progresso.status, "interrompido");
+    assert.match(rodar(["cancelar"], "faltando").stdout, /Nenhuma instalação/);
+    await espera(300);
+    assert.ok(vivo(outro.pid), "o programa alheio continua vivo");
+    assert.equal(rodar(["instalar"], "faltando").status, 0);
+    assert.ok(vivo(outro.pid));
+  } finally {
+    outro.kill();
+  }
+});

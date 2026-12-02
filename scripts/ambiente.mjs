@@ -61,6 +61,10 @@ const OLLAMA_URL = (process.env.OLLAMA_URL || "http://localhost:11434").replace(
 /** Tamanhos conferidos no Ollama (campo `size` de /api/tags) em 02/12/2026; modelos fora desta lista ficam sem tamanho. */
 const TAMANHO_MODELO_MB = { [PADROES.modelo]: 3324, [PADROES.embeddings]: 622, [PADROES.quantizacao]: 5158 };
 const FOLGA_MB = 2048;
+/** Igual a TRAVA_VALE_MS em lib/ambiente.ts. */
+const TRAVA_VALE_MS = 60_000;
+/** Versão principal do CUDA do torch fixado em runner/treino/requirements.txt (cu132). */
+const CUDA_MINIMO = 13;
 /** Espaço em disco do venv de treino depois de instalado (medido: 3,8 GB no Windows com Python 3.14). */
 const TREINO_DISCO_MB = 3800;
 const WIN = process.platform === "win32";
@@ -280,7 +284,9 @@ function gpuNvidia() {
     const mb = Number(linha.split(",").pop());
     if (Number.isFinite(mb)) melhor = Math.max(melhor, mb);
   }
-  return melhor > 0 ? { memoriaMB: melhor } : null;
+  // "CUDA Version" é a mais nova que o driver aceita. Conferir aqui evita baixar 2 GB para descobrir no fim.
+  const cuda = run("nvidia-smi", [], { timeout: 6000 }).stdout?.match(/CUDA[^:|]*Version:\s*(\d+)\.(\d+)/);
+  return melhor > 0 ? { memoriaMB: melhor, cuda: cuda ? `${cuda[1]}.${cuda[2]}` : null } : null;
 }
 
 async function ollamaGet(caminho, ms = 1500) {
@@ -384,6 +390,14 @@ async function verificarReal(id, ctx) {
     if (ctx.gpu.memoriaMB < 6000) {
       return { estado: "indisponivel", detalhe: `A GPU tem ${(ctx.gpu.memoriaMB / 1024).toFixed(1).replace(".", ",")} GB; o treino precisa de pelo menos 6 GB.`, ...base };
     }
+    if (ctx.gpu.cuda && Number(ctx.gpu.cuda.split(".")[0]) < CUDA_MINIMO) {
+      return {
+        estado: "indisponivel",
+        detalhe: `O driver da NVIDIA aceita até o CUDA ${ctx.gpu.cuda}, e o PyTorch deste ambiente usa o CUDA ${CUDA_MINIMO}.`,
+        ...base,
+        acaoManual: { texto: "Atualize o driver da NVIDIA, reinicie o computador e verifique de novo.", link: "https://www.nvidia.com/drivers" },
+      };
+    }
     ctx.python ??= findPython();
     if (!ctx.python) return { estado: "indisponivel", detalhe: "Não achei o Python 3.11 ou mais novo neste computador.", ...base, acaoManual: { texto: "Instale o Python e verifique de novo.", link: "https://www.python.org/downloads/" } };
     return {
@@ -469,13 +483,31 @@ async function coletar() {
 function lerProgresso() {
   const p = lerJson(ESTADO);
   if (!p || typeof p !== "object") return null;
-  if (p.status === "instalando" && !vivo(p.pid)) return { ...p, status: "interrompido", erro: p.erro ?? { passo: p.passoAtual ?? null, mensagem: "A instalação foi interrompida antes de terminar.", acao: "Clique em tentar de novo: o que já foi baixado é aproveitado." } };
+  if (p.status === "instalando" && trava()?.pid !== p.pid) return { ...p, status: "interrompido", erro: p.erro ?? { passo: p.passoAtual ?? null, mensagem: "A instalação foi interrompida antes de terminar.", acao: "Clique em tentar de novo: o que já foi baixado é aproveitado." } };
   return p;
 }
 
+/**
+ * A trava só vale com o processo vivo E o arquivo renovado há pouco (o instalador o renova a cada 5 s). Só o pid não
+ * basta: depois de uma queda de energia o sistema pode dar o mesmo número a outro programa, e cancelar o encerraria.
+ */
 function trava() {
   const t = lerJson(TRAVA);
-  return t && vivo(t.pid) ? t : null;
+  if (!t || !vivo(t.pid)) return null;
+  try {
+    return Date.now() - fs.statSync(TRAVA).mtimeMs < TRAVA_VALE_MS ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+function renovarTrava() {
+  try {
+    const agora = new Date();
+    fs.utimesSync(TRAVA, agora, agora);
+  } catch {
+    /* trava já solta */
+  }
 }
 
 function adquirirTrava() {
@@ -486,8 +518,7 @@ function adquirirTrava() {
       return true;
     } catch (e) {
       if (e.code !== "EEXIST") throw e;
-      const atual = lerJson(TRAVA);
-      if (atual && vivo(atual.pid) && atual.pid !== process.pid) return false;
+      if (trava()) return false;
       try {
         fs.rmSync(TRAVA, { force: true });
       } catch {
@@ -700,7 +731,7 @@ async function instalarTreino() {
   if (fs.existsSync(VENV_TREINO) && !(fs.existsSync(carimbo) && fs.readFileSync(carimbo, "utf8").trim() === hash && fs.existsSync(py))) {
     // Venv incompleto (sem carimbo) ou de outra versão das dependências: refaz do zero.
     linha("Refazendo o venv de treino incompleto...");
-    fs.rmSync(VENV_TREINO, { recursive: true, force: true });
+    await fs.promises.rm(VENV_TREINO, { recursive: true, force: true });
   }
   if (!fs.existsSync(py)) {
     salvar({ rotulo: "Criando o venv de treino", porcentagem: null });
@@ -792,6 +823,7 @@ async function cmdInstalar(args) {
   if (!adquirirTrava()) return erro("Já existe uma instalação em andamento. Espere ela terminar ou cancele com `npm run ambiente -- cancelar`.");
   P = { status: "instalando", pid: process.pid, iniciadoEm: new Date().toISOString(), atualizadoEm: "", passos: pendentes, indice: 0, passoAtual: null, rotulo: "Começando", porcentagem: null, linhas: [], erro: null, filhoPid: null, simulado: SIM };
   salvar({}, true);
+  setInterval(renovarTrava, 5000).unref();
   const sair = (codigo) => {
     soltarTrava();
     return codigo;

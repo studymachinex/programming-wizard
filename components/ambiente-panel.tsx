@@ -346,7 +346,9 @@ export function AmbientePanel() {
   const bloqueia = (p: PassoEstado) => p.estado === "indisponivel" || p.dependeDe.some((d) => porId[d].estado === "indisponivel");
   const instalaveis = faltam.filter((p) => !bloqueia(p));
   const manuais = dados.passos.filter((p) => p.estado === "indisponivel" && p.acaoManual && (p.grupo === "essencial" || confirmando?.includes(p.id)));
-  const erro = pr && (pr.status === "erro" || pr.status === "interrompido") && comecouAgora ? pr : null;
+  // Um erro antigo some quando o passo que falhou já está pronto (por exemplo, o Ollama instalado à mão depois).
+  const resolvido = pr?.erro?.passo ? porId[pr.erro.passo as PassoAmbiente]?.estado === "pronto" : false;
+  const erro = pr && (pr.status === "erro" || pr.status === "interrompido") && comecouAgora && !resolvido ? pr : null;
   const cancelada = pr?.status === "cancelado" && comecouAgora;
 
   if (instalando && pr?.status === "instalando") {
