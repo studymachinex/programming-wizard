@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 75,
+  "estimatedHours": 83,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -1687,6 +1687,218 @@
         "exercises/ai-rag-data-relativa.json",
         "exercises/ai-rag-pipeline-completo.json",
         "exercises/ai-rag-diagnostico-falhas.json"
+      ]
+    },
+    {
+      "slug": "bancos-vetoriais",
+      "title": "Bancos vetoriais e índices",
+      "description": "O índice por dentro e a operação do banco vetorial: busca exata e recall, IVF, HNSW, quantização, pgvector contra bancos dedicados, filtros, multi-tenant, memória e migração de modelo de embedding.",
+      "estimatedHours": 8,
+      "lessons": [
+        {
+          "slug": "busca-exata-vs-aproximada",
+          "title": "Busca exata vs aproximada: recall, latência e a maldição da dimensionalidade",
+          "summary": "Por que a busca exata é a referência de todo índice, como a dimensão alta força a aproximação e como medir recall@k para escolher o parâmetro de busca.",
+          "minutes": 25,
+          "file": "lessons/busca-exata-vs-aproximada.md",
+          "takeaways": [
+            "A busca exata em lote é uma multiplicação de matriz e serve de oráculo para medir qualquer índice",
+            "Em dimensão alta as distâncias se concentram e partições exatas deixam de descartar regiões",
+            "Recall@k mede a fração dos k vizinhos exatos que o índice devolveu",
+            "Escolha o primeiro valor do parâmetro de busca que bate a meta, medido com consultas reais"
+          ],
+          "quiz": [
+            {
+              "question": "Para que serve a busca exata depois que você adota um índice aproximado?",
+              "options": [
+                "Para substituir o índice quando o tráfego é baixo e nunca mais",
+                "Para reduzir a dimensão dos vetores",
+                "Para servir de verdade contra a qual se mede o recall do índice",
+                "Para gerar os centroides do índice"
+              ],
+              "answer": 2,
+              "explanation": "A busca exata dá a lista correta de vizinhos; o recall@k compara a resposta do índice com ela."
+            },
+            {
+              "question": "Um índice devolve, para uma consulta, 7 dos 10 vizinhos exatos. Qual é o recall@10 dessa consulta?",
+              "options": [
+                "0,7",
+                "0,3",
+                "0,07",
+                "1,0"
+              ],
+              "answer": 0,
+              "explanation": "Recall@k é a fração dos k vizinhos exatos encontrados: 7 de 10, ou 0,7. A ordem dentro dos 10 não importa."
+            },
+            {
+              "question": "Um índice com recall 0,98 em consultas tiradas do próprio corpus entra em produção e o recall real cai para perto de 0,85. Qual é a causa mais provável?",
+              "options": [
+                "O banco perdeu vetores durante a carga",
+                "As consultas reais caem em regiões mais esparsas, onde o índice erra mais do que nas consultas sintéticas",
+                "O cosseno deixou de funcionar com mais dimensões",
+                "O parâmetro de busca foi zerado pelo servidor"
+              ],
+              "answer": 1,
+              "explanation": "Consultas do corpus são otimistas. Meça sempre com uma amostra de consultas reais."
+            }
+          ]
+        },
+        {
+          "slug": "indices-ivf-hnsw-quantizacao",
+          "title": "Índices por dentro: IVF, HNSW e quantização",
+          "summary": "Como o IVF particiona com k-means, como o HNSW navega por um grafo e como a quantização escalar e a PQ comprimem os vetores, com o que cada um custa em recall, memória e build.",
+          "minutes": 30,
+          "file": "lessons/indices-ivf-hnsw-quantizacao.md",
+          "takeaways": [
+            "IVF visita só as nprobe listas mais próximas dos centroides; particionar bem vale mais que visitar mais",
+            "HNSW usa M, ef_construction e ef_search: memória, qualidade do grafo e recall em tempo de consulta",
+            "Quantização escalar guarda 1 byte por dimensão; PQ guarda o índice do centroide de cada pedaço",
+            "PQ sozinha perde recall; a prática é achar candidatos comprimidos e reordenar com o vetor original"
+          ],
+          "quiz": [
+            {
+              "question": "No HNSW, qual parâmetro você ajusta em tempo de consulta para trocar recall por latência?",
+              "options": [
+                "M",
+                "ef_construction",
+                "ef_search",
+                "nlist"
+              ],
+              "answer": 2,
+              "explanation": "ef_search define quantos candidatos a busca mantém e explora. M e ef_construction são fixados na construção do grafo."
+            },
+            {
+              "question": "Depois de quantizar a base em 8 bits por dimensão, qual é a forma correta de medir a distância até a consulta?",
+              "options": [
+                "Comparar a consulta direto com os códigos inteiros",
+                "Reescalar os códigos (ou a consulta) para a mesma unidade antes de comparar",
+                "Arredondar a consulta para inteiro e comparar",
+                "Usar só a primeira dimensão"
+              ],
+              "answer": 1,
+              "explanation": "Os códigos estão em outra escala. Sem reescalar, o ranking não tem relação com a distância real."
+            },
+            {
+              "question": "Por que um serviço com PQ costuma reordenar os melhores candidatos com o vetor original?",
+              "options": [
+                "Porque a PQ guarda só o centroide mais próximo de cada pedaço, então a ordem fina fica imprecisa",
+                "Porque o vetor original é menor que o código da PQ",
+                "Porque a PQ não permite top-k",
+                "Porque a reordenação reduz a memória do índice"
+              ],
+              "answer": 0,
+              "explanation": "A distância aproximada serve para achar candidatos. A reordenação com o vetor original corrige a ordem entre eles e recupera recall."
+            }
+          ]
+        },
+        {
+          "slug": "pgvector-e-bancos-dedicados",
+          "title": "pgvector e bancos dedicados: como escolher",
+          "summary": "O que o pgvector oferece e custa em tamanho, o que os bancos vetoriais dedicados acrescentam e uma comparação por escala, filtros, operação e custo, sem propaganda.",
+          "minutes": 25,
+          "file": "lessons/pgvector-e-bancos-dedicados.md",
+          "takeaways": [
+            "pgvector dá vetor como coluna: SQL, transações, JOIN e uma única fonte de verdade",
+            "Cada vector ocupa 4*dim+8 bytes; halfvec 2*dim+8; bit dim/8+8",
+            "Índice aproximado filtra depois da varredura: filtro seletivo devolve menos que k",
+            "Migre para um banco dedicado por sinais medidos, não por preferência"
+          ],
+          "quiz": [
+            {
+              "question": "Uma tabela com 5 milhões de vetores de 1.536 dimensões em float32 ocupa, só de dado bruto, perto de qual tamanho?",
+              "options": [
+                "1 GiB",
+                "3 GiB",
+                "29 GiB",
+                "300 GiB"
+              ],
+              "answer": 2,
+              "explanation": "Cada vector ocupa 4*1536+8 = 6.152 bytes; vezes 5 milhões dá cerca de 28,6 GiB."
+            },
+            {
+              "question": "Com um índice HNSW no pgvector e um filtro que passa 10% das linhas, o que acontece por padrão?",
+              "options": [
+                "O índice aplica o filtro antes e devolve sempre k linhas",
+                "O filtro é aplicado depois da varredura e, com ef_search 40, sobram em média cerca de 4 linhas",
+                "A consulta falha com erro",
+                "O índice é ignorado e a busca vira exata"
+              ],
+              "answer": 1,
+              "explanation": "O README do pgvector descreve exatamente isso; a varredura iterativa (0.8.0) continua a varrer até juntar linhas suficientes."
+            },
+            {
+              "question": "Qual destes é um sinal medido de que vale sair do pgvector para um banco dedicado?",
+              "options": [
+                "Preferir uma tecnologia mais nova",
+                "Ter mais de uma tabela com vetores",
+                "Usar o cosseno em vez do produto escalar",
+                "O índice não cabe na RAM do Postgres sem prejudicar o restante da carga"
+              ],
+              "answer": 3,
+              "explanation": "A decisão se apoia em limites medidos: memória, latência com filtros seletivos ou impacto de escrita no banco transacional."
+            }
+          ]
+        },
+        {
+          "slug": "operar-banco-vetorial",
+          "title": "Operar um banco vetorial: filtros, tenants, memória e troca de modelo",
+          "summary": "Como lidar com filtros que derrubam o recall, isolar tenants por construção, estimar memória do índice e migrar de modelo de embedding com dupla escrita, backfill e corte.",
+          "minutes": 25,
+          "file": "lessons/operar-banco-vetorial.md",
+          "takeaways": [
+            "Filtro raro: pré-filtragem, varredura iterativa ou busca exata nos permitidos, conforme a seletividade",
+            "Partição por tenant torna o vazamento estruturalmente impossível e resolve o tenant pequeno",
+            "Memória = vetores + grafo ou listas, multiplicada pelas réplicas",
+            "Troca de modelo: dupla escrita, backfill, comparação em conjunto de referência e só então corte"
+          ],
+          "quiz": [
+            {
+              "question": "Um tenant com 6 documentos em um índice de 5.000 vetores compartilhado com filtro pós-top-10 devolve 0 resultados. Qual desenho evita isso?",
+              "options": [
+                "Aumentar o k global para 5.000 sempre",
+                "Particionar por tenant, de modo que a busca só enxergue os vetores dele",
+                "Remover o filtro",
+                "Trocar o cosseno por produto escalar"
+              ],
+              "answer": 1,
+              "explanation": "Com partição, a busca opera só sobre os vetores do tenant e devolve tudo o que ele tem."
+            },
+            {
+              "question": "Em uma migração de modelo de embedding, por que o corte só pode acontecer com o backfill concluído?",
+              "options": [
+                "Porque o índice antigo precisa ser apagado antes",
+                "Porque o modelo novo não aceita consultas antes",
+                "Porque o backfill reduz a dimensão",
+                "Porque documentos ainda não reembutidos ficariam ausentes da busca no índice novo"
+              ],
+              "answer": 3,
+              "explanation": "Antes do backfill terminar, o índice novo está incompleto: o corte faria documentos existentes sumirem das respostas."
+            },
+            {
+              "question": "10 milhões de vetores de 768 dimensões em float32, com 2 réplicas para disponibilidade, ocupam em RAM de vetores cerca de quanto no total?",
+              "options": [
+                "Cerca de 30,7 GB",
+                "Cerca de 61 GB",
+                "Cerca de 92 GB",
+                "Cerca de 7,7 GB"
+              ],
+              "answer": 2,
+              "explanation": "Os vetores sozinhos são 30,7 GB; com o primário mais 2 réplicas, o custo é triplicado: cerca de 92 GB, sem contar o grafo."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-vdb-busca-exata-numpy.json",
+        "exercises/ai-vdb-ivf-kmeans-nprobe.json",
+        "exercises/ai-vdb-recall-at-k.json",
+        "exercises/ai-vdb-hnsw-simplificado.json",
+        "exercises/ai-vdb-quantizacao-escalar-int8.json",
+        "exercises/ai-vdb-product-quantization.json",
+        "exercises/ai-vdb-memoria-do-indice.json",
+        "exercises/ai-vdb-filtro-ivf-pre-pos.json",
+        "exercises/ai-vdb-multi-tenant.json",
+        "exercises/ai-vdb-migracao-embedding.json"
       ]
     },
     {
