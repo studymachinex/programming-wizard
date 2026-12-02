@@ -1,0 +1,20 @@
+{
+  "slug": "servidor-mcp",
+  "title": "Servidor MCP por stdio",
+  "summary": "Escreva só com a biblioteca padrão um servidor MCP por stdio (arquivos e SQLite somente leitura) e o cliente que o agente usa, e meça a conformidade do protocolo e as tarefas resolvidas por um modelo local.",
+  "moduleSlug": "mcp-e-coding-agents",
+  "order": 1,
+  "estimatedMinutes": 150,
+  "metrica": "Média de 30 casos: 15 de conformidade do protocolo e das tools (determinísticos) e 15 tarefas resolvidas pelo modelo usando o servidor, com intervalo de 95% e fatias",
+  "notaMinima": 0.85,
+  "calibrado": true,
+  "requer": [
+    "chat",
+    "tools"
+  ],
+  "takeaways": [
+    "Um servidor stdio tem regras que só aparecem no fio: uma mensagem por linha, nada além do protocolo no stdout, notification sem resposta.",
+    "Erro de protocolo é erro JSON-RPC; erro de execução de uma tool volta como resultado com isError, para o modelo poder se corrigir.",
+    "Segurança vem de resolver o caminho final e de abrir o banco só para leitura, não de filtrar palavras no texto."
+  ]
+}
