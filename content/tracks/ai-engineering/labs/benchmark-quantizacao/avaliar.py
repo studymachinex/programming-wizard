@@ -43,9 +43,10 @@ def p95(valores: list[float]) -> float:
     return float(np.percentile(np.asarray(valores, dtype=float), 95))
 
 
-def envelope_bootstrap(valores: list[float], sementes: int = 24) -> tuple[tuple[float, float], tuple[float, float]]:
+def envelope_bootstrap(valores: list[float], sementes: int = 150) -> tuple[tuple[float, float], tuple[float, float]]:
     """Faixa em que o limite inferior e o superior do IC (bootstrap percentílico da mediana, 2000 reamostras) caem
-    qualquer que seja a semente: aceita a semente do aluno sem aceitar um intervalo inventado."""
+    qualquer que seja a semente, com folga de 10% do intervalo interquartil: aceita a semente do aluno sem aceitar um
+    intervalo inventado."""
     v = np.asarray(valores, dtype=float)
     los, his = [], []
     for s in range(sementes):
@@ -54,7 +55,8 @@ def envelope_bootstrap(valores: list[float], sementes: int = 24) -> tuple[tuple[
         lo, hi = np.percentile(med, [2.5, 97.5])
         los.append(lo)
         his.append(hi)
-    return (min(los), max(los)), (min(his), max(his))
+    folga = 0.1 * float(np.percentile(v, 75) - np.percentile(v, 25))
+    return (min(los) - folga, max(los) + folga), (min(his) - folga, max(his) + folga)
 
 
 def wilson(acertos: int, n: int, z: float = 1.96) -> tuple[float, float]:
