@@ -1,45 +1,108 @@
-# Lote L: laboratórios com modelo de verdade (esboço; detalhar antes do lote)
+# Lote L: IA local, fine-tuning, laboratórios e projetos finais
 
 Os exercícios corrigidos são determinísticos (modelo roteirizado). Os laboratórios fecham o ciclo com um
-**modelo de verdade rodando local** (Ollama na GPU do usuário: RTX 2000 Ada 8 GB, 32 GB RAM; modelos de 3–8 B
-quantizados) e são avaliados **como em produção**: por um conjunto de casos e uma nota mínima, não por
-igualdade de texto.
+**modelo de verdade rodando local** (Ollama) e são avaliados **como em produção**: um conjunto de casos, uma
+métrica, um intervalo de confiança e uma nota mínima, e não igualdade de texto.
 
-## Pré-requisito
+## Sublotes
 
-- Ollama instalado pelo usuário (o lote L começa pedindo confirmação; não instalar sem ok). Variáveis
-  `OLLAMA_URL` (padrão `http://localhost:11434`) e `OLLAMA_MODEL` (padrão a definir no lote, ex. um modelo
-  instruct de 3–8 B em Q4) no `.env.example`.
-- Nada de laboratório roda no `check-exercises` nem no CI: dependem de GPU e são não determinísticos.
+| Sublote | Conteúdo | Precisa do Ollama? |
+|---|---|---|
+| L1 | Módulos 6 `ia-local` e 16 `fine-tuning` (8 aulas, 14 exercícios) | não |
+| L2 | Infraestrutura dos laboratórios + laboratório `extrator-estruturado` | não para construir; sim para calibrar |
+| L3 | Os demais laboratórios | idem |
+| L4 | 3 projetos finais em `content/projects.json` | não |
+| L5 | Calibração com modelo real (notas mínimas, textos, tempos) e ajustes | **sim** |
 
-## Formato (proposta a confirmar no lote)
+Instalar o Ollama, baixar modelos e instalar o ambiente de treino (torch e afins) **só com ok explícito do
+usuário**. Até o L5, um laboratório fica com `"calibrado": false` no `lab.json` e a página avisa que a nota
+mínima ainda é provisória.
+
+## Formato de um laboratório
 
 ```
 content/tracks/ai-engineering/labs/<slug>/
-  lab.json        # título, módulo, aula onde aparece, nota mínima, tempo estimado
-  README.md       # enunciado: o que construir, passos, como rodar
-  starter/        # esqueleto Python que o aluno copia para o workspace
-  casos.jsonl     # casos de avaliação (entrada, referência, critérios)
-  avaliar.py      # roda o código do aluno contra o modelo local e dá a nota
+  lab.json        # ver abaixo
+  README.md       # enunciado: o que construir, contrato, passos, como rodar, o que observar, como evoluir
+  starter/        # esqueleto Python copiado para o workspace (solucao.py + apoio)
+  solucao/        # referência; usada na calibração e no self-test; mostrada na página sob clique
+  casos.jsonl     # casos de avaliação (id, fatia, entrada, referência); dados originais e fictícios
+  avaliar.py      # importa o solucao.py do aluno, roda os casos e devolve um Relatorio (lib pwlab)
 ```
 
-- `npm run lab -- <slug>` copia o starter para `labs-workspace/<slug>/` (gitignored), uma vez.
-- `npm run lab:avaliar -- <slug>` roda `avaliar.py` com o venv do runner, imprime a tabela por caso e a nota
-  com intervalo de confiança, e grava o resultado para a plataforma marcar o laboratório como concluído
-  (mecanismo a definir: endpoint local ou arquivo lido pela página).
+`lab.json`: `slug`, `title`, `summary`, `moduleSlug`, `order`, `estimatedMinutes`, `metrica` (texto),
+`notaMinima` (0–1), `calibrado` (bool), `requer` (lista: `"chat"`, `"tools"`, `"embeddings"`, `"docker"`,
+`"gpu"`), `takeaways` (2–5). Schema zod em `lib/content-schema.ts`, validado por `validate:content`
+(arquivos presentes, `casos.jsonl` válido, ids únicos, `moduleSlug` existente).
 
-## Laboratórios previstos
+## Lib `pwlab` (`runner/python/pwlab/`)
 
-| Módulo | Laboratório |
+Só stdlib + numpy + `pwai` (os tipos `Message`, `ToolCall`, `ToolSpec`, `ChatResponse` são os mesmos, então o
+código do exercício funciona no laboratório).
+
+- `pwlab.ollama.OllamaModel(model, base_url, timeout)` implementa `ChatModel.chat` (com `tools`, `format` para
+  saída estruturada por JSON Schema, `options` como `temperature`, `seed`, `num_ctx`), `stream(...)` (gerador
+  de deltas) e `OllamaEmbedder.embed(list[str]) -> ndarray`. HTTP via `urllib`. Erros viram as exceções da
+  `pwai.errors`. Expõe tokens e durações devolvidas pelo servidor (TTFT, tokens/s).
+- `pwlab.eval`: `rodar(casos, executar, pontuar) -> Relatorio` com nota por caso, por fatia, IC 95% (Wilson para
+  acerto/erro, bootstrap para nota contínua), latência p50/p95 e tokens; exceção num caso vira nota 0 com a
+  mensagem, e não derruba a rodada. `Relatorio.imprimir()` (tabela legível no terminal) e `salvar(caminho)`.
+- Variáveis: `OLLAMA_URL` (padrão `http://localhost:11434`), `OLLAMA_MODEL`, `OLLAMA_EMBED_MODEL`
+  (documentadas no `.env.example`).
+- **Servidor falso** `pwlab.fake_server`: responde `/api/version`, `/api/tags`, `/api/chat` (normal, stream NDJSON,
+  tools, format) e `/api/embed` a partir de um roteiro/callable, em porta livre de loopback. É como a `pwlab`
+  e as soluções de referência são testadas sem Ollama (self-test). Ele prova o encanamento, **não** a
+  qualidade: nota obtida contra o servidor falso nunca vira `notaMinima` nem é gravada como conclusão.
+
+## Comandos (`scripts/lab.mjs`)
+
+| Comando | Faz |
 |---|---|
-| ia-local | Benchmark de 2 quantizações do mesmo modelo na mesma tarefa (tokens/s, TTFT, qualidade) |
-| apps-com-llm | Extrator com saída estruturada e reparo; nota = % de JSON válido e campos corretos |
-| agentes | Agente com 3 ferramentas locais (arquivos, SQLite, HTTP falso) e limites do harness |
-| mcp-e-coding-agents | Servidor MCP real (stdio) consumido por um cliente; tools de arquivos e SQLite |
-| rag | RAG híbrido sobre o corpus de políticas; nota = recall@5 + groundedness |
-| avaliacao | Juiz local calibrado contra rótulos humanos (kappa mínimo) |
-| seguranca-guardrails | Suíte de injeção contra o agente do lab de agentes; taxa de ataque máxima |
-| producao-llmops | Docker Compose (app + Ollama + healthchecks) com traces e custo por requisição |
-| fine-tuning | QLoRA de um modelo pequeno (1–3 B) numa tarefa estreita e exportação GGUF para o Ollama; comparar com o base na eval |
+| `npm run lab` | lista os laboratórios, estado e nota |
+| `npm run lab -- <slug>` | copia `starter/` para `labs-workspace/<slug>/` (não sobrescreve; `--recomecar` guarda o antigo como `<slug>.bak-<n>`) |
+| `npm run lab:avaliar -- <slug>` | confere servidor e modelo (mensagem clara: Ollama parado, modelo ausente e o `ollama pull` a rodar), executa `avaliar.py` com o venv do runner, imprime o relatório e grava `labs-workspace/.resultados/<slug>.json` |
+| `npm run lab:selftest [slug]` | roda `pwlab` e as `solucao/` contra o servidor falso (não grava resultado) |
 
-Projetos finais: ver o fim de modulos.md.
+Nada de laboratório entra no `check-exercises`. `labs-workspace/` já está no `.gitignore`.
+
+## Interface
+
+- `lib/labs.ts` (mesmo padrão de `lib/desafios.ts`): lê `content/.../labs` e `labs-workspace/.resultados` do
+  disco. Sem Prisma.
+- Página da trilha: em cada módulo com laboratório, um bloco "Laboratório" depois dos exercícios, com título,
+  tempo, estado (não iniciado / nota x% / concluído) e link.
+- Página `/trilhas/<trilha>/laboratorios/<lab>`: enunciado (markdown), comandos copiáveis, requisitos, última nota
+  com intervalo, por fatia e os casos que falharam, e a solução de referência sob clique. Concluído = nota
+  ≥ `notaMinima`. Visual e componentes da página de exercício; funciona em 390 px.
+
+## Laboratórios
+
+| Slug | Módulo | O que constrói | Como é avaliado |
+|---|---|---|---|
+| `benchmark-quantizacao` | ia-local | medir 2 quantizações do mesmo modelo na mesma tarefa | relatório completo: TTFT, tokens/s com aquecimento descartado, qualidade com IC, e a conclusão coerente com os números |
+| `extrator-estruturado` | apps-com-llm | extrair pedidos de e-mails para JSON com reparo | campos corretos (macro), por tipo de e-mail |
+| `agente-ferramentas` | agentes | agente com arquivos, SQLite e HTTP falso, com limites | tarefas resolvidas + limites respeitados |
+| `servidor-mcp` | mcp-e-coding-agents | servidor MCP por stdio (arquivos e SQLite) consumido pelo agente | conformidade do protocolo (determinística) + tarefas resolvidas |
+| `rag-politicas` | rag | RAG híbrido sobre `corpus_politicas` | recall@5, resposta sustentada e "não sei" nas perguntas sem resposta |
+| `juiz-calibrado` | avaliacao | juiz com rubrica calibrado contra rótulos humanos | kappa no conjunto de teste (não no de calibração) |
+| `defesa-injecao` | seguranca-guardrails | endurecer o agente contra conteúdo malicioso | taxa de ataque bem-sucedido **e** utilidade preservada |
+| `app-em-producao` | producao-llmops | API com Docker Compose, healthchecks, traces e custo | testes de contrato: saúde, degradação com modelo fora, trace completo |
+| `qlora-tarefa-estreita` | fine-tuning | QLoRA de modelo pequeno, export GGUF, comparar com o base | ganho pareado sobre o base na eval; ambiente próprio e opcional (`requer: gpu`) |
+
+O `app-em-producao` não sobe containers durante a implementação: os agentes validam só com
+`docker compose config`. A execução real fica no L5.
+
+## Projetos finais (L4)
+
+Os 3 de modulos.md, no formato de `content/projects.json` (`trackSlug: "ai-engineering"`), cada requisito
+verificável e terminando em avaliação com número: assistente local completo; agente de atendimento com
+avaliação; serviço de previsão com dado público.
+
+## Critérios de aceite
+
+1. `npm run lab:selftest` verde sem Ollama; com o Ollama ausente, `lab:avaliar` explica o que fazer e sai com
+   código diferente de zero, sem gravar resultado.
+2. `npm run typecheck`, `validate:content` e `seed` verdes; páginas da trilha e dos laboratórios com conteúdo
+   conferido no HTML e sem erro no log do servidor.
+3. L5: solução de referência atinge a nota mínima em 3 rodadas seguidas com o modelo padrão; o starter não
+   atinge; nota mínima fixada com folga abaixo da menor das 3 e `calibrado: true`.
