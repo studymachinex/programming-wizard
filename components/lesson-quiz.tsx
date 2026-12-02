@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, RotateCcw, Sparkles, XCircle } from "lucide-react";
+import { displayOrder } from "@/lib/quiz-order";
 import { cn } from "@/lib/utils";
 
 type Question = {
@@ -48,7 +49,8 @@ export function LessonQuiz({ questions }: { questions: Question[] }) {
                 {q.question}
               </p>
               <div className="mt-3 space-y-1.5">
-                {q.options.map((option, oi) => {
+                {displayOrder(q.question, q.options.length).map((oi, position) => {
+                  const option = q.options[oi];
                   const isSelected = chosen === oi;
                   const showCorrect = isChecked && oi === q.answer;
                   const showWrong = isChecked && isSelected && !isCorrect;
@@ -79,7 +81,7 @@ export function LessonQuiz({ questions }: { questions: Question[] }) {
                           !showCorrect && !showWrong && (isSelected ? "border-arcane-400/50 text-arcane-200" : "border-white/15 text-zinc-600")
                         )}
                       >
-                        {String.fromCharCode(65 + oi)}
+                        {String.fromCharCode(65 + position)}
                       </span>
                       {option}
                     </button>
