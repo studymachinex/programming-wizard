@@ -98,16 +98,19 @@ sem_reescrita = [(n, 0 if n.startswith("reescrita") else ms, g) for n, ms, g in 
 sem_os_dois = [(n, 0 if n == "rerank" or n.startswith("reescrita") else ms, g) for n, ms, g in plano]
 print("sem rerank:", total_ms(sem_rerank), "ms | sem reescrita:", total_ms(sem_reescrita), "ms")
 print("sem os dois:", total_ms(sem_os_dois), "ms")
-# com streaming, o usuário vê o primeiro token antes do fim do modelo
-print("até o primeiro token (modelo ~700 ms):", total_ms(plano) - 4200 + 700, "ms")
+# com streaming, o primeiro token sai antes do fim do modelo e da checagem de saída
+antes_do_modelo = total_ms(plano[:-2])
+print("até o primeiro token (modelo ~700 ms):", antes_do_modelo + 700, "ms")
 
 # p95 estimado: 5900 ms (SLO 5000 ms)
 # sem rerank: 5300 ms | sem reescrita: 5400 ms
 # sem os dois: 4800 ms
-# até o primeiro token (modelo ~700 ms): 2400 ms
+# até o primeiro token (modelo ~700 ms): 2200 ms
 ```
 
-O plano estoura em 900 ms. Cortar só o rerank ou só a reescrita não basta; os dois juntos fecham em 4,8 s, pagando em qualidade, e a eval diz quanto. Com streaming, o usuário vê o primeiro token perto de 2,4 s.
+O plano estoura em 900 ms. Cortar só o rerank ou só a reescrita não basta; os dois juntos fecham em 4,8 s, pagando em qualidade, e a eval diz quanto. Com streaming, o usuário vê o primeiro token perto de 2,2 s.
+
+**Streaming contra checagem de saída.** A checagem só roda com a resposta pronta, então o streaming puro mostra texto ainda não verificado. Há três saídas: liberar frase a frase, cada uma checada antes de aparecer (custa um pouco de latência por frase); segurar a resposta inteira só nos temas críticos, como cobrança e reembolso; ou mostrar ao vivo e corrigir depois, aceitável apenas onde um erro lido por alguns segundos não causa dano. Aqui a escolha é a primeira, com a segunda para temas críticos.
 
 ## Na prática
 
