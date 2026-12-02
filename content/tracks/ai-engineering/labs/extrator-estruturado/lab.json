@@ -6,8 +6,8 @@
   "order": 1,
   "estimatedMinutes": 90,
   "metrica": "Campos corretos por e-mail (6 campos, média simples), com intervalo de 95% e fatia por tipo de e-mail",
-  "notaMinima": 0.7,
-  "calibrado": false,
+  "notaMinima": 0.9,
+  "calibrado": true,
   "requer": ["chat"],
   "takeaways": [
     "Saída estruturada garante o formato; a validação e o reparo cuidam do resto, e o reparo precisa de teto.",

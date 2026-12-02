@@ -21,18 +21,31 @@ LAB = "extrator-estruturado"
 CAMPOS = ("tipo", "cliente", "numero_pedido", "itens", "urgente", "cep")
 
 
-def _norm(texto: str) -> str:
-    """Sem acento, minúsculas, palavras separadas por espaço e plural simplificado (tira o 's' final)."""
+# Palavras que não mudam o produto nem o nome: "camiseta tamanho G" é a mesma que "camiseta G".
+_IGNORADAS = {"de", "da", "do", "das", "dos", "e", "com", "para", "tamanho", "sr", "sra"}
+# Plural -> singular, na ordem em que são tentados (já sem acento).
+_PLURAIS = (("oes", "ao"), ("aes", "ao"), ("ais", "al"), ("eis", "el"), ("res", "r"), ("zes", "z"), ("ns", "m"), ("s", ""))
+
+
+def _singular(palavra: str) -> str:
+    if len(palavra) > 3:
+        for fim, troca in _PLURAIS:
+            if palavra.endswith(fim):
+                return palavra[: -len(fim)] + troca
+    return palavra
+
+
+def _norm(texto: str) -> set[str]:
+    """Palavras relevantes: sem acento, minúsculas e no singular."""
     sem = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c)).lower()
-    palavras = re.findall(r"[a-z0-9]+", sem)
-    return " ".join(p[:-1] if len(p) > 3 and p.endswith("s") else p for p in palavras)
+    return {_singular(p) for p in re.findall(r"[a-z0-9]+", sem) if p not in _IGNORADAS}
 
 
 def _texto_parecido(a: str | None, b: str | None) -> bool:
     if not a or not b:
         return not a and not b
     x, y = _norm(a), _norm(b)
-    return bool(x) and bool(y) and (x in y or y in x)
+    return bool(x) and bool(y) and (x <= y or y <= x)
 
 
 def _itens_iguais(esperado: list[dict], obtido: list[dict]) -> bool:

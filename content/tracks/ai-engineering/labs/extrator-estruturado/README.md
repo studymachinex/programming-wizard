@@ -30,9 +30,9 @@ def extrair_pedido(modelo: ChatModel, email: str, max_reparos: int = 2) -> Pedid
 
 ## Como é avaliado
 
-Para cada e-mail, a nota é a fração dos 6 campos corretos (macro: todos os campos pesam igual). A comparação tolera acento, maiúsculas, plural e nome incompleto ("Ana Clara" confere com "Ana Clara Dutra"); itens contam como um campo só (todos os itens e quantidades certos). A nota do laboratório é a média dos 30 casos, com intervalo de confiança de 95% por bootstrap e o resultado por **fatia**: `novo_pedido`, `cancelamento`, `troca` e `outro`.
+Para cada e-mail, a nota é a fração dos 6 campos corretos (macro: todos os campos pesam igual). A comparação tolera acento, maiúsculas, plural, ordem das palavras e nome incompleto ("Ana Clara" confere com "Ana Clara Dutra"); itens contam como um campo só (todos os itens e quantidades certos). A nota do laboratório é a média dos 30 casos, com intervalo de confiança de 95% por bootstrap e o resultado por **fatia**: `novo_pedido`, `cancelamento`, `troca` e `outro`.
 
-**Concluído** quando a nota alcança a nota mínima do laboratório. Enquanto o laboratório não for calibrado com o modelo padrão, a nota mínima é provisória.
+**Concluído** quando a nota alcança **0,90**. Esse valor foi calibrado com o modelo padrão (`qwen3.5:4b-q4_K_M`): a solução de referência tirou 0,978 em três rodadas seguidas, e uma versão ingênua (prompt de uma linha, com o mesmo schema e o mesmo reparo) tirou 0,828. Com outro modelo a régua muda.
 
 ## Como rodar
 
@@ -54,7 +54,7 @@ Se o Ollama estiver parado ou o modelo não tiver sido baixado, o comando explic
 ## O que observar
 
 1. **Onde o modelo erra.** Olhe a fatia mais fraca e a lista de casos com nota menor que 1. É o `urgente` do spam? O `numero_pedido` em pedido novo? Corrija o prompt com base no padrão do erro, não caso a caso.
-2. **Quanto o reparo ajuda.** Conte quantas respostas precisaram de reparo (imprima dentro do seu código) e compare com `max_reparos=0`. Cada reparo é uma chamada a mais: veja o custo em tokens e tempo.
+2. **Quanto o reparo ajuda.** Conte quantas respostas precisaram de reparo (imprima dentro do seu código) e compare com `max_reparos=0`. Na calibração, o reparo levou a versão ingênua de 0,561 para 0,828, mas não mudou a nota da referência: com o contrato bem descrito no prompt, o modelo já acertava o formato de primeira. O reparo é rede de segurança, não substituto de instrução. Cada reparo é uma chamada a mais: veja o custo em tokens e tempo.
 3. **O intervalo.** Com 30 casos o intervalo é largo. Uma mudança que sobe a nota em 0,02 provavelmente é ruído; rode de novo antes de comemorar.
 4. **Reprodutibilidade.** Com `temperature=0` e `seed` fixa, duas rodadas seguidas devem dar notas muito próximas. Se não derem, descubra o que varia.
 
