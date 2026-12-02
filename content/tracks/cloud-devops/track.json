@@ -330,9 +330,15 @@
       ],
       "exercises": [
         "exercises/cloud-custo-mensal.json",
-        "exercises/cloud-cidr-subredes.json",
-        "exercises/cloud-security-group.json",
+        "exercises/cloud-fila-vs-stream.json",
+        "exercises/cloud-lifecycle-objetos.json",
+        "exercises/cloud-autoscaling-cooldown.json",
+        "exercises/cloud-cache-ttl-single-flight.json",
         "exercises/cloud-menor-privilegio.json",
+        "exercises/cloud-security-group.json",
+        "exercises/cloud-cidr-subredes.json",
+        "exercises/cloud-url-pre-assinada.json",
+        "exercises/cloud-sqs-visibilidade-dlq.json",
         "exercises/cloud-iam-avaliacao.json"
       ]
     },
@@ -437,7 +443,19 @@
           ]
         }
       ],
-      "exercises": []
+      "exercises": [
+        "exercises/sre-sli-de-logs.json",
+        "exercises/sre-anomalia-media-movel.json",
+        "exercises/sre-capacidade-little.json",
+        "exercises/sre-error-budget-projecao.json",
+        "exercises/sre-postmortem-linha-do-tempo.json",
+        "exercises/sre-escala-oncall.json",
+        "exercises/sre-percentis-histograma.json",
+        "exercises/sre-runbook-maquina-estados.json",
+        "exercises/sre-amostragem-traces.json",
+        "exercises/sre-dedup-agrupamento-alertas.json",
+        "exercises/sre-burn-rate-duas-janelas.json"
+      ]
     }
   ]
 }
