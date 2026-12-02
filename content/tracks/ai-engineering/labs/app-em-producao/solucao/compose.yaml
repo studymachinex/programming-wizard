@@ -1,0 +1,73 @@
+name: app-em-producao
+
+services:
+  api:
+    build: .
+    ports:
+      # Só no loopback: sem o endereço, a porta ficaria aberta para a rede inteira.
+      - "127.0.0.1:${API_PORTA:-8000}:8000"
+    environment:
+      HOST: 0.0.0.0 # dentro do container; quem restringe o acesso é a publicação da porta acima
+      PORT: "8000"
+      # Ollama no host por padrão. Com o profile `ollama`: OLLAMA_URL=http://ollama:11434
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b-q4_K_M}
+      TIMEOUT_MODELO_S: ${TIMEOUT_MODELO_S:-60}
+      MAX_TENTATIVAS: ${MAX_TENTATIVAS:-2}
+      MAX_CONCORRENCIA: ${MAX_CONCORRENCIA:-1}
+      MAX_PERGUNTA_CHARS: ${MAX_PERGUNTA_CHARS:-500}
+      PRECO_ENTRADA_USD_MILHAO: ${PRECO_ENTRADA_USD_MILHAO:-0}
+      PRECO_SAIDA_USD_MILHAO: ${PRECO_SAIDA_USD_MILHAO:-0}
+      TRACE_ARQUIVO: /traces/trace.jsonl
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # no Linux o nome não existe sem isto
+    volumes:
+      - traces:/traces
+    healthcheck:
+      # /vivo: "o processo responde". Quem decide se manda tráfego é /pronto; o Docker só tem um healthcheck por serviço.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/vivo', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      ollama:
+        condition: service_healthy
+        required: false # sem o profile `ollama`, o serviço não existe e a dependência é ignorada
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s # maior que PRAZO_ENCERRAMENTO_S (20 s): o container espera as respostas em andamento
+    restart: unless-stopped
+
+  # Opcional: só sobe com `docker compose --profile ollama up`. Quem já roda o Ollama no host não precisa dele.
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:0.40.19
+    volumes:
+      - modelos:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    # Para usar a GPU (NVIDIA), descomente:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  traces:
+  modelos:

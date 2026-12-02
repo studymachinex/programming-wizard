@@ -1,0 +1,8 @@
+# TODO: leia o passo "Empacotar" do README. Este esqueleto sobe a API, mas não está pronto para operar.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434

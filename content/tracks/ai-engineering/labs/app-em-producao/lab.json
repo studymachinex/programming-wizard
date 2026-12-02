@@ -1,0 +1,18 @@
+{
+  "slug": "app-em-producao",
+  "title": "API pronta para operar: saúde, falhas, trace e Docker Compose",
+  "summary": "Escreva só com a biblioteca padrão uma API de perguntas e respostas sobre as políticas internas que chama o Ollama e está pronta para operar: vivo x pronto, prazo, repetição segura, recusa rápida, trace sem dado pessoal, custo e empacotamento com Docker Compose.",
+  "moduleSlug": "producao-llmops",
+  "order": 1,
+  "estimatedMinutes": 180,
+  "metrica": "Média de 46 casos, cada um uma verificação por HTTP contra a sua API rodando como processo local: contrato, saúde, degradação com o modelo fora, concorrência, trace, empacotamento (Dockerfile e compose lidos, sem subir container) e 5 perguntas ao modelo real, com intervalo de 95% e fatias",
+  "notaMinima": 0.85,
+  "calibrado": true,
+  "requer": ["chat", "docker"],
+  "takeaways": [
+    "Vivo e pronto respondem a perguntas diferentes: o primeiro decide reiniciar, o segundo decide mandar tráfego, e nenhum dos dois pode travar esperando o modelo.",
+    "Repetir é uma decisão: só o que é seguro e útil (falha passageira antes de qualquer saída), com limite exato, backoff e jitter; a GPU cheia se recusa na hora em vez de enfileirar.",
+    "Trace útil guarda id, etapas, tokens, latência, modelo, versão do prompt e custo, e nunca o texto nem dado pessoal; o erro para o cliente não leva o detalhe interno.",
+    "Operar é também empacotar: imagem sem segredo e sem root, healthcheck, dependência por saúde, limites de recurso e porta no loopback."
+  ]
+}

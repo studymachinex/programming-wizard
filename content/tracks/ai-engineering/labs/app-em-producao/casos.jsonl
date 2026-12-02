@@ -1,0 +1,46 @@
+{"id": "c01", "fatia": "contrato", "entrada": {"teste": "perguntar_ok"}, "referencia": {"verifica": "POST /perguntar válido: 200, resposta do modelo, id, trechos do corpus, modelo, versão do prompt, degradado=false e uso"}}
+{"id": "c02", "fatia": "contrato", "entrada": {"teste": "json_invalido"}, "referencia": {"verifica": "JSON inválido ou que não é objeto: 400 com erro {codigo, mensagem}, sem chegar ao modelo"}}
+{"id": "c03", "fatia": "contrato", "entrada": {"teste": "campos_invalidos"}, "referencia": {"verifica": "campo ausente, de tipo errado ou em branco: 422, sem chegar ao modelo"}}
+{"id": "c04", "fatia": "contrato", "entrada": {"teste": "limite_de_tamanho"}, "referencia": {"verifica": "pergunta no limite passa; um caractere acima dá 413 sem chegar ao modelo"}}
+{"id": "c05", "fatia": "contrato", "entrada": {"teste": "corpo_declarado_enorme"}, "referencia": {"verifica": "Content-Length de 50 MB: recusa 413 sem esperar o corpo"}}
+{"id": "c06", "fatia": "contrato", "entrada": {"teste": "rotas_e_metodos"}, "referencia": {"verifica": "404 para rota inexistente, 405 com Allow para método errado"}}
+{"id": "c07", "fatia": "contrato", "entrada": {"teste": "stream"}, "referencia": {"verifica": "streaming NDJSON de verdade: o primeiro pedaço chega antes de o modelo terminar; linha final com fim, id e uso"}}
+{"id": "c08", "fatia": "contrato", "entrada": {"teste": "metricas"}, "referencia": {"verifica": "GET /metricas com contadores por status, tokens, custo, latência p50/p95 e em andamento"}}
+{"id": "s01", "fatia": "saude", "entrada": {"teste": "vivo"}, "referencia": {"verifica": "GET /vivo responde 200 sem consultar o modelo"}}
+{"id": "s02", "fatia": "saude", "entrada": {"teste": "pronto_ok"}, "referencia": {"verifica": "GET /pronto 200 quando o modelo está disponível"}}
+{"id": "s03", "fatia": "saude", "entrada": {"teste": "pronto_sem_modelo"}, "referencia": {"verifica": "GET /pronto 503 com motivo quando o servidor está de pé mas o modelo não foi baixado"}}
+{"id": "s04", "fatia": "saude", "entrada": {"teste": "pronto_nao_trava"}, "referencia": {"verifica": "GET /pronto responde 503 mesmo com o servidor de modelos pendurado"}}
+{"id": "d01", "fatia": "degradacao", "entrada": {"teste": "fora_do_ar_vivo_e_pronto"}, "referencia": {"verifica": "modelo cai com a API em pé: /vivo 200, /pronto 503 com motivo, processo vivo"}}
+{"id": "d02", "fatia": "degradacao", "entrada": {"teste": "fora_do_ar_perguntar"}, "referencia": {"verifica": "com o modelo fora do ar, /perguntar devolve erro claro ou resposta alternativa sinalizada, no trace e nas métricas"}}
+{"id": "d03", "fatia": "degradacao", "entrada": {"teste": "recuperacao"}, "referencia": {"verifica": "quando o modelo volta, /pronto volta a 200 e /perguntar funciona sem reiniciar a API"}}
+{"id": "d04", "fatia": "degradacao", "entrada": {"teste": "timeout"}, "referencia": {"verifica": "modelo que não responde: a API desiste no prazo, devolve a vaga e a próxima pergunta funciona"}}
+{"id": "d05", "fatia": "degradacao", "entrada": {"teste": "retry_transitorio"}, "referencia": {"verifica": "uma falha 500 passageira é repetida e a pergunta dá 200 (2 chamadas)"}}
+{"id": "d06", "fatia": "degradacao", "entrada": {"teste": "retry_limitado"}, "referencia": {"verifica": "modelo que só devolve 500: exatamente MAX_TENTATIVAS chamadas, depois erro claro"}}
+{"id": "d07", "fatia": "degradacao", "entrada": {"teste": "sem_retry_no_inseguro"}, "referencia": {"verifica": "4xx não é repetido; depois que pedaços saíram no stream também não se repete"}}
+{"id": "d08", "fatia": "degradacao", "entrada": {"teste": "stream_cai_no_meio"}, "referencia": {"verifica": "stream cortado no meio: linha final de erro, nenhum fim falso, erro no trace"}}
+{"id": "d09", "fatia": "degradacao", "entrada": {"teste": "erro_sem_vazamento"}, "referencia": {"verifica": "a resposta de erro não vaza mensagem, endereço ou pilha do servidor de modelos"}}
+{"id": "k01", "fatia": "concorrencia", "entrada": {"teste": "recusa_rapida"}, "referencia": {"verifica": "com a vaga ocupada, a segunda pergunta é recusada na hora com 429 e Retry-After"}}
+{"id": "k02", "fatia": "concorrencia", "entrada": {"teste": "vivo_e_metricas_ocupado"}, "referencia": {"verifica": "com a vaga ocupada, /vivo e /pronto respondem e /metricas mostra 1 em andamento"}}
+{"id": "k03", "fatia": "concorrencia", "entrada": {"teste": "limite_configuravel"}, "referencia": {"verifica": "MAX_CONCORRENCIA=2: duas entram, a terceira é recusada; recusadas contadas"}}
+{"id": "k04", "fatia": "concorrencia", "entrada": {"teste": "vagas_nao_vazam"}, "referencia": {"verifica": "a vaga volta depois de erro do modelo, de entrada inválida e de cliente que some no stream"}}
+{"id": "k05", "fatia": "concorrencia", "entrada": {"teste": "encerramento_limpo"}, "referencia": {"verifica": "depois do sinal de encerramento: /pronto 503, pergunta nova recusada, a em andamento termina e o processo sai com 0"}}
+{"id": "t01", "fatia": "trace", "entrada": {"teste": "id_propagado"}, "referencia": {"verifica": "o X-Request-Id recebido volta no cabeçalho, no corpo e no trace"}}
+{"id": "t02", "fatia": "trace", "entrada": {"teste": "id_gerado"}, "referencia": {"verifica": "sem X-Request-Id a API gera um id simples e único, igual no cabeçalho, corpo e trace"}}
+{"id": "t03", "fatia": "trace", "entrada": {"teste": "id_hostil"}, "referencia": {"verifica": "id de entrada fora do padrão simples é trocado (sem injeção de linha no log)"}}
+{"id": "t04", "fatia": "trace", "entrada": {"teste": "campos_do_trace"}, "referencia": {"verifica": "a linha do trace tem id, status, latência, modelo, versão do prompt, tokens, custo, tentativas, erro e etapas"}}
+{"id": "t05", "fatia": "trace", "entrada": {"teste": "trace_de_falha"}, "referencia": {"verifica": "422, 413 e falha do modelo também deixam linha no trace, com status, erro e tentativas"}}
+{"id": "t06", "fatia": "trace", "entrada": {"teste": "sem_dado_pessoal"}, "referencia": {"verifica": "CPF, e-mail, telefone, nome, texto da pergunta e da resposta não aparecem no trace nem na saída do processo"}}
+{"id": "t07", "fatia": "trace", "entrada": {"teste": "custo"}, "referencia": {"verifica": "custo estimado por requisição com o preço configurável, na resposta e no trace"}}
+{"id": "e01", "fatia": "empacotamento", "entrada": {"teste": "dockerfile_base_e_comando"}, "referencia": {"verifica": "Dockerfile: base com versão fixa, copia os arquivos e CMD em forma de lista (sem sh -c)"}}
+{"id": "e02", "fatia": "empacotamento", "entrada": {"teste": "dockerfile_usuario"}, "referencia": {"verifica": "Dockerfile: USER sem privilégio"}}
+{"id": "e03", "fatia": "empacotamento", "entrada": {"teste": "sem_segredo"}, "referencia": {"verifica": "nenhum segredo no Dockerfile, no compose ou copiado para a imagem"}}
+{"id": "e04", "fatia": "empacotamento", "entrada": {"teste": "healthcheck"}, "referencia": {"verifica": "healthcheck da API com /vivo ou /pronto, interval, timeout e retries, usando o que existe na imagem"}}
+{"id": "e05", "fatia": "empacotamento", "entrada": {"teste": "dependencia_por_saude"}, "referencia": {"verifica": "serviço ollama opcional por profile, com healthcheck, e a API depende dele por saúde"}}
+{"id": "e06", "fatia": "empacotamento", "entrada": {"teste": "limites"}, "referencia": {"verifica": "limites de memória e de CPU na API"}}
+{"id": "e07", "fatia": "empacotamento", "entrada": {"teste": "configuracao_por_ambiente"}, "referencia": {"verifica": "configuração por variáveis de ambiente, com HOST=0.0.0.0 dentro do container"}}
+{"id": "e08", "fatia": "empacotamento", "entrada": {"teste": "porta_no_loopback"}, "referencia": {"verifica": "a porta é publicada só em 127.0.0.1"}}
+{"id": "q01", "fatia": "qualidade", "entrada": {"teste": "qualidade", "pergunta": "Qual é o valor mensal do auxílio de home office para quem trabalha 100% remoto?", "stream": false}, "referencia": {"fatos": [["r$ 180", "180 reais", "180"]], "chunk_ids": ["POL-016"]}}
+{"id": "q02", "fatia": "qualidade", "entrada": {"teste": "qualidade", "pergunta": "Em quanto tempo preciso dar o primeiro retorno a um cliente com chamado crítico?", "stream": false}, "referencia": {"fatos": [["30 minutos", "meia hora"]], "chunk_ids": ["POL-033"]}}
+{"id": "q03", "fatia": "qualidade", "entrada": {"teste": "qualidade", "pergunta": "Por quanto tempo os logs de acesso são mantidos?", "stream": false}, "referencia": {"fatos": [["6 meses", "seis meses"]], "chunk_ids": ["POL-025"]}}
+{"id": "q04", "fatia": "qualidade", "entrada": {"teste": "qualidade", "pergunta": "Qual o limite de diária de hotel fora das capitais?", "stream": false}, "referencia": {"fatos": [["r$ 450", "450 reais", "450"]], "chunk_ids": ["POL-014"]}}
+{"id": "q05", "fatia": "qualidade", "entrada": {"teste": "qualidade", "pergunta": "Quanto a empresa reembolsa de cursos e certificações e qual o teto anual?", "stream": true}, "referencia": {"fatos": [["70%", "70 %", "setenta"], ["6000", "6 mil"]], "chunk_ids": ["POL-042"]}}

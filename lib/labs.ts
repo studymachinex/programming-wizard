@@ -124,7 +124,8 @@ export function getLab(trackSlug: string, slug: string): LabDetail | null {
   const solutionDir = path.join(dir, "solucao");
   const solution = fs
     .readdirSync(solutionDir)
-    .filter((f) => f.endsWith(".py"))
+    // Arquivos de código da referência; o laboratório de produção também entrega o Dockerfile e o compose.
+    .filter((f) => f.endsWith(".py") || f === "Dockerfile" || f.endsWith(".yaml"))
     .sort()
     .map((file) => ({ file, code: read(`solucao/${file}`) ?? "" }));
   return { ...summarize(trackSlug, manifest), readme: read("README.md") ?? "", solution };
