@@ -39,7 +39,7 @@ Os casos têm dois conjuntos **separados**:
 
 Os dois têm metade aprovadas e metade reprovadas, casos `facil` (a falha ou o acerto é evidente) e `fronteira` (a resposta quase certa, ou quase errada, onde as regras acima decidem). Não ajuste o juiz olhando o conjunto de teste: isso é treinar no teste, e a nota deixa de dizer como ele se sai em casos novos.
 
-A **nota é o kappa de Cohen** entre o veredito do juiz e o rótulo de referência no conjunto de teste (kappa negativo conta como 0), com intervalo de 95% por bootstrap dos casos. O kappa desconta a concordância esperada por acaso: um juiz que aprova tudo concorda 50% aqui e tem kappa 0. Um veredito que falha (JSON inválido, exceção) conta como discordância. A tabela por fatia mostra a **concordância bruta** em `facil` e `fronteira`. Na lição, kappa a partir de 0,6 serve como filtro e acima de 0,8 é forte. **Concluído** quando a nota alcança a nota mínima do laboratório.
+A **nota é o kappa de Cohen** entre o veredito do juiz e o rótulo de referência no conjunto de teste (kappa negativo conta como 0), com intervalo de 95% por bootstrap dos casos. O kappa desconta a concordância esperada por acaso: um juiz que aprova tudo concorda 50% aqui e tem kappa 0. Um veredito que falha (JSON inválido, exceção) conta como discordância. A tabela por fatia mostra a **concordância bruta** em `facil` e `fronteira`. Na aula, kappa a partir de 0,6 serve como filtro e acima de 0,8 é forte. **Concluído** quando a nota alcança a nota mínima do laboratório.
 
 ## Como rodar
 
