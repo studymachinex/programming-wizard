@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 156,
+  "estimatedHours": 162,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -4080,6 +4080,262 @@
         "exercises/ai-doc-resumo-cobertura.json",
         "exercises/ai-doc-roteamento-paginas.json",
         "exercises/ai-doc-tabela-de-blocos.json"
+      ]
+    },
+    {
+      "slug": "system-design-ia",
+      "title": "System design de sistemas de IA",
+      "description": "Como conduzir a rodada de system design de 60 minutos para vagas de Applied AI: requisitos, métrica, plano de eval antes da arquitetura, capacidade e custo, riscos, lançamento e a defesa das escolhas, em quatro casos e na decisão de quando IA não é a ferramenta.",
+      "estimatedHours": 6,
+      "lessons": [
+        {
+          "slug": "conduzir-system-design-de-ia",
+          "title": "Como conduzir a entrevista de system design de IA",
+          "summary": "O roteiro de 60 minutos em que métrica e plano de eval vêm antes da arquitetura, as contas têm premissas declaradas e cada aprofundamento tem resposta forte.",
+          "minutes": 25,
+          "file": "lessons/conduzir-system-design-de-ia.md",
+          "takeaways": [
+            "Roteiro de 60 minutos com requisitos, métrica e eval antes de desenhar",
+            "Métrica de negócio e de qualidade, e o baseline do processo atual",
+            "Tamanho de eval por margem de erro e por fatia",
+            "Resposta fraca contra forte a um aprofundamento"
+          ],
+          "quiz": [
+            {
+              "question": "Qual a melhor ordem para os primeiros 20 minutos da rodada?",
+              "options": [
+                "Desenhar a arquitetura e depois pensar em avaliação",
+                "Escolher o modelo e o banco vetorial",
+                "Esclarecer requisitos, fixar métricas e planejar a eval, depois desenhar",
+                "Estimar custo antes de entender o problema"
+              ],
+              "answer": 2,
+              "explanation": "A eval e a métrica definem o que o desenho precisa provar; desenhar antes deixa a pergunta 'como sabe que funciona?' sem resposta."
+            },
+            {
+              "question": "Para estimar um acerto de cerca de 90% com margem de ±5 pontos, a ordem de grandeza de casos é:",
+              "options": [
+                "Cerca de 20",
+                "Cerca de 140",
+                "Cerca de 1.400",
+                "Cerca de 14.000"
+              ],
+              "answer": 1,
+              "explanation": "n = z² p (1-p) / m² dá cerca de 139 casos. Margens menores crescem com o inverso do quadrado."
+            },
+            {
+              "question": "Qual pergunta de esclarecimento mais protege a interpretação de 'o assistente acerta 90%'?",
+              "options": [
+                "Qual a taxa de acerto do processo atual (baseline)?",
+                "Qual linguagem o time usa?",
+                "Qual o logotipo do cliente?",
+                "Qual provedor de nuvem eles preferem?"
+              ],
+              "answer": 0,
+              "explanation": "Sem baseline, 90% não diz se é melhora ou piora."
+            }
+          ]
+        },
+        {
+          "slug": "caso-assistente-de-atendimento",
+          "title": "Caso: assistente de atendimento com RAG e ferramentas",
+          "summary": "Um caso completo de assistente de chat: eval por fatia, arquitetura, custo com histórico e cache, orçamento de latência, riscos, lançamento e aprofundamentos.",
+          "minutes": 25,
+          "file": "lessons/caso-assistente-de-atendimento.md",
+          "takeaways": [
+            "Plano de eval com fatia crítica, fora de escopo e injeção",
+            "Custo com histórico crescente, prefixo em cache e preço de saída",
+            "Orçamento de latência com etapas em paralelo e onde cortar",
+            "Respostas fortes sobre erro de retrieval, provedor lento e redução de custo"
+          ],
+          "quiz": [
+            {
+              "question": "Por que o custo por requisição cresce com os turnos de uma conversa?",
+              "options": [
+                "O preço por token sobe",
+                "O histórico anterior entra de novo na entrada de cada turno",
+                "O modelo gera respostas mais longas",
+                "O cache de prefixo para de funcionar"
+              ],
+              "answer": 1,
+              "explanation": "Cada turno reenvia o histórico; só o prefixo fixo é cacheável, então a entrada média cresce com o número de turnos."
+            },
+            {
+              "question": "Duas buscas em paralelo de 250 ms e 120 ms somam quanto ao orçamento de latência?",
+              "options": [
+                "370 ms",
+                "120 ms",
+                "250 ms",
+                "185 ms"
+              ],
+              "answer": 2,
+              "explanation": "Etapas paralelas custam o maior p95 do grupo."
+            },
+            {
+              "question": "O `cliente_id` usado pela ferramenta de consulta de pedidos deve vir de onde?",
+              "options": [
+                "Da escolha do modelo, a partir da conversa",
+                "Da sessão autenticada, nunca do modelo",
+                "Do texto da pergunta",
+                "De um valor padrão"
+              ],
+              "answer": 1,
+              "explanation": "Identidade é um dado de segurança e vem da sessão; o modelo poderia ser induzido a pedir o pedido de outro cliente."
+            }
+          ]
+        },
+        {
+          "slug": "caso-qa-documentos-internos",
+          "title": "Caso: Q&A sobre documentos internos",
+          "summary": "Permissão antes da busca, frescor com reindexação incremental e citações verificadas, com eval de fatias bloqueantes e custo de indexação.",
+          "minutes": 25,
+          "file": "lessons/caso-qa-documentos-internos.md",
+          "takeaways": [
+            "Filtro de permissão no índice antes do ranking",
+            "Reindexação incremental, versões e vigência",
+            "Verificador de citações e recusa quando não há fonte",
+            "Fatias bloqueantes de permissão no plano de eval"
+          ],
+          "quiz": [
+            {
+              "question": "Por que filtrar permissões depois do top-k é pior que antes?",
+              "options": [
+                "É mais lento sempre",
+                "O usuário pode ficar sem resposta apesar de haver documentos permitidos, e conteúdo restrito pode chegar ao modelo",
+                "O índice não aceita filtros",
+                "Não há diferença"
+              ],
+              "answer": 1,
+              "explanation": "Com o filtro antes, o top-k é calculado só entre documentos permitidos; depois, ele pode ser todo de documentos proibidos."
+            },
+            {
+              "question": "Como tratar o frescor de 400 mil documentos em que 2% mudam por dia?",
+              "options": [
+                "Reindexar tudo toda noite",
+                "Nunca reindexar",
+                "Reindexação incremental guiada por eventos e controle de vigência de versões",
+                "Pedir ao modelo para ignorar documentos antigos"
+              ],
+              "answer": 2,
+              "explanation": "Reindexar só o que mudou custa uma fração, e a versão revogada precisa sair do índice ou ter vigência."
+            },
+            {
+              "question": "O que o verificador de citações faz?",
+              "options": [
+                "Confere que cada citação existe e sustenta a frase, senão recusa",
+                "Aumenta a temperatura do modelo",
+                "Traduz a resposta",
+                "Troca o modelo"
+              ],
+              "answer": 0,
+              "explanation": "Sem verificação, o modelo pode citar um trecho que não diz o que a resposta afirma."
+            }
+          ]
+        },
+        {
+          "slug": "caso-agente-de-acoes-e-previsao",
+          "title": "Caso: agente que executa ações e caso de previsão",
+          "summary": "Níveis de autonomia por regra, idempotência, auditoria e compensação para um agente de reembolso, e critério de lançamento de um modelo de previsão contra o baseline.",
+          "minutes": 25,
+          "file": "lessons/caso-agente-de-acoes-e-previsao.md",
+          "takeaways": [
+            "Ações autônomas, com aprovação humana e bloqueadas, decididas em código",
+            "Idempotência, auditoria e rollback por lançamento inverso",
+            "Eval de agente por resultado e caminho, com repetições",
+            "Critério de lançamento de previsão fixado antes do backtest"
+          ],
+          "quiz": [
+            {
+              "question": "Quem decide se um reembolso exige aprovação humana?",
+              "options": [
+                "O próprio modelo, pela confiança que declara",
+                "Uma regra em código por valor e tipo de ação",
+                "O cliente",
+                "Sempre ninguém"
+              ],
+              "answer": 1,
+              "explanation": "A confiança declarada não é calibrada; o nível de autonomia é política de negócio e fica fora do modelo."
+            },
+            {
+              "question": "Como desfazer um reembolso indevido preservando a auditoria?",
+              "options": [
+                "Apagar o registro",
+                "Reiniciar o serviço",
+                "Criar um lançamento inverso (estorno) e manter o histórico",
+                "Pedir ao modelo para esquecer"
+              ],
+              "answer": 2,
+              "explanation": "Rollback de negócio é compensação: o histórico fica e o efeito é revertido."
+            },
+            {
+              "question": "Um modelo de previsão tem erro de 12%. O que falta para julgar?",
+              "options": [
+                "Comparar com um baseline nas mesmas janelas de backtest e fatias",
+                "Aumentar o número de camadas",
+                "Nada, 12% é bom",
+                "Trocar a métrica depois de ver o resultado"
+              ],
+              "answer": 0,
+              "explanation": "O erro só tem significado contra um baseline, e o critério deve ser fixado antes do resultado."
+            }
+          ]
+        },
+        {
+          "slug": "quando-ia-nao-e-a-ferramenta",
+          "title": "Quando IA não é a ferramenta certa e como explicar ao cliente",
+          "summary": "Critérios para escolher entre regra, busca, ML clássico e LLM, a conta do ponto de virada, a cascata e como dizer não de forma que o cliente aceite.",
+          "minutes": 25,
+          "file": "lessons/quando-ia-nao-e-a-ferramenta.md",
+          "takeaways": [
+            "Cinco perguntas que decidem regra, busca, ML ou LLM",
+            "Ponto de virada entre custo fixo e custo por chamada",
+            "Cascata regra mais LLM e o erro da regra quando decide",
+            "Como explicar a decisão em linguagem de negócio"
+          ],
+          "quiz": [
+            {
+              "question": "Um cliente quer validar CPF no cadastro com um LLM. Qual a melhor resposta?",
+              "options": [
+                "Usar o maior modelo disponível",
+                "Usar uma regra com dígito verificador, que é exata, instantânea e sem custo por chamada",
+                "Treinar um modelo próprio",
+                "Usar busca vetorial"
+              ],
+              "answer": 1,
+              "explanation": "Validação de formato é determinística; o LLM custa mais e pode errar."
+            },
+            {
+              "question": "A resposta para a pergunta do usuário já existe numa política escrita. O caminho é:",
+              "options": [
+                "Fine-tuning",
+                "Gerar com LLM sem fontes",
+                "Um agente de vários passos",
+                "Busca com citação, em vez de geração"
+              ],
+              "answer": 3,
+              "explanation": "Se a resposta existe, achar e citar é mais barato e auditável que gerar."
+            },
+            {
+              "question": "Numa cascata em que a regra resolve 72% e erra 0,4% quando decide, o que ainda precisa ser avaliado?",
+              "options": [
+                "Nada, a regra é determinística",
+                "Só o custo do LLM",
+                "O número de GPUs",
+                "Se o volume de erros da regra por mês é aceitável para o negócio"
+              ],
+              "answer": 3,
+              "explanation": "Economia não basta: 0,4% sobre o volume da regra são erros reais que precisam caber na tolerância do negócio."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-sd-capacidade-custo-assistente.json",
+        "exercises/ai-sd-orcamento-de-latencia.json",
+        "exercises/ai-sd-escolher-arquitetura.json",
+        "exercises/ai-sd-plano-de-eval.json",
+        "exercises/ai-sd-matriz-de-riscos.json",
+        "exercises/ai-sd-ia-ou-nao.json"
       ]
     }
   ]
