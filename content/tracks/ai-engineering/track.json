@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 47,
+  "estimatedHours": 61,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -1321,6 +1321,372 @@
         "exercises/ai-ag-plano-replanejamento.json",
         "exercises/ai-ag-trace-trajetoria.json",
         "exercises/ai-ag-agente-suporte-completo.json"
+      ]
+    },
+    {
+      "slug": "rag",
+      "title": "RAG e retrieval",
+      "description": "Do chunking à resposta com citação verificada: BM25 por dentro, busca vetorial e híbrida, reranking, reescrita de consulta, montagem de contexto, permissões por documento, frescor e avaliação contínua do retrieval.",
+      "estimatedHours": 14,
+      "lessons": [
+        {
+          "slug": "por-que-rag",
+          "title": "Por que RAG (e quando outra coisa resolve melhor)",
+          "summary": "As duas fases do RAG, o custo de contexto longo contra recuperação e como escolher entre busca simples, contexto longo, fine-tuning e RAG.",
+          "minutes": 25,
+          "file": "lessons/por-que-rag.md",
+          "takeaways": [
+            "RAG busca os trechos na hora da pergunta e os entrega ao modelo junto com ela",
+            "Fine-tuning ensina comportamento; fatos que mudam, privados ou que pedem fonte pedem RAG",
+            "Contexto longo cabe em corpus pequeno e estável; em corpus grande o custo por pergunta inviabiliza",
+            "O primeiro indicador de um RAG é o recall da busca, antes de olhar a resposta final"
+          ],
+          "quiz": [
+            {
+              "question": "Uma equipe quer que o modelo responda sempre no mesmo formato de laudo e erra isso de forma consistente. Qual caminho ataca o problema?",
+              "options": [
+                "RAG com mais trechos por pergunta",
+                "Contexto longo com o corpus inteiro",
+                "Melhorar o prompt e, se não bastar, fine-tuning",
+                "Busca simples sem LLM"
+              ],
+              "answer": 2,
+              "explanation": "O problema é de comportamento (formato), não de conhecimento. Prompt e fine-tuning mudam comportamento; RAG traz fatos."
+            },
+            {
+              "question": "Um corpus de 2 milhões de tokens recebe 10 mil perguntas por dia. Por que colar tudo no prompt é inviável?",
+              "options": [
+                "Porque cada pergunta paga o corpus inteiro em tokens, e a recuperação paga só alguns trechos",
+                "Porque modelos não aceitam texto longo",
+                "Porque o RAG é sempre mais preciso",
+                "Porque o contexto longo não permite citação"
+              ],
+              "answer": 0,
+              "explanation": "O custo escala com tokens enviados por pergunta: milhões por chamada contra poucas centenas com recuperação."
+            },
+            {
+              "question": "Uma resposta de RAG saiu errada. Qual é a primeira pergunta de diagnóstico?",
+              "options": [
+                "O prompt está bem escrito?",
+                "O modelo é grande o bastante?",
+                "A temperatura está em zero?",
+                "O trecho que sustenta a resposta chegou ao prompt?"
+              ],
+              "answer": 3,
+              "explanation": "Se o trecho certo não foi recuperado, nenhum ajuste de prompt ou modelo conserta. Separar retrieval de geração vem primeiro."
+            }
+          ]
+        },
+        {
+          "slug": "ingestao-e-chunking",
+          "title": "Ingestão e chunking: tamanho, sobreposição e estrutura",
+          "summary": "Como quebrar documentos em chunks que fazem sentido sozinhos: frases inteiras, sobreposição, títulos como metadado e ids por conteúdo para atualizar sem reindexar tudo.",
+          "minutes": 30,
+          "file": "lessons/ingestao-e-chunking.md",
+          "takeaways": [
+            "Fatiar por caracteres corta frases e separa números da unidade",
+            "Sobreposição repete frases inteiras para que a informação da fronteira apareça inteira em algum chunk",
+            "O caminho de títulos vira metadado herdado; `#` dentro de bloco de código não é título",
+            "Id derivado do conteúdo (hash) faz a atualização custar só os parágrafos que mudaram"
+          ],
+          "quiz": [
+            {
+              "question": "Por que fatiar o texto de N em N caracteres prejudica o RAG?",
+              "options": [
+                "Porque gera chunks pequenos demais para indexar",
+                "Porque corta frases no meio e a evidência chega quebrada ao modelo",
+                "Porque o embedding não aceita texto cortado",
+                "Porque aumenta a sobreposição"
+              ],
+              "answer": 1,
+              "explanation": "O corte ignora fronteiras de frase: o prazo pode ficar separado da regra e o modelo responde sem o número."
+            },
+            {
+              "question": "Um documento de três parágrafos tem um parágrafo editado. O que um índice com id por hash do conteúdo faz?",
+              "options": [
+                "Embute só o parágrafo novo, apaga o antigo e mantém os outros",
+                "Reembute os três parágrafos",
+                "Apaga o documento e ignora a edição",
+                "Mantém as duas versões do parágrafo"
+              ],
+              "answer": 0,
+              "explanation": "Ids derivados do conteúdo permitem comparar conjuntos: novos são embutidos, sumidos são removidos e iguais ficam."
+            },
+            {
+              "question": "O que acontece se um detector de títulos markdown ignorar blocos de código?",
+              "options": [
+                "Nada, comentários nunca começam com #",
+                "Os títulos de nível 1 deixam de ser detectados",
+                "O chunk fica maior que o limite",
+                "Um comentário `# instale as dependências` vira título falso e quebra o caminho de seções"
+              ],
+              "answer": 3,
+              "explanation": "Dentro de blocos de código, `#` é comentário. Sem tratar isso, surgem seções falsas com metadados errados."
+            }
+          ]
+        },
+        {
+          "slug": "busca-lexical-bm25",
+          "title": "Busca lexical: BM25 por dentro",
+          "summary": "Índice invertido e a fórmula do BM25: IDF, saturação por k1 e normalização de tamanho por b, com o limite da lacuna de vocabulário.",
+          "minutes": 30,
+          "file": "lessons/busca-lexical-bm25.md",
+          "takeaways": [
+            "O índice invertido guarda termo -> documentos, e a consulta toca só as listas dos termos pedidos",
+            "IDF pesa termos raros; k1 satura repetições; b penaliza documentos longos",
+            "BM25 acerta identificadores e termos exatos, mas não encontra sinônimos",
+            "O score serve para ordenar dentro de uma consulta, não para comparar consultas"
+          ],
+          "quiz": [
+            {
+              "question": "Em uma consulta, o termo \"de\" aparece em quase todos os documentos e \"hospedagem\" em um. Como o BM25 trata isso?",
+              "options": [
+                "Pesa os dois igualmente",
+                "O IDF dá peso quase nulo a \"de\" e alto a \"hospedagem\"",
+                "Descarta \"hospedagem\" por ser raro",
+                "Soma só os termos que aparecem em todos"
+              ],
+              "answer": 1,
+              "explanation": "O IDF mede raridade: termo comum contribui pouco e termo raro contribui muito para o score."
+            },
+            {
+              "question": "O que o parâmetro k1 controla?",
+              "options": [
+                "O tamanho do índice invertido",
+                "A penalidade para documentos longos",
+                "A saturação: a 10ª repetição de uma palavra vale bem menos que a 2ª",
+                "O número de resultados"
+              ],
+              "answer": 2,
+              "explanation": "k1 controla o retorno decrescente da frequência do termo (tf); b controla a normalização por tamanho."
+            },
+            {
+              "question": "Um usuário busca \"dinheiro de volta de despesa\" e a política diz \"reembolso de despesas\". Por que o BM25 falha?",
+              "options": [
+                "Por causa da lacuna de vocabulário: poucos termos em comum e sem sinônimos nem radicais",
+                "Porque o IDF de \"despesa\" é negativo",
+                "Porque o BM25 ignora acentos",
+                "Porque o documento é longo demais"
+              ],
+              "answer": 0,
+              "explanation": "A busca lexical exige termos em comum. Sinônimos e variações pedem busca vetorial, expansão de consulta ou stemming."
+            }
+          ]
+        },
+        {
+          "slug": "busca-vetorial-e-hibrida",
+          "title": "Busca vetorial e híbrida: embeddings, RRF e filtros",
+          "summary": "Busca exata por cosseno com multiplicação de matriz, fusão lexical e vetorial por posição (RRF) e a diferença entre filtrar antes e depois do top-k.",
+          "minutes": 30,
+          "file": "lessons/busca-vetorial-e-hibrida.md",
+          "takeaways": [
+            "Com vetores de norma 1, o cosseno é um produto escalar e a busca exata é uma multiplicação de matriz",
+            "RRF funde listas por posição e evita somar scores de escalas diferentes",
+            "O híbrido vale mais como gerador de candidatos para o reranker do que como ranking final",
+            "Filtro depois do top-k pode esvaziar o resultado; filtre antes"
+          ],
+          "quiz": [
+            {
+              "question": "Por que somar o score do BM25 com o cosseno é uma má ideia?",
+              "options": [
+                "Porque o cosseno é sempre negativo",
+                "Porque o BM25 não gera score",
+                "Porque o cosseno só funciona com texto curto",
+                "Porque as escalas são diferentes e um lado domina sem decisão consciente"
+              ],
+              "answer": 3,
+              "explanation": "BM25 devolve valores como 7 e o cosseno como 0,3. O RRF usa só a posição e dispensa a comparação de escalas."
+            },
+            {
+              "question": "Um filtro por seção aplicado depois do top-10 devolve 1 resultado quando se pediu 3. Qual a causa?",
+              "options": [
+                "O índice está corrompido",
+                "O k foi escolhido grande demais",
+                "Quase nenhum dos 10 candidatos passa no filtro; a pré-filtragem teria preenchido os 3",
+                "O cosseno é inadequado para filtros"
+              ],
+              "answer": 2,
+              "explanation": "A pós-filtragem só vê os candidatos do top-N. Se o filtro é seletivo, o resultado encolhe ou fica vazio."
+            },
+            {
+              "question": "O que acontece se você troca o modelo de embedding mantendo os vetores antigos no índice?",
+              "options": [
+                "Nada, os vetores são compatíveis",
+                "Os cossenos entre vetores de modelos diferentes perdem sentido; é preciso reembutir tudo",
+                "A busca fica mais rápida",
+                "Só os documentos novos são afetados"
+              ],
+              "answer": 1,
+              "explanation": "Cada modelo define o seu espaço. Consulta e documentos precisam vir do mesmo modelo; a migração usa dupla escrita e corte."
+            }
+          ]
+        },
+        {
+          "slug": "reranking-e-reescrita",
+          "title": "Reranking e reescrita de consulta",
+          "summary": "Recuperar candidatos em quantidade e reordenar com um modelo que lê pergunta e documento juntos, mais multi-query, HyDE e decomposição para consultas que a busca entende mal.",
+          "minutes": 30,
+          "file": "lessons/reranking-e-reescrita.md",
+          "takeaways": [
+            "O primeiro estágio busca recall; o reranker reordena para precisão e só os melhores seguem",
+            "Reranking não conserta recall: reordena apenas o que a busca trouxe",
+            "Multi-query une os resultados de várias formulações; o que várias acham sobe",
+            "O reranker precisa de limite de candidatos, timeout e queda para a ordem original"
+          ],
+          "quiz": [
+            {
+              "question": "O trecho certo está na 15ª posição da busca e o reranker o leva para a 1ª. O que o reranker NÃO resolve?",
+              "options": [
+                "Reordenar candidatos",
+                "Priorizar o trecho mais relevante",
+                "Reduzir o contexto enviado ao modelo",
+                "Trazer um trecho que não está entre os candidatos"
+              ],
+              "answer": 3,
+              "explanation": "Reranking só reordena o que recebeu. Se a busca inicial não trouxe o trecho, falta recall."
+            },
+            {
+              "question": "Por que a pergunta original deve permanecer entre as consultas da técnica multi-query?",
+              "options": [
+                "Porque uma variação ruim pode trocar a intenção e derrubar o que antes funcionava",
+                "Porque o LLM sempre erra a reescrita",
+                "Porque o índice exige a pergunta original",
+                "Porque evita chamar o modelo"
+              ],
+              "answer": 0,
+              "explanation": "Reescrever com LLM pode desviar o sentido. Manter a original limita o dano de uma variação ruim."
+            },
+            {
+              "question": "O serviço de reranking fica fora do ar por 30 segundos. Qual é o comportamento mais adequado?",
+              "options": [
+                "Devolver erro 500 ao usuário",
+                "Degradar para a ordem da busca inicial e seguir",
+                "Esperar até o reranker voltar",
+                "Reindexar o corpus"
+              ],
+              "answer": 1,
+              "explanation": "Um ranking um pouco pior é melhor que uma pergunta sem resposta. O plano B é parte do desenho."
+            }
+          ]
+        },
+        {
+          "slug": "gerar-com-evidencia",
+          "title": "Gerar com evidência: contexto, citações e \"não sei\"",
+          "summary": "Montar o contexto dentro do orçamento com ids, exigir citação com trecho literal, verificar por código e responder \"não sei\" antes de chamar o modelo quando a evidência é fraca.",
+          "minutes": 30,
+          "file": "lessons/gerar-com-evidencia.md",
+          "takeaways": [
+            "Trecho que não cabe é pulado inteiro, nunca cortado ao meio",
+            "Citar só o id é fraco: o id certo pode acompanhar uma frase que não está no chunk",
+            "Verifique id existente, trecho presente no chunk enviado e linha com citação",
+            "Com evidência fraca, devolva NAO_SEI sem chamar o modelo; calibre o limiar com perguntas rotuladas"
+          ],
+          "quiz": [
+            {
+              "question": "A resposta cita [POL-035 \"até R$ 1.000\"], mas o chunk POL-035 fala em R$ 500. Qual verificação pega o erro?",
+              "options": [
+                "Checar que o id POL-035 existe",
+                "Checar que a resposta tem pelo menos uma citação",
+                "Checar que o trecho citado é substring do chunk citado",
+                "Checar o tamanho da resposta"
+              ],
+              "answer": 2,
+              "explanation": "O id e a citação existem, mas o trecho não está no chunk. Só a comparação do trecho literal detecta o valor inventado."
+            },
+            {
+              "question": "Por que verificar as citações contra o contexto ENVIADO e não contra o corpus inteiro?",
+              "options": [
+                "Porque o modelo só pode se basear no que recebeu; citar um chunk que não foi enviado indica invenção ou vazamento do treino",
+                "Porque o corpus é grande demais",
+                "Porque o corpus não tem ids",
+                "Porque o contexto é mais rápido de consultar"
+              ],
+              "answer": 0,
+              "explanation": "Um id válido no corpus, mas ausente do prompt, não pode ter sustentado a resposta."
+            },
+            {
+              "question": "Qual é a vantagem de responder NAO_SEI antes de chamar o modelo quando a melhor evidência é fraca?",
+              "options": [
+                "Aumenta a temperatura",
+                "Dispensa o retriever",
+                "Torna as citações opcionais",
+                "Evita a chamada paga e a chance de uma resposta inventada sobre contexto irrelevante"
+              ],
+              "answer": 3,
+              "explanation": "A decisão por limiar é determinística, barata e segura; o modelo não precisa ser convencido a se recusar."
+            }
+          ]
+        },
+        {
+          "slug": "rag-em-producao",
+          "title": "RAG em produção: frescor, permissões, custo e avaliação contínua",
+          "summary": "Os controles que mantêm o RAG confiável depois do lançamento: permissão por documento antes da busca, versão em vigor, custo por pergunta e métricas de retrieval rodadas continuamente.",
+          "minutes": 30,
+          "file": "lessons/rag-em-producao.md",
+          "takeaways": [
+            "Filtre por permissão antes do top-k e antes de qualquer texto chegar ao modelo; sem ACL, nega",
+            "Metadados de vigência escolhem a versão em vigor; a data de referência é parâmetro",
+            "Recall@k e MRR sobre um conjunto de perguntas devem rodar a cada mudança e em agenda",
+            "Classifique a falha como retrieval, montagem de contexto ou geração antes de consertar"
+          ],
+          "quiz": [
+            {
+              "question": "Um prompt diz \"não revele documentos confidenciais\". Isso basta como controle de acesso?",
+              "options": [
+                "Sim, modelos obedecem ao prompt de sistema",
+                "Não: o texto restrito já chegou ao modelo; é preciso filtrar os documentos por permissão antes",
+                "Sim, se a temperatura for zero",
+                "Só em modelos grandes"
+              ],
+              "answer": 1,
+              "explanation": "Controle de acesso é determinístico e acontece antes do modelo. O prompt é um pedido, não uma barreira."
+            },
+            {
+              "question": "A política antiga e a nova são quase idênticas e a antiga ganha na busca. Qual a correção?",
+              "options": [
+                "Aumentar o k",
+                "Trocar o modelo de embedding",
+                "Filtrar por vigência e ficar com a versão mais nova, usando metadados",
+                "Remover a política antiga do corpus para sempre"
+              ],
+              "answer": 2,
+              "explanation": "Similaridade não sabe o que está em vigor. Os metadados de vigência e versão resolvem, e permitem perguntas históricas com outra data de referência."
+            },
+            {
+              "question": "A qualidade de um RAG cai alguns pontos de recall semanas após o lançamento, sem deploy. O que explica e o que previne?",
+              "options": [
+                "Os modelos envelhecem; nada previne",
+                "O usuário mudou de comportamento; ignore",
+                "O cache de prompt expirou",
+                "O corpus e as ferramentas mudaram; avaliação agendada com alerta de queda detecta"
+              ],
+              "answer": 3,
+              "explanation": "Corpus, extratores e tráfego mudam sem deploy. Rodar a avaliação em agenda transforma degradação silenciosa em alerta."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-rag-chunk-frases-sobreposicao.json",
+        "exercises/ai-rag-chunk-estrutura-markdown.json",
+        "exercises/ai-rag-dedup-shingles.json",
+        "exercises/ai-rag-bm25-indice-invertido.json",
+        "exercises/ai-rag-busca-vetorial-topk.json",
+        "exercises/ai-rag-fusao-rrf.json",
+        "exercises/ai-rag-filtro-pre-pos.json",
+        "exercises/ai-rag-mmr-diversidade.json",
+        "exercises/ai-rag-rerank-scorer.json",
+        "exercises/ai-rag-multi-query.json",
+        "exercises/ai-rag-decomposicao-pergunta.json",
+        "exercises/ai-rag-contexto-orcamento.json",
+        "exercises/ai-rag-validar-citacoes.json",
+        "exercises/ai-rag-nao-sei-limiar.json",
+        "exercises/ai-rag-permissoes-acl.json",
+        "exercises/ai-rag-indice-incremental.json",
+        "exercises/ai-rag-frescor-versao.json",
+        "exercises/ai-rag-data-relativa.json",
+        "exercises/ai-rag-pipeline-completo.json",
+        "exercises/ai-rag-diagnostico-falhas.json"
       ]
     }
   ]
