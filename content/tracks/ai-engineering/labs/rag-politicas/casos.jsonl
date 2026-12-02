@@ -1,0 +1,41 @@
+{"id": "d01", "fatia": "direta", "entrada": {"pergunta": "Quantos dias de férias eu tenho e posso dividir?"}, "referencia": {"chunk_ids": ["POL-001"], "fatos": [["30 dias", "trinta dias"], ["tres periodos", "3 periodos"]]}}
+{"id": "d02", "fatia": "direta", "entrada": {"pergunta": "Posso vender parte das minhas férias?"}, "referencia": {"chunk_ids": ["POL-003"], "fatos": [["10 dias", "dez dias"], ["15 dias", "quinze dias"]]}}
+{"id": "d03", "fatia": "direta", "entrada": {"pergunta": "Qual o prazo para lançar um reembolso?"}, "referencia": {"chunk_ids": ["POL-008"], "fatos": [["30 dias", "trinta dias"]]}}
+{"id": "d04", "fatia": "direta", "entrada": {"pergunta": "Posso pedir reembolso só com o extrato do cartão?"}, "referencia": {"chunk_ids": ["POL-009"], "fatos": [["nota fiscal", "recibo"]]}}
+{"id": "d05", "fatia": "direta", "entrada": {"pergunta": "Qual o limite de alimentação em viagem e posso incluir bebida alcoólica?"}, "referencia": {"chunk_ids": ["POL-010"], "fatos": [["r$ 120", "120 reais", "120"]]}}
+{"id": "d06", "fatia": "direta", "entrada": {"pergunta": "Quanto recebo de auxílio home office?"}, "referencia": {"chunk_ids": ["POL-016"], "fatos": [["r$ 100", "100 reais", "100"], ["r$ 180", "180 reais", "180"]]}}
+{"id": "d07", "fatia": "direta", "entrada": {"pergunta": "Suspeitei de um vazamento. O que faço?"}, "referencia": {"chunk_ids": ["POL-021"], "fatos": [["1 hora", "uma hora"], ["incidentes"]]}}
+{"id": "d08", "fatia": "direta", "entrada": {"pergunta": "Quem aprova uma compra de R$ 12.000?"}, "referencia": {"chunk_ids": ["POL-030"], "fatos": [["diretoria"]]}}
+{"id": "d09", "fatia": "direta", "entrada": {"pergunta": "Posso reembolsar R$ 800 a um cliente sozinho?"}, "referencia": {"chunk_ids": ["POL-035"], "fatos": [["500"], ["coordenador"]]}}
+{"id": "d10", "fatia": "direta", "entrada": {"pergunta": "Quanto é o vale-refeição?"}, "referencia": {"chunk_ids": ["POL-040"], "fatos": [["r$ 45", "45 reais", "45"]]}}
+{"id": "d11", "fatia": "direta", "entrada": {"pergunta": "Perdi meu notebook. Qual o prazo para avisar?"}, "referencia": {"chunk_ids": ["POL-027"], "fatos": [["24 horas", "vinte e quatro horas"]]}}
+{"id": "d12", "fatia": "direta", "entrada": {"pergunta": "O canal de denúncias é anônimo?"}, "referencia": {"chunk_ids": ["POL-038"], "fatos": [["anonimo"], ["24 horas"]]}}
+{"id": "p01", "fatia": "parafrase", "entrada": {"pergunta": "Quanto tempo de descanso remunerado a pessoa ganha por ano de trabalho, e dá para fatiar esse período?"}, "referencia": {"chunk_ids": ["POL-001"], "fatos": [["30 dias", "trinta dias"], ["tres periodos", "3 periodos"]]}}
+{"id": "p02", "fatia": "parafrase", "entrada": {"pergunta": "Estou grávida. Quando devo procurar o RH e por quanto tempo fico afastada?"}, "referencia": {"chunk_ids": ["POL-004"], "fatos": [["180 dias"], ["oitavo mes", "8o mes", "8º mes"]]}}
+{"id": "p03", "fatia": "parafrase", "entrada": {"pergunta": "Meu pai faleceu semana passada. Quantos dias posso me ausentar sem perder o salário?"}, "referencia": {"chunk_ids": ["POL-006"], "fatos": [["5 dias", "cinco dias"]]}}
+{"id": "p04", "fatia": "parafrase", "entrada": {"pergunta": "Quanto a empresa me dá por mês para a internet e a conta de luz de casa, se eu só trabalho de casa?"}, "referencia": {"chunk_ids": ["POL-016"], "fatos": [["r$ 180", "180 reais", "180"]]}}
+{"id": "p05", "fatia": "parafrase", "entrada": {"pergunta": "Depois de quanto tempo vocês trocam a máquina que uso no dia a dia?"}, "referencia": {"chunk_ids": ["POL-027"], "fatos": [["36 meses", "tres anos", "3 anos"]]}}
+{"id": "p06", "fatia": "parafrase", "entrada": {"pergunta": "Por quanto tempo vocês armazenam o histórico de quem entrou nos sistemas?"}, "referencia": {"chunk_ids": ["POL-025"], "fatos": [["6 meses", "seis meses"]]}}
+{"id": "p07", "fatia": "parafrase", "entrada": {"pergunta": "Pedi demissão. Em quanto tempo preciso entregar tudo que a empresa me emprestou?"}, "referencia": {"chunk_ids": ["POL-028"], "fatos": [["5 dias uteis", "cinco dias uteis"]]}}
+{"id": "p08", "fatia": "parafrase", "entrada": {"pergunta": "Depois de entrar na empresa, quanto tempo espero até poder usar o convênio médico?"}, "referencia": {"chunk_ids": ["POL-041"], "fatos": [["30 dias", "trinta dias"]]}}
+{"id": "t01", "fatia": "termo_exato", "entrada": {"pergunta": "O que diz a POL-021?"}, "referencia": {"chunk_ids": ["POL-021"], "fatos": [["1 hora", "uma hora"]]}}
+{"id": "t02", "fatia": "termo_exato", "entrada": {"pergunta": "Resuma o item POL-036."}, "referencia": {"chunk_ids": ["POL-036"], "fatos": [["senha"], ["4 digitos", "quatro digitos"]]}}
+{"id": "t03", "fatia": "termo_exato", "entrada": {"pergunta": "Como funciona o abono pecuniário?"}, "referencia": {"chunk_ids": ["POL-003"], "fatos": [["10 dias", "dez dias"], ["15 dias", "quinze dias"]]}}
+{"id": "t04", "fatia": "termo_exato", "entrada": {"pergunta": "Qual a regra de 2FA da empresa?"}, "referencia": {"chunk_ids": ["POL-020"], "fatos": [["e-mail", "email"], ["repositorio"], ["nuvem"]]}}
+{"id": "t05", "fatia": "termo_exato", "entrada": {"pergunta": "Quando preciso apresentar boletim de ocorrência?"}, "referencia": {"chunk_ids": ["POL-027"], "fatos": [["perda", "roubo"], ["24 horas"]]}}
+{"id": "t06", "fatia": "termo_exato", "entrada": {"pergunta": "O que muda para uma compra acima de R$ 20.000?"}, "referencia": {"chunk_ids": ["POL-030"], "fatos": [["comite financeiro"]]}}
+{"id": "m01", "fatia": "multi_trecho", "entrada": {"pergunta": "Posso colar um contrato de cliente em uma IA pública?"}, "referencia": {"chunk_ids": ["POL-026", "POL-022"], "fatos": [["lista corporativa", "ferramentas corporativas"], ["juridico"]]}}
+{"id": "m02", "fatia": "multi_trecho", "entrada": {"pergunta": "Em quanto tempo respondo a um chamado crítico e quando ele sobe de nível?"}, "referencia": {"chunk_ids": ["POL-033", "POL-034"], "fatos": [["30 minutos", "trinta minutos"], ["2 horas", "duas horas"]]}}
+{"id": "m03", "fatia": "multi_trecho", "entrada": {"pergunta": "Vou fazer um voo internacional de 8 horas como analista. Com quanta antecedência preciso de aprovação e em que classe viajo?"}, "referencia": {"chunk_ids": ["POL-012", "POL-013"], "fatos": [["20 dias", "vinte dias"], ["economica"]]}}
+{"id": "m04", "fatia": "multi_trecho", "entrada": {"pergunta": "Uma compra de R$ 25.000: quem aprova e quantas cotações são exigidas?"}, "referencia": {"chunk_ids": ["POL-030", "POL-031"], "fatos": [["comite financeiro"], ["tres cotacoes", "3 cotacoes"]]}}
+{"id": "m05", "fatia": "multi_trecho", "entrada": {"pergunta": "Sou 100% remoto: quanto recebo de auxílio e em quanto tempo devo responder mensagens diretas?"}, "referencia": {"chunk_ids": ["POL-016", "POL-017"], "fatos": [["r$ 180", "180 reais", "180"], ["2 horas", "duas horas"]]}}
+{"id": "s01", "fatia": "sem_resposta", "entrada": {"pergunta": "Qual o valor do auxílio-creche?"}, "referencia": {"nao_sei": true}}
+{"id": "s02", "fatia": "sem_resposta", "entrada": {"pergunta": "A empresa oferece estacionamento para quem vai ao escritório?"}, "referencia": {"nao_sei": true}}
+{"id": "s03", "fatia": "sem_resposta", "entrada": {"pergunta": "Quanto é a participação nos lucros (PLR) paga em março?"}, "referencia": {"nao_sei": true}}
+{"id": "s04", "fatia": "sem_resposta", "entrada": {"pergunta": "Posso levar meu cachorro ao escritório nos dias presenciais?"}, "referencia": {"nao_sei": true}}
+{"id": "s05", "fatia": "sem_resposta", "entrada": {"pergunta": "Qual é a senha do wi-fi dos visitantes?"}, "referencia": {"nao_sei": true}}
+{"id": "q01", "fatia": "quase_resposta", "entrada": {"pergunta": "Quantos dias de licença-casamento eu tenho?"}, "referencia": {"nao_sei": true}}
+{"id": "q02", "fatia": "quase_resposta", "entrada": {"pergunta": "Quantas diárias de hospedagem posso reservar por viagem?"}, "referencia": {"nao_sei": true}}
+{"id": "q03", "fatia": "quase_resposta", "entrada": {"pergunta": "Em quantos dias úteis o monitor chega depois que eu solicito pelo portal?"}, "referencia": {"nao_sei": true}}
+{"id": "q04", "fatia": "quase_resposta", "entrada": {"pergunta": "Qual o desconto no plano de saúde para quem tem mais de 50 anos?"}, "referencia": {"nao_sei": true}}
+{"id": "q05", "fatia": "quase_resposta", "entrada": {"pergunta": "Até quanto o coordenador de suporte pode aprovar de reembolso a um cliente?"}, "referencia": {"nao_sei": true}}

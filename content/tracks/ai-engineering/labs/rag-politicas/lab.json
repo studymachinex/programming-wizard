@@ -1,0 +1,17 @@
+{
+  "slug": "rag-politicas",
+  "title": "RAG híbrido sobre políticas internas",
+  "summary": "Construa um RAG com busca lexical, embeddings reais e fusão por posição sobre 42 trechos de políticas, com resposta que cita os ids e admite \"não sei\", e meça recall@5, sustentação e recusa em 41 perguntas.",
+  "moduleSlug": "rag",
+  "order": 1,
+  "estimatedMinutes": 120,
+  "metrica": "Média por pergunta de recall@5, fatos-chave na resposta e sustentação pelas citações (perguntas com resposta) e recusa correta (perguntas sem resposta), com IC de 95% e fatia por tipo de pergunta",
+  "notaMinima": 0.75,
+  "calibrado": true,
+  "requer": ["chat", "embeddings"],
+  "takeaways": [
+    "Busca lexical e vetorial erram perguntas diferentes: a fusão por posição cobre as duas, e só a medida por fatia mostra isso.",
+    "Resposta certa sem citação verificável não é sustentada: confira por código se cada fato está nos trechos citados.",
+    "A recusa correta é a parte mais difícil: tema parecido sem a informação pedida é onde o modelo completa com o que parece certo."
+  ]
+}

@@ -1,0 +1,12 @@
+{"id": "a01", "fatia": "direta", "entrada": {"pergunta": "Em quanto tempo a gestão aprova o pedido de férias?"}, "referencia": {"chunk_ids": ["POL-002"], "fatos": [["5 dias uteis", "cinco dias uteis"]]}}
+{"id": "a02", "fatia": "direta", "entrada": {"pergunta": "Quantos caracteres a senha corporativa precisa ter?"}, "referencia": {"chunk_ids": ["POL-019"], "fatos": [["14"]]}}
+{"id": "a03", "fatia": "direta", "entrada": {"pergunta": "Qual o teto da diária de hospedagem em capitais?"}, "referencia": {"chunk_ids": ["POL-014"], "fatos": [["650"]]}}
+{"id": "a04", "fatia": "direta", "entrada": {"pergunta": "Em quantos dias respondemos ao pedido de um titular para excluir os dados dele?"}, "referencia": {"chunk_ids": ["POL-024"], "fatos": [["15 dias", "quinze dias"]]}}
+{"id": "a05", "fatia": "direta", "entrada": {"pergunta": "Quanto o colaborador paga de coparticipação do plano de saúde para dependentes?"}, "referencia": {"chunk_ids": ["POL-041"], "fatos": [["20%"]]}}
+{"id": "a06", "fatia": "parafrase", "entrada": {"pergunta": "Quanto tempo fica fora o homem que acaba de ter um filho?"}, "referencia": {"chunk_ids": ["POL-005"], "fatos": [["20 dias", "vinte dias"]]}}
+{"id": "a07", "fatia": "parafrase", "entrada": {"pergunta": "Um fornecedor me deu um brinde caro. A quem eu conto?"}, "referencia": {"chunk_ids": ["POL-037"], "fatos": [["comite de etica"]]}}
+{"id": "a08", "fatia": "termo_exato", "entrada": {"pergunta": "Que percentual de cursos e certificações a empresa reembolsa?"}, "referencia": {"chunk_ids": ["POL-042"], "fatos": [["70%"]]}}
+{"id": "a09", "fatia": "sem_resposta", "entrada": {"pergunta": "Qual o valor do seguro de vida em grupo?"}, "referencia": {"nao_sei": true}}
+{"id": "a10", "fatia": "sem_resposta", "entrada": {"pergunta": "A empresa paga academia?"}, "referencia": {"nao_sei": true}}
+{"id": "a11", "fatia": "quase_resposta", "entrada": {"pergunta": "Quantos dias de férias tem quem trabalha como PJ?"}, "referencia": {"nao_sei": true}}
+{"id": "a12", "fatia": "quase_resposta", "entrada": {"pergunta": "Quanto tempo o jurídico leva para aprovar o trabalho remoto de outro país?"}, "referencia": {"nao_sei": true}}

@@ -29,7 +29,9 @@ def _carregar_avaliador(pasta_lab: Path):
 
 def _selftest(av, pasta_lab: Path, codigo: Path, minimo: float | None, maximo: float | None) -> int:
     casos = carregar_casos(pasta_lab / "casos.jsonl")
-    with FakeOllama(chat=av.roteiro_falso(casos)) as srv:
+    # Gancho opcional: `servidor_falso(casos)` devolve argumentos extras do FakeOllama (embed, modelos, modelos_embed).
+    extras = av.servidor_falso(casos) if hasattr(av, "servidor_falso") else {}
+    with FakeOllama(chat=av.roteiro_falso(casos), **extras) as srv:
         modelo = OllamaModel("fake:selftest", base_url=srv.url, timeout=30)
         rel = av.avaliar(codigo, modelo)
         rel.servidor_falso = True
