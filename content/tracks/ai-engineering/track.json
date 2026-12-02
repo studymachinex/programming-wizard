@@ -1,0 +1,186 @@
+{
+  "slug": "ai-engineering",
+  "title": "AI Engineering",
+  "language": "python",
+  "subtitle": "Do Python ao app com LLM, agente e avaliação, para quem já faz backend em produção",
+  "description": "Trilha para desenvolvedores backend que querem construir aplicações e agentes com modelos de linguagem: Python fluente, matemática e ML aplicados, retrieval, avaliação sistemática, segurança e produção. Os exercícios são corrigidos por testes determinísticos, com um modelo roteirizado e embeddings simulados, sem rede.",
+  "level": "avancado",
+  "icon": "sparkles",
+  "accent": "mana",
+  "estimatedHours": 160,
+  "isCore": true,
+  "outcomes": [
+    "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
+    "Testar código Python com pytest, injetando relógio e modelo falsos para resultados determinísticos",
+    "Construir aplicações e agentes com LLM: contexto, saída estruturada, tool calling e limites de execução",
+    "Montar pipelines de retrieval (BM25, vetorial, híbrido) e medir a qualidade com avaliação sistemática",
+    "Explicar custo, latência e qualidade de um modelo e escolher entre opções com critérios mensuráveis",
+    "Operar sistemas com LLM em produção: guardrails, monitoramento, custo e degradação de qualidade"
+  ],
+  "modules": [
+    {
+      "slug": "python-para-java",
+      "title": "Python para quem vem do Java",
+      "description": "O modelo mental do Python para um dev Java: nomes e objetos, coleções, funções, decorators, context managers, dataclasses e validação com pydantic, tudo com testes pytest.",
+      "estimatedHours": 8,
+      "lessons": [
+        {
+          "slug": "modelo-mental-python",
+          "title": "O modelo mental do Python para quem pensa em Java",
+          "summary": "Nomes que apontam para objetos, mutabilidade, None, truthiness e a diferença entre == e is, com os bugs de produção que isso causa.",
+          "minutes": 25,
+          "file": "lessons/modelo-mental-python.md",
+          "takeaways": [
+            "Variáveis são nomes para objetos: atribuir nunca copia",
+            "Argumento padrão mutável compartilha estado entre chamadas",
+            "Use `is None` quando zero ou vazio são valores válidos",
+            "`==` compara valor; `is` compara identidade"
+          ],
+          "quiz": [
+            {
+              "question": "O que acontece com `a` depois de `b = a; b.append(4)`, sendo `a = [1, 2, 3]`?",
+              "options": [
+                "Nada: `b` é uma cópia independente",
+                "`a` também passa a ter o 4, pois ambos nomes apontam para a mesma lista",
+                "Levanta `TypeError`, porque listas não podem ser atribuídas",
+                "`a` vira `None`"
+              ],
+              "answer": 1,
+              "explanation": "Atribuição não copia: `a` e `b` são dois nomes para o mesmo objeto, então a mutação é visível pelos dois."
+            },
+            {
+              "question": "Por que `temperatura or 0.7` é um bug quando o usuário passa `0.0`?",
+              "options": [
+                "Porque `or` só funciona com strings",
+                "Porque `0.0` é falso e a expressão devolve silenciosamente 0.7",
+                "Porque `0.0` não é um número válido",
+                "Porque `or` levanta exceção para floats"
+              ],
+              "answer": 1,
+              "explanation": "Zero é falso em Python, então `0.0 or 0.7` resulta em 0.7. Teste `is None` quando zero é um valor legítimo."
+            },
+            {
+              "question": "Qual é o problema de `def registrar(e, historico=[])`?",
+              "options": [
+                "A lista padrão é criada uma vez e compartilhada entre todas as chamadas",
+                "Python não aceita listas como valor padrão",
+                "A lista é recriada a cada chamada, o que é lento",
+                "O parâmetro precisa de anotação de tipo"
+              ],
+              "answer": 0,
+              "explanation": "O valor padrão é avaliado na definição da função, então a mesma lista é reutilizada entre chamadas (e entre usuários, num servidor)."
+            }
+          ]
+        },
+        {
+          "slug": "colecoes-e-compreensoes",
+          "title": "Coleções e compreensões: list, dict, set, tuple",
+          "summary": "Fatiamento, compreensões, sorted com key e o módulo collections para agrupar, contar e ordenar dados sem boilerplate.",
+          "minutes": 25,
+          "file": "lessons/colecoes-e-compreensoes.md",
+          "takeaways": [
+            "dict preserva a ordem de inserção e `in` em set/dict é O(1)",
+            "Compreensões e geradores substituem laços de transformação",
+            "sorted com tupla como chave ordena por vários critérios",
+            "sorted é estável: inclua sempre um desempate determinístico"
+          ],
+          "quiz": [
+            {
+              "question": "Como ordenar por nota decrescente e, em empate, por nome crescente?",
+              "options": [
+                "`sorted(xs, key=lambda c: (-c[\"nota\"], c[\"nome\"]))`",
+                "`sorted(xs).reverse()`",
+                "`xs.sort(reverse=True)` apenas",
+                "Não é possível ordenar por dois critérios"
+              ],
+              "answer": 0,
+              "explanation": "Tuplas comparam elemento a elemento; negar o número inverte só esse critério."
+            },
+            {
+              "question": "Qual a diferença entre `[x for x in xs]` e `(x for x in xs)`?",
+              "options": [
+                "Nenhuma",
+                "A primeira cria a lista inteira em memória; a segunda é um gerador que produz um item por vez",
+                "A segunda é uma tupla",
+                "A primeira é mais lenta sempre"
+              ],
+              "answer": 1,
+              "explanation": "Com parênteses a compreensão vira gerador, útil para somar ou procurar sem materializar tudo."
+            },
+            {
+              "question": "Por que `if chave in lista_de_ids` dentro de um laço grande é um problema?",
+              "options": [
+                "`in` não funciona em listas",
+                "A busca em lista é O(n), tornando o laço O(n²); um set faz isso em O(1) em média",
+                "Listas não guardam inteiros",
+                "`in` altera a lista"
+              ],
+              "answer": 1,
+              "explanation": "Trocar a lista por um set (ou dict) é a otimização mais barata para pertinência."
+            }
+          ]
+        },
+        {
+          "slug": "funcoes-modulos-e-erros",
+          "title": "Funções, módulos e erros: decorators e context managers",
+          "summary": "Argumentos, closures, decorators com functools.wraps, exceções e o protocolo with para medir tempo, repetir chamadas e limpar recursos.",
+          "minutes": 30,
+          "file": "lessons/funcoes-modulos-e-erros.md",
+          "takeaways": [
+            "Decorator é função que recebe e devolve função; use `functools.wraps`",
+            "Closures capturam variáveis, não valores",
+            "Retry deve repetir só exceções transitórias, nunca `Exception` genérico",
+            "`with` garante limpeza mesmo quando o bloco falha"
+          ],
+          "quiz": [
+            {
+              "question": "O que `[lambda: i for i in range(3)]` produz ao chamar cada função?",
+              "options": [
+                "0, 1 e 2",
+                "2, 2 e 2, porque a closure captura a variável `i`, não o valor",
+                "Um erro de sintaxe",
+                "None três vezes"
+              ],
+              "answer": 1,
+              "explanation": "As três funções compartilham a mesma variável `i`, que vale 2 no fim do laço. Fixe o valor com `lambda i=i: i`."
+            },
+            {
+              "question": "Por que usar `functools.wraps` num decorator?",
+              "options": [
+                "Para o decorator rodar mais rápido",
+                "Para preservar `__name__` e `__doc__` da função original",
+                "Para permitir argumentos nomeados",
+                "É obrigatório para o decorator funcionar"
+              ],
+              "answer": 1,
+              "explanation": "Sem `wraps`, todas as funções decoradas ficam com o nome do embrulho, atrapalhando logs e relatórios de teste."
+            },
+            {
+              "question": "Qual o risco de um retry com `except Exception`?",
+              "options": [
+                "Nenhum, é a melhor prática",
+                "Repetir também erros de programação (KeyError, TypeError), escondendo o bug atrás de várias tentativas lentas",
+                "Impedir que o programa termine",
+                "Consumir menos memória"
+              ],
+              "answer": 1,
+              "explanation": "Repita só erros transitórios (limite de taxa, timeout, 5xx) e deixe os demais propagarem imediatamente."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-py-contagem-counter.json",
+        "exercises/ai-py-parse-log-regex.json",
+        "exercises/ai-py-janela-tokens-deque.json",
+        "exercises/ai-py-ordenar-multiplas-chaves.json",
+        "exercises/ai-py-default-mutavel.json",
+        "exercises/ai-py-retry-decorator.json",
+        "exercises/ai-py-cache-ttl-decorator.json",
+        "exercises/ai-py-context-manager-medida.json",
+        "exercises/ai-py-dataclass-imutavel.json",
+        "exercises/ai-py-pydantic-validacao.json"
+      ]
+    }
+  ]
+}

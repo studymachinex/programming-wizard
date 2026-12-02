@@ -69,6 +69,8 @@ export default async function LessonPage({
   const activities: LessonActivityView[] = lesson.activities.map((activity) => ({
     id: activity.id,
     kind: activity.kind,
+    // `language` só aparece nos tipos depois de `prisma generate`.
+    language: (activity as { language?: string }).language ?? "java",
     title: activity.title,
     statement: activity.statement,
     starterCode: activity.starterCode,

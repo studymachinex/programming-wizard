@@ -53,11 +53,12 @@ export function CodeRunner({
   onSolved?: () => void;
   onSave?: (code: string) => Promise<unknown>;
   editorHeight?: string;
-  language?: "java" | "sql";
+  language?: "java" | "sql" | "python";
   fileName?: string;
 }) {
   const isSql = language === "sql";
-  fileName ??= isSql ? "consulta.sql" : "Solution.java";
+  const isPython = language === "python";
+  fileName ??= isSql ? "consulta.sql" : isPython ? "solution.py" : "Solution.java";
   const [code, setCode] = useState(initialCode || starterCode);
   const [running, setRunning] = useState(false);
   const [anyResult, setResult] = useState<AnyResult | null>(null);
@@ -149,7 +150,7 @@ export function CodeRunner({
       <div className="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.02] px-4 py-2">
         <div className="flex items-center gap-2">
           <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">{fileName}</span>
-          <span className="rounded border border-white/[0.07] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-zinc-600">{isSql ? "PostgreSQL 16" : "Java 21"}</span>
+          <span className="rounded border border-white/[0.07] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-zinc-600">{isSql ? "PostgreSQL 16" : isPython ? "Python 3.14 · pytest" : "Java 21"}</span>
           {solved && (
             <span className="flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-emerald-300">
               <CheckCircle2 className="h-3 w-3" /> resolvido
@@ -194,11 +195,11 @@ export function CodeRunner({
           {result?.status === "compile_error" && (
             <div className="px-4 py-3">
               <p className="flex items-center gap-2 text-[13px] font-medium text-rose-300">
-                <XCircle className="h-4 w-4" /> Não compilou
+                <XCircle className="h-4 w-4" /> {isPython ? "Erro de sintaxe" : "Não compilou"}
               </p>
               {result.diagnostics.some((d) => d.file === "tests") && (
                 <p className="mt-1 text-[12px] text-zinc-400">
-                  Os testes não compilam contra o seu código: confira nomes, assinaturas e tipos de retorno pedidos no enunciado.
+                  {isPython ? "Os testes não carregam com o seu código: confira nomes e assinaturas pedidos no enunciado." : "Os testes não compilam contra o seu código: confira nomes, assinaturas e tipos de retorno pedidos no enunciado."}
                 </p>
               )}
               <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-white/[0.06] bg-black/30 p-3 font-mono text-[11.5px] leading-relaxed text-zinc-300">{result.raw}</pre>
@@ -243,7 +244,7 @@ export function CodeRunner({
                           {test.message && <pre className="whitespace-pre-wrap rounded-lg border border-rose-400/15 bg-rose-500/[0.05] p-2.5 font-mono text-[11.5px] leading-relaxed text-rose-100">{test.message}</pre>}
                           {test.output && (
                             <div>
-                              <div className="mb-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-600">saída (System.out)</div>
+                              <div className="mb-1 font-mono text-[9.5px] uppercase tracking-wider text-zinc-600">saída ({isPython ? "print" : "System.out"})</div>
                               <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg border border-white/[0.06] bg-black/30 p-2.5 font-mono text-[11.5px] text-zinc-300">{test.output}</pre>
                             </div>
                           )}

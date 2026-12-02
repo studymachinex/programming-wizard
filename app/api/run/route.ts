@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { PROFILE_ID } from "@/lib/data";
 import { cacheDelPrefix } from "@/lib/redis";
 import { runJavaTests } from "@/lib/runner/java";
+import { runPythonTests } from "@/lib/runner/python";
 import { runSqlExercise } from "@/lib/runner/sql";
 import { sqlCheckSchema } from "@/lib/content-schema";
 import { setActivityDone, setExerciseSolved } from "@/app/actions";
@@ -47,6 +48,8 @@ export async function POST(request: Request) {
         const progress = await prisma.exerciseProgress.findUnique({ where: { profileId_exerciseId: { profileId: PROFILE_ID, exerciseId: exercise.id } } });
         return NextResponse.json({ result, solved: progress?.status === "solved" });
       }
+    } else if (exercise.language === "python") {
+      result = await runPythonTests({ code: body.code, tests: exercise.tests });
     } else {
       result = await runJavaTests({ code: body.code, tests: exercise.tests });
     }
@@ -62,9 +65,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ result, solved: wasSolved || result.status === "passed" });
   }
 
-  const activity = await prisma.lessonActivity.findUnique({ where: { id: body.id }, select: { id: true, tests: true, kind: true } });
+  const activity = await prisma.lessonActivity.findUnique({ where: { id: body.id } });
   if (!activity || activity.kind !== "code") return NextResponse.json({ error: "Atividade não encontrada." }, { status: 404 });
-  const result = await runJavaTests({ code: body.code, tests: activity.tests });
+  const result = (activity as { language?: string }).language === "python" ? await runPythonTests({ code: body.code, tests: activity.tests }) : await runJavaTests({ code: body.code, tests: activity.tests });
   const existing = await prisma.activityProgress.findUnique({ where: { profileId_activityId: { profileId: PROFILE_ID, activityId: activity.id } } });
   const wasDone = existing?.status === "done";
   await prisma.activityProgress.upsert({

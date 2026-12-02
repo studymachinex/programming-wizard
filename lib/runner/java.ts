@@ -1,7 +1,8 @@
-import { spawn } from "node:child_process";
 import { existsSync, promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { run } from "./proc";
+import type { Diagnostic, RunResult, TestResult } from "./types";
 
 /**
  * Runner de exercícios Java: compila o código do aluno junto com os testes e executa com o
@@ -11,21 +12,7 @@ import path from "node:path";
  * local e de usuário único; não exponha este endpoint na internet sem um sandbox.
  */
 
-export type TestResult = {
-  name: string;
-  display: string;
-  status: "passed" | "failed" | "error" | "timeout";
-  ms: number;
-  message: string | null;
-  output: string;
-};
-
-export type Diagnostic = { file: "solution" | "tests"; line: number; message: string };
-
-export type RunResult =
-  | { status: "passed" | "failed"; tests: TestResult[]; durationMs: number; compileMs: number }
-  | { status: "compile_error"; diagnostics: Diagnostic[]; raw: string; durationMs: number }
-  | { status: "error"; message: string; durationMs: number };
+export type { TestResult, Diagnostic, RunResult } from "./types";
 
 const ROOT = process.cwd();
 const RUNNER_SRC = path.join(ROOT, "runner");
@@ -44,36 +31,6 @@ function bin(name: "java" | "javac"): string {
     if (existsSync(candidate)) return candidate;
   }
   return name;
-}
-
-type Proc = { code: number | null; stdout: string; stderr: string; timedOut: boolean };
-
-function run(cmd: string, args: string[], opts: { cwd?: string; timeoutMs: number; shell?: boolean }): Promise<Proc> {
-  return new Promise((resolve) => {
-    const child = spawn(cmd, args, { cwd: opts.cwd, shell: opts.shell ?? false, windowsHide: true });
-    let stdout = "";
-    let stderr = "";
-    let timedOut = false;
-    const limit = 2_000_000;
-    child.stdout.on("data", (d) => {
-      if (stdout.length < limit) stdout += d;
-    });
-    child.stderr.on("data", (d) => {
-      if (stderr.length < limit) stderr += d;
-    });
-    const timer = setTimeout(() => {
-      timedOut = true;
-      child.kill("SIGKILL");
-    }, opts.timeoutMs);
-    child.on("error", (error) => {
-      clearTimeout(timer);
-      resolve({ code: -1, stdout, stderr: stderr + error.message, timedOut });
-    });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      resolve({ code, stdout, stderr, timedOut });
-    });
-  });
 }
 
 // ------------------------------------------------------------------ preparação

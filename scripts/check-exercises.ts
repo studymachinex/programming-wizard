@@ -7,6 +7,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { runJavaTests, type RunResult } from "../lib/runner/java";
+import { runPythonTests } from "../lib/runner/python";
 import { closeSqlPool, runSqlExercise, type SqlRunResult } from "../lib/runner/sql";
 import { sqlCheckSchema } from "../lib/content-schema";
 
@@ -64,9 +65,10 @@ async function main() {
         done++;
         return;
       }
-      const sol = await runJavaTests({ code: item.solutionCode, tests: item.tests });
+      const runTests = item.language === "python" ? runPythonTests : runJavaTests;
+      const sol = await runTests({ code: item.solutionCode, tests: item.tests });
       if (sol.status !== "passed") problems.push(`✗ ${item.slug} (${item.where}): a solução não passa — ${summary(sol)}`);
-      const starter = await runJavaTests({ code: item.starterCode, tests: item.tests });
+      const starter = await runTests({ code: item.starterCode, tests: item.tests });
       if (starter.status === "compile_error") problems.push(`✗ ${item.slug}: o starter não compila — ${summary(starter)}`);
       else if (starter.status === "passed") problems.push(`✗ ${item.slug}: o starter já passa em todos os testes`);
       done++;

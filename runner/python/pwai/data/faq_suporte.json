@@ -1,0 +1,244 @@
+[
+ {
+  "id": "FAQ-001",
+  "question": "Quantos dias de férias eu tenho e posso dividir?",
+  "answer": "São 30 dias após 12 meses de trabalho, divisíveis em até três períodos, sendo que um deles precisa ter pelo menos 14 dias corridos.",
+  "chunk_ids": [
+   "POL-001"
+  ]
+ },
+ {
+  "id": "FAQ-002",
+  "question": "Com quanta antecedência preciso pedir férias?",
+  "answer": "Pelo menos 30 dias antes, registrando no sistema de pessoas; a gestão aprova em até 5 dias úteis.",
+  "chunk_ids": [
+   "POL-002"
+  ]
+ },
+ {
+  "id": "FAQ-003",
+  "question": "Posso vender parte das minhas férias?",
+  "answer": "Sim, até 10 dias, desde que peça junto com a solicitação e ao menos 15 dias antes do início.",
+  "chunk_ids": [
+   "POL-003"
+  ]
+ },
+ {
+  "id": "FAQ-004",
+  "question": "Quanto dura a licença-paternidade?",
+  "answer": "20 dias corridos, contados do nascimento ou da adoção, comunicados ao time de pessoas em até 2 dias úteis.",
+  "chunk_ids": [
+   "POL-005"
+  ]
+ },
+ {
+  "id": "FAQ-005",
+  "question": "Qual o prazo para lançar um reembolso?",
+  "answer": "Até 30 dias corridos após o gasto; depois disso, só com justificativa da gestão.",
+  "chunk_ids": [
+   "POL-008"
+  ]
+ },
+ {
+  "id": "FAQ-006",
+  "question": "Posso pedir reembolso só com o extrato do cartão?",
+  "answer": "Não. É preciso nota fiscal ou recibo legível com CNPJ e data.",
+  "chunk_ids": [
+   "POL-009"
+  ]
+ },
+ {
+  "id": "FAQ-007",
+  "question": "Qual o limite de alimentação em viagem e posso incluir bebida alcoólica?",
+  "answer": "R$ 120 por dia, e bebidas alcoólicas não são reembolsáveis.",
+  "chunk_ids": [
+   "POL-010"
+  ]
+ },
+ {
+  "id": "FAQ-008",
+  "question": "Quando um reembolso aprovado cai na conta?",
+  "answer": "Na folha seguinte à aprovação, até o quinto dia útil do mês subsequente.",
+  "chunk_ids": [
+   "POL-011"
+  ]
+ },
+ {
+  "id": "FAQ-009",
+  "question": "Posso viajar de executiva em voo internacional?",
+  "answer": "Só se o voo tiver mais de 6 horas e o cargo for de diretoria; caso contrário, classe econômica.",
+  "chunk_ids": [
+   "POL-013"
+  ]
+ },
+ {
+  "id": "FAQ-010",
+  "question": "Qual o teto de hospedagem em São Paulo?",
+  "answer": "R$ 650 por diária em capitais, com reserva pela agência parceira.",
+  "chunk_ids": [
+   "POL-014"
+  ]
+ },
+ {
+  "id": "FAQ-011",
+  "question": "Quantos dias por semana preciso ir ao escritório?",
+  "answer": "Três dias presenciais por semana no modelo híbrido, definidos pela equipe.",
+  "chunk_ids": [
+   "POL-015"
+  ]
+ },
+ {
+  "id": "FAQ-012",
+  "question": "Quanto recebo de auxílio home office?",
+  "answer": "R$ 100 por mês no híbrido e R$ 180 no regime 100% remoto.",
+  "chunk_ids": [
+   "POL-016"
+  ]
+ },
+ {
+  "id": "FAQ-013",
+  "question": "Posso trabalhar de outro país por 45 dias?",
+  "answer": "Acima de 30 dias é preciso aprovação do jurídico, por causa de impactos tributários e trabalhistas.",
+  "chunk_ids": [
+   "POL-018"
+  ]
+ },
+ {
+  "id": "FAQ-014",
+  "question": "Qual o tamanho mínimo da senha corporativa?",
+  "answer": "14 caracteres, guardada no gerenciador de senhas corporativo, sem reutilizar em serviços externos.",
+  "chunk_ids": [
+   "POL-019"
+  ]
+ },
+ {
+  "id": "FAQ-015",
+  "question": "Onde a autenticação em dois fatores é obrigatória?",
+  "answer": "E-mail, repositórios de código e painel de nuvem, preferindo chaves físicas a SMS.",
+  "chunk_ids": [
+   "POL-020"
+  ]
+ },
+ {
+  "id": "FAQ-016",
+  "question": "Suspeitei de um vazamento. O que faço?",
+  "answer": "Avise o time de segurança em até 1 hora pelo canal de incidentes e não apague evidências nem tente corrigir sozinho.",
+  "chunk_ids": [
+   "POL-021"
+  ]
+ },
+ {
+  "id": "FAQ-017",
+  "question": "Posso clonar o repositório no meu celular pessoal?",
+  "answer": "Não. Dispositivos pessoais só acessam e-mail e chat, com gerenciamento instalado; repositórios não podem ser clonados.",
+  "chunk_ids": [
+   "POL-023"
+  ]
+ },
+ {
+  "id": "FAQ-018",
+  "question": "Em quanto tempo respondemos a um pedido de exclusão de dados?",
+  "answer": "Em até 15 dias corridos, com registro do encarregado de dados.",
+  "chunk_ids": [
+   "POL-024"
+  ]
+ },
+ {
+  "id": "FAQ-019",
+  "question": "Posso colar um contrato de cliente em uma IA pública?",
+  "answer": "Não. Dados confidenciais só vão para ferramentas da lista corporativa com contrato aprovado pelo jurídico.",
+  "chunk_ids": [
+   "POL-026",
+   "POL-022"
+  ]
+ },
+ {
+  "id": "FAQ-020",
+  "question": "Perdi meu notebook. Qual o prazo para avisar?",
+  "answer": "Em até 24 horas, com boletim de ocorrência.",
+  "chunk_ids": [
+   "POL-027"
+  ]
+ },
+ {
+  "id": "FAQ-021",
+  "question": "Quem aprova uma compra de R$ 12.000?",
+  "answer": "A diretoria da área, pois a faixa de R$ 2.001 a R$ 20.000 é dela.",
+  "chunk_ids": [
+   "POL-030"
+  ]
+ },
+ {
+  "id": "FAQ-022",
+  "question": "Quantas cotações preciso para uma compra de R$ 8.000?",
+  "answer": "Pelo menos três, registradas no portal.",
+  "chunk_ids": [
+   "POL-031"
+  ]
+ },
+ {
+  "id": "FAQ-023",
+  "question": "Em quanto tempo respondo a um chamado crítico?",
+  "answer": "Em até 30 minutos para o primeiro retorno; sem solução em 2 horas, escala-se ao plantonista.",
+  "chunk_ids": [
+   "POL-033",
+   "POL-034"
+  ]
+ },
+ {
+  "id": "FAQ-024",
+  "question": "Posso reembolsar R$ 800 a um cliente sozinho?",
+  "answer": "Não. O atendimento vai até R$ 500; acima disso precisa do coordenador de suporte.",
+  "chunk_ids": [
+   "POL-035"
+  ]
+ },
+ {
+  "id": "FAQ-025",
+  "question": "Como confirmo a identidade de um cliente?",
+  "answer": "Com os últimos 4 dígitos do documento e o e-mail cadastrado; nunca peça a senha.",
+  "chunk_ids": [
+   "POL-036"
+  ]
+ },
+ {
+  "id": "FAQ-026",
+  "question": "Ganhei um presente de R$ 300 de fornecedor. E agora?",
+  "answer": "Declare ao comitê de ética; presentes acima de R$ 150 podem precisar ser devolvidos.",
+  "chunk_ids": [
+   "POL-037"
+  ]
+ },
+ {
+  "id": "FAQ-027",
+  "question": "O canal de denúncias é anônimo?",
+  "answer": "Sim, é anônimo, funciona 24 horas e é operado por empresa independente.",
+  "chunk_ids": [
+   "POL-038"
+  ]
+ },
+ {
+  "id": "FAQ-028",
+  "question": "Quanto é o vale-refeição?",
+  "answer": "R$ 45 por dia útil trabalhado, creditado até o quinto dia útil.",
+  "chunk_ids": [
+   "POL-040"
+  ]
+ },
+ {
+  "id": "FAQ-029",
+  "question": "Quanto a empresa paga de cursos?",
+  "answer": "70% do valor, até R$ 6.000 por ano, com aprovação prévia e permanência de 12 meses.",
+  "chunk_ids": [
+   "POL-042"
+  ]
+ },
+ {
+  "id": "FAQ-030",
+  "question": "O plano de saúde cobre dependentes?",
+  "answer": "Sim, dependentes diretos com coparticipação de 20%; o colaborador não paga mensalidade.",
+  "chunk_ids": [
+   "POL-041"
+  ]
+ }
+]

@@ -72,7 +72,7 @@ export function ExerciseWorkspace({
         starterCode={starterCode}
         initialCode={initialCode}
         solved={solved}
-        language={isSql ? "sql" : "java"}
+        language={isSql ? "sql" : language === "python" ? "python" : "java"}
         onSave={(code) => saveExerciseCode(exerciseId, code)}
       />
       <AttemptSummary count={attemptCount} bestSec={bestSec} />

@@ -116,7 +116,9 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
               <strong className="font-medium text-amber-200">Como praticar:</strong>{" "}
               {exercise.language === "sql"
                 ? "escreva a consulta no editor e rode: o resultado é comparado com o de uma solução de referência, sobre os dados da aba “Esquema e dados”. Salve seu código aqui para voltar depois."
-                : "resolva no seu IDE com os testes da aba “Testes”. Só marque como resolvido quando todos passarem. Salve seu código aqui para voltar depois."}
+                : exercise.language === "python"
+                  ? "escreva o código no editor e rode os testes (pytest): eles aparecem na aba “Testes” e rodam offline, com sementes fixas. Só marque como resolvido quando todos passarem. Salve seu código aqui para voltar depois."
+                  : "resolva no seu IDE com os testes da aba “Testes”. Só marque como resolvido quando todos passarem. Salve seu código aqui para voltar depois."}
             </p>
           </div>
         </div>

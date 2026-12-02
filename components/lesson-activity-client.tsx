@@ -9,6 +9,7 @@ import { PracticeTimer } from "@/components/practice-timer";
 import { AttemptSummary } from "@/components/attempt-summary";
 
 type CodeActivity = {
+  language?: string;
   id: string;
   title: string;
   starterCode: string;
@@ -67,6 +68,7 @@ export function ActivityCard({
             onSolved={() => setDone(true)}
             onSave={(code) => saveActivityCode(activity.id, code)}
             editorHeight="340px"
+            language={activity.language === "python" ? "python" : "java"}
           />
           <AttemptSummary count={activity.timer.count} bestSec={activity.timer.bestSec} />
 

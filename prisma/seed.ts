@@ -422,6 +422,7 @@ async function seedActivities(trackDir: string, lessonId: string, lessonSlug: st
       lessonId,
       slug: activity.slug,
       kind: activity.kind,
+      language: activity.kind === "code" ? activity.language : "java",
       title: activity.title,
       statement: activity.kind === "code" ? activity.statement : "",
       starterCode: activity.kind === "code" ? activity.starterCode : "",

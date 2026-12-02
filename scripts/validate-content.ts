@@ -71,8 +71,11 @@ async function main() {
           const words = content.trim().split(/\s+/).length;
           totalWords += words;
           if (words < 550) warn(`${dir}/${lesson.slug}: apenas ${words} palavras`);
-          if (/^# /m.test(content)) warn(`${dir}/${lesson.slug}: contém H1 no markdown`);
-          if (!/```java/.test(content)) warn(`${dir}/${lesson.slug}: sem bloco Java`);
+          if (/^# /m.test(content.replace(/```[\s\S]*?```/g, ""))) warn(`${dir}/${lesson.slug}: contém H1 no markdown`);
+          const fence = manifest.language === "python" ? "python" : "java";
+          if (!new RegExp("```" + fence).test(content)) warn(`${dir}/${lesson.slug}: sem bloco ${fence === "python" ? "Python" : "Java"}`);
+          if (manifest.language === "python" && /```java/.test(content)) warn(`${dir}/${lesson.slug}: bloco Java em aula da trilha Python`);
+          if (manifest.language === "python" && (content.match(/```python/g) ?? []).length < 2) warn(`${dir}/${lesson.slug}: menos de 2 blocos Python`);
         } catch {
           fail(`${dir}: aula ausente ${lesson.file}`);
         }
@@ -99,6 +102,7 @@ async function main() {
           totalExercises += 1;
           if (exerciseSlugs.has(parsed.slug)) fail(`exercício duplicado global: ${parsed.slug}`);
           exerciseSlugs.add(parsed.slug);
+          if (parsed.language === "python" && !parsed.tests.includes("def test_")) warn(`${ex}: testes sem def test_`);
           if (parsed.language === "java") {
             if (!parsed.tests.includes("@Test")) warn(`${ex}: testes sem @Test`);
             if (!parsed.statement.includes("## Restri")) warn(`${ex}: enunciado sem seção de restrições`);

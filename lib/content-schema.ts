@@ -44,7 +44,9 @@ export const trackSchema = z.object({
   estimatedHours: z.number().int().min(1).max(200),
   isCore: z.boolean().default(false),
   outcomes: z.array(z.string().min(10)).min(3).max(10),
-  modules: z.array(moduleSchema).min(2),
+  /** Linguagem dos blocos de código das aulas (validate-content exige ```java ou ```python). */
+  language: z.enum(["java", "python"]).default("java"),
+  modules: z.array(moduleSchema).min(1),
 });
 
 /** Como o executor de SQL decide se o aluno acertou (ver docs/specs/pratica/sql.md). */
@@ -79,6 +81,12 @@ const javaExerciseSchema = exerciseBase.extend({
   tests: z.string().min(10),
 });
 
+const pythonExerciseSchema = exerciseBase.extend({
+  language: z.literal("python"),
+  /** Conteúdo de test_solution.py (pytest); o código do aluno é o solution.py. */
+  tests: z.string().includes("def test_"),
+});
+
 const sqlExerciseSchema = exerciseBase.extend({
   language: z.literal("sql"),
   setupSql: z.string().min(10),
@@ -88,7 +96,7 @@ const sqlExerciseSchema = exerciseBase.extend({
 
 export const exerciseSchema = z.preprocess(
   (raw) => (raw && typeof raw === "object" && !("language" in raw) ? { ...raw, language: "java" } : raw),
-  z.discriminatedUnion("language", [javaExerciseSchema, sqlExerciseSchema]),
+  z.discriminatedUnion("language", [javaExerciseSchema, sqlExerciseSchema, pythonExerciseSchema]),
 );
 
 /**
@@ -101,11 +109,12 @@ const activitySlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug da ati
 export const codeActivitySchema = z.object({
   slug: activitySlug,
   kind: z.literal("code"),
+  language: z.enum(["java", "python"]).default("java"),
   title: z.string().min(6),
   statement: z.string().min(60),
   starterCode: z.string().min(10),
   solutionCode: z.string().min(10),
-  tests: z.string().includes("@Test"),
+  tests: z.string(),
   hints: z.array(z.string().min(5)).min(1).max(5),
 });
 
@@ -115,7 +124,11 @@ export const reflectionActivitySchema = z.object({
   title: z.string().min(10),
 });
 
-export const activitySchema = z.discriminatedUnion("kind", [codeActivitySchema, reflectionActivitySchema]);
+export const activitySchema = z.discriminatedUnion("kind", [codeActivitySchema, reflectionActivitySchema]).superRefine((a, ctx) => {
+  if (a.kind !== "code") return;
+  const marker = a.language === "python" ? "def test_" : "@Test";
+  if (!a.tests.includes(marker)) ctx.addIssue({ code: "custom", path: ["tests"], message: `tests precisa conter ${marker}` });
+});
 export const activitiesFileSchema = z.array(activitySchema).min(1);
 
 export const problemSchema = z.object({

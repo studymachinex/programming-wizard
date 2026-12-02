@@ -5,6 +5,7 @@ import { ActivityCard, ReflectionList } from "@/components/lesson-activity-clien
 export type LessonActivityView = {
   id: string;
   kind: string;
+  language?: string;
   title: string;
   statement: string;
   starterCode: string;

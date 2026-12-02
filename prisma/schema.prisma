@@ -298,6 +298,7 @@ model LessonActivity {
   lessonId     String
   slug         String   @unique
   kind         String
+  language     String   @default("java")
   title        String
   statement    String   @default("") @db.Text
   starterCode  String   @default("") @db.Text

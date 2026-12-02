@@ -1,0 +1,296 @@
+[
+ {
+  "id": "POL-001",
+  "title": "Direito e período",
+  "section": "Férias",
+  "text": "Todo colaborador CLT tem direito a 30 dias de férias após 12 meses de trabalho. As férias podem ser divididas em até três períodos, e um deles precisa ter no mínimo 14 dias corridos.",
+  "date": "2025-02-10"
+ },
+ {
+  "id": "POL-002",
+  "title": "Solicitação",
+  "section": "Férias",
+  "text": "O pedido de férias deve ser registrado no sistema de pessoas com pelo menos 30 dias de antecedência e aprovado pela gestão direta em até 5 dias úteis.",
+  "date": "2025-02-10"
+ },
+ {
+  "id": "POL-003",
+  "title": "Venda de dias",
+  "section": "Férias",
+  "text": "O colaborador pode vender até 10 dias de férias (abono pecuniário), desde que solicite junto com o pedido de férias e pelo menos 15 dias antes do início do período.",
+  "date": "2025-02-10"
+ },
+ {
+  "id": "POL-004",
+  "title": "Licença-maternidade",
+  "section": "Licenças",
+  "text": "A licença-maternidade é de 180 dias para colaboradoras, com a remuneração integral mantida. O pedido deve ser feito ao time de pessoas a partir do oitavo mês de gestação.",
+  "date": "2025-03-01"
+ },
+ {
+  "id": "POL-005",
+  "title": "Licença-paternidade",
+  "section": "Licenças",
+  "text": "A licença-paternidade é de 20 dias corridos, contados a partir do nascimento ou da adoção, e precisa ser comunicada ao time de pessoas em até 2 dias úteis do evento.",
+  "date": "2025-03-01"
+ },
+ {
+  "id": "POL-006",
+  "title": "Falta por luto",
+  "section": "Licenças",
+  "text": "Em caso de falecimento de familiar de primeiro grau, o colaborador tem 5 dias consecutivos de afastamento remunerado, mediante comunicação à gestão direta.",
+  "date": "2025-03-01"
+ },
+ {
+  "id": "POL-007",
+  "title": "Atestado médico",
+  "section": "Licenças",
+  "text": "Atestados médicos devem ser enviados ao time de pessoas em até 48 horas. Afastamentos acima de 15 dias são encaminhados ao benefício previdenciário.",
+  "date": "2025-03-15"
+ },
+ {
+  "id": "POL-008",
+  "title": "Prazo",
+  "section": "Reembolso de despesas",
+  "text": "Despesas a reembolsar devem ser lançadas no sistema financeiro em até 30 dias corridos após a data do gasto. Pedidos fora desse prazo só são aceitos com justificativa da gestão.",
+  "date": "2025-04-02"
+ },
+ {
+  "id": "POL-009",
+  "title": "Comprovantes",
+  "section": "Reembolso de despesas",
+  "text": "Todo reembolso exige nota fiscal ou recibo legível com CNPJ e data. Extrato de cartão sozinho não é aceito como comprovante.",
+  "date": "2025-04-02"
+ },
+ {
+  "id": "POL-010",
+  "title": "Alimentação em viagem",
+  "section": "Reembolso de despesas",
+  "text": "Em viagens a trabalho, o limite de alimentação é de R$ 120 por dia. Bebidas alcoólicas não são reembolsáveis em nenhuma hipótese.",
+  "date": "2025-04-02"
+ },
+ {
+  "id": "POL-011",
+  "title": "Pagamento",
+  "section": "Reembolso de despesas",
+  "text": "Reembolsos aprovados são pagos na folha seguinte à aprovação, até o quinto dia útil do mês subsequente.",
+  "date": "2025-04-02"
+ },
+ {
+  "id": "POL-012",
+  "title": "Aprovação prévia",
+  "section": "Viagens",
+  "text": "Viagens a trabalho precisam de aprovação prévia da gestão e do financeiro, com pelo menos 10 dias de antecedência para voos nacionais e 20 dias para internacionais.",
+  "date": "2025-05-12"
+ },
+ {
+  "id": "POL-013",
+  "title": "Classe de voo",
+  "section": "Viagens",
+  "text": "Voos nacionais e internacionais de até 6 horas são na classe econômica. Acima de 6 horas, a classe executiva só é permitida para cargos de diretoria.",
+  "date": "2025-05-12"
+ },
+ {
+  "id": "POL-014",
+  "title": "Hospedagem",
+  "section": "Viagens",
+  "text": "O limite de hospedagem é de R$ 650 por diária em capitais e R$ 450 nas demais cidades. Reservas devem ser feitas pela agência parceira da empresa.",
+  "date": "2025-05-12"
+ },
+ {
+  "id": "POL-015",
+  "title": "Modelo híbrido",
+  "section": "Trabalho remoto",
+  "text": "O modelo padrão é híbrido: três dias presenciais por semana, definidos pela equipe. Exceções são acordadas por escrito com a gestão direta.",
+  "date": "2025-06-03"
+ },
+ {
+  "id": "POL-016",
+  "title": "Auxílio home office",
+  "section": "Trabalho remoto",
+  "text": "Colaboradores em regime híbrido recebem R$ 100 por mês de auxílio para internet e energia. Em regime 100% remoto, o valor sobe para R$ 180.",
+  "date": "2025-06-03"
+ },
+ {
+  "id": "POL-017",
+  "title": "Disponibilidade",
+  "section": "Trabalho remoto",
+  "text": "Em dias remotos, espera-se disponibilidade no horário combinado pela equipe, com resposta a mensagens diretas em até 2 horas úteis.",
+  "date": "2025-06-03"
+ },
+ {
+  "id": "POL-018",
+  "title": "Trabalho de outro país",
+  "section": "Trabalho remoto",
+  "text": "Trabalhar remotamente de outro país por mais de 30 dias exige aprovação do jurídico, por causa de impactos tributários e trabalhistas.",
+  "date": "2025-06-20"
+ },
+ {
+  "id": "POL-019",
+  "title": "Senhas",
+  "section": "Segurança da informação",
+  "text": "Senhas devem ter no mínimo 14 caracteres e ser guardadas no gerenciador de senhas corporativo. É proibido reutilizar a senha corporativa em serviços externos.",
+  "date": "2025-07-01"
+ },
+ {
+  "id": "POL-020",
+  "title": "Autenticação em dois fatores",
+  "section": "Segurança da informação",
+  "text": "A autenticação em dois fatores é obrigatória para e-mail, repositórios de código e painel de nuvem. Chaves físicas são preferíveis a códigos por SMS.",
+  "date": "2025-07-01"
+ },
+ {
+  "id": "POL-021",
+  "title": "Incidentes",
+  "section": "Segurança da informação",
+  "text": "Qualquer suspeita de vazamento ou acesso indevido deve ser comunicada ao time de segurança em até 1 hora, pelo canal de incidentes. Não apague evidências nem tente corrigir sozinho.",
+  "date": "2025-07-01"
+ },
+ {
+  "id": "POL-022",
+  "title": "Classificação de dados",
+  "section": "Segurança da informação",
+  "text": "Dados são classificados em público, interno, confidencial e restrito. Dados restritos, como documentos de clientes, só podem ser acessados com justificativa registrada.",
+  "date": "2025-07-15"
+ },
+ {
+  "id": "POL-023",
+  "title": "Dispositivos pessoais",
+  "section": "Segurança da informação",
+  "text": "Dispositivos pessoais só acessam e-mail e chat corporativos com o gerenciamento de dispositivos instalado. Repositórios de código não podem ser clonados neles.",
+  "date": "2025-07-15"
+ },
+ {
+  "id": "POL-024",
+  "title": "Pedido do titular",
+  "section": "Privacidade e dados pessoais",
+  "text": "Pedidos de acesso, correção ou exclusão de dados feitos por titulares devem ser respondidos em até 15 dias corridos. O encarregado de dados registra e acompanha cada pedido.",
+  "date": "2025-08-04"
+ },
+ {
+  "id": "POL-025",
+  "title": "Retenção",
+  "section": "Privacidade e dados pessoais",
+  "text": "Dados de clientes inativos são mantidos por 5 anos após o último contrato por obrigação fiscal e depois anonimizados. Logs de acesso são mantidos por 6 meses.",
+  "date": "2025-08-04"
+ },
+ {
+  "id": "POL-026",
+  "title": "Uso de IA externa",
+  "section": "Privacidade e dados pessoais",
+  "text": "Dados pessoais e documentos confidenciais não podem ser enviados a serviços de IA externos que não tenham contrato aprovado pelo jurídico. Use apenas as ferramentas da lista corporativa.",
+  "date": "2025-08-20"
+ },
+ {
+  "id": "POL-027",
+  "title": "Notebook",
+  "section": "Equipamentos",
+  "text": "Cada colaborador recebe um notebook corporativo, renovado a cada 36 meses. Perda ou roubo deve ser comunicado em até 24 horas, com boletim de ocorrência.",
+  "date": "2025-09-01"
+ },
+ {
+  "id": "POL-028",
+  "title": "Devolução",
+  "section": "Equipamentos",
+  "text": "No desligamento, todos os equipamentos devem ser devolvidos em até 5 dias úteis. O não cumprimento permite desconto do valor depreciado, conforme a lei.",
+  "date": "2025-09-01"
+ },
+ {
+  "id": "POL-029",
+  "title": "Periféricos",
+  "section": "Equipamentos",
+  "text": "Monitor, teclado e mouse podem ser solicitados uma vez a cada 24 meses, até o limite de R$ 1.500 no total, pelo portal de compras.",
+  "date": "2025-09-01"
+ },
+ {
+  "id": "POL-030",
+  "title": "Alçadas de aprovação",
+  "section": "Compras",
+  "text": "Compras até R$ 2.000 são aprovadas pela gestão direta; de R$ 2.001 a R$ 20.000, pela diretoria da área; acima de R$ 20.000, pelo comitê financeiro.",
+  "date": "2025-10-06"
+ },
+ {
+  "id": "POL-031",
+  "title": "Cotações",
+  "section": "Compras",
+  "text": "Compras acima de R$ 5.000 exigem pelo menos três cotações registradas no portal. A escolha de fornecedor mais caro precisa de justificativa escrita.",
+  "date": "2025-10-06"
+ },
+ {
+  "id": "POL-032",
+  "title": "Fornecedor novo",
+  "section": "Compras",
+  "text": "Todo fornecedor novo passa por análise de risco e de segurança antes do primeiro pagamento. O cadastro leva até 7 dias úteis.",
+  "date": "2025-10-06"
+ },
+ {
+  "id": "POL-033",
+  "title": "Prazos de resposta",
+  "section": "Suporte ao cliente",
+  "text": "O primeiro retorno ao cliente deve ocorrer em até 4 horas úteis para chamados normais e em até 30 minutos para chamados críticos.",
+  "date": "2025-11-03"
+ },
+ {
+  "id": "POL-034",
+  "title": "Escalonamento",
+  "section": "Suporte ao cliente",
+  "text": "Chamados críticos sem solução em 2 horas são escalonados ao plantonista de engenharia. Chamados com risco de perda de dados são críticos desde a abertura.",
+  "date": "2025-11-03"
+ },
+ {
+  "id": "POL-035",
+  "title": "Reembolso ao cliente",
+  "section": "Suporte ao cliente",
+  "text": "Reembolsos a clientes até R$ 500 podem ser concedidos pelo próprio atendimento. Valores acima disso precisam da aprovação do coordenador de suporte.",
+  "date": "2025-11-03"
+ },
+ {
+  "id": "POL-036",
+  "title": "Dados na conversa",
+  "section": "Suporte ao cliente",
+  "text": "O atendimento nunca deve pedir senha ao cliente. Para confirmar identidade, use os últimos 4 dígitos do documento e o e-mail cadastrado.",
+  "date": "2025-11-17"
+ },
+ {
+  "id": "POL-037",
+  "title": "Conflito de interesses",
+  "section": "Conduta",
+  "text": "Presentes recebidos de fornecedores acima de R$ 150 devem ser declarados ao comitê de ética e podem precisar ser devolvidos.",
+  "date": "2025-12-01"
+ },
+ {
+  "id": "POL-038",
+  "title": "Canal de denúncias",
+  "section": "Conduta",
+  "text": "O canal de denúncias é anônimo, funciona 24 horas e é operado por uma empresa independente. Retaliação a quem denuncia é falta grave.",
+  "date": "2025-12-01"
+ },
+ {
+  "id": "POL-039",
+  "title": "Redes sociais",
+  "section": "Conduta",
+  "text": "Opiniões pessoais em redes sociais não podem ser apresentadas como posição da empresa, e informações internas não públicas não devem ser divulgadas.",
+  "date": "2025-12-01"
+ },
+ {
+  "id": "POL-040",
+  "title": "Vale-refeição",
+  "section": "Benefícios",
+  "text": "O vale-refeição é de R$ 45 por dia útil trabalhado, creditado até o quinto dia útil do mês, e pode ser usado em restaurantes e mercados.",
+  "date": "2026-01-12"
+ },
+ {
+  "id": "POL-041",
+  "title": "Plano de saúde",
+  "section": "Benefícios",
+  "text": "O plano de saúde cobre o colaborador sem custo e dependentes diretos com coparticipação de 20%. A carência é de 30 dias após a admissão.",
+  "date": "2026-01-12"
+ },
+ {
+  "id": "POL-042",
+  "title": "Auxílio educação",
+  "section": "Benefícios",
+  "text": "A empresa reembolsa 70% de cursos e certificações ligados à função, até R$ 6.000 por ano, com aprovação prévia da gestão e permanência de 12 meses após o reembolso.",
+  "date": "2026-01-12"
+ }
+]
