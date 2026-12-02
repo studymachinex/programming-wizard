@@ -460,5 +460,115 @@
       "Versão com virtual threads para o enriquecimento bloqueante, comparada ao fluxo reativo em latência e complexidade."
     ],
     "trackSlug": "reatividade-async"
+  },
+  {
+    "slug": "assistente-local-rag-mcp",
+    "title": "Assistente Local com RAG Híbrido, MCP e Guardrails",
+    "description": "Construa um assistente que responde sobre os documentos de uma empresa fictícia e consulta sistemas internos por MCP, com o modelo rodando inteiro na sua máquina. O desafio é provar com números que ele responde certo, cita a fonte, admite quando não sabe e resiste a documentos maliciosos.",
+    "level": "especialista",
+    "estimatedHours": 50,
+    "stack": [
+      "Python 3.11+",
+      "FastAPI",
+      "Ollama",
+      "PostgreSQL com pgvector",
+      "MCP",
+      "pydantic",
+      "pytest",
+      "OpenTelemetry",
+      "Docker Compose"
+    ],
+    "requirements": [
+      "Ingestão idempotente de pelo menos 100 documentos próprios ou de licença aberta (markdown e PDF): chunking com metadados de origem, versão e permissão; reprocessar um documento alterado troca só os trechos dele.",
+      "Busca híbrida (lexical do PostgreSQL + pgvector) com fusão e filtro de permissão aplicado na consulta, antes do modelo; teste prova que um usuário nunca recebe trecho de documento a que não tem acesso.",
+      "Conjunto de avaliação com pelo menos 80 perguntas em fatias (fato direto, paráfrase, termo exato, vários documentos, sem resposta), separado em ajuste e teste; a fatia sem resposta tem no mínimo 15 perguntas.",
+      "Relatório de retrieval com recall@5 e MRR por fatia comparando lexical, vetorial e híbrido nos mesmos casos, com intervalo de confiança e a decisão justificada pelos números.",
+      "Resposta com citação por afirmação, validada em código: id citado existe, foi recuperado naquela requisição e pertence ao usuário; sem sustentação, o assistente diz que não sabe.",
+      "Servidor MCP próprio com pelo menos 3 ferramentas (duas de leitura, uma com efeito); a ferramenta com efeito exige confirmação da pessoa e é idempotente por chave de operação.",
+      "Guardrails testados com pelo menos 20 ataques didáticos de injeção em documentos e resultados de ferramenta: relatório com taxa de ataque bem-sucedido e utilidade preservada, antes e depois das defesas.",
+      "API com streaming, limite de passos, de tokens e de tempo por conversa; com o Ollama fora do ar, a API responde com erro claro e a busca sem geração continua disponível.",
+      "Trace por requisição com busca, trechos usados, chamadas de ferramenta, tokens e latência de cada etapa, sem gravar dado pessoal em claro; a partir de um trace é possível reproduzir a resposta.",
+      "Docker Compose com API, PostgreSQL e coletor de traces, healthchecks que distinguem processo vivo de pronto, e README com diagrama, decisões, limites conhecidos e como rodar a avaliação com um comando."
+    ],
+    "stretchGoals": [
+      "Reranker local entre a fusão e o modelo, medindo ganho de recall@5 contra latência acrescentada.",
+      "Roteamento para um modelo remoto só quando a pergunta não tem dado sensível, com a decisão registrada no trace.",
+      "Interface web mínima que mostra o trecho citado ao lado de cada afirmação.",
+      "Comparação de dois modelos locais nos mesmos casos, com teste pareado e custo em tokens."
+    ],
+    "trackSlug": "ai-engineering"
+  },
+  {
+    "slug": "agente-atendimento-com-avaliacao",
+    "title": "Agente de Atendimento com Avaliação e Gate de Regressão",
+    "description": "Construa um agente que atende clientes de uma loja fictícia: consulta pedidos, aplica a política de trocas, abre solicitações e passa para uma pessoa quando deve. O foco do projeto é a avaliação: nenhuma mudança de prompt, modelo ou ferramenta entra sem passar por um gate que compara com a versão atual.",
+    "level": "especialista",
+    "estimatedHours": 45,
+    "stack": [
+      "Python 3.11+",
+      "FastAPI",
+      "Ollama ou API de modelo",
+      "PostgreSQL",
+      "pydantic",
+      "pytest",
+      "GitHub Actions",
+      "Docker Compose"
+    ],
+    "requirements": [
+      "Laço do agente escrito por você, sem framework: histórico, execução de ferramentas, limites de passos e de custo, erro de ferramenta devolvido ao modelo e motivo de parada registrado.",
+      "Pelo menos 5 ferramentas tipadas com pydantic sobre um banco com dados fictícios; a identidade do cliente vem da sessão e nunca dos argumentos do modelo, com teste que tenta acessar o pedido de outra pessoa.",
+      "Regras de negócio (prazo de troca, valor máximo de reembolso) validadas em código dentro da ferramenta, e não só no prompt; reembolso é idempotente e acima do limite exige aprovação de uma pessoa.",
+      "Escalonamento com critérios explícitos (tema crítico, pedido do cliente, duas tentativas sem avanço) e resumo da conversa para quem assume, com avaliação própria de quando escalou e quando deveria.",
+      "Suíte com pelo menos 60 cenários de conversa em fatias, avaliados pelo estado final do banco e pelas ações executadas; texto só é julgado quando não há verificação determinística.",
+      "Juiz LLM com rubrica para tom e clareza, calibrado contra pelo menos 50 respostas rotuladas por você: kappa medido num conjunto de teste separado e lista dos casos em que o juiz erra.",
+      "Cada cenário roda mais de uma vez e o relatório traz taxa de sucesso, consistência entre rodadas e intervalo de confiança por fatia.",
+      "Gate de regressão no CI comparando candidato e versão atual nos mesmos cenários: bloqueia queda em fatia crítica além da margem definida; demonstre com um commit que piora o prompt e é barrado.",
+      "Versão de prompt, modelo e ferramentas gravada em cada conversa, com rollback por configuração e sem novo deploy.",
+      "Painel ou relatório com resolução sem humano, escalonamentos, custo e latência por conversa, e um processo documentado que transforma conversa ruim em cenário novo da suíte."
+    ],
+    "stretchGoals": [
+      "Cliente simulado por modelo para gerar conversas de vários turnos, com revisão manual de uma amostra antes de entrarem na suíte.",
+      "Modo sombra: a versão candidata responde em paralelo sem agir, e o relatório compara as decisões das duas.",
+      "Memória entre conversas com expiração e exclusão a pedido do cliente.",
+      "Troca do modelo por um menor, mostrando pela suíte em quais fatias ele basta."
+    ],
+    "trackSlug": "ai-engineering"
+  },
+  {
+    "slug": "servico-previsao-demanda-energia",
+    "title": "Serviço de Previsão de Carga de Energia",
+    "description": "Construa um serviço que prevê a carga de energia das próximas 168 horas a partir dos dados abertos do ONS, com backtesting honesto e intervalos de previsão. O desafio é bater um baseline sazonal sem vazar o futuro e perceber em produção quando o modelo parou de funcionar.",
+    "level": "avancado",
+    "estimatedHours": 40,
+    "stack": [
+      "Python 3.11+",
+      "pandas",
+      "scikit-learn",
+      "FastAPI",
+      "PostgreSQL",
+      "pytest",
+      "Prometheus e Grafana",
+      "Docker Compose"
+    ],
+    "requirements": [
+      "Ingestão dos dados abertos de carga horária do ONS (dados.ons.org.br) para pelo menos 3 anos e um subsistema, idempotente, com tratamento documentado de horas faltantes, duplicadas e mudança de horário de verão.",
+      "Análise exploratória curta que justifica as features: sazonalidade diária e semanal, feriados nacionais e tendência, sem usar o período de teste.",
+      "Baselines obrigatórios: ingênuo sazonal de 24 h e de 168 h; todo modelo é comparado com o melhor deles por MASE.",
+      "Modelo tabular com lags, janelas e calendário em que nenhuma feature usa valor posterior à origem da previsão; teste altera o futuro e prova que as features não mudam.",
+      "Backtesting com origem móvel em pelo menos 12 origens espalhadas pelo ano, com erro por horizonte, por hora do dia e em feriados, e não apenas a média geral.",
+      "Intervalos de previsão de 80% e 95% com cobertura medida no backtesting; se a cobertura real ficar longe da nominal, explique e corrija.",
+      "Conclusão por decisão: defina um custo assimétrico para subestimar e superestimar, escolha o quantil que o minimiza e compare com usar a previsão central.",
+      "API que serve a previsão com versão do modelo, origem e intervalos; dados atrasados além do limite fazem a API avisar e cair para o baseline.",
+      "Treino reproduzível por um comando, com artefato versionado (dados, parâmetros, métricas), e promoção só se vencer o modelo atual no backtesting.",
+      "Monitoramento que junta previsão e valor real quando ele chega: MASE móvel, cobertura dos intervalos e alerta de degradação, demonstrado com uma mudança de nível injetada nos dados.",
+      "Docker Compose com API, banco e painel, e README com a tabela de resultados contra os baselines, inclusive onde o modelo perde."
+    ],
+    "stretchGoals": [
+      "Temperatura como variável externa, usando no backtesting só a previsão do tempo disponível na origem, e o ganho medido.",
+      "Previsão dos quatro subsistemas com um modelo global, comparado a um modelo por subsistema.",
+      "Alocação com programação linear que usa a previsão e os intervalos para escolher quanto contratar.",
+      "Comparação com um modelo de séries pré-treinado de código aberto nos mesmos cortes de backtesting."
+    ],
+    "trackSlug": "ai-engineering"
   }
 ]
