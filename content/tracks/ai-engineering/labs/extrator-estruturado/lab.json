@@ -1,0 +1,17 @@
+{
+  "slug": "extrator-estruturado",
+  "title": "Extrator de pedidos com reparo",
+  "summary": "Extraia pedidos, cancelamentos e trocas de e-mails de clientes para JSON validado, com saída estruturada e reparo limitado, e meça os campos corretos em 30 casos.",
+  "moduleSlug": "apps-com-llm",
+  "order": 1,
+  "estimatedMinutes": 90,
+  "metrica": "Campos corretos por e-mail (6 campos, média simples), com intervalo de 95% e fatia por tipo de e-mail",
+  "notaMinima": 0.7,
+  "calibrado": false,
+  "requer": ["chat"],
+  "takeaways": [
+    "Saída estruturada garante o formato; a validação e o reparo cuidam do resto, e o reparo precisa de teto.",
+    "Uma nota sozinha esconde onde o modelo erra: a fatia por tipo de e-mail mostra o ponto fraco.",
+    "Com 30 casos o intervalo de confiança é largo: compare versões olhando o intervalo, não só a média."
+  ]
+}

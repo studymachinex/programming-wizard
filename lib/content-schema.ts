@@ -131,6 +131,30 @@ export const activitySchema = z.discriminatedUnion("kind", [codeActivitySchema, 
 });
 export const activitiesFileSchema = z.array(activitySchema).min(1);
 
+/** Laboratório com modelo local (content/tracks/<trilha>/labs/<slug>/lab.json). Ver docs/specs/ai-engineering/laboratorios.md. */
+export const labSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug do laboratório deve ser kebab-case"),
+  title: z.string().min(4),
+  summary: z.string().min(40),
+  moduleSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  order: z.number().int().min(1),
+  estimatedMinutes: z.number().int().min(10).max(600),
+  metrica: z.string().min(10),
+  notaMinima: z.number().gt(0).lte(1),
+  /** false até a calibração com o modelo real (lote L5): a página avisa que a nota mínima é provisória. */
+  calibrado: z.boolean(),
+  requer: z.array(z.enum(["chat", "tools", "embeddings", "docker", "gpu"])).min(1),
+  takeaways: z.array(z.string().min(8)).min(2).max(5),
+});
+
+/** Uma linha de casos.jsonl. */
+export const labCaseSchema = z.object({
+  id: z.string().min(1),
+  fatia: z.string().min(1),
+  entrada: z.record(z.string(), z.unknown()),
+  referencia: z.unknown().optional(),
+});
+
 export const problemSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: z.string().min(3),
@@ -165,6 +189,7 @@ export type ModuleManifest = z.infer<typeof moduleSchema>;
 export type LessonMeta = z.infer<typeof lessonMetaSchema>;
 export type ExerciseManifest = z.infer<typeof exerciseSchema>;
 export type SqlCheck = z.infer<typeof sqlCheckSchema>;
+export type LabManifest = z.infer<typeof labSchema>;
 export type ProblemManifest = z.infer<typeof problemSchema>;
 export type ProjectManifest = z.infer<typeof projectSchema>;
 export type ActivityManifest = z.infer<typeof activitySchema>;

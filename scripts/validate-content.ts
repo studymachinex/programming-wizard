@@ -3,6 +3,8 @@ import path from "node:path";
 import {
   activitiesFileSchema,
   exerciseSchema,
+  labCaseSchema,
+  labSchema,
   problemsFileSchema,
   projectsFileSchema,
   trackSchema,
@@ -28,6 +30,57 @@ async function readJson(file: string) {
   return JSON.parse(await fs.readFile(file, "utf8"));
 }
 
+const LAB_FILES = ["lab.json", "README.md", "starter/solucao.py", "solucao/solucao.py", "casos.jsonl", "avaliar.py"];
+
+async function validateLabs(track: string, base: string, moduleSlugs: Set<string>, labSlugs: Set<string>) {
+  const labsDir = path.join(base, "labs");
+  let entries;
+  try {
+    entries = (await fs.readdir(labsDir, { withFileTypes: true })).filter((d) => d.isDirectory());
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const where = `${track}/labs/${entry.name}`;
+    const root = path.join(labsDir, entry.name);
+    for (const file of LAB_FILES) {
+      try {
+        await fs.access(path.join(root, file));
+      } catch {
+        fail(`${where}: arquivo ausente ${file}`);
+      }
+    }
+    let lab;
+    try {
+      lab = labSchema.parse(await readJson(path.join(root, "lab.json")));
+    } catch (e) {
+      fail(`${where}: lab.json inválido — ${(e as Error).message}`);
+      continue;
+    }
+    if (lab.slug !== entry.name) fail(`${where}: slug do lab.json é "${lab.slug}"`);
+    if (labSlugs.has(lab.slug)) fail(`laboratório duplicado global: ${lab.slug}`);
+    labSlugs.add(lab.slug);
+    if (!moduleSlugs.has(lab.moduleSlug)) fail(`${where}: moduleSlug "${lab.moduleSlug}" não existe na trilha`);
+
+    try {
+      const lines = (await fs.readFile(path.join(root, "casos.jsonl"), "utf8")).split(/\r?\n/).filter((l) => l.trim());
+      const ids = new Set<string>();
+      lines.forEach((line, i) => {
+        try {
+          const c = labCaseSchema.parse(JSON.parse(line));
+          if (ids.has(c.id)) fail(`${where}: caso repetido "${c.id}" (linha ${i + 1})`);
+          ids.add(c.id);
+        } catch (e) {
+          fail(`${where}: casos.jsonl linha ${i + 1} inválida — ${(e as Error).message}`);
+        }
+      });
+      if (lines.length < 20) warn(`${where}: só ${lines.length} casos (intervalo de confiança muito largo)`);
+    } catch {
+      /* ausência já foi reportada acima */
+    }
+  }
+}
+
 async function main() {
   const dirs = (await fs.readdir(TRACKS_DIR, { withFileTypes: true }))
     .filter((d) => d.isDirectory())
@@ -41,6 +94,7 @@ async function main() {
   let totalExercises = 0;
   let totalProblems = 0;
   let totalWords = 0;
+  const labSlugs = new Set<string>();
 
   for (const dir of dirs) {
     const base = path.join(TRACKS_DIR, dir);
@@ -114,6 +168,8 @@ async function main() {
       totalLessons += mod.lessons.length;
     }
 
+    await validateLabs(dir, base, moduleSlugs, labSlugs);
+
     const problemsPath = path.join(PROBLEMS_DIR, `${dir}.json`);
     try {
       const problems = problemsFileSchema.parse(await readJson(problemsPath));
@@ -143,7 +199,7 @@ async function main() {
   }
 
   console.log(
-    `\n📚 ${dirs.length} trilhas · ${totalLessons} aulas · ${totalExercises} exercícios · ${totalActivities} atividades · ${totalProblems} problemas · ~${Math.round(
+    `\n📚 ${dirs.length} trilhas · ${totalLessons} aulas · ${totalExercises} exercícios · ${totalActivities} atividades · ${totalProblems} problemas · ${labSlugs.size} laboratórios · ~${Math.round(
       totalWords / 1000
     )}k palavras`
   );

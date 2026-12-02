@@ -9,12 +9,15 @@ import {
   Clock,
   Code2,
   ExternalLink,
+  FlaskConical,
   PlayCircle,
   Sparkles,
   Star,
   Trophy,
 } from "lucide-react";
 import { getTrackPageData } from "@/lib/data";
+import { getLabsForTrack, labPercent } from "@/lib/labs";
+import { LabStateBadge } from "@/components/lab-state-badge";
 import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
 import { targetSecFor } from "@/lib/timer";
 import { PATTERNS } from "@/lib/patterns";
@@ -55,6 +58,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
   const exDone = exs.filter((e) => e.progress[0]?.status === "solved").length;
   const probDone = track.problems.filter((p) => p.progress[0]?.status === "solved").length;
   const a = accentOf(track.accent);
+  const labs = getLabsForTrack(track.slug);
 
   type TrackProblem = (typeof track.problems)[number];
   const renderProblem = (problem: TrackProblem) => {
@@ -316,6 +320,33 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
                         </div>
                       </div>
                     )}
+                    {labs
+                      .filter((lab) => lab.moduleSlug === mod.slug)
+                      .map((lab) => (
+                        <Link
+                          key={lab.slug}
+                          href={`/trilhas/${track.slug}/laboratorios/${lab.slug}`}
+                          className="group/lab flex items-start gap-3 border-t border-white/[0.04] bg-arcane-400/[0.025] px-5 py-3 transition-colors hover:bg-arcane-400/[0.05]"
+                        >
+                          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-arcane-300/80" />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-mono text-[8.5px] uppercase tracking-[0.15em] text-zinc-600">laboratório com modelo local</p>
+                            <p className="mt-0.5 text-[12.5px] text-zinc-200 group-hover/lab:text-white">{lab.title}</p>
+                            <p className="mt-0.5 line-clamp-2 text-[10.5px] text-zinc-600">{lab.summary}</p>
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                              <LabStateBadge state={lab.state} result={lab.result} />
+                              <span className="flex items-center gap-1 font-mono text-[9px] text-zinc-600">
+                                <Clock className="h-2.5 w-2.5" /> {lab.estimatedMinutes}m
+                              </span>
+                              <span className="font-mono text-[9px] text-zinc-600">
+                                mínimo {labPercent(lab.notaMinima)}
+                                {lab.calibrado ? "" : " (provisório)"}
+                              </span>
+                            </div>
+                          </div>
+                          <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-zinc-700" />
+                        </Link>
+                      ))}
                   </div>
                 </details>
               );
