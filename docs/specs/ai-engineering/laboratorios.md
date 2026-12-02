@@ -15,7 +15,7 @@ métrica, um intervalo de confiança e uma nota mínima, e não igualdade de tex
 | L5 | Passada final: todas as soluções em sequência, textos e tempos | **sim** |
 
 O usuário autorizou o Ollama e os modelos (02/12/2026). O ambiente de treino (torch e afins, só para o
-`qlora-tarefa-estreita`) **ainda precisa de ok explícito**. Um laboratório sem calibração fica com
+`qlora-tarefa-estreita`) foi autorizado na máquina dele em 02/12/2026. Um laboratório sem calibração fica com
 `"calibrado": false` no `lab.json` e a página avisa que a nota mínima é provisória.
 
 ## Modelos padrão e calibração
@@ -111,12 +111,8 @@ Nada de laboratório entra no `check-exercises`. `labs-workspace/` já está no 
 | `app-em-producao` | producao-llmops | API com Docker Compose, healthchecks, traces e custo | testes de contrato: saúde, degradação com modelo fora, trace completo |
 | `qlora-tarefa-estreita` | fine-tuning | QLoRA de modelo pequeno, export GGUF, comparar com o base | ganho pareado sobre o base na eval; ambiente próprio e opcional (`requer: gpu`) |
 
-**Ambiente de treino sob demanda** (pedido do usuário em 02/12/2026): quem baixa o projeto não instala nada de treino.
-O `npm run setup` e o `runner:python` não mudam. O `qlora-tarefa-estreita` tem um comando próprio,
-`npm run lab:treino`, que cria um venv separado (`.runner/treino`), só roda quando a pessoa chama, confere GPU e
-espaço em disco, **mostra o que vai baixar e o tamanho, e pede confirmação** (`--sim` para pular a pergunta).
-`npm run lab:treino -- --remover` apaga o ambiente. Iniciar o laboratório sem o ambiente só explica o comando; a
-página mostra o tamanho e avisa que é opcional. Concluir o módulo e a trilha não depende dele.
+**Ambiente de treino sob demanda**: quem baixa o projeto não instala nada de treino. O ambiente é o passo opcional
+`treino` do painel "Configurar ambiente" ([ambiente.md](ambiente.md)). Concluir o módulo e a trilha não depende dele.
 
 O `app-em-producao` não sobe containers durante a implementação: os agentes validam só com
 `docker compose config`. A execução real fica no L5.
