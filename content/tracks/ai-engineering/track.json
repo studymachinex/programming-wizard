@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 121,
+  "estimatedHours": 134,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -334,6 +334,319 @@
         "exercises/ai-py-numpy-topk-argpartition.json",
         "exercises/ai-py-pandas-agrupar-pivotar.json",
         "exercises/ai-py-escrever-testes-pytest.json"
+      ]
+    },
+    {
+      "slug": "matematica-estatistica",
+      "title": "Matemática e estatística aplicada",
+      "description": "A base que o resto da trilha usa: vetores e similaridade, matrizes e softmax estável, probabilidade e Bayes, estimação com incerteza, testes de hipótese e A/B, e gradiente descendente, tudo em código numpy com testes.",
+      "estimatedHours": 13,
+      "lessons": [
+        {
+          "slug": "vetores-e-similaridade",
+          "title": "Vetores, produto escalar, normas e similaridade",
+          "minutes": 25,
+          "summary": "O que é um embedding geometricamente: produto escalar, norma, cosseno e distância euclidiana, e quando elas dão rankings diferentes.",
+          "takeaways": [
+            "Produto escalar mede alinhamento; a norma mede tamanho; o cosseno remove o tamanho e fica só com a direção",
+            "Com vetores normalizados, produto escalar, cosseno e distância euclidiana dão o mesmo ranking",
+            "Normalizar na ingestão e usar produto escalar no índice é a prática mais barata",
+            "Memória de um índice = vetores x dimensões x bytes por número"
+          ],
+          "quiz": [
+            {
+              "question": "Um documento tem a mesma direção da consulta, mas o vetor dele é 10 vezes maior. Qual medida o coloca em primeiro lugar?",
+              "options": [
+                "Distância euclidiana",
+                "Cosseno",
+                "Nenhuma: o tamanho do vetor invalida a comparação",
+                "A que tiver o menor valor numérico"
+              ],
+              "answer": 1,
+              "explanation": "O cosseno ignora o tamanho e só olha a direção, então ele vence. A distância euclidiana o penaliza porque as pontas dos vetores ficam longe."
+            },
+            {
+              "question": "Depois de normalizar todos os vetores para norma 1, o que acontece com os rankings?",
+              "options": [
+                "Cosseno e distância euclidiana passam a discordar mais",
+                "Só o cosseno continua válido",
+                "Produto escalar, cosseno e distância euclidiana dão o mesmo ranking",
+                "O ranking passa a depender da ordem de inserção"
+              ],
+              "answer": 2,
+              "explanation": "Com norma 1, o produto escalar é o cosseno e a distância ao quadrado vale 2 - 2 x cosseno, uma função decrescente dele: a ordem é a mesma."
+            },
+            {
+              "question": "Quanto ocupam, só em dados, 2 milhões de vetores de 1.536 dimensões em float32?",
+              "options": [
+                "Cerca de 12,3 GB",
+                "Cerca de 1,5 GB",
+                "Cerca de 3,1 GB",
+                "Cerca de 49 GB"
+              ],
+              "answer": 0,
+              "explanation": "2.000.000 x 1.536 x 4 bytes = 12,29 GB, antes do overhead do índice."
+            }
+          ],
+          "file": "lessons/vetores-e-similaridade.md"
+        },
+        {
+          "slug": "matrizes-softmax-e-estabilidade",
+          "title": "Matrizes, camada linear e softmax estável",
+          "minutes": 25,
+          "summary": "Formas e produto de matrizes, o que uma camada linear faz, o softmax, a estabilidade numérica com log-sum-exp e uma ponte para a PCA.",
+          "takeaways": [
+            "(n, k) @ (k, m) resulta em (n, m) e custa n x k x m multiplicações",
+            "Uma camada linear é y = xW + b: uma projeção de d números para outra dimensão",
+            "O softmax ingênuo estoura com logits grandes; subtrair o máximo resolve sem mudar o resultado",
+            "Entropia cruzada = log-sum-exp dos logits menos o logit da classe certa"
+          ],
+          "quiz": [
+            {
+              "question": "Qual é a forma de (5, 3) @ (3, 8)?",
+              "options": [
+                "(3, 3)",
+                "(5, 8)",
+                "(8, 5)",
+                "Erro: as formas são incompatíveis"
+              ],
+              "answer": 1,
+              "explanation": "A dimensão interna (3) tem de coincidir e some; o resultado tem as dimensões externas: (5, 8)."
+            },
+            {
+              "question": "Por que subtrair o máximo dos logits antes do exp no softmax?",
+              "options": [
+                "Para o resultado somar 1",
+                "Para deixar as probabilidades mais pontudas",
+                "Para tornar o cálculo mais rápido",
+                "Para evitar overflow sem mudar o resultado"
+              ],
+              "answer": 3,
+              "explanation": "O softmax é invariante a somar uma constante a todos os logits; escolhendo o máximo, o maior expoente vira 0 e nada estoura."
+            },
+            {
+              "question": "exp(1000) em float64 e depois inf / inf produzem o quê?",
+              "options": [
+                "nan, sem levantar exceção",
+                "Uma exceção OverflowError sempre",
+                "1.0",
+                "0.0"
+              ],
+              "answer": 0,
+              "explanation": "O numpy devolve inf e depois nan (com no máximo um aviso); o erro aparece só adiante, contaminando o resto do cálculo."
+            }
+          ],
+          "file": "lessons/matrizes-softmax-e-estabilidade.md"
+        },
+        {
+          "slug": "probabilidade-para-decidir",
+          "title": "Probabilidade para quem decide: Bayes, base rate e distribuições",
+          "minutes": 30,
+          "summary": "Probabilidade condicional, teorema de Bayes e frequências naturais, o erro de ignorar a base rate e as distribuições binomial, Poisson e normal.",
+          "takeaways": [
+            "P(A|B) e P(B|A) são coisas diferentes, ligadas por Bayes",
+            "A precisão de um detector depende da prevalência: evento raro gera mais alarmes falsos que verdadeiros",
+            "Binomial: sucessos em n tentativas; Poisson: eventos raros por intervalo; normal: somas e médias",
+            "A conta p^3 de três retries só vale com falhas independentes"
+          ],
+          "quiz": [
+            {
+              "question": "Um filtro tem sensibilidade e especificidade altas, mas o evento procurado é raro. Qual é o efeito esperado?",
+              "options": [
+                "A maioria dos alertas é verdadeira",
+                "A precisão dos alertas pode ser baixa: muitos falsos positivos",
+                "A sensibilidade cai automaticamente",
+                "Bayes deixa de se aplicar"
+              ],
+              "answer": 1,
+              "explanation": "Com prevalência baixa, os poucos casos reais acertados são superados pelos falsos positivos dos muitos casos normais."
+            },
+            {
+              "question": "Para modelar o número de erros por hora num serviço, com uma taxa média conhecida e eventos independentes, qual distribuição é a mais natural?",
+              "options": [
+                "Binomial com n fixo",
+                "Normal",
+                "Bernoulli",
+                "Poisson"
+              ],
+              "answer": 3,
+              "explanation": "Poisson descreve a contagem de eventos independentes num intervalo a partir da taxa média; binomial exige um número fixo de tentativas."
+            },
+            {
+              "question": "Cada chamada falha com 5% de chance. Qual é a probabilidade de 10 chamadas independentes terem 0 falhas?",
+              "options": [
+                "Cerca de 59,9%",
+                "Cerca de 95%",
+                "Cerca de 50%",
+                "Cerca de 5%"
+              ],
+              "answer": 0,
+              "explanation": "0,95^10 = 0,5987. Os 95% são de uma chamada só; a chance acumulada cai a cada tentativa."
+            }
+          ],
+          "file": "lessons/probabilidade-para-decidir.md"
+        },
+        {
+          "slug": "estimacao-e-incerteza",
+          "title": "Estimação e incerteza: erro padrão, intervalo de confiança e bootstrap",
+          "minutes": 30,
+          "summary": "Média, variância, erro padrão, o significado correto do intervalo de confiança, bootstrap para mediana e percentis e o intervalo de Wilson para proporções.",
+          "takeaways": [
+            "O erro padrão da média é s / raiz(n): quadruplicar a amostra reduz a incerteza à metade",
+            "Um IC de 95% é um procedimento que captura o valor verdadeiro em 95% das repetições",
+            "Bootstrap dá o intervalo de qualquer estatística (mediana, p95) por reamostragem com reposição",
+            "Proporções pedem Wilson: a aproximação normal falha com 0 sucessos, n pequeno ou p perto de 0 e 1"
+          ],
+          "quiz": [
+            {
+              "question": "O que significa corretamente um intervalo de confiança de 95%?",
+              "options": [
+                "Há 95% de chance de o parâmetro estar dentro deste intervalo já calculado",
+                "95% dos dados caem dentro dele",
+                "O procedimento gera intervalos que contêm o valor verdadeiro em cerca de 95% das repetições",
+                "A média amostral tem 95% de chance de se repetir"
+              ],
+              "answer": 2,
+              "explanation": "O valor verdadeiro é fixo; é o intervalo que varia entre amostras. A garantia é sobre o procedimento, repetido muitas vezes."
+            },
+            {
+              "question": "Você quer reduzir pela metade a largura do IC de uma média. Quanto precisa aumentar a amostra?",
+              "options": [
+                "2 vezes",
+                "4 vezes",
+                "Metade",
+                "10 vezes"
+              ],
+              "answer": 1,
+              "explanation": "O erro padrão cai com a raiz de n; dividir por 2 exige multiplicar n por 4."
+            },
+            {
+              "question": "Você mediu 0 erros em 50 casos. Qual afirmação é a mais honesta?",
+              "options": [
+                "A taxa de erro é zero",
+                "A taxa de erro é zero com 95% de confiança",
+                "É impossível calcular um intervalo com zero erros",
+                "A taxa de erro é compatível com valores até cerca de 7%, pelo intervalo de Wilson"
+              ],
+              "answer": 3,
+              "explanation": "Wilson dá [0; 0,0713]: com 50 casos, não ver erros não exclui taxas de alguns por cento. A aproximação normal responderia, incorretamente, um intervalo de largura zero."
+            }
+          ],
+          "file": "lessons/estimacao-e-incerteza.md"
+        },
+        {
+          "slug": "testes-de-hipotese-e-ab",
+          "title": "Testes de hipótese e A/B: p-valor sem mito, poder e comparações múltiplas",
+          "minutes": 35,
+          "summary": "Definição correta de p-valor, alfa e poder, o teste z de duas proporções, o tamanho de amostra, o efeito de espiar o teste e as correções de Bonferroni, Holm e Benjamini-Hochberg.",
+          "takeaways": [
+            "O p-valor é a chance de um resultado tão extremo se H0 fosse verdadeira; não é P(H0 | dados)",
+            "Poder é a chance de detectar um efeito real; metade do efeito pede cerca de 4x os usuários",
+            "Espiar o teste e comparar muitas variações inflam os falsos positivos acima do alfa",
+            "Confira o SRM antes de analisar a conversão"
+          ],
+          "quiz": [
+            {
+              "question": "Um teste A/B retorna p = 0,03. Qual leitura é correta?",
+              "options": [
+                "A variante B é melhor com 97% de probabilidade",
+                "A chance de a hipótese nula ser verdadeira é 3%",
+                "Se não houvesse diferença, veríamos um resultado tão extremo em cerca de 3% das repetições",
+                "O resultado se repetirá em 97% dos novos testes"
+              ],
+              "answer": 2,
+              "explanation": "O p-valor é calculado assumindo H0: é a probabilidade dos dados (ou mais extremos) sob H0, e não a probabilidade de H0 ou de B ser melhor."
+            },
+            {
+              "question": "Você olha o painel 10 vezes durante o teste e para na primeira com p < 0,05. O que acontece com os falsos positivos?",
+              "options": [
+                "Ficam em 5%",
+                "Caem abaixo de 5%",
+                "Dependem só do tamanho do efeito",
+                "Passam bem de 5%, porque cada olhada é outro teste"
+              ],
+              "answer": 3,
+              "explanation": "Na simulação da aula, com A e B idênticos, 10 espiadas deram cerca de 18% de falsos positivos contra cerca de 4% olhando uma vez no fim."
+            },
+            {
+              "question": "Você testa 20 variações de prompt, sem nenhum efeito real, com alfa = 0,05 cada. Qual a chance de pelo menos uma sair significativa?",
+              "options": [
+                "Cerca de 64%",
+                "5%",
+                "Cerca de 20%",
+                "Cerca de 1%"
+              ],
+              "answer": 0,
+              "explanation": "1 - 0,95^20 = 0,642. Por isso se corrige com Bonferroni, Holm ou BH."
+            }
+          ],
+          "file": "lessons/testes-de-hipotese-e-ab.md"
+        },
+        {
+          "slug": "otimizacao-gradiente-descendente",
+          "title": "Otimização: gradiente descendente na mão",
+          "minutes": 30,
+          "summary": "Função de perda, gradiente, taxa de aprendizado, divergência, mini-batch, padronização e early stopping, com regressão linear do zero em numpy.",
+          "takeaways": [
+            "A regra de atualização é w = w - lr x gradiente: um passo no sentido oposto à subida da perda",
+            "lr alto demais diverge; baixo demais é lento; a perda deve cair nos primeiros passos",
+            "Mini-batch é uma estimativa ruidosa e barata do gradiente e é o padrão",
+            "Padronizar features e usar early stopping com perda de validação evita dois problemas clássicos"
+          ],
+          "quiz": [
+            {
+              "question": "Em f(w) = (w - 3)^2, com lr = 1,1, o que acontece com o erro (w - 3) a cada passo?",
+              "options": [
+                "Diminui pela metade",
+                "Fica constante",
+                "Diminui lentamente",
+                "É multiplicado por -1,2 e cresce em módulo: o treino diverge"
+              ],
+              "answer": 3,
+              "explanation": "O erro é multiplicado por 1 - 2 x lr = -1,2 a cada passo; com módulo maior que 1, cresce."
+            },
+            {
+              "question": "A perda de treino continua caindo, mas a de validação começou a subir. O que isso indica e o que fazer?",
+              "options": [
+                "Sobreajuste: pare (early stopping) e fique com os melhores pesos da validação",
+                "Convergência perfeita: continue treinando",
+                "Bug no gradiente de validação",
+                "A taxa de aprendizado está baixa demais"
+              ],
+              "answer": 0,
+              "explanation": "O modelo está decorando o treino. Early stopping guarda os pesos da melhor época de validação."
+            },
+            {
+              "question": "Por que padronizar as colunas antes de um gradiente descendente?",
+              "options": [
+                "Para o resultado ser inteiro",
+                "Porque features em escalas muito diferentes estreitam o vale da perda, e o mesmo lr estoura numa feature e é lento na outra",
+                "Porque o numpy exige",
+                "Para eliminar o viés b"
+              ],
+              "answer": 1,
+              "explanation": "Escalas distintas criam curvaturas muito diferentes por direção, e uma só taxa de aprendizado não serve a todas."
+            }
+          ],
+          "file": "lessons/otimizacao-gradiente-descendente.md"
+        }
+      ],
+      "exercises": [
+        "exercises/ai-mat-cosseno-vs-euclidiana.json",
+        "exercises/ai-mat-softmax-logsumexp.json",
+        "exercises/ai-mat-temperatura-entropia.json",
+        "exercises/ai-mat-bayes-base-rate.json",
+        "exercises/ai-mat-bootstrap-mediana-percentil.json",
+        "exercises/ai-mat-estatisticas-robustas.json",
+        "exercises/ai-mat-ic-wilson-vs-normal.json",
+        "exercises/ai-mat-ab-duas-proporcoes.json",
+        "exercises/ai-mat-tamanho-amostra-ab.json",
+        "exercises/ai-mat-multiplas-comparacoes.json",
+        "exercises/ai-mat-permutacao-diferenca-medias.json",
+        "exercises/ai-mat-simpson-decisao-causal.json",
+        "exercises/ai-mat-gradiente-regressao-linear.json",
+        "exercises/ai-mat-minibatch-early-stopping.json",
+        "exercises/ai-mat-pca-svd.json"
       ]
     },
     {
