@@ -88,4 +88,4 @@ Nada disso é defeito do avaliador: são os limites do modelo pequeno, e a nota 
 - Calibre um **limiar de similaridade** (com as perguntas de ajuste ampliadas por você) abaixo do qual `responder` devolve "não sei" sem chamar o modelo, e meça o que ele pega e o que ele atrapalha.
 - Acrescente um reranker simples (o próprio modelo de chat dando uma nota de 0 a 3 por trecho candidato) e compare custo e qualidade.
 - Exija na citação o trecho literal (`[POL-035 "até R$ 500..."]`) e verifique por substring, como na aula.
-- Escreva 10 perguntas novas, dificeis para o seu sistema, e acrescente ao `ajuste.jsonl`.
+- Escreva 10 perguntas novas, difíceis para o seu sistema, e acrescente ao `ajuste.jsonl`.

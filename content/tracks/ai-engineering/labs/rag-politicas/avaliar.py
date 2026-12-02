@@ -37,9 +37,14 @@ def _norm(texto: str) -> str:
     return re.sub(r"\s+", " ", sem).strip()
 
 
+def _contem(fato: str, texto: str) -> bool:
+    """Substring que não corta número ao meio: "5 dias" não está em "15 dias", nem "120" em "1200"."""
+    return re.search(rf"(?<!\d){re.escape(fato)}(?!\d)", texto) is not None
+
+
 def _fracao_fatos(fatos: list[list[str]], texto: str) -> float:
     t = _norm(texto)
-    return sum(any(v in t for v in grupo) for grupo in fatos) / len(fatos)
+    return sum(any(_contem(v, t) for v in grupo) for grupo in fatos) / len(fatos)
 
 
 def pontuar_caso(caso: Caso, topo: list[str], resposta: Any, corpus: dict[str, str]) -> tuple[float, str]:
