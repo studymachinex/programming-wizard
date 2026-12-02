@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 61,
+  "estimatedHours": 75,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -1687,6 +1687,379 @@
         "exercises/ai-rag-data-relativa.json",
         "exercises/ai-rag-pipeline-completo.json",
         "exercises/ai-rag-diagnostico-falhas.json"
+      ]
+    },
+    {
+      "slug": "avaliacao",
+      "title": "Avaliação de sistemas de IA",
+      "description": "Eval como teste de aceite de sistemas com LLM: conjuntos de avaliação, métricas automáticas e de retrieval, LLM como juiz calibrado, fidelidade e citações, estatística de eval (intervalos, testes pareados, Simpson) e eval contínua no CI e na produção.",
+      "estimatedHours": 14,
+      "lessons": [
+        {
+          "slug": "por-que-eval-e-o-centro",
+          "title": "Por que eval é o centro do trabalho",
+          "summary": "O eval como teste de aceite de um sistema com LLM e o processo de definir \"boa resposta\" com o PM e o especialista de domínio, critério a critério.",
+          "minutes": 25,
+          "file": "lessons/por-que-eval-e-o-centro.md",
+          "takeaways": [
+            "Sem eval você muda o sistema, mas não sabe se melhorou",
+            "\"Boa resposta\" é definida com PM e especialista, com exemplos bons, ruins e limítrofes",
+            "Cada critério ganha peso e um jeito de medir: regra, juiz ou humano",
+            "Uma nota única esconde trocas e regressões; reporte por critério",
+            "O conjunto de teste não pode ser usado para ajustar o prompt"
+          ],
+          "quiz": [
+            {
+              "question": "Quem deve definir o que é uma boa resposta num assistente de atendimento?",
+              "options": [
+                "O PM e o especialista de domínio, com exemplos bons, ruins e limítrofes",
+                "O próprio modelo, ao se avaliar",
+                "O time de infraestrutura",
+                "Só o engenheiro, que conhece o modelo"
+              ],
+              "answer": 0,
+              "explanation": "A qualidade é um critério de negócio. Os exemplos limítrofes revelam regras que ninguém tinha escrito."
+            },
+            {
+              "question": "A versão v2 tem média simples maior que a v1, mas errou números em um terço dos casos. O que o eval por critério mostra?",
+              "options": [
+                "Nada: a média é suficiente",
+                "Que a v2 introduziu um erro factual que a média escondeu",
+                "Que a v1 deve ser descartada",
+                "Que o dataset está errado"
+              ],
+              "answer": 1,
+              "explanation": "Uma nota única mistura critérios. Por critério, o erro factual aparece, e cabe ao PM com o especialista decidir se é aceitável."
+            },
+            {
+              "question": "Por que você deve manter um conjunto de teste que ninguém consulta durante o desenvolvimento?",
+              "options": [
+                "Porque o provedor exige",
+                "Para economizar chamadas ao modelo",
+                "Porque ajustar o prompt olhando os mesmos casos faz a nota subir sem a qualidade real subir",
+                "Porque o conjunto de teste é maior"
+              ],
+              "answer": 2,
+              "explanation": "Otimizar sobre o mesmo conjunto decora os casos. O conjunto de teste, usado só antes de lançar, mede a generalização."
+            }
+          ]
+        },
+        {
+          "slug": "conjuntos-de-avaliacao",
+          "title": "Conjuntos de avaliação",
+          "summary": "De onde vêm os casos, que referência carregam, como medir cobertura, incluir casos adversariais, versionar o dataset e evitar duplicatas e vazamento.",
+          "minutes": 25,
+          "file": "lessons/conjuntos-de-avaliacao.md",
+          "takeaways": [
+            "Misture um núcleo curado por especialistas com casos de logs e sintéticos revisados",
+            "Referência pode ser resposta ideal, trechos-fonte ou rubrica",
+            "Cruze o dataset com o conteúdo para achar buracos de cobertura",
+            "Inclua perguntas sem resposta, ambíguas e maliciosas",
+            "Versione o dataset por hash e verifique duplicatas e vazamento com texto normalizado"
+          ],
+          "quiz": [
+            {
+              "question": "Uma pergunta do eval também aparece nos exemplos do prompt (few-shot). Qual é o problema?",
+              "options": [
+                "O prompt fica caro",
+                "O eval fica mais rápido",
+                "Nenhum: exemplos ajudam o modelo",
+                "Vazamento: o modelo acerta por já ter visto o caso, e a nota não mede generalização"
+              ],
+              "answer": 3,
+              "explanation": "Vazamento treino/eval contamina a medida. A checagem é a interseção por pergunta normalizada."
+            },
+            {
+              "question": "Por que normalizar (acento, caixa, pontuação) ao procurar duplicatas?",
+              "options": [
+                "Porque sem isso só cópias idênticas são detectadas, e a duplicata comum tem escrita diferente",
+                "Porque o modelo exige",
+                "Porque reduz o tamanho do arquivo",
+                "Para deixar o texto mais bonito"
+              ],
+              "answer": 0,
+              "explanation": "\"Férias?\" e \"ferias\" são a mesma pergunta; sem normalização o detector perde o caso comum."
+            },
+            {
+              "question": "Por que incluir perguntas sem resposta no corpus no dataset?",
+              "options": [
+                "Para aumentar o tamanho do dataset",
+                "Porque um sistema que sempre responde algo parece perfeito sem elas; o comportamento certo é recusar",
+                "Porque são mais fáceis de avaliar",
+                "Porque o juiz exige"
+              ],
+              "answer": 1,
+              "explanation": "Sem casos de recusa, a fidelidade fica indevidamente alta e a taxa de abstenção correta não é medida."
+            }
+          ]
+        },
+        {
+          "slug": "metricas-automaticas",
+          "title": "Métricas automáticas",
+          "summary": "Exact match, F1 de tokens, métricas de extração por campo e de retrieval (recall@k, MRR, nDCG), e quando preferir uma regra a um juiz LLM.",
+          "minutes": 25,
+          "file": "lessons/metricas-automaticas.md",
+          "takeaways": [
+            "Use a métrica mais simples que mede o critério antes de recorrer a um juiz",
+            "Normalize o texto e use multiconjunto no F1 de tokens",
+            "Em extração, reporte precisão e revocação por campo e separe omissão de alucinação",
+            "recall@k diz se o contexto pode conter a resposta; MRR e nDCG pesam a posição",
+            "Liste as perguntas que falham, não só a média"
+          ],
+          "quiz": [
+            {
+              "question": "Por que calcular o F1 de tokens como multiconjunto, e não como conjunto?",
+              "options": [
+                "Porque o scikit-learn exige",
+                "Porque é mais rápido",
+                "Porque por conjunto \"sim sim sim\" contra \"sim\" daria F1 de 100%, premiando repetição",
+                "Porque multiconjunto ignora acentos"
+              ],
+              "answer": 2,
+              "explanation": "Cada palavra conta até o mínimo de ocorrências dos dois lados; repetir palavras deixa de inflar a nota."
+            },
+            {
+              "question": "Numa extração de nota fiscal, o campo cnpj erra em 40% e os outros dez estão perfeitos. O que a média global mostra?",
+              "options": [
+                "Exatamente 40%",
+                "Nada, porque a média não existe",
+                "Que o sistema está ruim",
+                "Cerca de 96% de acerto, escondendo o campo problemático"
+              ],
+              "answer": 3,
+              "explanation": "A média global dilui o campo ruim. A métrica por campo o expõe."
+            },
+            {
+              "question": "Qual métrica diz se o trecho certo chegou ao prompt de um RAG, antes de olhar a resposta?",
+              "options": [
+                "Exact match da resposta",
+                "recall@k do retrieval com a referência dos trechos-fonte",
+                "Comprimento médio da resposta",
+                "Perplexidade"
+              ],
+              "answer": 1,
+              "explanation": "recall@k mede se os trechos relevantes estão entre os k recuperados, separando falha de busca de falha de geração."
+            }
+          ]
+        },
+        {
+          "slug": "llm-como-juiz",
+          "title": "LLM como juiz",
+          "summary": "Rubrica, comparação par a par, vieses de posição, verbosidade e auto-preferência, e calibração do juiz contra rótulos humanos com Cohen's kappa.",
+          "minutes": 25,
+          "file": "lessons/llm-como-juiz.md",
+          "takeaways": [
+            "O juiz é um instrumento enviesado e precisa ser calibrado antes de uso",
+            "No par a par, julgue duas vezes trocando a posição e descarte os inconsistentes",
+            "A troca de posição não resolve viés de verbosidade",
+            "Concordância bruta engana com classes desbalanceadas; use kappa",
+            "Fixe a versão do juiz, guarde veredictos em cache e recalibre ao trocar o juiz"
+          ],
+          "quiz": [
+            {
+              "question": "Um juiz par a par responde \"A\" nas duas ordens. O que isso indica?",
+              "options": [
+                "Que a resposta A é sempre melhor",
+                "Viés de posição: o veredito mudou de conteúdo quando a ordem mudou, então é empate inconsistente",
+                "Que o juiz é confiável",
+                "Que o prompt é curto demais"
+              ],
+              "answer": 1,
+              "explanation": "Se o juiz prefere a posição, o vencedor muda ao trocar a ordem. Só vereditos consistentes nas duas ordens contam."
+            },
+            {
+              "question": "95% das respostas são boas e o juiz aprova tudo. Concordância bruta de 95%. Qual é o kappa?",
+              "options": [
+                "1,0",
+                "0,95",
+                "0,5",
+                "Aproximadamente 0, pois não é melhor que o acaso"
+              ],
+              "answer": 3,
+              "explanation": "O kappa desconta a concordância esperada por acaso: com pe = 0,95 e po = 0,95, (po - pe) / (1 - pe) = 0."
+            },
+            {
+              "question": "Por que recalibrar o juiz quando o provedor atualiza o modelo?",
+              "options": [
+                "Porque o juiz esquece a rubrica",
+                "Porque o kappa fica negativo",
+                "Porque o preço muda",
+                "Porque uma troca silenciosa de versão muda as notas e a história deixa de ser comparável"
+              ],
+              "answer": 3,
+              "explanation": "O juiz é um modelo versionado pelo provedor. Fixe a versão, guarde veredictos em cache e confira o kappa contra humanos após qualquer troca."
+            }
+          ]
+        },
+        {
+          "slug": "fidelidade-e-alucinacao",
+          "title": "Fidelidade e alucinação",
+          "summary": "Groundedness por afirmação, verificação contra a fonte, citações inventadas ou que não sustentam a frase, e a abstenção como comportamento correto.",
+          "minutes": 25,
+          "file": "lessons/fidelidade-e-alucinacao.md",
+          "takeaways": [
+            "Fidelidade mede se cada afirmação tem suporte no contexto recuperado",
+            "Decomponha a resposta em afirmações e aprove só se todas forem suportadas",
+            "Verifique citações: inventada, que não sustenta e ausente",
+            "Um verificador determinístico de números e entidades pega o erro mais caro",
+            "Abstenção não é alucinação; inclua perguntas sem resposta e meça a recusa correta"
+          ],
+          "quiz": [
+            {
+              "question": "Uma resposta tem cinco frases e uma delas traz um prazo que não está no contexto. Qual deve ser o veredito de fidelidade?",
+              "options": [
+                "Reprovada: uma afirmação inventada reprova a resposta no limite padrão",
+                "Aprovada se o juiz gostar do tom",
+                "Depende do tamanho da resposta",
+                "Aprovada, pois 80% está suportado"
+              ],
+              "answer": 0,
+              "explanation": "Em contexto corporativo, um detalhe falso (prazo, valor) é o incidente. Reportar a lista das não suportadas orienta a correção."
+            },
+            {
+              "question": "O id citado, [POL-999], não está entre os trechos entregues ao modelo. Que falha é essa?",
+              "options": [
+                "Citação que não sustenta",
+                "Citação inventada",
+                "Frase sem citação",
+                "Abstenção"
+              ],
+              "answer": 1,
+              "explanation": "Inventada é a citação cujo id não existe no conjunto recuperado, e pode ser detectada sem nenhum modelo."
+            },
+            {
+              "question": "Por que um verificador LLM do mesmo modelo que gerou a resposta é arriscado?",
+              "options": [
+                "Porque não aceita contexto",
+                "Porque é mais caro",
+                "Porque tende a aprovar a própria alucinação, que lhe soa plausível",
+                "Porque não entende português"
+              ],
+              "answer": 2,
+              "explanation": "Use um modelo diferente e peça a classificação suportada, contradita ou não mencionada, esta última pega a extrapolação."
+            }
+          ]
+        },
+        {
+          "slug": "estatistica-de-eval",
+          "title": "Estatística de eval",
+          "summary": "Intervalo de confiança por bootstrap, teste pareado entre versões, tamanho do conjunto para detectar uma diferença e o paradoxo de Simpson por fatia.",
+          "minutes": 25,
+          "file": "lessons/estatistica-de-eval.md",
+          "takeaways": [
+            "Reporte sempre um intervalo de confiança junto da acurácia",
+            "A largura do intervalo cai com a raiz de n: quadruplicar os casos reduz a margem pela metade",
+            "Compare versões nos mesmos casos com McNemar ou permutação",
+            "Detectar 3 pontos pede milhares de casos num desenho independente e muito menos num pareado",
+            "Abra por fatia: a média pode esconder uma regressão ou inverter a conclusão"
+          ],
+          "quiz": [
+            {
+              "question": "A v2 acerta 72/100 e a v1 acerta 70/100. Qual conclusão a estatística sustenta?",
+              "options": [
+                "A v1 é melhor",
+                "É preciso trocar o modelo",
+                "A v2 é melhor",
+                "Com margem de cerca de 9 pontos, dois pontos de diferença não são evidência"
+              ],
+              "answer": 3,
+              "explanation": "Com 100 casos o intervalo de 95% tem largura de cerca de 18 pontos; a diferença cabe inteira dentro dele."
+            },
+            {
+              "question": "Por que o teste pareado (McNemar) detecta melhorias que um teste de duas proporções independentes não detecta?",
+              "options": [
+                "Porque usa só os casos em que as versões discordam, eliminando o ruído dos casos fáceis e difíceis em comum",
+                "Porque ignora o tamanho do conjunto",
+                "Porque assume distribuição normal",
+                "Porque usa mais casos"
+              ],
+              "answer": 0,
+              "explanation": "Os casos são os mesmos nas duas versões, então a variação entre casos se cancela e só importa quem conserta e quem quebra."
+            },
+            {
+              "question": "A versão B ganha no total, mas perde em todas as fatias. Como se chama e como evitar a conclusão errada?",
+              "options": [
+                "Overfitting; usar mais dados de treino",
+                "Paradoxo de Simpson; comparar por fatia ou padronizar os pesos das fatias",
+                "Viés de posição; trocar a ordem",
+                "Vazamento; remover duplicatas"
+              ],
+              "answer": 1,
+              "explanation": "A média geral mistura fatias com pesos diferentes. Comparar por fatia ou com pesos comuns devolve a comparação justa."
+            }
+          ]
+        },
+        {
+          "slug": "eval-continua",
+          "title": "Eval contínua: CI, agentes e produção",
+          "summary": "Gate de regressão no CI por fatia, avaliação de trajetória de agentes e monitoramento de produção com amostragem estratificada que realimenta o dataset.",
+          "minutes": 25,
+          "file": "lessons/eval-continua.md",
+          "takeaways": [
+            "O gate de CI compara os mesmos casos, no global e por fatia, com margens próprias",
+            "A margem do gate precisa ser maior que o ruído medido rodando a base duas vezes",
+            "Em agentes, avalie o resultado e a trajetória: ferramentas, ordem, argumentos e passos extras",
+            "Estratifique a amostra de produção e pese a estimativa pelo tamanho do estrato",
+            "Toda falha confirmada em produção vira um caso versionado no dataset"
+          ],
+          "quiz": [
+            {
+              "question": "O gate global cai 1 ponto, dentro da margem, mas a fatia em inglês cai 20 pontos. O que um gate bem desenhado faz?",
+              "options": [
+                "Roda o eval de novo até passar",
+                "Passa, pois o global está dentro da margem",
+                "Reprova pela fatia, porque compara também por fatia com margem própria",
+                "Ignora a fatia por ser pequena"
+              ],
+              "answer": 2,
+              "explanation": "Um gate só global deixa passar regressão numa fatia. A comparação por fatia, nos mesmos casos, a barra."
+            },
+            {
+              "question": "Por que a média simples das notas de uma amostra estratificada de produção engana?",
+              "options": [
+                "Porque os revisores erram",
+                "Porque a média nunca serve",
+                "Porque a amostra é pequena demais",
+                "Porque os estratos raros são super-representados; é preciso pesar por tamanho do estrato sobre tamanho da amostra"
+              ],
+              "answer": 3,
+              "explanation": "A estratificação garante cobertura dos raros, mas distorce a proporção. O peso de cada registro restaura a estimativa do tráfego."
+            },
+            {
+              "question": "Um agente acerta a resposta final, mas chamou a mesma busca onze vezes. Que avaliação revela isso?",
+              "options": [
+                "Avaliação de trajetória: passos extras e repetições",
+                "Perplexidade",
+                "Kappa do juiz",
+                "Exact match da resposta"
+              ],
+              "answer": 0,
+              "explanation": "A resposta final passa no eval; a trajetória mostra o custo e o risco. Passos extras e repetições têm métricas próprias."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-eval-validar-dataset.json",
+        "exercises/ai-eval-exact-match-f1.json",
+        "exercises/ai-eval-extracao-por-campo.json",
+        "exercises/ai-eval-recall-mrr-ndcg.json",
+        "exercises/ai-eval-retrieval-faq.json",
+        "exercises/ai-eval-juiz-rubrica.json",
+        "exercises/ai-eval-juiz-par-a-par.json",
+        "exercises/ai-eval-kappa-juiz-humano.json",
+        "exercises/ai-eval-calibrar-limiar.json",
+        "exercises/ai-eval-groundedness.json",
+        "exercises/ai-eval-citacao-inventada.json",
+        "exercises/ai-eval-bootstrap-ic.json",
+        "exercises/ai-eval-teste-pareado.json",
+        "exercises/ai-eval-tamanho-amostra.json",
+        "exercises/ai-eval-gate-regressao.json",
+        "exercises/ai-eval-simpson-fatias.json",
+        "exercises/ai-eval-trajetoria-agente.json",
+        "exercises/ai-eval-amostragem-estratificada.json",
+        "exercises/ai-eval-relatorio.json",
+        "exercises/ai-eval-harness-completo.json"
       ]
     }
   ]
