@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 148,
+  "estimatedHours": 156,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -1013,6 +1013,221 @@
         "exercises/ai-ml-split-por-grupo.json",
         "exercises/ai-ml-split-temporal.json",
         "exercises/ai-ml-vazamento-scaler.json"
+      ]
+    },
+    {
+      "slug": "series-temporais",
+      "title": "Séries temporais, previsão e otimização",
+      "description": "Baselines sazonais, suavização exponencial, features de lag e janela sem vazamento, backtesting de origem móvel com MASE e intervalos empíricos, anomalia sazonal, e a passagem da previsão à decisão: ponto de pedido com nível de serviço e alocação com programação linear.",
+      "estimatedHours": 8,
+      "lessons": [
+        {
+          "slug": "series-baselines-e-autocorrelacao",
+          "title": "Séries temporais: tendência, sazonalidade, autocorrelação e baselines difíceis de bater",
+          "summary": "Como decompor uma série em tendência, sazonalidade e ruído, ler a autocorrelação e medir baselines (ingênuo, sazonal ingênuo, médias) que servem de régua para qualquer modelo.",
+          "minutes": 30,
+          "file": "lessons/series-baselines-e-autocorrelacao.md",
+          "takeaways": [
+            "Uma série tem tendência, sazonalidade e ruído; a ordem importa e as observações não são independentes",
+            "Pico de autocorrelação no lag m (depois de tirar a tendência) indica ciclo de período m",
+            "O sazonal ingênuo é o baseline a bater em dados com ciclo forte; o ingênuo, em passeios aleatórios",
+            "Vendas registradas não são demanda: ruptura de estoque e falhas de coleta precisam de tratamento explícito"
+          ],
+          "quiz": [
+            {
+              "question": "Uma série diária de pedidos mantém um pico de autocorrelação no lag 7 mesmo depois de remover a tendência. O que isso indica e qual baseline usar?",
+              "options": [
+                "Tendência de alta; usar a média histórica",
+                "Ciclo semanal; usar o sazonal ingênuo com período 7",
+                "Ruído puro; usar a previsão ingênua",
+                "Dado faltante; usar interpolação"
+              ],
+              "answer": 1,
+              "explanation": "Um pico no lag do período, depois de tirar a tendência, denuncia sazonalidade. O sazonal ingênuo repete o valor de um ciclo atrás e é a régua natural."
+            },
+            {
+              "question": "Numa série com tendência de alta, por que a média das quatro últimas semanas por dia da semana perde para o sazonal ingênuo?",
+              "options": [
+                "Porque a média ignora o dia da semana",
+                "Porque o sazonal ingênuo usa mais dados",
+                "Porque a média mistura semanas mais antigas, de nível menor, e fica sistematicamente abaixo",
+                "Porque a média não é afetada pelo ruído"
+              ],
+              "answer": 2,
+              "explanation": "Com tendência, o nível das semanas antigas é menor que o atual. A média atrasa a tendência; o sazonal ingênuo usa o ciclo mais recente."
+            },
+            {
+              "question": "Nos dias em que o estoque acabou, as vendas aparecem como zero no histórico. Como tratar isso no treino de um modelo de demanda?",
+              "options": [
+                "Marcar como dado faltante (demanda censurada), porque a demanda existiu e não foi registrada",
+                "Manter o zero, que é a venda real",
+                "Substituir pela média global",
+                "Remover a série inteira"
+              ],
+              "answer": 0,
+              "explanation": "Treinar com vendas censuradas ensina o modelo a prever pouco justamente nas rupturas, o que gera mais ruptura. O correto é marcar o período como faltante."
+            }
+          ]
+        },
+        {
+          "slug": "suavizacao-lags-e-modelos-tabulares",
+          "title": "Previsão: suavização exponencial, features de lag e modelos tabulares para séries",
+          "summary": "Suavização exponencial simples e de Holt escritas à mão, features de lag e janela sem vazamento, estratégias recursiva e direta, e por que árvores não extrapolam tendência.",
+          "minutes": 30,
+          "file": "lessons/suavizacao-lags-e-modelos-tabulares.md",
+          "takeaways": [
+            "SES prevê o último nível (reta horizontal); Holt acrescenta tendência e extrapola",
+            "A feature de y_t só pode usar o que existia antes de t; teste reescrevendo o futuro",
+            "Estratégia recursiva acumula erro; a direta treina um modelo por horizonte; calendário vale em qualquer horizonte",
+            "Árvores não extrapolam: modele a diferença ou a razão em vez do nível",
+            "O horizonte operacional vem da decisão (prazo mais ciclo de revisão) e o retreino se guia pelo erro em produção"
+          ],
+          "quiz": [
+            {
+              "question": "Por que a suavização exponencial simples não serve para uma série com tendência de alta constante?",
+              "options": [
+                "Porque o alfa não pode passar de 0,5",
+                "Porque exige dados sazonais",
+                "Porque prevê o último nível, uma reta horizontal que fica abaixo da série que sobe",
+                "Porque não tem parâmetros para ajustar"
+              ],
+              "answer": 2,
+              "explanation": "O SES não tem componente de tendência: a previsão de qualquer horizonte é o nível atual. Holt acrescenta a inclinação."
+            },
+            {
+              "question": "Qual feature viola a regra de não olhar o futuro ao prever y[t]?",
+              "options": [
+                "A média dos valores de t-7 até t, inclusive o próprio y[t]",
+                "O valor y[t-7]",
+                "A média dos valores de t-7 até t-1",
+                "O dia da semana de t"
+              ],
+              "answer": 0,
+              "explanation": "Uma janela que termina em t inclui o alvo. As demais usam só o passado ou o calendário, conhecido com antecedência."
+            },
+            {
+              "question": "Um gradient boosting treinado com lags 'empaca' num período em que a série passa do máximo visto no treino. Qual é a correção usual?",
+              "options": [
+                "Aumentar o número de árvores",
+                "Embaralhar as linhas de treino",
+                "Remover os lags",
+                "Prever a diferença para o valor de 7 dias atrás (ou a razão) e somá-lo de volta"
+              ],
+              "answer": 3,
+              "explanation": "Árvores devolvem valores vistos no treino e não extrapolam. Prever a variação tira a tendência do alvo."
+            }
+          ]
+        },
+        {
+          "slug": "backtesting-metricas-e-intervalos",
+          "title": "Backtesting honesto: origem móvel, MASE, sMAPE e intervalos de previsão",
+          "summary": "Backtest de origem móvel que só enxerga o passado, erro por horizonte, MASE e sMAPE, intervalos empíricos por quantis dos erros e cobertura como métrica de monitoramento.",
+          "minutes": 30,
+          "file": "lessons/backtesting-metricas-e-intervalos.md",
+          "takeaways": [
+            "Origem móvel dá o erro por horizonte e a dispersão entre períodos; só o passado da origem entra na previsão",
+            "MASE divide o erro pelo do ingênuo no treino: abaixo de 1 bate o ingênuo",
+            "sMAPE evita a explosão do MAPE com reais pequenos, mas precisa de regra para 0/0",
+            "Intervalo empírico: quantis dos erros por horizonte, que herdam viés e assimetria; confira a cobertura fora da calibração",
+            "Cobertura móvel em produção sinaliza mudança de regime e dispara o retreino"
+          ],
+          "quiz": [
+            {
+              "question": "Por que usar origem móvel em vez de uma única divisão treino/teste?",
+              "options": [
+                "Porque é mais rápido",
+                "Porque dispensa o baseline",
+                "Porque evita o uso de métricas",
+                "Porque mostra o erro por horizonte e a variação entre períodos; uma divisão única pode ter sido sorte"
+              ],
+              "answer": 3,
+              "explanation": "Várias origens dão uma distribuição do erro e o erro em cada horizonte, informação que um único número esconde."
+            },
+            {
+              "question": "Um modelo tem MASE de 0,4. Como interpretar?",
+              "options": [
+                "Erra 0,4% dos pontos",
+                "O erro médio é 40% do erro do ingênuo de um passo medido no treino: bate o ingênuo",
+                "Perde para o ingênuo",
+                "O intervalo cobre 40% dos valores"
+              ],
+              "answer": 1,
+              "explanation": "O MASE é o MAE do modelo dividido pelo MAE do ingênuo no treino. Abaixo de 1, o modelo é melhor que o baseline."
+            },
+            {
+              "question": "Um intervalo de previsão de 90%, calibrado com erros de backtest, cobre só 78% dos valores em origens novas. Qual é a leitura e a ação?",
+              "options": [
+                "O regime provavelmente mudou ou a calibração ficou estreita: investigar, recalibrar e considerar retreino",
+                "Está ótimo, 78% é perto de 90%",
+                "Aumentar o horizonte de previsão",
+                "Trocar a métrica por MAPE"
+              ],
+              "answer": 0,
+              "explanation": "A cobertura deve ficar perto do nível pedido. Queda sistemática é sinal de mudança de regime e é o gatilho natural de retreino."
+            }
+          ]
+        },
+        {
+          "slug": "da-previsao-a-decisao",
+          "title": "Da previsão à decisão: estoque, nível de serviço e programação linear com scipy",
+          "summary": "Ponto de pedido com quantil empírico do erro no prazo, quantil crítico quando faltar e sobrar custam diferente, e alocação como problema de transporte com linprog, preço-sombra e inviabilidade.",
+          "minutes": 30,
+          "file": "lessons/da-previsao-a-decisao.md",
+          "takeaways": [
+            "Ponto de pedido = previsão no prazo + estoque de segurança (quantil do erro acumulado no prazo)",
+            "Com custos assimétricos, o estoque alvo é o quantil Cu/(Cu+Co), não a média",
+            "linprog resolve alocação com restrições; o preço-sombra mostra onde um recurso vale mais",
+            "Inviável é um resultado a tratar (penalidade, contingência), não uma exceção",
+            "A decisão contamina os dados: registre demanda, estoque e ações, e reotimize em horizonte rolante"
+          ],
+          "quiz": [
+            {
+              "question": "Faltar uma unidade custa 9 e sobrar custa 1 (valores hipotéticos). Qual quantil da distribuição da demanda usar como estoque alvo?",
+              "options": [
+                "50%",
+                "10%",
+                "99%",
+                "90%"
+              ],
+              "answer": 3,
+              "explanation": "O quantil crítico é Cu / (Cu + Co) = 9 / 10 = 90%."
+            },
+            {
+              "question": "Os erros diários de previsão são independentes. O desvio do erro acumulado em 16 dias é aproximadamente quantas vezes o desvio de um dia?",
+              "options": [
+                "16",
+                "8",
+                "4",
+                "2"
+              ],
+              "answer": 2,
+              "explanation": "Variâncias de erros independentes se somam, então o desvio cresce com a raiz do número de dias: raiz de 16 é 4."
+            },
+            {
+              "question": "Num problema de alocação, o linprog devolve success=False. Qual é o tratamento correto em produção?",
+              "options": [
+                "Levantar exceção e derrubar o serviço",
+                "Tratar como resultado: registrar e acionar a contingência (permitir falta com penalidade ou relaxar uma restrição)",
+                "Reexecutar até funcionar",
+                "Aumentar a demanda prevista"
+              ],
+              "answer": 1,
+              "explanation": "Inviável é uma resposta legítima quando a previsão passa da capacidade. O plano de contingência deve existir antes do problema aparecer."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-ts-baselines-ingenuo-sazonal.json",
+        "exercises/ai-ts-suavizacao-ses-holt.json",
+        "exercises/ai-ts-features-lag-janela.json",
+        "exercises/ai-ts-backtest-origem-movel.json",
+        "exercises/ai-ts-mase-smape.json",
+        "exercises/ai-ts-intervalo-residuos-empiricos.json",
+        "exercises/ai-ts-anomalia-sazonal.json",
+        "exercises/ai-ts-demanda-boosting-calendario.json",
+        "exercises/ai-ts-estoque-ponto-de-pedido.json",
+        "exercises/ai-ts-alocacao-linprog.json"
       ]
     },
     {
