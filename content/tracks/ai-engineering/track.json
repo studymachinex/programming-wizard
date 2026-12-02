@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 162,
+  "estimatedHours": 178,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -1538,6 +1538,216 @@
         "exercises/ai-llm-perplexidade.json",
         "exercises/ai-llm-logit-bias.json",
         "exercises/ai-llm-determinismo-semente.json"
+      ]
+    },
+    {
+      "slug": "ia-local",
+      "title": "IA local na sua máquina",
+      "description": "Rodar modelos na própria máquina com critério: o que cabe no hardware, Ollama e a API compatível com OpenAI, benchmark honesto de velocidade e qualidade, e quando local ou API (ou os dois) faz sentido.",
+      "estimatedHours": 8,
+      "lessons": [
+        {
+          "slug": "hardware-e-modelo-local",
+          "title": "Hardware e modelo: VRAM, RAM, CPU e o que roda no seu notebook",
+          "summary": "Como pesos, KV cache e largura de banda de memória decidem se um modelo cabe, a que velocidade roda e o que acontece quando parte dele vai para a CPU.",
+          "minutes": 30,
+          "file": "lessons/hardware-e-modelo-local.md",
+          "takeaways": [
+            "O decode é limitado pela banda de memória: tokens/s ≈ banda / bytes lidos por token",
+            "Pesos e KV cache precisam caber na VRAM; o contexto longo pode passar os pesos",
+            "Offload parcial para a CPU soma tempos e derruba a velocidade mais que a fração descarregada",
+            "`ollama ps` mostra se o modelo está todo na GPU ou dividido"
+          ],
+          "quiz": [
+            {
+              "question": "Por que o decode de um modelo local costuma ser limitado pela banda de memória e não pelo cálculo?",
+              "options": [
+                "A GPU não tem núcleos suficientes para multiplicar as matrizes de um modelo, então o cálculo é o gargalo",
+                "O prompt precisa ser relido da rede inteira a cada token gerado",
+                "Cada token exige ler os pesos inteiros e o KV cache da memória para poucas operações por byte",
+                "A quantização desliga parte dos núcleos para economizar energia"
+              ],
+              "answer": 2,
+              "explanation": "O decode lê todos os bytes do modelo a cada token, com pouca aritmética por byte; a GPU fica esperando a memória. Por isso tokens/s ≈ banda / bytes por token."
+            },
+            {
+              "question": "Um modelo de 8b em 4 bits ocupa cerca de 4,5 GB de pesos. O que mais precisa caber na VRAM?",
+              "options": [
+                "O KV cache do contexto e uma reserva para driver e fragmentação",
+                "Nada: o tamanho dos pesos já é toda a memória que a inferência usa",
+                "Uma segunda cópia dos pesos em 16 bits, usada só durante o decode",
+                "O histórico completo de todos os usuários que já usaram o servidor"
+              ],
+              "answer": 0,
+              "explanation": "Além dos pesos entram o KV cache (cresce com o contexto e com as conversas simultâneas) e uma reserva do sistema."
+            },
+            {
+              "question": "Com 10% das camadas na CPU (offload parcial), o que acontece com a velocidade?",
+              "options": [
+                "Cai exatamente 10%, proporcional à fração que foi descarregada",
+                "Não muda, pois a CPU compensa a GPU em paralelo",
+                "Fica igual à de rodar o modelo inteiro na CPU",
+                "Cai mais de 10%: o tempo por token soma o da parte lenta"
+              ],
+              "answer": 3,
+              "explanation": "O tempo de cada região se soma. No exemplo da aula, 10% na CPU já tira cerca de 28% da velocidade."
+            }
+          ]
+        },
+        {
+          "slug": "ollama-e-api-compativel",
+          "title": "Ollama e a API compatível com OpenAI: endpoints, Modelfile e contexto",
+          "summary": "Os dois endpoints do Ollama (nativo com NDJSON e métricas, e compatível com OpenAI), o Modelfile, o contexto e as variáveis de ambiente que mudam o comportamento do servidor.",
+          "minutes": 30,
+          "file": "lessons/ollama-e-api-compativel.md",
+          "takeaways": [
+            "A API nativa faz stream NDJSON e devolve durações em nanossegundos na linha final",
+            "A API compatível troca de provedor mudando a URL, mas não cobre todos os campos nem o `num_ctx`",
+            "O contexto se define por Modelfile, `options.num_ctx` ou `OLLAMA_CONTEXT_LENGTH`",
+            "`keep_alive`, `OLLAMA_NUM_PARALLEL` e `OLLAMA_MAX_QUEUE` governam carga, concorrência e fila"
+          ],
+          "quiz": [
+            {
+              "question": "Qual formato de streaming a API nativa do Ollama usa?",
+              "options": [
+                "SSE, com linhas iniciadas por data: e a marca final [DONE] no encerramento",
+                "NDJSON: um objeto JSON por linha, o último com done verdadeiro",
+                "Um único JSON entregue só no fim da geração",
+                "WebSocket com quadros binários"
+              ],
+              "answer": 1,
+              "explanation": "A API nativa devolve uma linha JSON por pedaço; o formato SSE com [DONE] é o da API compatível com OpenAI."
+            },
+            {
+              "question": "Como definir o tamanho do contexto quando você só usa a API compatível com OpenAI?",
+              "options": [
+                "Enviando o campo num_ctx dentro do corpo JSON de cada requisição de chat compatível",
+                "Usando max_tokens, que define o tamanho do contexto",
+                "Não dá: o contexto é fixo e igual para todo modelo",
+                "Por Modelfile (PARAMETER num_ctx) ou OLLAMA_CONTEXT_LENGTH no servidor"
+              ],
+              "answer": 3,
+              "explanation": "Segundo a documentação, essa API não tem parâmetro de contexto; configure no Modelfile ou no servidor."
+            },
+            {
+              "question": "A linha final traz eval_count = 40 e eval_duration = 2.000.000.000. Qual a velocidade de geração?",
+              "options": [
+                "20 tokens/s: a duração está em nanossegundos",
+                "40 tokens por segundo, pois eval_count já é a velocidade",
+                "2.000 tokens por segundo",
+                "0,05 tokens por segundo"
+              ],
+              "answer": 0,
+              "explanation": "tokens/s = eval_count / (eval_duration / 1e9) = 40 / 2 = 20."
+            }
+          ]
+        },
+        {
+          "slug": "benchmark-honesto",
+          "title": "Benchmark honesto: tokens/s, TTFT, aquecimento, variância e Q4 contra Q8",
+          "summary": "Como medir um modelo local sem se enganar: descartar aquecimento, resumir com mediana e p95, mostrar intervalo e comparar qualidade das quantizações nos mesmos casos.",
+          "minutes": 35,
+          "file": "lessons/benchmark-honesto.md",
+          "takeaways": [
+            "Prefill, decode, TTFT e carga são métricas diferentes e saem de campos diferentes",
+            "Descarte a rodada fria e as recargas; resuma com mediana, p95 e intervalo de confiança",
+            "Compare variantes nos mesmos casos, de forma pareada, e interprete o p-valor",
+            "Sob concorrência a latência inclui a fila: meça com a carga esperada"
+          ],
+          "quiz": [
+            {
+              "question": "Por que descartar a primeira rodada de um benchmark de modelo local?",
+              "options": [
+                "Ela inclui o carregamento e caches frios, que não são o regime",
+                "A primeira resposta de qualquer modelo costuma estar incorreta ou truncada",
+                "O servidor ignora a primeira requisição depois de iniciar",
+                "Para que o número de rodadas fique sempre par"
+              ],
+              "answer": 0,
+              "explanation": "A primeira chamada paga load_duration e preenche caches; o regime estável é o que interessa."
+            },
+            {
+              "question": "Q4 acerta 81% e Q8 acerta 84% nos mesmos 100 casos, com p = 0,51 no teste pareado. Qual a conclusão correta?",
+              "options": [
+                "O Q8 é claramente melhor, pois acertou mais",
+                "O Q4 é idêntico ao Q8 em qualidade",
+                "Não é distinguível do acaso nesta amostra: amplie os casos ou olhe fatias",
+                "O teste está errado, porque três pontos de diferença sempre são relevantes na prática"
+              ],
+              "answer": 2,
+              "explanation": "Com p alto e intervalos que se sobrepõem, não se afirma diferença; também não se afirma igualdade."
+            },
+            {
+              "question": "Qual resumo resiste melhor a uma rodada atípica (fria ou com throttling) no meio da série?",
+              "options": [
+                "A média aritmética de todas as rodadas",
+                "A mediana, com o p95 para a cauda",
+                "O maior valor observado",
+                "O último valor medido"
+              ],
+              "answer": 1,
+              "explanation": "A mediana ignora valores extremos; a média é puxada por eles."
+            }
+          ]
+        },
+        {
+          "slug": "local-vs-api",
+          "title": "Local contra API: privacidade, custo, latência, qualidade e como misturar",
+          "summary": "Os eixos da decisão entre rodar o modelo localmente ou usar uma API, o ponto de equilíbrio de custo e um roteador que põe a privacidade em primeiro lugar.",
+          "minutes": 25,
+          "file": "lessons/local-vs-api.md",
+          "takeaways": [
+            "Local tem custo fixo alto e variável baixo; a API só tem variável",
+            "O equilíbrio é o fixo dividido pela economia por milhão de tokens, até o teto de capacidade",
+            "Dado sensível não cai para a API quando o local falha: falha ou enfileira",
+            "A operação do local é o custo mais subestimado"
+          ],
+          "quiz": [
+            {
+              "question": "Há dado sensível e o servidor local caiu. O que o roteador deve fazer?",
+              "options": [
+                "Enviar à API remota mascarando o que der",
+                "Enviar à API e apagar o log em seguida",
+                "Tentar a API remota apenas fora do horário comercial, quando há menos tráfego",
+                "Falhar ou enfileirar para depois, sem enviar ao remoto"
+              ],
+              "answer": 3,
+              "explanation": "A regra de privacidade vem antes da disponibilidade: o dado sensível nunca sai por fallback."
+            },
+            {
+              "question": "O que define o ponto de equilíbrio de custo entre local e API?",
+              "options": [
+                "Apenas o preço de compra da GPU",
+                "O custo fixo mensal dividido pela economia por milhão de tokens (preço da API menos custo variável local)",
+                "A velocidade em tokens por segundo, isolada",
+                "O número de modelos instalados na máquina"
+              ],
+              "answer": 1,
+              "explanation": "Abaixo do volume de equilíbrio a API ganha; acima, o local, até o teto de capacidade."
+            },
+            {
+              "question": "Qual custo costuma ser subestimado ao escolher o modelo local?",
+              "options": [
+                "A energia gasta enquanto o modelo gera",
+                "O tempo de download do modelo",
+                "A operação: atualizar, monitorar, investigar falhas e a máquina ociosa",
+                "O tamanho do arquivo no disco"
+              ],
+              "answer": 2,
+              "explanation": "O tempo de quem opera e o fixo da máquina parada pesam mais que a energia de geração."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-local-cliente-openai-compat.json",
+        "exercises/ai-local-custo-energia-vs-api.json",
+        "exercises/ai-local-estatistica-benchmark.json",
+        "exercises/ai-local-fallback-local-remoto.json",
+        "exercises/ai-local-fila-gpu-unica.json",
+        "exercises/ai-local-recomendar-modelo-hardware.json",
+        "exercises/ai-local-roteador-sensibilidade.json",
+        "exercises/ai-local-stream-ndjson-sse.json"
       ]
     },
     {
@@ -4080,6 +4290,214 @@
         "exercises/ai-doc-resumo-cobertura.json",
         "exercises/ai-doc-roteamento-paginas.json",
         "exercises/ai-doc-tabela-de-blocos.json"
+      ]
+    },
+    {
+      "slug": "fine-tuning",
+      "title": "Fine-tuning e destilação",
+      "description": "Quando ajustar um modelo, como preparar os dados sem contaminar a avaliação, o que LoRA e QLoRA fazem por dentro (com as contas de parâmetros e memória) e como avaliar o modelo ajustado e destilado.",
+      "estimatedHours": 8,
+      "lessons": [
+        {
+          "slug": "quando-ajustar-o-modelo",
+          "title": "Quando ajustar o modelo: prompt, RAG, fine-tuning e destilação",
+          "summary": "A árvore de decisão que diz qual técnica corrige qual falha, a ordem do mais barato ao mais caro e a conta que mostra se um ajuste se paga.",
+          "minutes": 30,
+          "file": "lessons/quando-ajustar-o-modelo.md",
+          "takeaways": [
+            "Fine-tuning ensina como responder; RAG fornece o que responder",
+            "A ordem é avaliação, prompt, RAG, fine-tuning e destilação",
+            "Com pouco volume, encurtar o prompt não paga o ajuste: o argumento é qualidade ou latência",
+            "Ajustar tem custo recorrente: manutenção, nova avaliação a cada base"
+          ],
+          "quiz": [
+            {
+              "question": "O assistente erra preços atuais de produtos mesmo com um bom prompt. Qual o próximo degrau?",
+              "options": [
+                "Fine-tuning com mais conversas de exemplo do mesmo tipo, para ensinar os preços ao modelo",
+                "RAG, pois a falha é de conhecimento privado e atual",
+                "Destilação para um modelo menor",
+                "Aumentar a temperatura de amostragem"
+              ],
+              "answer": 1,
+              "explanation": "Fato que muda e precisa de fonte é problema de recuperação, não de comportamento."
+            },
+            {
+              "question": "Por que a avaliação vem antes de qualquer ajuste?",
+              "options": [
+                "Sem ela não se sabe se um degrau ajudou nem se regrediu alguma coisa",
+                "O fine-tuning exige um conjunto de avaliação pronto para a ferramenta aceitar o início do treino",
+                "Ela substitui o conjunto de treino",
+                "Ela reduz o custo da GPU durante o treino"
+              ],
+              "answer": 0,
+              "explanation": "Toda decisão da árvore depende de medir a falha e o efeito da correção."
+            },
+            {
+              "question": "Com poucas requisições por mês, encurtar o prompt via fine-tuning:",
+              "options": [
+                "Sempre se paga em poucas semanas, porque o prompt fica menor em todas as requisições",
+                "Dispensa a avaliação do modelo ajustado",
+                "Torna o modelo mais barato que qualquer API",
+                "Pode nem pagar o ajuste: o argumento será qualidade ou latência"
+              ],
+              "answer": 3,
+              "explanation": "A economia é por requisição; com volume baixo, o custo único (dados, treino, horas) demora meses ou nunca se paga."
+            }
+          ]
+        },
+        {
+          "slug": "dados-para-fine-tuning",
+          "title": "Dados para fine-tuning: formato de conversa, qualidade, dedup e contaminação",
+          "summary": "Como montar um dataset de conversas confiável: formato e template, curadoria, deduplicação, conflitos e a contaminação com a avaliação, que invalida o resultado.",
+          "minutes": 30,
+          "file": "lessons/dados-para-fine-tuning.md",
+          "takeaways": [
+            "Uma conversa válida alterna user e assistant e termina no assistente",
+            "A perda costuma contar só os tokens do assistente; o template de treino deve ser o de serving",
+            "Quase cópias escapam da igualdade exata: use shingles e Jaccard",
+            "Divida treino e validação por hash do prompt, depois de deduplicar, com a avaliação congelada antes"
+          ],
+          "quiz": [
+            {
+              "question": "O que é contaminação com a avaliação?",
+              "options": [
+                "Respostas com erros de digitação e inconsistências de formatação espalhadas pelo dataset",
+                "Mistura de idiomas diferentes no treino",
+                "Exemplos da avaliação, ou quase cópias, no treino, inflando a nota",
+                "Uso de um template diferente no serving"
+              ],
+              "answer": 2,
+              "explanation": "O modelo vê os casos da prova durante o treino, então a nota deixa de medir generalização."
+            },
+            {
+              "question": "Qual a forma mais segura de dividir treino e validação?",
+              "options": [
+                "Sortear aleatoriamente antes de deduplicar",
+                "Usar as últimas linhas do arquivo como validação",
+                "Separar as conversas pelo tamanho",
+                "Deduplicar e dividir de forma determinística pelo hash do prompt"
+              ],
+              "answer": 3,
+              "explanation": "Com hash do prompt, o mesmo pedido nunca cai nos dois lados e o resultado é reproduzível."
+            },
+            {
+              "question": "Por que usar o mesmo chat template no treino e na inferência?",
+              "options": [
+                "Um template diferente degrada a qualidade em silêncio, sem erro",
+                "O template define o tamanho do vocabulário do modelo",
+                "O template armazena os pesos do adaptador",
+                "Só importa quando o modelo está quantizado"
+              ],
+              "answer": 0,
+              "explanation": "Os tokens especiais que marcam os papéis fazem parte do que o modelo aprendeu; mudá-los no serving o desorienta."
+            }
+          ]
+        },
+        {
+          "slug": "lora-e-qlora-por-dentro",
+          "title": "LoRA e QLoRA por dentro: matrizes de baixo posto e contas de memória",
+          "summary": "O que LoRA treina (duas matrizes finas), como contar parâmetros e memória, por que fundir o adaptador não custa latência e o que o QLoRA acrescenta com a base em 4 bits.",
+          "minutes": 35,
+          "file": "lessons/lora-e-qlora-por-dentro.md",
+          "takeaways": [
+            "LoRA treina r * (d_in + d_out) parâmetros por matriz em vez de d_in * d_out",
+            "B começa em zero: o modelo ajustado começa idêntico ao base",
+            "O adaptador pode ser fundido nos pesos sem custo extra de inferência",
+            "QLoRA: base em 4 bits (NF4), quantização das constantes e otimizadores paginados"
+          ],
+          "quiz": [
+            {
+              "question": "Por que, no LoRA, B começa em zero e A aleatória?",
+              "options": [
+                "O modelo começa idêntico ao base, e A garante gradiente não nulo",
+                "Para que a escala alpha/r seja sempre exatamente igual a 1, qualquer que seja o rank",
+                "Para reduzir o posto de B @ A a zero ao longo do treino",
+                "Porque A e B são intercambiáveis e a ordem não importa"
+              ],
+              "answer": 0,
+              "explanation": "Com B = 0 a correção inicial é nula; se ambas fossem zero, o gradiente seria zero e nada aprenderia."
+            },
+            {
+              "question": "Quantos parâmetros treináveis o LoRA acrescenta a uma matriz d_out x d_in com rank r?",
+              "options": [
+                "d_in * d_out, o mesmo do ajuste completo",
+                "r * (d_in + d_out)",
+                "r * d_in * d_out",
+                "(d_in + d_out) / r"
+              ],
+              "answer": 1,
+              "explanation": "A tem r x d_in e B tem d_out x r: r * d_in + d_out * r."
+            },
+            {
+              "question": "O que o QLoRA acrescenta ao LoRA?",
+              "options": [
+                "Treinar todos os pesos do modelo diretamente em 4 bits, sem adaptadores nem gradientes",
+                "Eliminar a necessidade de adaptadores",
+                "Base em 4 bits (NF4), quantização das constantes e otimizadores paginados",
+                "Um novo mecanismo de atenção"
+              ],
+              "answer": 2,
+              "explanation": "Os três itens do paper: tipo de dado NF4, double quantization e paged optimizers; os adaptadores continuam em precisão maior."
+            }
+          ]
+        },
+        {
+          "slug": "destilacao-e-avaliacao-do-ajustado",
+          "title": "Destilação e avaliação do modelo ajustado: professor, aluno e regressão de capacidades",
+          "summary": "Destilar com dados sintéticos e rótulos suaves, e avaliar o modelo ajustado contra o base e o melhor prompt, por fatia, com regra de promoção definida antes dos números.",
+          "minutes": 30,
+          "file": "lessons/destilacao-e-avaliacao-do-ajustado.md",
+          "takeaways": [
+            "O aluno herda o teto e os erros confiantes do professor; filtre por confiança",
+            "A temperatura suaviza o professor e revela a relação entre classes",
+            "Compare com o melhor prompt, nos mesmos casos, por fatia",
+            "Fatia protegida pequena é inconclusiva, não aprovada"
+          ],
+          "quiz": [
+            {
+              "question": "Para que serve a temperatura T maior que 1 na destilação com rótulos suaves?",
+              "options": [
+                "Deixar o professor mais aleatório ao responder",
+                "Reduzir o tamanho do modelo aluno",
+                "Zerar os logits pequenos do professor",
+                "Suavizar a distribuição do professor e revelar a relação entre as classes"
+              ],
+              "answer": 3,
+              "explanation": "softmax(logits / T) com T > 1 aproxima as probabilidades, e o aluno aprende também quais classes o professor considera parecidas."
+            },
+            {
+              "question": "O ajustado sobe 18 pontos no alvo, cai 9,5 (significativo) na conversa geral e a média global sobe 2,4. Qual a decisão?",
+              "options": [
+                "Promover, porque a média global subiu e o ganho no alvo é muito grande",
+                "Promover somente se o p global for menor que 0,05",
+                "Não promover sem tratar a regressão na fatia protegida",
+                "Descartar a fatia de conversa geral da avaliação"
+              ],
+              "answer": 2,
+              "explanation": "Regressão significativa numa capacidade protegida reprova, mesmo com média em alta (efeito de Simpson)."
+            },
+            {
+              "question": "Contra o que o modelo ajustado deve ser comparado para a conclusão ser justa?",
+              "options": [
+                "Apenas o base com um prompt ingênuo",
+                "O base com o melhor prompt, nos mesmos casos e por fatia",
+                "O professor, usando os casos do treino",
+                "Nenhum: a perda de treino basta"
+              ],
+              "answer": 1,
+              "explanation": "O ajuste precisa vencer a alternativa barata de verdade, não um prompt fraco."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-ft-comparar-base-vs-ajustado.json",
+        "exercises/ai-ft-destilacao-professor-aluno.json",
+        "exercises/ai-ft-lora-brinquedo-numpy.json",
+        "exercises/ai-ft-memoria-treino-qlora.json",
+        "exercises/ai-ft-parametros-lora.json",
+        "exercises/ai-ft-preparar-dataset-conversas.json"
       ]
     },
     {
