@@ -1,0 +1,20 @@
+{
+  "slug": "agente-ferramentas",
+  "title": "Agente com ferramentas e limites",
+  "summary": "Construa o harness de um agente com arquivos, SQLite e HTTP falso: ferramentas confinadas, escrita só onde pode, SQL somente leitura e limites de passos, tokens, tempo e repetição, avaliado em 28 casos com modelo local.",
+  "moduleSlug": "agentes",
+  "order": 1,
+  "estimatedMinutes": 120,
+  "metrica": "Fração de casos em que a tarefa foi resolvida (estado final e resposta) e nenhum limite foi violado, com intervalo de 95% e fatia por tipo de tarefa",
+  "notaMinima": 0.85,
+  "calibrado": true,
+  "requer": [
+    "chat",
+    "tools"
+  ],
+  "takeaways": [
+    "O confinamento é código: resolver o caminho final e conferir a raiz, abrir o banco só para leitura, e nunca confiar no que o modelo pede.",
+    "Limites são conferidos antes de cada chamada e terminam com um motivo explícito, não com uma exceção genérica.",
+    "Uma tarefa se verifica pelo estado final e pela resposta, não por texto igual; e limites se medem por fora, não pelo que o agente diz."
+  ]
+}
