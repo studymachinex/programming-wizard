@@ -23,9 +23,14 @@ from pwai.errors import ContextLengthError, ModelError, ModelTimeoutError, RateL
 from pwai.llm import ChatResponse, Message, ToolCall, ToolSpec, Usage
 
 URL_PADRAO = "http://localhost:11434"
-# Provisórios: o modelo padrão é fixado na calibração do lote L5 (ver .env.example).
-MODELO_PADRAO = "llama3.2:3b"
-MODELO_EMBED_PADRAO = "nomic-embed-text"
+# As notas mínimas dos laboratórios foram calibradas com estes modelos (cabem em 8 GB de VRAM).
+MODELO_PADRAO = "qwen3.5:4b-q4_K_M"
+MODELO_EMBED_PADRAO = "embeddinggemma"
+
+# Explícito porque o padrão do servidor é pequeno e o excesso é cortado sem erro.
+NUM_CTX_PADRAO = 8192
+# A primeira carga do modelo (disco -> GPU) pode levar minutos; as chamadas normais não.
+TIMEOUT_CARGA = 600.0
 
 _OPCOES_DIRETAS = ("temperature", "seed", "num_ctx", "top_p", "top_k", "repeat_penalty", "stop")
 
@@ -174,11 +179,15 @@ class OllamaModel(_Cliente):
         base_url: str | None = None,
         timeout: float = 120.0,
         options: dict[str, Any] | None = None,
+        think: bool | None = False,
     ) -> None:
         super().__init__(base_url, timeout)
         self.model = model or modelo_padrao()
         # Reprodutível por padrão (avaliação); cada chamada pode sobrescrever.
-        self.options = {"temperature": 0.0, "seed": 0, **(options or {})}
+        self.options = {"temperature": 0.0, "seed": 0, "num_ctx": NUM_CTX_PADRAO, **(options or {})}
+        # Modelos com raciocínio vêm com ele ligado: gastam centenas de tokens antes da resposta e, com
+        # `max_tokens` curto, devolvem texto vazio. Aqui é desligado; passe `think=True` para medir a diferença.
+        self.think = think
         self.estatisticas: list[Estatisticas] = []
         self.ultima: Estatisticas | None = None
         self.prompt_tokens = 0
@@ -214,6 +223,8 @@ class OllamaModel(_Cliente):
             "stream": stream,
             "options": options,
         }
+        if self.think is not None:
+            corpo["think"] = self.think
         for chave in ("format", "keep_alive", "think"):
             if chave in params:
                 corpo[chave] = params.pop(chave)
@@ -247,6 +258,13 @@ class OllamaModel(_Cliente):
         self.completion_tokens += est.completion_tokens
 
     # ---- chamadas
+    def aquecer(self) -> float:
+        """Carrega o modelo na memória, com limite de tempo maior, e devolve os segundos de carga. Não entra nas
+        estatísticas: sem isso, a carga contaminaria a latência do primeiro caso avaliado."""
+        cliente = _Cliente(self.base_url, max(self.timeout, TIMEOUT_CARGA))
+        corpo = {**self._corpo([Message("user", "oi")], None, {"max_tokens": 1}, False)}
+        return _s(cliente._json("POST", "/api/chat", corpo, self.model).get("load_duration"))
+
     def chat(self, messages: list[Message], tools: list[ToolSpec] | None = None, **params: Any) -> ChatResponse:
         """Uma resposta completa. Parâmetros: `format` (dict JSON Schema ou "json"), `options`, `temperature`,
         `seed`, `num_ctx`, `max_tokens` (vira `num_predict`), `think`, `keep_alive`."""

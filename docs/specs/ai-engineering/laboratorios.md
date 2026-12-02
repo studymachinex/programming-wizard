@@ -10,13 +10,35 @@ métrica, um intervalo de confiança e uma nota mínima, e não igualdade de tex
 |---|---|---|
 | L1 | Módulos 6 `ia-local` e 16 `fine-tuning` (8 aulas, 14 exercícios) | não |
 | L2 | Infraestrutura dos laboratórios + laboratório `extrator-estruturado` | não para construir; sim para calibrar |
-| L3 | Os demais laboratórios | idem |
+| L3 | Os demais laboratórios, já calibrados (L3a, L3b, L3c) | **sim** |
 | L4 | 3 projetos finais em `content/projects.json` | não |
-| L5 | Calibração com modelo real (notas mínimas, textos, tempos) e ajustes | **sim** |
+| L5 | Passada final: todas as soluções em sequência, textos e tempos | **sim** |
 
-Instalar o Ollama, baixar modelos e instalar o ambiente de treino (torch e afins) **só com ok explícito do
-usuário**. Até o L5, um laboratório fica com `"calibrado": false` no `lab.json` e a página avisa que a nota
-mínima ainda é provisória.
+O usuário autorizou o Ollama e os modelos (02/12/2026). O ambiente de treino (torch e afins, só para o
+`qlora-tarefa-estreita`) **ainda precisa de ok explícito**. Um laboratório sem calibração fica com
+`"calibrado": false` no `lab.json` e a página avisa que a nota mínima é provisória.
+
+## Modelos padrão e calibração
+
+Escolhidos em 02/12/2026 numa GPU de 8 GB, pelo `extrator-estruturado` (30 casos, mesma solução):
+
+| Papel | Modelo | Por quê |
+|---|---|---|
+| Chat e ferramentas | `qwen3.5:4b-q4_K_M` | 0,950 contra 0,906 do `gemma4:e2b-it-qat`, sem nenhuma extração inválida |
+| Embeddings | `embeddinggemma` | multilíngue e pequeno; convive com o modelo de chat na GPU |
+
+O cliente `pwlab` desliga o raciocínio (`think=False`), usa `num_ctx` 8192 explícito e aquece o modelo antes de
+avaliar. Sem isso, o modelo gasta centenas de tokens pensando e pode devolver texto vazio.
+
+Como calibrar um laboratório (faz parte da entrega dele):
+
+1. Rodar a solução de referência **3 vezes** com o modelo padrão e guardar as notas.
+2. Rodar uma **solução ingênua** (o que alguém escreveria em 5 minutos: prompt de uma linha, sem o conceito que
+   o laboratório treina). Se ela chega perto da referência, o laboratório não mede o que ensina: endurecer os
+   casos ou a métrica, e não só subir a nota mínima.
+3. Ler **cada** caso em que a referência perde ponto e decidir se o erro é do modelo ou do avaliador/gabarito.
+4. Fixar `notaMinima` acima da ingênua e com folga abaixo da pior das 3 rodadas; `calibrado: true`.
+5. Não ajustar a solução de referência caso a caso para os dados de avaliação: isso é treinar no teste.
 
 ## Formato de um laboratório
 

@@ -20,9 +20,9 @@ const venvPython = process.platform === "win32" ? path.join(ROOT, ".runner", "py
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COMANDOS = new Set(["avaliar", "selftest"]);
 
-// Os mesmos padrões de lib/labs.ts; mantidos aqui para o script não depender do Next.
-const MODELO_PADRAO = "llama3.2:3b";
-const MODELO_EMBED_PADRAO = "nomic-embed-text";
+// Os mesmos padrões de runner/python/pwlab/ollama.py.
+const MODELO_PADRAO = "qwen3.5:4b-q4_K_M";
+const MODELO_EMBED_PADRAO = "embeddinggemma";
 
 function loadDotEnv() {
   try {

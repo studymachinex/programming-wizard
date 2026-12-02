@@ -62,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
 
     modelo = OllamaModel()
     info = consultar_servidor(modelo.base_url)
+    print("carregando o modelo...", flush=True)
+    modelo.aquecer()
     rel = av.avaliar(codigo, modelo)
     rel.versao_servidor = info["versao"]
     rel.servidor_falso = "pwlab-fake" in info["versao"]
