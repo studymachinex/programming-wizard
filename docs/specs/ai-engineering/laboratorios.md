@@ -111,6 +111,13 @@ Nada de laboratório entra no `check-exercises`. `labs-workspace/` já está no 
 | `app-em-producao` | producao-llmops | API com Docker Compose, healthchecks, traces e custo | testes de contrato: saúde, degradação com modelo fora, trace completo |
 | `qlora-tarefa-estreita` | fine-tuning | QLoRA de modelo pequeno, export GGUF, comparar com o base | ganho pareado sobre o base na eval; ambiente próprio e opcional (`requer: gpu`) |
 
+**Ambiente de treino sob demanda** (pedido do usuário em 02/12/2026): quem baixa o projeto não instala nada de treino.
+O `npm run setup` e o `runner:python` não mudam. O `qlora-tarefa-estreita` tem um comando próprio,
+`npm run lab:treino`, que cria um venv separado (`.runner/treino`), só roda quando a pessoa chama, confere GPU e
+espaço em disco, **mostra o que vai baixar e o tamanho, e pede confirmação** (`--sim` para pular a pergunta).
+`npm run lab:treino -- --remover` apaga o ambiente. Iniciar o laboratório sem o ambiente só explica o comando; a
+página mostra o tamanho e avisa que é opcional. Concluir o módulo e a trilha não depende dele.
+
 O `app-em-producao` não sobe containers durante a implementação: os agentes validam só com
 `docker compose config`. A execução real fica no L5.
 
