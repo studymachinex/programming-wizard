@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 160,
+  "estimatedHours": 18,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -180,6 +180,319 @@
         "exercises/ai-py-context-manager-medida.json",
         "exercises/ai-py-dataclass-imutavel.json",
         "exercises/ai-py-pydantic-validacao.json"
+      ]
+    },
+    {
+      "slug": "apps-com-llm",
+      "title": "Aplicações com LLM",
+      "description": "Como construir o app em volta do modelo: mensagens e prompts versionados, engenharia de contexto, saída estruturada validada, streaming, confiabilidade (retry, fallback, circuit breaker) e cache, com testes determinísticos.",
+      "estimatedHours": 10,
+      "lessons": [
+        {
+          "slug": "anatomia-de-uma-chamada",
+          "title": "Anatomia de uma chamada: mensagens, papéis, parâmetros e prompt como código",
+          "summary": "Papéis das mensagens, temperature e max_tokens, por que o histórico é reenviado a cada turno e como versionar prompts com impressão digital.",
+          "minutes": 25,
+          "file": "lessons/anatomia-de-uma-chamada.md",
+          "takeaways": [
+            "O servidor não guarda a conversa: você reenvia sistema e histórico, e o custo acumulado cresce de forma quadrática",
+            "`finish_reason: length` significa resposta cortada",
+            "`temperature=0` reduz a variação, mas não garante saída idêntica",
+            "Prompt é código: arquivo, variáveis explícitas, versão e impressão digital nos logs"
+          ],
+          "quiz": [
+            {
+              "question": "Por que o custo de uma conversa longa cresce rápido mesmo que cada pergunta seja curta?",
+              "options": [
+                "O provedor cobra por requisição, não por token",
+                "Cada turno reenvia o sistema e todo o histórico, então a soma da entrada cresce de forma quadrática",
+                "O modelo fica mais lento a cada resposta",
+                "As respostas anteriores são cobradas só uma vez"
+              ],
+              "answer": 1,
+              "explanation": "Como não há memória no servidor, o histórico inteiro vai de novo a cada chamada; a soma dos tokens de entrada acumula."
+            },
+            {
+              "question": "O que indica `finish_reason` igual a `length`?",
+              "options": [
+                "A resposta terminou naturalmente",
+                "O modelo se recusou a responder",
+                "A resposta bateu em `max_tokens` e está cortada",
+                "O prompt era curto demais"
+              ],
+              "answer": 2,
+              "explanation": "Chegou ao teto de tokens: o texto está incompleto e um JSON ali dentro não vai passar no parser."
+            },
+            {
+              "question": "Qual a função da impressão digital (hash curto) de um prompt nos logs?",
+              "options": [
+                "Criptografar o prompt",
+                "Saber exatamente qual texto estava ativo quando a qualidade mudou",
+                "Reduzir o número de tokens",
+                "Impedir injeção de prompt"
+              ],
+              "answer": 1,
+              "explanation": "Com nome, versão e hash em cada chamada, 'a qualidade caiu' vira uma consulta sobre qual prompt rodava."
+            }
+          ]
+        },
+        {
+          "slug": "engenharia-de-contexto",
+          "title": "Engenharia de contexto: o que entra, em que ordem e quanto custa",
+          "summary": "Ordem das peças do prompt, delimitadores para dados não confiáveis, corte de histórico por orçamento e o custo real de exemplos few-shot.",
+          "minutes": 28,
+          "file": "lessons/engenharia-de-contexto.md",
+          "takeaways": [
+            "Instruções no início, dados delimitados no meio e a pergunta no fim",
+            "Dado não confiável vai delimitado e com o marcador de fechamento neutralizado",
+            "Corte de histórico por orçamento: pare no primeiro que não cabe, sem criar buracos",
+            "Few-shot custa tokens em toda chamada: selecione os exemplos mais parecidos dentro de um orçamento"
+          ],
+          "quiz": [
+            {
+              "question": "Por que colocar data ou nome do usuário no topo do prompt de sistema é um problema?",
+              "options": [
+                "O modelo ignora o início do prompt",
+                "Quebra o prefixo idêntico entre chamadas e invalida o cache de prompt do provedor",
+                "Aumenta a temperatura",
+                "Não é um problema"
+              ],
+              "answer": 1,
+              "explanation": "O cache de prompt só reaproveita prefixos idênticos; dados variáveis devem ir depois do conteúdo estável."
+            },
+            {
+              "question": "Qual o objetivo de delimitar um documento externo com marcadores e escapar o marcador de fechamento?",
+              "options": [
+                "Reduzir tokens",
+                "Impedir que o dado feche o delimitador e passe a parecer instrução",
+                "Acelerar a resposta",
+                "Garantir que o modelo traduza o texto"
+              ],
+              "answer": 1,
+              "explanation": "Sem o escape, o texto do documento pode conter o marcador de fechamento seguido de instruções que ganham a autoridade das suas."
+            },
+            {
+              "question": "Ao cortar o histórico por orçamento, por que parar no primeiro item que não cabe em vez de pular e continuar?",
+              "options": [
+                "Pular é mais lento",
+                "Manter mensagens antigas depois de pular uma deixa buracos, como uma resposta sem a pergunta que a originou",
+                "Pular gasta mais tokens",
+                "O modelo exige exatamente 10 mensagens"
+              ],
+              "answer": 1,
+              "explanation": "A continuidade importa: cortar um prefixo contíguo do passado é mais seguro que montar uma conversa com lacunas."
+            }
+          ]
+        },
+        {
+          "slug": "saida-estruturada",
+          "title": "Saída estruturada: JSON Schema, pydantic, reparo e retry com limite",
+          "summary": "Do tipo pydantic ao JSON Schema, validação da resposta do modelo, mensagens de erro como entrada do reparo e a saída de escape em classificações.",
+          "minutes": 28,
+          "file": "lessons/saida-estruturada.md",
+          "takeaways": [
+            "A saída do modelo é entrada não confiável: valide sempre no cliente",
+            "O tipo pydantic é a fonte única do schema e da validação",
+            "Reparo devolve a resposta ruim e a lista de erros ao modelo, com limite de tentativas",
+            "Conjuntos fechados precisam de uma saída de escape como `nao_sei`"
+          ],
+          "quiz": [
+            {
+              "question": "Mesmo usando saída estruturada do provedor, por que ainda validar com pydantic?",
+              "options": [
+                "O provedor nunca aceita schemas",
+                "Cada provedor cobre só um subconjunto do JSON Schema e trocar de provedor muda a garantia",
+                "pydantic é mais rápido que o modelo",
+                "Para economizar tokens"
+              ],
+              "answer": 1,
+              "explanation": "A validação no cliente torna o sistema portável e cobre restrições que o provedor pode ignorar."
+            },
+            {
+              "question": "Qual o risco de um laço de reparo sem limite de tentativas?",
+              "options": [
+                "Nenhum, o modelo sempre acerta na segunda",
+                "Um modelo que insiste no erro vira um laço que gasta dinheiro e tempo indefinidamente",
+                "O pydantic para de funcionar",
+                "O prompt é apagado"
+              ],
+              "answer": 1,
+              "explanation": "O limite (em geral duas correções) força uma falha explícita, que o produto precisa tratar."
+            },
+            {
+              "question": "Para que serve o rótulo `nao_sei` num classificador de conjunto fechado?",
+              "options": [
+                "Para o modelo desistir de todas as respostas",
+                "Para evitar que o modelo seja obrigado a escolher um rótulo errado quando nenhum se aplica",
+                "Para reduzir a latência",
+                "Para ordenar os rótulos"
+              ],
+              "answer": 1,
+              "explanation": "Sem escape, texto fora do conjunto vira classificação errada com aparência de certeza."
+            }
+          ]
+        },
+        {
+          "slug": "streaming-na-pratica",
+          "title": "Streaming na prática: deltas, cancelamento e chamadas de ferramenta",
+          "summary": "Como o stream chega em deltas, como montar texto e chamadas de ferramenta fragmentadas, por que cancelar exige fechar o stream e o que medir (TTFT).",
+          "minutes": 25,
+          "file": "lessons/streaming-na-pratica.md",
+          "takeaways": [
+            "Streaming melhora a latência percebida (TTFT), não o tempo total",
+            "Argumentos de ferramenta chegam picados: só converta o JSON depois do fim",
+            "Cancelar exige fechar o stream; apenas parar de ler deixa a geração correndo",
+            "Conte tokens do texto acumulado, não de cada fatia"
+          ],
+          "quiz": [
+            {
+              "question": "O que acontece se você só dá `break` no laço que lê o stream, sem fechá-lo?",
+              "options": [
+                "A geração para imediatamente no provedor",
+                "A conexão pode ficar aberta e o provedor continua gerando e cobrando",
+                "O texto é apagado",
+                "O stream reinicia"
+              ],
+              "answer": 1,
+              "explanation": "É preciso fechar o stream (close, saída do with, cancelar a tarefa) para encerrar a geração."
+            },
+            {
+              "question": "Por que não chamar `json.loads` nos argumentos de uma ferramenta a cada delta?",
+              "options": [
+                "json.loads é lento",
+                "O JSON parcial não é válido; só dá para interpretar depois do último delta",
+                "Os argumentos nunca são JSON",
+                "O provedor já envia o dict pronto"
+              ],
+              "answer": 1,
+              "explanation": "Os argumentos chegam em pedaços do texto JSON; durante o stream estão incompletos."
+            },
+            {
+              "question": "Qual métrica o usuário mais sente em um chat com streaming?",
+              "options": [
+                "Latência total da resposta",
+                "Tempo até o primeiro token (TTFT)",
+                "Número de tokens de saída",
+                "Tamanho do prompt de sistema"
+              ],
+              "answer": 1,
+              "explanation": "O TTFT define quando a pessoa começa a ver a resposta; o tempo total quase não muda com streaming."
+            }
+          ]
+        },
+        {
+          "slug": "confiabilidade-retries-fallback",
+          "title": "Confiabilidade: retries, timeouts, fallback e idempotência",
+          "summary": "Classificar erros transitórios, backoff com jitter respeitando retry_after, fallback dentro de um orçamento de tempo, circuit breaker e chaves de idempotência.",
+          "minutes": 30,
+          "file": "lessons/confiabilidade-retries-fallback.md",
+          "takeaways": [
+            "Repita só erros transitórios (429, 5xx, timeout), nunca 400 nem bugs",
+            "Backoff com jitter espalha a carga; `retry_after` do provedor é a espera correta",
+            "Fallback precisa de orçamento total de tempo repassado a cada tentativa",
+            "A chave de idempotência é gerada uma vez, fora do laço de retry"
+          ],
+          "quiz": [
+            {
+              "question": "O provedor respondeu 429 com `retry_after` de 20 segundos. O que o cliente deve fazer?",
+              "options": [
+                "Repetir imediatamente",
+                "Esperar os 20 segundos informados antes de repetir",
+                "Descartar o pedido",
+                "Usar backoff de 1 segundo"
+              ],
+              "answer": 1,
+              "explanation": "O retry_after diz quando o bloqueio termina; repetir antes só gasta tentativas."
+            },
+            {
+              "question": "Por que o backoff exponencial costuma levar jitter (sorteio da espera)?",
+              "options": [
+                "Para deixar o retry mais lento",
+                "Para que muitos clientes que falharam juntos não voltem juntos e derrubem o provedor de novo",
+                "Porque o provedor exige",
+                "Para evitar o uso de relógio"
+              ],
+              "answer": 1,
+              "explanation": "Sem jitter os clientes sincronizam as tentativas; o sorteio espalha a carga no tempo."
+            },
+            {
+              "question": "Onde deve ser gerada a chave de idempotência de uma operação com efeito colateral?",
+              "options": [
+                "A cada tentativa, dentro do laço de retry",
+                "Uma vez por operação lógica, antes do laço, e reutilizada em todas as tentativas",
+                "No servidor de destino, depois do erro",
+                "Não é necessária se houver backoff"
+              ],
+              "answer": 1,
+              "explanation": "Chave nova por tentativa desfaz a deduplicação e pode duplicar o efeito (cobrança, e-mail)."
+            }
+          ]
+        },
+        {
+          "slug": "cache-batch-e-java",
+          "title": "Cache, batch e o mesmo em Java (Spring AI e LangChain4j)",
+          "summary": "Cache exato com chave completa e TTL, o falso acerto do cache semântico e seus controles, batch com custom_id e a tabela de equivalentes em Java.",
+          "minutes": 28,
+          "file": "lessons/cache-batch-e-java.md",
+          "takeaways": [
+            "A chave do cache exato inclui modelo, mensagens, ferramentas e parâmetros; cacheie só temperatura 0",
+            "Cache semântico erra por similaridade: limiar calibrado, guarda de números e escopo por cliente",
+            "Batch troca latência por custo e exige `custom_id` para cruzar e reprocessar",
+            "Spring AI e LangChain4j cobrem chamada, saída estruturada, streaming e memória; cache e resiliência você coloca em volta"
+          ],
+          "quiz": [
+            {
+              "question": "Qual o principal risco do cache semântico com limiar baixo?",
+              "options": [
+                "Consumir mais tokens",
+                "Devolver, com confiança, a resposta de uma pergunta parecida mas diferente",
+                "Expirar rápido demais",
+                "Ignorar o TTL"
+              ],
+              "answer": 1,
+              "explanation": "Perguntas que diferem num número ou num assunto ficam próximas nos embeddings e recebem a resposta errada."
+            },
+            {
+              "question": "Por que o cache semântico precisa de escopo (por cliente ou tenant)?",
+              "options": [
+                "Para reduzir a latência",
+                "Para que a resposta gerada com dados de um cliente nunca seja servida a outro",
+                "Para calcular a similaridade mais rápido",
+                "Para aumentar o limiar"
+              ],
+              "answer": 1,
+              "explanation": "Sem escopo, um acerto semântico pode vazar dados entre clientes."
+            },
+            {
+              "question": "Por que cada item de um lote precisa de um `custom_id`?",
+              "options": [
+                "Para o provedor cobrar menos",
+                "Porque a ordem de retorno não é garantida e é preciso cruzar resultados e reprocessar falhas",
+                "Para o modelo lembrar do item",
+                "Para ativar o cache"
+              ],
+              "answer": 1,
+              "explanation": "O id permite associar cada resultado ao pedido e reenviar só os itens que falharam."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-app-template-mensagens.json",
+        "exercises/ai-app-prompt-versionado.json",
+        "exercises/ai-app-few-shot-orcamento.json",
+        "exercises/ai-app-extrair-json-sujo.json",
+        "exercises/ai-app-reparo-pydantic.json",
+        "exercises/ai-app-classificacao-enum.json",
+        "exercises/ai-app-stream-montar-resposta.json",
+        "exercises/ai-app-stream-cancelar.json",
+        "exercises/ai-app-retry-backoff-jitter.json",
+        "exercises/ai-app-fallback-cadeia.json",
+        "exercises/ai-app-circuit-breaker.json",
+        "exercises/ai-app-cache-exato.json",
+        "exercises/ai-app-cache-semantico.json",
+        "exercises/ai-app-rate-limiter-tokens.json",
+        "exercises/ai-app-map-reduce-resumo.json"
       ]
     }
   ]
