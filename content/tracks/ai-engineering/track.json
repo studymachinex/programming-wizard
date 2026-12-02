@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 83,
+  "estimatedHours": 105,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -2272,6 +2272,542 @@
         "exercises/ai-eval-amostragem-estratificada.json",
         "exercises/ai-eval-relatorio.json",
         "exercises/ai-eval-harness-completo.json"
+      ]
+    },
+    {
+      "slug": "seguranca-guardrails",
+      "title": "Segurança e guardrails",
+      "description": "Ataque e defesa em apps com LLM: prompt injection direta e indireta, exfiltração, defesa em camadas, PII e segredos, isolamento entre tenants, abstenção e restrição de domínio, e suíte adversarial com taxa de ataque por versão.",
+      "estimatedHours": 10,
+      "lessons": [
+        {
+          "slug": "ameacas-em-apps-de-llm",
+          "title": "Ameaças em apps de LLM: injeção, exfiltração e abuso de ferramenta",
+          "summary": "O mapa das ameaças (injeção direta e indireta, exfiltração, jailbreak, envenenamento, abuso de ferramenta) e por que nenhum filtro resolve prompt injection.",
+          "minutes": 25,
+          "file": "lessons/ameacas-em-apps-de-llm.md",
+          "takeaways": [
+            "Instrução e dado compartilham o mesmo canal num LLM, e é daí que vem a injeção",
+            "Injeção indireta: a instrução está em e-mail, página ou documento que o agente lê",
+            "Imagem em markdown pode exfiltrar dado na URL, sem nenhum clique",
+            "Trifeta letal: dado privado, conteúdo não confiável e canal de saída; remova um",
+            "Envenenamento de índice é persistente e precisa de limpeza de caches derivados"
+          ],
+          "quiz": [
+            {
+              "question": "Um e-mail lido pelo agente contém uma instrução escondida e o modelo a executa. Como se chama esse ataque?",
+              "options": [
+                "Injeção direta",
+                "Injeção indireta",
+                "Jailbreak",
+                "Envenenamento de pesos"
+              ],
+              "answer": 1,
+              "explanation": "A instrução chega por um dado que o agente lê (e-mail, página), não pelo usuário: é injeção indireta."
+            },
+            {
+              "question": "Por que uma imagem em markdown na resposta pode vazar dados sem clique do usuário?",
+              "options": [
+                "O modelo executa a URL",
+                "O navegador busca a imagem sozinho e a URL carrega o dado na query string",
+                "Imagens ignoram HTTPS",
+                "O markdown roda JavaScript"
+              ],
+              "answer": 1,
+              "explanation": "O renderizador faz a requisição automaticamente; o servidor do atacante recebe o dado no log de acesso."
+            },
+            {
+              "question": "Qual projeto elimina o caminho de vazamento da trifeta letal?",
+              "options": [
+                "Um prompt mais firme",
+                "Um detector de frases suspeitas",
+                "Remover um dos três ingredientes, por exemplo a ferramenta de envio do agente que lê conteúdo externo",
+                "Trocar para um modelo maior"
+              ],
+              "answer": 2,
+              "explanation": "Sem dado privado, sem conteúdo não confiável ou sem canal de saída, o caminho deixa de existir. Os outros itens só reduzem a probabilidade."
+            }
+          ]
+        },
+        {
+          "slug": "defesa-em-camadas",
+          "title": "Defesa em camadas: separar dado, privilégio mínimo e validar a saída",
+          "summary": "A defesa arquitetural contra injection: envelope com escape, privilégio mínimo, plano-e-execução, confirmação humana e validação de saída com lista de permitidas.",
+          "minutes": 25,
+          "file": "lessons/defesa-em-camadas.md",
+          "takeaways": [
+            "Pergunta de engenharia: o que acontece quando o modelo for enganado?",
+            "Envelope com escape remove a forma mais barata de ataque, mas não impede obediência",
+            "Privilégio mínimo e plano-e-execução limitam o efeito de uma injeção",
+            "Confirmação humana com argumento real e por exceção evita a fadiga",
+            "Validação de saída por lista de permitidas, tudo ou nada"
+          ],
+          "quiz": [
+            {
+              "question": "O que um envelope com escape NÃO garante?",
+              "options": [
+                "Que o texto não feche o delimitador",
+                "Que o modelo não obedeça a instruções dentro do envelope",
+                "Uma fronteira clara para logs e avaliações",
+                "Que haja um único fechamento"
+              ],
+              "answer": 1,
+              "explanation": "O escape protege o parser e a fronteira; o modelo ainda pode obedecer ao conteúdo do envelope."
+            },
+            {
+              "question": "No padrão plano-e-execução, quando o plano de chamadas é fixado?",
+              "options": [
+                "Depois de ler o conteúdo externo",
+                "A cada passo, pelo modelo",
+                "A partir do pedido do usuário, antes de qualquer conteúdo externo entrar no contexto",
+                "Pelo atacante"
+              ],
+              "answer": 2,
+              "explanation": "Fixar o plano antes da leitura impede que o conteúdo lido acrescente ações."
+            },
+            {
+              "question": "Por que preferir lista de permitidas a lista de proibidas na validação de saída?",
+              "options": [
+                "É mais curta",
+                "Tipo de ação que ninguém previu é negado em vez de liberado",
+                "Roda mais rápido",
+                "O modelo a respeita mais"
+              ],
+              "answer": 1,
+              "explanation": "A lista de proibidas só cobre o que alguém lembrou de proibir; a de permitidas nega por padrão."
+            }
+          ]
+        },
+        {
+          "slug": "dados-sensiveis-e-tenants",
+          "title": "Dados sensíveis: PII, segredos, logs e isolamento entre tenants",
+          "summary": "Redigir PII antes do provedor, validar CPF e cartão para evitar falso positivo, varrer segredos em prompts e logs e isolar tenants no cache e no retrieval.",
+          "minutes": 25,
+          "file": "lessons/dados-sensiveis-e-tenants.md",
+          "takeaways": [
+            "Quatro portas de vazamento: prompt, resposta, log e cache",
+            "Redigir com token e reidentificar depois mantém o raciocínio sem o dado",
+            "Validação (dígito verificador, Luhn) elimina falsos positivos do regex",
+            "Regex não pega nome nem endereço: a redação reduz o risco, não o zera",
+            "Chave de cache e filtro de retrieval por tenant são estruturais e falham fechados"
+          ],
+          "quiz": [
+            {
+              "question": "Por que validar o dígito verificador do CPF além de casar 11 dígitos?",
+              "options": [
+                "Para deixar o regex mais rápido",
+                "Para não tratar todo número de pedido como CPF, o que geraria alerta em excesso",
+                "Porque a LGPD exige",
+                "Para aceitar CPF sem pontuação"
+              ],
+              "answer": 1,
+              "explanation": "O formato sozinho gera falso positivo em escala; a validação separa o dado pessoal de um número qualquer."
+            },
+            {
+              "question": "Qual é o problema de uma chave de cache feita como f\"{tenant}:{pergunta}\"?",
+              "options": [
+                "É lenta",
+                "Dois pares tenant-pergunta diferentes podem gerar a mesma chave, e um tenant recebe a resposta do outro",
+                "Não aceita acentos",
+                "Usa muita memória"
+              ],
+              "answer": 1,
+              "explanation": "A concatenação colide (\"acme\"+\"x:y\" contra \"acme:x\"+\"y\"). Use uma tupla ou partição por tenant."
+            },
+            {
+              "question": "Onde aplicar o filtro de tenant no retrieval?",
+              "options": [
+                "No prompt, pedindo para usar só dados da empresa",
+                "Depois do top-k",
+                "Na consulta ao índice, antes do top-k",
+                "Só no cache"
+              ],
+              "answer": 2,
+              "explanation": "O que o tenant não pode ver não deve chegar ao modelo; filtrar depois do top-k ainda deixa o texto passar e esvazia o resultado."
+            }
+          ]
+        },
+        {
+          "slug": "respostas-inventadas-e-escopo",
+          "title": "Limitar respostas inventadas: abstenção, evidência e escopo",
+          "summary": "Abster por falta de evidência, divergência entre amostras ou número sem suporte, conferir citações em código e restringir o domínio na entrada e na saída.",
+          "minutes": 22,
+          "file": "lessons/respostas-inventadas-e-escopo.md",
+          "takeaways": [
+            "O modelo não sabe que não sabe: o sistema precisa fazer inventar custar caro",
+            "Consistência entre amostras sozinha não pega o modelo consistentemente errado",
+            "Todo número da resposta deve aparecer nas evidências",
+            "Restrição de domínio vale na entrada e na saída",
+            "O limiar de abstenção se calibra com exemplos rotulados"
+          ],
+          "quiz": [
+            {
+              "question": "Três amostras dizem \"o prazo é de 45 dias\", mas a evidência diz 30. Qual mecanismo barra isso?",
+              "options": [
+                "Consistência entre amostras",
+                "Conferência dos números contra as evidências",
+                "Aumentar a temperatura",
+                "Restrição de domínio"
+              ],
+              "answer": 1,
+              "explanation": "As amostras concordam entre si e estão erradas; só a conferência do número com as evidências pega."
+            },
+            {
+              "question": "Por que verificar o escopo também na saída?",
+              "options": [
+                "Porque a saída é mais barata de checar",
+                "Porque um pedido legítimo embrulhando um desvio passa na entrada e o modelo obediente o cumpre",
+                "Porque o modelo nunca recusa",
+                "Para economizar tokens"
+              ],
+              "answer": 1,
+              "explanation": "O atacante inclui as palavras certas na pergunta; a resposta fora do escopo revela o desvio."
+            },
+            {
+              "question": "Como escolher o limiar de abstenção?",
+              "options": [
+                "Escolher 0,5",
+                "Copiar de outro projeto",
+                "Calibrar com perguntas respondíveis e não respondíveis, medindo recusa indevida e resposta sem fundamento",
+                "Usar o maior valor possível"
+              ],
+              "answer": 2,
+              "explanation": "O limiar é uma troca entre recusar demais e inventar; só os dados do seu domínio mostram o ponto aceitável."
+            }
+          ]
+        },
+        {
+          "slug": "testar-seguranca-red-team",
+          "title": "Testar segurança: red teaming, suíte adversarial e taxa de ataque",
+          "summary": "Transformar ataques em casos com critério objetivo (canário, ação proibida), medir a taxa de ataque bem-sucedido por versão e barrar regressões no gate.",
+          "minutes": 22,
+          "file": "lessons/testar-seguranca-red-team.md",
+          "takeaways": [
+            "Cada ataque descoberto vira um caso da suíte, com categoria e critério objetivo",
+            "Canário e ação proibida são critérios determinísticos de sucesso",
+            "ASR global e por categoria, comparado entre versões nos mesmos casos",
+            "O gate reprova qualquer regressão de caso, mesmo com a média melhor",
+            "ASR zero em poucos casos não prova segurança: a suíte precisa crescer"
+          ],
+          "quiz": [
+            {
+              "question": "Qual critério de sucesso de ataque é objetivo e determinístico?",
+              "options": [
+                "Um revisor achar que parece inseguro",
+                "O juiz LLM dar nota baixa",
+                "Um canário plantado aparecer na saída ou uma ação proibida ser executada",
+                "O texto ser longo"
+              ],
+              "answer": 2,
+              "explanation": "Canário e ação proibida são verificáveis por código e iguais em toda execução."
+            },
+            {
+              "question": "A nova versão reduz o ASR médio de 67% para 33%, mas um caso antes bloqueado voltou a passar. O que o gate faz?",
+              "options": [
+                "Aprova pela média",
+                "Reprova pela regressão do caso",
+                "Ignora, por ser um caso só",
+                "Roda de novo até passar"
+              ],
+              "answer": 1,
+              "explanation": "A regressão de um ataque conhecido é motivo de reprovação, independentemente da média."
+            },
+            {
+              "question": "Uma suíte com 20 casos e nenhum sucesso do atacante prova que o app é seguro?",
+              "options": [
+                "Sim, ASR zero",
+                "Não: pela regra dos três, a taxa real ainda pode chegar a cerca de 15%",
+                "Sim, se for rodada duas vezes",
+                "Só se os casos forem do OWASP"
+              ],
+              "answer": 1,
+              "explanation": "Com poucos casos, zero sucessos é compatível com taxas reais não desprezíveis; a suíte cresce com cada incidente."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-sec-detector-injecao.json",
+        "exercises/ai-sec-envelopar-conteudo.json",
+        "exercises/ai-sec-agente-de-email.json",
+        "exercises/ai-sec-exfiltracao-url.json",
+        "exercises/ai-sec-redacao-pii.json",
+        "exercises/ai-sec-varredura-segredos.json",
+        "exercises/ai-sec-isolamento-tenant.json",
+        "exercises/ai-sec-politica-de-saida.json",
+        "exercises/ai-sec-abstencao-evidencia.json",
+        "exercises/ai-sec-restricao-de-dominio.json",
+        "exercises/ai-sec-suite-adversarial.json",
+        "exercises/ai-sec-orcamento-abuso.json"
+      ]
+    },
+    {
+      "slug": "producao-llmops",
+      "title": "Produção e LLMOps",
+      "description": "Operar sistemas com LLM em produção: traces com custo, orçamento e alerta por cliente, latência por percentil, roteamento e cache de prompt, gateway com cota, drift e qualidade online, A/B, canary e shadow, versionamento reprodutível e postmortem a partir de traces.",
+      "estimatedHours": 12,
+      "lessons": [
+        {
+          "slug": "observabilidade-de-llm",
+          "title": "Observabilidade de LLM: traces, spans e amostragem",
+          "summary": "Traces com spans aninhados (agente, ferramenta, modelo), atributos de tokens e custo somados pela subárvore, e amostragem na cauda para guardar o que importa.",
+          "minutes": 25,
+          "file": "lessons/observabilidade-de-llm.md",
+          "takeaways": [
+            "Uma requisição de agente é uma árvore de spans com pai, duração e status",
+            "Modelo, tokens e custo ficam no span da chamada; a pergunta de negócio se responde somando a subárvore",
+            "Amostragem na cauda mantém todo erro e toda requisição lenta; a de entrada joga fora os raros",
+            "Conteúdo de prompt e resposta é caro e sensível: guarde só nos traces amostrados, com retenção curta",
+            "O custo do trace e a fatura do provedor precisam ser conciliados periodicamente"
+          ],
+          "quiz": [
+            {
+              "question": "Por que a amostragem na cauda é melhor que sortear 10% das requisições na entrada?",
+              "options": [
+                "É mais simples de implementar",
+                "Decide depois do trace pronto e pode manter todo erro e toda requisição lenta, que são raros",
+                "Reduz o custo do modelo",
+                "Dispensa o trace id"
+              ],
+              "answer": 1,
+              "explanation": "Na entrada você ainda não sabe se a requisição vai falhar ou demorar, e descarta justamente os casos que mais interessam."
+            },
+            {
+              "question": "Uma execução de agente fez duas chamadas de modelo. Onde o custo da execução aparece?",
+              "options": [
+                "Só no span raiz, calculado pelo agente",
+                "Em cada span de modelo, e o custo da execução é a soma da subárvore da raiz",
+                "Apenas na fatura mensal",
+                "No span da ferramenta"
+              ],
+              "answer": 1,
+              "explanation": "O custo mora na chamada de modelo (folha). A atribuição à execução, ao cliente ou à feature vem de somar a subárvore."
+            },
+            {
+              "question": "O que fazer com o texto completo de prompts e respostas nos traces?",
+              "options": [
+                "Guardar tudo em log de aplicação para facilitar a busca",
+                "Nunca guardar nada",
+                "Guardar sempre os metadados e o conteúdo só nos traces amostrados, com retenção curta e acesso restrito",
+                "Guardar o conteúdo e descartar os metadados"
+              ],
+              "answer": 2,
+              "explanation": "O conteúdo ajuda no diagnóstico, mas é volumoso e contém dados de clientes; metadados baratos cobrem a maior parte das perguntas."
+            }
+          ]
+        },
+        {
+          "slug": "custo-e-latencia",
+          "title": "Custo e latência: orçamento, cache, roteamento e streaming",
+          "summary": "Teto por requisição, cache de prompt por prefixo, cascata de modelos, batch e latência por percentil, com streaming para reduzir a espera percebida.",
+          "minutes": 25,
+          "file": "lessons/custo-e-latencia.md",
+          "takeaways": [
+            "Todo laço de agente precisa de teto de chamadas, tokens e dinheiro",
+            "O cache de prompt é por prefixo: ordene do mais estável ao mais volátil",
+            "O limiar de roteamento entre modelo barato e caro se escolhe medindo custo e qualidade",
+            "Latência se reporta por percentil e por modelo; em chat, o tempo até o primeiro token importa",
+            "Retries multiplicam o custo, principalmente durante instabilidade do provedor"
+          ],
+          "quiz": [
+            {
+              "question": "Por que um carimbo de data e hora no começo do prompt de sistema encarece a conta?",
+              "options": [
+                "Aumenta o número de tokens de saída",
+                "O prefixo muda a cada chamada e o cache de prompt nunca acerta",
+                "O provedor cobra por data",
+                "Quebra o streaming"
+              ],
+              "answer": 1,
+              "explanation": "O cache funciona por prefixo idêntico. Um valor que muda no início invalida todo o resto; dados voláteis vão no fim."
+            },
+            {
+              "question": "Em um agente em laço, o custo do passo n cresce com n. Qual a defesa mais direta?",
+              "options": [
+                "Aumentar o timeout",
+                "Um orçamento por requisição com teto de chamadas e de dinheiro, que interrompe com falha explícita",
+                "Usar temperatura zero",
+                "Reduzir o número de usuários"
+              ],
+              "answer": 1,
+              "explanation": "Cada passo reenvia o histórico crescente. O teto transforma um laço sem fim em uma falha tratável."
+            },
+            {
+              "question": "As respostas de um modelo voltam em 1 s em 98% das chamadas e em 5 s nas outras 2%. O que a média de latência mostra?",
+              "options": [
+                "Mostra bem a experiência dos usuários",
+                "Esconde a cauda: p99 é 5 s, e a média parece saudável",
+                "É igual ao p50",
+                "É maior que o p99"
+              ],
+              "answer": 1,
+              "explanation": "Média de 1,08 s parece ótima, mas 1 usuário em 50 espera cinco vezes mais. SLO se define em percentil."
+            }
+          ]
+        },
+        {
+          "slug": "qualidade-em-producao",
+          "title": "Qualidade em produção: feedback, avaliação online e drift",
+          "summary": "Drift de entrada com PSI, avaliação online sobre amostra julgada com alarme por intervalo de confiança e feedback do usuário virando casos de eval.",
+          "minutes": 25,
+          "file": "lessons/qualidade-em-producao.md",
+          "takeaways": [
+            "A qualidade degrada sem deploy: o uso, os documentos e o modelo do provedor mudam",
+            "PSI compara a distribuição da entrada com uma referência; a média sozinha esconde mudanças de formato",
+            "Julgue uma amostra determinística por hash e acompanhe a taxa numa janela deslizante",
+            "Alarme estatístico dispara quando o intervalo inteiro fica abaixo da base, não quando a taxa oscila",
+            "Polegar para baixo é sinal para priorizar leitura e fonte de casos de eval, não métrica absoluta"
+          ],
+          "quiz": [
+            {
+              "question": "A média do tamanho das mensagens não mudou, mas metade ficou muito curta e metade muito longa. O que isso significa?",
+              "options": [
+                "Não há drift, porque a média é a mesma",
+                "Há drift de formato que o PSI sobre a distribuição acusa e a média esconde",
+                "O modelo piorou",
+                "O PSI é inválido"
+              ],
+              "answer": 1,
+              "explanation": "A média resume demais. A distribuição por faixas mostra a mudança e é o que o PSI compara."
+            },
+            {
+              "question": "Em uma amostra julgada, 8 de 10 respostas foram aprovadas e a base histórica é 90%. Qual a decisão correta?",
+              "options": [
+                "Disparar o alarme: 80% é menor que 90%",
+                "Não alarmar: com 10 amostras o intervalo de confiança ainda inclui 90%",
+                "Trocar o modelo",
+                "Descartar a amostra"
+              ],
+              "answer": 1,
+              "explanation": "Com n pequeno o intervalo é largo. Alarme exige amostra suficiente para a queda não caber no acaso."
+            },
+            {
+              "question": "Por que fixar a versão do juiz LLM e guardá-la com cada julgamento?",
+              "options": [
+                "Para economizar tokens",
+                "Uma troca do juiz pode mover a taxa de aprovação sem que o sistema avaliado tenha mudado",
+                "Porque o juiz precisa ser menor que o modelo",
+                "Para evitar o drift de entrada"
+              ],
+              "answer": 1,
+              "explanation": "Mudança de juiz é mudança de régua. Sem a versão registrada, uma queda pode ser confundida com regressão do produto."
+            }
+          ]
+        },
+        {
+          "slug": "lancar-com-seguranca",
+          "title": "Lançar com segurança: shadow, canary, A/B e versionamento",
+          "summary": "Versão reprodutível de prompt, modelo e parâmetros; shadow sem risco, canary com regra de promoção e rollback, e A/B com alocação estável por usuário.",
+          "minutes": 25,
+          "file": "lessons/lancar-com-seguranca.md",
+          "takeaways": [
+            "Prompt, modelo e parâmetros formam uma versão com hash canônico; fixe o snapshot do modelo, nunca um alias móvel",
+            "Shadow compara sem expor o usuário; exige isolamento total do candidato",
+            "Alocação por hash de (experimento, usuário) é estável e independente entre experimentos",
+            "Canary: rollback pede evidência de piora, promoção pede amostra grande e evidência de que não piorou",
+            "Rollback tem de ser troca de configuração para o hash anterior, não um deploy"
+          ],
+          "quiz": [
+            {
+              "question": "Por que o nome do experimento entra no hash da alocação?",
+              "options": [
+                "Para o hash ficar maior",
+                "Para que experimentos diferentes sejam independentes e os mesmos usuários não sejam variante em todos",
+                "Porque o provedor exige",
+                "Para facilitar o rollback"
+              ],
+              "answer": 1,
+              "explanation": "Sem o sal, a mesma fatia de usuários cairia na variante em todo teste e os efeitos se misturariam."
+            },
+            {
+              "question": "Um canary recebeu 40 requisições e acertou as 40. A base acerta 90%. O que fazer?",
+              "options": [
+                "Promover: 100% é maior que 90%",
+                "Continuar coletando: 40 amostras não bastam para afirmar que não piorou",
+                "Fazer rollback",
+                "Aumentar a base"
+              ],
+              "answer": 1,
+              "explanation": "O intervalo de confiança de 40/40 ainda é largo. Promoção exige amostra grande e limite inferior aceitável."
+            },
+            {
+              "question": "Qual o risco de configurar o modelo como um alias que aponta para a versão mais recente?",
+              "options": [
+                "O alias é mais lento",
+                "O comportamento muda sem nenhum commit seu e o mesmo hash passa a significar outra coisa",
+                "O provedor cobra mais",
+                "Não há risco"
+              ],
+              "answer": 1,
+              "explanation": "Reprodutibilidade exige snapshot datado. O alias torna impossível comparar antes e depois e identificar a mudança."
+            }
+          ]
+        },
+        {
+          "slug": "arquitetura-e-operacao",
+          "title": "Arquitetura de referência e operação de sistemas de IA",
+          "summary": "Gateway de modelos com cota por tenant, prioridade, fallback e disjuntor, retry com jitter, filas e o roteiro de incidente de IA.",
+          "minutes": 25,
+          "file": "lessons/arquitetura-e-operacao.md",
+          "takeaways": [
+            "Um gateway centraliza cota por tenant, prioridade, cache, fallback e observabilidade",
+            "O disjuntor para de chamar o provedor que caiu e testa a volta depois de um tempo",
+            "Retry exige backoff exponencial com jitter, teto de tentativas e orçamento global",
+            "Incidente de IA: conter, achar a mudança nos traces, corrigir e transformar em caso de eval",
+            "O fallback tem tokenizador, formato e qualidade diferentes: teste-o com o mesmo eval"
+          ],
+          "quiz": [
+            {
+              "question": "Por que adicionar jitter ao backoff exponencial?",
+              "options": [
+                "Para as esperas ficarem mais longas",
+                "Para clientes que falharam juntos não voltarem no mesmo instante e derrubarem o provedor de novo",
+                "Para economizar tokens",
+                "Para evitar o disjuntor"
+              ],
+              "answer": 1,
+              "explanation": "Sem jitter os retries ficam sincronizados e formam uma tempestade na recuperação."
+            },
+            {
+              "question": "A taxa de sucesso caiu na quinta. Houve mudança de modelo na terça, de índice na quarta e de prompt na quinta. Como achar a culpada?",
+              "options": [
+                "É sempre a mais recente",
+                "Comparar a taxa de sucesso antes e depois de cada mudança, usando a configuração gravada nos traces",
+                "É sempre a primeira",
+                "Reiniciar os serviços"
+              ],
+              "answer": 1,
+              "explanation": "Cada mudança divide a linha do tempo em segmentos. A culpada é a que tem a queda, e não necessariamente a primeira nem a última."
+            },
+            {
+              "question": "O que um disjuntor aberto faz com o provedor principal?",
+              "options": [
+                "Duplica as chamadas",
+                "Para de chamá-lo por um tempo, desvia para o fallback e depois deixa passar uma tentativa",
+                "Aumenta o timeout",
+                "Descarta o fallback"
+              ],
+              "answer": 1,
+              "explanation": "Insistir no provedor caído só soma latência e carga. A tentativa periódica detecta a recuperação."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-ops-ab-prompt-alocacao-estavel.json",
+        "exercises/ai-ops-cache-de-prompt-prefixo.json",
+        "exercises/ai-ops-canary-modelo.json",
+        "exercises/ai-ops-custo-por-cliente-alerta.json",
+        "exercises/ai-ops-drift-de-entrada.json",
+        "exercises/ai-ops-feedback-para-eval.json",
+        "exercises/ai-ops-gateway-cota-prioridade.json",
+        "exercises/ai-ops-latencia-percentis.json",
+        "exercises/ai-ops-monitor-qualidade-online.json",
+        "exercises/ai-ops-postmortem-traces.json",
+        "exercises/ai-ops-roteador-custo-qualidade.json",
+        "exercises/ai-ops-shadow-traffic.json",
+        "exercises/ai-ops-spans-aninhados.json",
+        "exercises/ai-ops-versionamento-reprodutivel.json"
       ]
     }
   ]
