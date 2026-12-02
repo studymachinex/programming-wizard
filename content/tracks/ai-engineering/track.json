@@ -7,7 +7,7 @@
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",
-  "estimatedHours": 134,
+  "estimatedHours": 148,
   "isCore": true,
   "outcomes": [
     "Ler e escrever Python idiomático vindo do Java, sem cair nas armadilhas de mutabilidade e truthiness",
@@ -647,6 +647,372 @@
         "exercises/ai-mat-gradiente-regressao-linear.json",
         "exercises/ai-mat-minibatch-early-stopping.json",
         "exercises/ai-mat-pca-svd.json"
+      ]
+    },
+    {
+      "slug": "ml-classico",
+      "title": "ML clássico de ponta a ponta",
+      "description": "Do enquadramento ao limiar de decisão: dados sem vazamento, baseline, modelos lineares e de árvores, validação honesta, métricas pelo custo do erro, calibração, explicação e drift, com exercícios corrigidos por testes determinísticos.",
+      "estimatedHours": 14,
+      "lessons": [
+        {
+          "slug": "enquadrar-o-problema-antes-do-modelo",
+          "title": "Enquadrar o problema antes do modelo",
+          "summary": "Decisão, alvo, custo de cada erro, taxa-base e baseline: o que definir antes de treinar e quando ML não é a resposta.",
+          "minutes": 25,
+          "file": "lessons/enquadrar-o-problema-antes-do-modelo.md",
+          "takeaways": [
+            "Definir decisão, alvo, custo dos erros e taxa-base antes do algoritmo",
+            "Comparar sempre com um baseline sem ML (classe majoritária, mediana, regra)",
+            "Estimar o valor de um modelo pelo custo esperado por mil decisões",
+            "Reconhecer quando uma regra ou um humano vence o modelo"
+          ],
+          "quiz": [
+            {
+              "question": "Com 3,5% de positivos, um modelo tem 96,6% de acurácia e recall de 4%. O que isso indica?",
+              "options": [
+                "O modelo é ótimo, porque passa de 95%",
+                "A acurácia só serve quando o recall é zero",
+                "Ele quase não supera o baseline que responde sempre a classe majoritária (96,5%) e quase não detecta positivos",
+                "Basta treinar por mais tempo para o recall subir"
+              ],
+              "answer": 2,
+              "explanation": "O baseline \"sempre negativo\" já acerta 96,5%. O modelo ganha 0,1 ponto e acha 4% dos positivos: a acurácia isolada não diz nada."
+            },
+            {
+              "question": "No exemplo de custo por mil, por que o modelo B (recall 70%, taxa de falsos positivos 30%) custa mais que aprovar todos?",
+              "options": [
+                "Com 98% de bons clientes, os falsos positivos de uma taxa alta custam mais que os falsos negativos evitados",
+                "Porque recall de 70% é baixo demais para qualquer modelo",
+                "Porque aprovar todos tem custo zero",
+                "Porque o modelo B tem acurácia menor que 50%"
+              ],
+              "answer": 0,
+              "explanation": "980 bons clientes x 30% x custo 5 = 1.470, mais 600 dos falsos negativos: 2.070, acima dos 2.000 de aprovar todos."
+            },
+            {
+              "question": "Qual destes é um bom motivo para NÃO usar ML?",
+              "options": [
+                "Os dados são tabulares",
+                "A taxa de positivos é baixa",
+                "Há mais de dez features",
+                "Existe uma regra determinística que resolve o problema e serve de baseline"
+              ],
+              "answer": 3,
+              "explanation": "Se uma regra auditável resolve (por exemplo, um dígito verificador), um modelo só acrescenta custo e risco; a regra ainda vira o baseline."
+            }
+          ]
+        },
+        {
+          "slug": "dados-vazamento-e-split",
+          "title": "Dados, vazamento (leakage) e o split correto",
+          "summary": "Os três tipos de vazamento, pipelines que ajustam tudo só no treino e splits por grupo e por tempo.",
+          "minutes": 30,
+          "file": "lessons/dados-vazamento-e-split.md",
+          "takeaways": [
+            "Vazamento é informação indisponível na hora da previsão entrando no treino ou na validação",
+            "Imputação, escala e seleção de features vão dentro do Pipeline",
+            "O split de avaliação imita a separação da produção: por grupo ou por tempo",
+            "Features calculadas depois do fato são vazamento de definição"
+          ],
+          "quiz": [
+            {
+              "question": "Por que selecionar as 20 melhores colunas com todos os rótulos antes da validação cruzada dá 0,81 em dados de ruído?",
+              "options": [
+                "A validação cruzada tem um bug com muitas colunas",
+                "A seleção usou os rótulos das próprias dobras de validação, então as colunas escolhidas já \"conhecem\" a resposta",
+                "O ruído sempre gera correlações fortes nas 2.000 colunas",
+                "A regressão logística memoriza as linhas"
+              ],
+              "answer": 1,
+              "explanation": "Dentro do Pipeline a seleção é refeita só com o treino de cada dobra e o acerto cai para o acaso (0,52)."
+            },
+            {
+              "question": "Um modelo vai prever clientes que nunca apareceram no treino. Qual split de avaliação é o correto?",
+              "options": [
+                "KFold embaralhado por linha",
+                "Holdout por linha com estratificação",
+                "TimeSeriesSplit em qualquer caso",
+                "Split por grupo: todas as linhas de um cliente no mesmo conjunto"
+              ],
+              "answer": 3,
+              "explanation": "O split por linha deu AUC 0,87 num problema sem sinal; por cliente a AUC voltou ao acaso."
+            },
+            {
+              "question": "Uma feature preenchida pelo atendimento depois do cancelamento aparece com importância enorme no modelo de churn. Qual a hipótese mais provável?",
+              "options": [
+                "É a melhor feature do modelo",
+                "O modelo é pequeno demais",
+                "Vazamento de definição: ela não existe no momento da previsão",
+                "Falta regularização"
+              ],
+              "answer": 2,
+              "explanation": "A feature só é conhecida depois do fato. Offline a métrica sai ótima; em produção a coluna chega vazia."
+            }
+          ]
+        },
+        {
+          "slug": "regressao-linear-e-logistica-por-dentro",
+          "title": "Regressão linear e logística por dentro",
+          "summary": "Soma ponderada, sigmoide, log loss, odds ratio e regularização L1/L2: como funcionam e como ler os coeficientes.",
+          "minutes": 30,
+          "file": "lessons/regressao-linear-e-logistica-por-dentro.md",
+          "takeaways": [
+            "A logística é linear no log das odds: e elevado ao coeficiente é o fator nas odds",
+            "A sigmoide transforma o escore z em probabilidade e o log loss pune a confiança errada",
+            "L1 zera pesos, L2 encolhe todos, e C pequeno regulariza mais",
+            "Padronizar antes de ler coeficientes ou regularizar"
+          ],
+          "quiz": [
+            {
+              "question": "Na regressão logística, o coeficiente 1,6 de uma feature padronizada significa que...",
+              "options": [
+                "cada +1 desvio nela multiplica as odds por e^1,6 (cerca de 4,9), com as demais fixas",
+                "cada +1 desvio aumenta a probabilidade em 1,6 ponto percentual",
+                "a probabilidade sobe 160%",
+                "a feature explica 1,6 unidade do erro"
+              ],
+              "answer": 0,
+              "explanation": "O modelo é linear no log das odds, então o efeito é multiplicativo nas odds, e não aditivo na probabilidade."
+            },
+            {
+              "question": "No scikit-learn, o que significa usar C = 0,01 em uma LogisticRegression?",
+              "options": [
+                "Pouca regularização",
+                "Nenhuma regularização",
+                "Regularização forte; com L1 quase todos os pesos vão a zero",
+                "Taxa de aprendizado pequena"
+              ],
+              "answer": 2,
+              "explanation": "C é o inverso da força da regularização. Na tabela da aula, a L1 com C = 0,01 zerou os 23 pesos e caiu para 50%."
+            },
+            {
+              "question": "Qual a diferença prática entre as penalidades L1 e L2?",
+              "options": [
+                "A L2 zera pesos e a L1 apenas os encolhe",
+                "A L1 zera pesos de features inúteis (seleção); a L2 encolhe todos sem zerá-los",
+                "Não há diferença quando as features estão padronizadas",
+                "A L1 serve para regressão e a L2 para classificação"
+              ],
+              "answer": 1,
+              "explanation": "Com C = 0,1, a L1 zerou 18 dos 23 pesos e a L2 não zerou nenhum."
+            }
+          ]
+        },
+        {
+          "slug": "arvores-florestas-e-boosting",
+          "title": "Árvores, florestas e gradient boosting",
+          "summary": "Como árvores, florestas e boosting funcionam, por que ganham em dados tabulares e onde falham (extrapolação).",
+          "minutes": 30,
+          "file": "lessons/arvores-florestas-e-boosting.md",
+          "takeaways": [
+            "Árvore gulosa por impureza decora o treino se não for limitada",
+            "Floresta reduz variância (média); boosting reduz viés (árvores rasas em sequência)",
+            "Early stopping com validação escolhe o número de árvores",
+            "Árvores não extrapolam: repetem o valor da última folha"
+          ],
+          "quiz": [
+            {
+              "question": "Uma árvore sem limite de profundidade teve 1,000 no treino e 0,763 na validação. Isso é...",
+              "options": [
+                "subajuste",
+                "vazamento",
+                "boa generalização",
+                "sobreajuste: ela decorou o treino"
+              ],
+              "answer": 3,
+              "explanation": "Nota máxima no treino com queda na validação é o gap típico de sobreajuste; floresta e limites de profundidade reduzem isso."
+            },
+            {
+              "question": "Treinado com x entre 0 e 10 e y = 2x, o boosting previu 19,6 para x = 20. Por quê?",
+              "options": [
+                "Overfitting do learning_rate",
+                "Árvores repetem o valor da última folha fora da faixa do treino: não extrapolam",
+                "Falta de escala nas features",
+                "Erro de arredondamento"
+              ],
+              "answer": 1,
+              "explanation": "O modelo linear previu 39,8. Contra tendência, prefira prever diferenças ou taxas, ou somar um componente linear."
+            },
+            {
+              "question": "Qual afirmação sobre floresta e boosting está correta?",
+              "options": [
+                "A floresta reduz principalmente a variância ao tirar a média de árvores profundas; o boosting reduz o viés somando árvores rasas em sequência",
+                "Ambos treinam as árvores em paralelo e independentes",
+                "O boosting exige árvores profundas",
+                "A floresta precisa de early stopping"
+              ],
+              "answer": 0,
+              "explanation": "Floresta: árvores independentes e profundas, média. Boosting: árvores rasas, cada uma corrigindo o resíduo das anteriores, com early stopping."
+            }
+          ]
+        },
+        {
+          "slug": "validacao-cruzada-e-selecao-de-modelo",
+          "title": "Validação cruzada e seleção de modelo",
+          "summary": "k-fold e variantes, overfitting de validação e validação cruzada aninhada: como escolher sem se enganar.",
+          "minutes": 30,
+          "file": "lessons/validacao-cruzada-e-selecao-de-modelo.md",
+          "takeaways": [
+            "Reportar média e desvio entre dobras, e não uma divisão só",
+            "Escolher variante do k-fold pela estrutura dos dados (estratificado, grupo, tempo)",
+            "A melhor nota da busca é otimista: é o máximo de muitas estimativas ruidosas",
+            "Validação cruzada aninhada mede o procedimento de escolha"
+          ],
+          "quiz": [
+            {
+              "question": "As dobras de uma validação cruzada deram de 0,61 a 0,81. Qual a melhor forma de reportar?",
+              "options": [
+                "A melhor dobra",
+                "Só a média",
+                "A média e o desvio entre dobras",
+                "A última dobra"
+              ],
+              "answer": 2,
+              "explanation": "O desvio mostra o quanto a estimativa varia com 400 linhas; a média sozinha esconde essa incerteza."
+            },
+            {
+              "question": "A busca em grade deu best_score_ de 0,667 e o teste 0,467 em dados sem sinal. Qual a explicação?",
+              "options": [
+                "best_score_ é o máximo de 120 estimativas ruidosas e por isso otimista; o teste não participou da escolha",
+                "O teste tem bug de estratificação",
+                "A busca em grade não funciona com árvores",
+                "O teste é pequeno demais para qualquer conclusão"
+              ],
+              "answer": 0,
+              "explanation": "Escolher a melhor entre muitas combinações infla a nota. Teste intocável ou validação aninhada mostram o valor real."
+            },
+            {
+              "question": "Quando usar TimeSeriesSplit?",
+              "options": [
+                "Sempre que houver mais de 1.000 linhas",
+                "Quando há várias linhas por cliente",
+                "Quando as classes são desbalanceadas",
+                "Quando os dados são ordenados no tempo e o treino deve ficar sempre antes da validação"
+              ],
+              "answer": 3,
+              "explanation": "Embaralhar série temporal coloca o futuro no treino; o split temporal mantém a ordem (com embargo se o alvo olha para frente)."
+            }
+          ]
+        },
+        {
+          "slug": "metricas-de-classificacao-e-regressao",
+          "title": "Métricas de classificação e regressão",
+          "summary": "Precisão, recall, F1, ROC-AUC, PR-AUC, calibração e métricas de regressão, com o efeito da prevalência e do MAPE perto de zero.",
+          "minutes": 30,
+          "file": "lessons/metricas-de-classificacao-e-regressao.md",
+          "takeaways": [
+            "A precisão depende da prevalência; PR-AUC e precisão@k mostram o que a ROC-AUC esconde",
+            "Calibração (Brier e curva) importa quando a probabilidade é usada como probabilidade",
+            "MAPE explode perto de zero; WAPE pondera pelo volume",
+            "Escolher a métrica pelo custo e pela capacidade de ação"
+          ],
+          "quiz": [
+            {
+              "question": "Com o mesmo classificador (TPR 90%, FPR 5%), a precisão cai de 94,7% para 15,4% quando a prevalência vai de 50% a 1%. Por quê?",
+              "options": [
+                "Porque o modelo piora em dados raros",
+                "Há muito mais negativos, e a mesma taxa de falsos positivos gera muitos alarmes falsos diante de poucos positivos",
+                "Porque a ROC-AUC também cai",
+                "Porque o recall depende da prevalência"
+              ],
+              "answer": 1,
+              "explanation": "Pelo teorema de Bayes, precisão = p·TPR / (p·TPR + (1-p)·FPR). Com p = 1%, os falsos positivos dominam."
+            },
+            {
+              "question": "Na série de demanda, MAPE = 153% e WAPE = 7,1%. Qual a leitura correta?",
+              "options": [
+                "O modelo erra 153% em média e o WAPE está errado",
+                "MAPE e WAPE sempre coincidem",
+                "O MAPE divide pelo valor real e o dia de demanda 2 contribui sozinho com 150%; o WAPE pondera pelo volume total",
+                "O WAPE só funciona com demanda zero"
+              ],
+              "answer": 2,
+              "explanation": "O erro absoluto no dia fraco é 18 unidades sobre uma demanda de 2: 900% naquele ponto, contra 7,1% do volume total."
+            },
+            {
+              "question": "O que a calibração por Platt scaling faz com as notas do modelo?",
+              "options": [
+                "Melhora o Brier sem alterar a ordenação (ROC-AUC igual)",
+                "Aumenta a ROC-AUC",
+                "Remove vazamento",
+                "Faz o modelo prever mais positivos"
+              ],
+              "answer": 0,
+              "explanation": "Platt aplica uma transformação monótona às notas: muda o valor da probabilidade, não o ranking."
+            }
+          ]
+        },
+        {
+          "slug": "desbalanceamento-limiar-e-explicacao",
+          "title": "Desbalanceamento, limiar de decisão e explicação",
+          "summary": "Métrica, limiar por custo, pesos e reamostragem em classes raras, e importância por permutação com features correlacionadas.",
+          "minutes": 30,
+          "file": "lessons/desbalanceamento-limiar-e-explicacao.md",
+          "takeaways": [
+            "Com classes raras: métrica certa, limiar por custo, depois pesos e reamostragem",
+            "class_weight e reamostragem distorcem as probabilidades: recalibre ou mova só o limiar",
+            "Reamostrar só dentro do treino de cada dobra",
+            "Importância por permutação em validação; correlacionadas dividem o crédito"
+          ],
+          "quiz": [
+            {
+              "question": "Com class_weight=\"balanced\", a probabilidade média prevista foi 0,354 para uma taxa real de 0,029. O que isso significa?",
+              "options": [
+                "O modelo ficou mais preciso",
+                "O limiar 0,5 passou a ser ótimo",
+                "O recall não mudou",
+                "As probabilidades deixaram de ser calibradas: se entrarem em contas de custo, precisam ser recalibradas"
+              ],
+              "answer": 3,
+              "explanation": "Os pesos elevam o recall (77%) e derrubam a precisão (8%), e a saída passa a se comportar como se os positivos fossem comuns."
+            },
+            {
+              "question": "Com probabilidades calibradas, custo de falso positivo 5 e de falso negativo 100 (valores hipotéticos), qual o limiar ótimo teórico?",
+              "options": [
+                "custo_fp / (custo_fp + custo_fn), cerca de 0,048",
+                "Sempre 0,5",
+                "custo_fn / (custo_fp + custo_fn), cerca de 0,95",
+                "A prevalência dos positivos"
+              ],
+              "answer": 0,
+              "explanation": "Bloqueia-se quando p·custo_fn > (1-p)·custo_fp. Na prática o limiar é escolhido em dados de validação, e não no teste."
+            },
+            {
+              "question": "Uma feature e sua quase-cópia mostram importância por permutação de 0,080 e 0,051, enquanto a feature sozinha tinha 0,233. Qual a leitura correta?",
+              "options": [
+                "A feature não importa mais",
+                "A cópia tem efeito causal",
+                "O crédito se divide: embaralhar uma das duas deixa a outra segurar a previsão",
+                "A importância foi calculada no treino"
+              ],
+              "answer": 2,
+              "explanation": "Agrupe as features correlacionadas ao interpretar, e lembre que a importância mede a dependência do modelo, e não causalidade."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        "exercises/ai-ml-baseline-ingenuo.json",
+        "exercises/ai-ml-boosting-early-stopping.json",
+        "exercises/ai-ml-busca-hiperparametros-cv.json",
+        "exercises/ai-ml-calibracao-brier.json",
+        "exercises/ai-ml-curva-validacao-alfa.json",
+        "exercises/ai-ml-data-snooping.json",
+        "exercises/ai-ml-drift-psi-por-feature.json",
+        "exercises/ai-ml-gap-overfitting.json",
+        "exercises/ai-ml-importancia-permutacao.json",
+        "exercises/ai-ml-kfold-estratificado.json",
+        "exercises/ai-ml-limiar-custo-esperado.json",
+        "exercises/ai-ml-logistica-gradiente.json",
+        "exercises/ai-ml-matriz-de-confusao.json",
+        "exercises/ai-ml-metricas-regressao.json",
+        "exercises/ai-ml-pipeline-columntransformer.json",
+        "exercises/ai-ml-roc-auc-na-mao.json",
+        "exercises/ai-ml-scoring-credito.json",
+        "exercises/ai-ml-split-por-grupo.json",
+        "exercises/ai-ml-split-temporal.json",
+        "exercises/ai-ml-vazamento-scaler.json"
       ]
     },
     {
