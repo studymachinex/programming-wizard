@@ -6,6 +6,8 @@ import { getLab, labPercent, type LabResult } from "@/lib/labs";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
 import { LabStateBadge } from "@/components/lab-state-badge";
+import { AmbienteRequisitosLab } from "@/components/ambiente-panel";
+import { passosDoLab, trilhaTemAmbiente } from "@/lib/ambiente";
 import { Breadcrumb, TrackIcon, accentOf } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -146,6 +148,8 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
           </span>
         </div>
       </header>
+
+      {trilhaTemAmbiente(track.slug) && <AmbienteRequisitosLab trackSlug={track.slug} passos={passosDoLab(lab.slug)} />}
 
       {!lab.calibrado && (
         <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-4">

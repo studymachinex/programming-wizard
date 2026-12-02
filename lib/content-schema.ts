@@ -46,6 +46,8 @@ export const trackSchema = z.object({
   outcomes: z.array(z.string().min(10)).min(3).max(10),
   /** Linguagem dos blocos de código das aulas (validate-content exige ```java ou ```python). */
   language: z.enum(["java", "python"]).default("java"),
+  /** true: a página da trilha mostra o painel "Configurar ambiente" (docs/specs/ai-engineering/ambiente.md). */
+  ambiente: z.boolean().optional(),
   modules: z.array(moduleSchema).min(1),
 });
 

@@ -18,6 +18,8 @@ import {
 import { getTrackPageData } from "@/lib/data";
 import { getLabsForTrack, labPercent } from "@/lib/labs";
 import { LabStateBadge } from "@/components/lab-state-badge";
+import { AmbientePanel } from "@/components/ambiente-panel";
+import { trilhaTemAmbiente } from "@/lib/ambiente";
 import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
 import { targetSecFor } from "@/lib/timer";
 import { PATTERNS } from "@/lib/patterns";
@@ -59,6 +61,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
   const probDone = track.problems.filter((p) => p.progress[0]?.status === "solved").length;
   const a = accentOf(track.accent);
   const labs = getLabsForTrack(track.slug);
+  const temAmbiente = trilhaTemAmbiente(track.slug);
 
   type TrackProblem = (typeof track.problems)[number];
   const renderProblem = (problem: TrackProblem) => {
@@ -197,6 +200,9 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
           </div>
         </div>
       </section>
+
+      {/* O estado do ambiente carrega no navegador: a página não espera essa checagem. */}
+      {temAmbiente && <AmbientePanel />}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
         {/* Module timeline */}

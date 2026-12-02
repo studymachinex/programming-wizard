@@ -1,0 +1,5 @@
+{
+  "modelo": "qwen3.5:4b-q4_K_M",
+  "embeddings": "embeddinggemma",
+  "quantizacao": "qwen3.5:4b-q8_0"
+}

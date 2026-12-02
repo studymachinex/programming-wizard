@@ -1,0 +1,11 @@
+# Ambiente de treino (opcional): QLoRA/LoRA de um modelo pequeno numa GPU NVIDIA de 8 GB.
+# Instalado por `npm run ambiente -- instalar treino` em .runner/treino. Versões fixas, com wheel para
+# Python 3.11 a 3.15 (Windows e Linux x86_64). O torch com CUDA vem do índice oficial do PyTorch (cu132, que
+# exige driver NVIDIA com CUDA 13.2 ou mais novo); o resto vem do PyPI.
+--extra-index-url https://download.pytorch.org/whl/cu132
+torch==2.15.0+cu132
+transformers==5.25.1
+peft==0.22.0
+datasets==5.2.0
+accelerate==1.16.0
+bitsandbytes==0.50.2

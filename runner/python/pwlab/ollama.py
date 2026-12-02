@@ -15,6 +15,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Iterator
 
 import numpy as np
@@ -24,8 +25,10 @@ from pwai.llm import ChatResponse, Message, ToolCall, ToolSpec, Usage
 
 URL_PADRAO = "http://localhost:11434"
 # As notas mínimas dos laboratórios foram calibradas com estes modelos (cabem em 8 GB de VRAM).
-MODELO_PADRAO = "qwen3.5:4b-q4_K_M"
-MODELO_EMBED_PADRAO = "embeddinggemma"
+# A fonte única é padroes.json (lida também por scripts/lab.mjs e scripts/ambiente.mjs).
+_PADROES = json.loads((Path(__file__).parent / "padroes.json").read_text(encoding="utf-8"))
+MODELO_PADRAO = _PADROES["modelo"]
+MODELO_EMBED_PADRAO = _PADROES["embeddings"]
 
 # Explícito porque o padrão do servidor é pequeno e o excesso é cortado sem erro.
 NUM_CTX_PADRAO = 8192

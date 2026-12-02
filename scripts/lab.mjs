@@ -20,9 +20,10 @@ const venvPython = process.platform === "win32" ? path.join(ROOT, ".runner", "py
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COMANDOS = new Set(["avaliar", "selftest"]);
 
-// Os mesmos padrões de runner/python/pwlab/ollama.py.
-const MODELO_PADRAO = "qwen3.5:4b-q4_K_M";
-const MODELO_EMBED_PADRAO = "embeddinggemma";
+// Fonte única dos padrões (a mesma que runner/python/pwlab/ollama.py e scripts/ambiente.mjs leem).
+const PADROES = JSON.parse(readFileSync(path.join(PY_DIR, "pwlab", "padroes.json"), "utf8"));
+const MODELO_PADRAO = PADROES.modelo;
+const MODELO_EMBED_PADRAO = PADROES.embeddings;
 
 function loadDotEnv() {
   try {
