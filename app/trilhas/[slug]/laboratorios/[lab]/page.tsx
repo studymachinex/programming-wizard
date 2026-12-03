@@ -131,6 +131,11 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
             <FlaskConical className="h-3 w-3" /> laboratório
           </span>
           <LabStateBadge state={lab.state} result={lab.result} />
+          {lab.scriptsTreino?.length ? (
+            <span className="rounded-full border border-white/10 px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-zinc-400" title="Não conta para concluir o módulo nem a trilha">
+              opcional · exige GPU
+            </span>
+          ) : null}
           <span className={cn("flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-wider", a.text)}>
             <TrackIcon icon={track.icon} className="h-2.5 w-2.5" />
             {track.title}

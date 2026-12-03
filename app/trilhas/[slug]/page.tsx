@@ -336,7 +336,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
                         >
                           <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-arcane-300/80" />
                           <div className="min-w-0 flex-1">
-                            <p className="font-mono text-[8.5px] uppercase tracking-[0.15em] text-zinc-600">laboratório com modelo local</p>
+                            <p className="font-mono text-[8.5px] uppercase tracking-[0.15em] text-zinc-600">laboratório com modelo local{lab.scriptsTreino?.length ? " · opcional, exige GPU" : ""}</p>
                             <p className="mt-0.5 text-[12.5px] text-zinc-200 group-hover/lab:text-white">{lab.title}</p>
                             <p className="mt-0.5 line-clamp-2 text-[10.5px] text-zinc-600">{lab.summary}</p>
                             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">

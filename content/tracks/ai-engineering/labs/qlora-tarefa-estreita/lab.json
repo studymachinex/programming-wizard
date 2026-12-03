@@ -1,0 +1,19 @@
+{
+  "slug": "qlora-tarefa-estreita",
+  "title": "QLoRA numa tarefa estreita: ajustar, exportar e provar o ganho",
+  "summary": "Ajuste um modelo de 0,6 bilhão de parâmetros com QLoRA para triar chamados de TI numa taxonomia interna, exporte para o Ollama e prove, com avaliação pareada num teste separado, que valeu a pena contra o mesmo modelo com um bom prompt.",
+  "moduleSlug": "fine-tuning",
+  "order": 1,
+  "estimatedMinutes": 150,
+  "metrica": "26 verificações em 8 fatias: dados sem vazamento e máscara de rótulos (funções suas, sem GPU), manifesto do treino, ganho pareado do ajustado sobre o base com o melhor prompt em 120 chamados de teste (acerto, intervalo e teste de sinal), formato, prompt curto, regressão em perguntas gerais e a conclusão",
+  "notaMinima": 0.85,
+  "calibrado": true,
+  "requer": ["gpu"],
+  "scriptsTreino": ["baixar_modelo.py", "treinar.py", "exportar.py"],
+  "takeaways": [
+    "Ajustar só se paga quando o modelo base, com o melhor prompt que você sabe escrever, ainda erra: meça isso antes de treinar.",
+    "Sem máscara nos rótulos o modelo também aprende a repetir o prompt; sem separar quase cópias, a validação mente.",
+    "O ganho é uma diferença pareada nos mesmos casos, com intervalo e teste, e vem junto de uma checagem do que o ajuste pode ter quebrado.",
+    "Exportar é parte do trabalho: o chat template do treino tem de ser o do serviço, e base e ajustado passam pelo mesmo caminho."
+  ]
+}

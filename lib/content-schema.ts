@@ -148,6 +148,8 @@ export const labSchema = z.object({
   requer: z.array(z.enum(["chat", "tools", "embeddings", "docker", "gpu"])).min(1),
   /** Modelos extras, além do padrão de chat, que o laboratório usa (nomes do Ollama): `lab.mjs` avisa se algum não foi baixado. */
   modelos: z.array(z.string().min(3)).max(4).optional(),
+  /** Arquivos do workspace que rodam no venv de treino (`npm run lab -- <slug> --rodar arq.py`), em vez do venv dos exercícios. */
+  scriptsTreino: z.array(z.string().regex(/^[A-Za-z0-9_]+\.py$/)).max(8).optional(),
   takeaways: z.array(z.string().min(8)).min(2).max(5),
 });
 
