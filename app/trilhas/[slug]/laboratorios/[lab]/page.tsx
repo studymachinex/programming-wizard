@@ -111,7 +111,14 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
     "# 1. cria o workspace a partir do esqueleto",
     `npm run lab -- ${lab.slug}`,
     "",
-    "# 2. depois de editar o solucao.py, avalie com o modelo local",
+    ...(lab.scriptsTreino?.length
+      ? [
+          "# 2. depois de editar o solucao.py, rode nesta ordem",
+          ...lab.scriptsTreino.map((arquivo) => `npm run lab -- ${lab.slug} --rodar ${arquivo}`),
+          "",
+          "# 3. avalie o modelo que você treinou",
+        ]
+      : ["# 2. depois de editar o solucao.py, avalie com o modelo local"]),
     `npm run lab:avaliar -- ${lab.slug}`,
   ].join("\n");
 
@@ -196,6 +203,14 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
                   {REQUIRES[r] ?? r}
                 </li>
               ))}
+              {lab.scriptsTreino?.length ? (
+                <li className="flex items-start gap-2 text-[12px] text-zinc-400">
+                  <Cpu className="mt-0.5 h-3 w-3 shrink-0 text-arcane-400/60" />
+                  <span>
+                    Ollama e ambiente de treino (<code>npm run ambiente -- instalar treino</code>)
+                  </span>
+                </li>
+              ) : null}
               {(lab.modelos ?? []).map((m) => (
                 <li key={m} className="flex items-start gap-2 text-[12px] text-zinc-400">
                   <Cpu className="mt-0.5 h-3 w-3 shrink-0 text-arcane-400/60" />

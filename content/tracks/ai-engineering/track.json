@@ -4,7 +4,7 @@
   "language": "python",
   "ambiente": true,
   "subtitle": "Do Python ao app com LLM, agente e avaliação, para quem já faz backend em produção",
-  "description": "Trilha para desenvolvedores backend que querem construir aplicações e agentes com modelos de linguagem: Python fluente, matemática e ML aplicados, retrieval, avaliação sistemática, segurança e produção. Os exercícios são corrigidos por testes determinísticos, com um modelo roteirizado e embeddings simulados, sem rede.",
+  "description": "Trilha para desenvolvedores backend que querem construir aplicações e agentes com modelos de linguagem: Python fluente, matemática e ML aplicados, retrieval, avaliação sistemática, segurança e produção. Os exercícios são corrigidos por testes determinísticos, com um modelo roteirizado e embeddings simulados, sem rede. Os laboratórios rodam um modelo de verdade na sua máquina e são avaliados por nota, e três projetos finais juntam tudo.",
   "level": "avancado",
   "icon": "sparkles",
   "accent": "mana",

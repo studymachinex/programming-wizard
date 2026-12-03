@@ -1,7 +1,7 @@
 """Orquestra o treino QLoRA (PRONTO). Chama as SUAS funções de `solucao.py` na ordem certa:
 
     npm run lab -- qlora-tarefa-estreita --rodar treinar.py
-    ... --rodar treinar.py -- ...   (opções abaixo vão depois do nome do arquivo)
+    npm run lab -- qlora-tarefa-estreita --rodar treinar.py --semente 1   (opções depois do nome do arquivo)
 
   --semente 42        semente do treino (também embaralha os lotes)
   --max-exemplos N    treina só com N exemplos (para ver a curva de aprendizado; 0 = todos)

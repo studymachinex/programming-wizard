@@ -100,13 +100,13 @@ from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
 base = caminho_modelo()
 mesclado = saida / "mesclado"
-if not (mesclado / "model.safetensors").exists():
-    print("1/3 merge do adaptador na base (bf16, CPU)...")
-    modelo = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16, device_map={"": "cpu"}, use_kernels=False)
-    modelo = PeftModel.from_pretrained(modelo, saida / "adaptador").merge_and_unload()
-    modelo.save_pretrained(mesclado, safe_serialization=True)
-    AutoTokenizer.from_pretrained(base).save_pretrained(mesclado)
-    del modelo
+shutil.rmtree(mesclado, ignore_errors=True)  # sobra de uma exportação interrompida pode ser de um treino antigo: refaz sempre
+print("1/3 merge do adaptador na base (bf16, CPU)...")
+modelo = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16, device_map={"": "cpu"}, use_kernels=False)
+modelo = PeftModel.from_pretrained(modelo, saida / "adaptador").merge_and_unload()
+modelo.save_pretrained(mesclado, safe_serialization=True)
+AutoTokenizer.from_pretrained(base).save_pretrained(mesclado)
+del modelo
 
 print("2/3 conversão para GGUF (conversor oficial do llama.cpp)...")
 conv = llama_cpp()

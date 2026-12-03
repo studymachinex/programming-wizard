@@ -1,7 +1,7 @@
 {
   "slug": "qlora-tarefa-estreita",
-  "title": "QLoRA numa tarefa estreita: ajustar, exportar e provar o ganho",
-  "summary": "Ajuste um modelo de 0,6 bilhão de parâmetros com QLoRA para triar chamados de TI numa taxonomia interna, exporte para o Ollama e prove, com avaliação pareada num teste separado, que valeu a pena contra o mesmo modelo com um bom prompt.",
+  "title": "QLoRA numa tarefa estreita: ajustar, exportar e medir o ganho",
+  "summary": "Ajuste um modelo de 0,6 bilhão de parâmetros com QLoRA para triar chamados de TI numa taxonomia interna, exporte para o Ollama e meça, num teste separado, quanto ele ganha do mesmo modelo com um bom prompt e o que o ajuste estragou no resto.",
   "moduleSlug": "fine-tuning",
   "order": 1,
   "estimatedMinutes": 150,

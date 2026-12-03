@@ -592,6 +592,8 @@ def avaliar(pasta: Path, modelo: Any) -> Relatorio:
 
     verificacoes = [Caso(f"{i + 1:02d}", fatia, {}, {"nome": nome}) for i, (fatia, nome, _) in enumerate(VERIFICACOES)]
     rel = rodar(verificacoes, executar, pontuar, modelo=modelo, lab=LAB)
+    if not falso:
+        rel.modelo = (ctx.artefatos().get("exportacao") or {}).get("ollama_ajustado") or "sem modelo exportado"  # não é o modelo de chat padrão
     for r, (_, nome, _) in zip(rel.resultados, VERIFICACOES):
         r.detalhe = f"{nome}: {r.detalhe}" if r.detalhe else ""
     return rel
