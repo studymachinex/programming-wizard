@@ -34,6 +34,8 @@ Toda resposta, de sucesso ou de erro, leva o cabeçalho `X-Request-Id`. Erro tem
 | `GET /pronto` | pode receber perguntas | `200` `{"pronto": true}`; `503` `{"pronto": false, "motivo": "..."}` se o Ollama não responde, se o modelo configurado não está baixado ou se o processo está encerrando |
 | `GET /metricas` | contadores em JSON | `requisicoes_total`, `por_status`, `em_andamento`, `recusadas_total`, `erros_modelo_total`, `tentativas_extras_total`, `latencia_ms` (`p50`, `p95`), `tokens_entrada_total`, `tokens_saida_total`, `custo_usd_total` (contam só `POST /perguntar`) |
 
+**Leia o corpo antes de recusar.** Se a API responde `429`, `405` ou `503` e fecha a conexão com bytes do pedido ainda por ler, o sistema operacional corta a conexão e o cliente às vezes perde a resposta que você já escreveu. É uma falha intermitente, que some quando você vai depurar. Leia o corpo primeiro, desde que ele caiba em `MAX_CORPO_BYTES`; acima disso, recuse pelo `Content-Length`, sem ler.
+
 Rota inexistente dá `404` e método errado dá `405` com `Allow`. O `id` de entrada só vale se for simples (`[A-Za-z0-9._-]`, até 64 caracteres); senão a API gera um. Um id longo ou cheio de caracteres estranhos, gravado sem filtro, vira lixo (ou uma linha forjada) no log de quem lê o seu trace.
 
 ### O que cada peça precisa fazer

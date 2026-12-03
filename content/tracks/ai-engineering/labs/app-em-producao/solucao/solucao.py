@@ -389,7 +389,19 @@ class Handler(BaseHTTPRequestHandler):
 
     do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = do_HEAD = do_OPTIONS = _despachar
 
+    def _ler_corpo(self) -> None:
+        """Lê o corpo (dentro do limite) ANTES de decidir a resposta, mesmo que seja uma recusa: fechar a conexão com bytes
+        por ler faz o sistema mandar um RST, e o cliente pode perder o 405 ou o 503 que já foi escrito."""
+        self.corpo = b""
+        try:
+            self.tamanho = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self.tamanho = -1
+        if 0 < self.tamanho <= self.app.cfg.max_corpo:
+            self.corpo = self.rfile.read(self.tamanho)
+
     def _rotear(self) -> None:
+        self._ler_corpo()
         caminho = self.path.split("?", 1)[0]
         enviado = self.headers.get("X-Request-Id", "")
         # O id vindo de fora só é aceito se for simples: senão vira injeção de linha no log de quem consumir o trace.
@@ -420,17 +432,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def _ler_pergunta(self, cfg: Config, ctx: Contexto, rid: str) -> tuple[str, bool] | None:
         """Valida a entrada. Devolve `None` depois de já ter respondido o erro."""
-        try:
-            tamanho = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            tamanho = -1
-        if tamanho < 0:
+        if self.tamanho < 0:
             self._erro(ctx, rid, 400, "corpo_invalido", "Content-Length inválido.")
-        elif tamanho > cfg.max_corpo:  # decide pelo cabeçalho, sem ler (nem esperar) o corpo
+        elif self.tamanho > cfg.max_corpo:  # decide pelo cabeçalho, sem ler (nem esperar) o corpo
             self._erro(ctx, rid, 413, "corpo_grande", f"O corpo passa de {cfg.max_corpo} bytes.")
         else:
             try:
-                dados = json.loads(self.rfile.read(tamanho) or b"")
+                dados = json.loads(self.corpo)
             except ValueError:
                 return self._erro(ctx, rid, 400, "json_invalido", "O corpo precisa ser um JSON válido.")
             if not isinstance(dados, dict):

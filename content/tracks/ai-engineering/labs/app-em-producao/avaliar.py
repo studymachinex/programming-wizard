@@ -383,6 +383,9 @@ class Api:
             return Resp(r.status, {k.lower(): v for k, v in r.getheaders()}, r.read())
         except (TimeoutError, socket.timeout):
             raise Falha(f"{metodo} {caminho} não respondeu em {timeout:g}s ({self._diagnostico()})") from None
+        except (ConnectionResetError, ConnectionAbortedError) as e:
+            dica = " Se a API respondeu sem ler o corpo do pedido, o cliente pode perder a resposta: leia o corpo (dentro do limite) antes de recusar." if corpo else ""
+            raise Falha(f"{metodo} {caminho}: a conexão foi cortada ({type(e).__name__}); {self._diagnostico()}.{dica}") from None
         except (OSError, http.client.HTTPException) as e:
             raise Falha(f"{metodo} {caminho} falhou ({type(e).__name__}); {self._diagnostico()}") from None
         finally:
@@ -600,7 +603,7 @@ def t_rotas_e_metodos(c: Ctx, _e: dict) -> None:
         r = a.get("/perguntar")
         exigir(r.status == 405, f"GET /perguntar deveria dar 405, veio {r.status}")
         exigir("POST" in r.headers.get("allow", "").upper(), "a resposta 405 deveria trazer o cabeçalho Allow: POST")
-        r = a.req("POST", "/vivo", b"{}", {"Content-Type": "application/json"})
+        r = a.req("POST", "/vivo")  # sem corpo: aqui só importa o método
         exigir(r.status == 405, f"POST /vivo deveria dar 405, veio {r.status}")
 
 
