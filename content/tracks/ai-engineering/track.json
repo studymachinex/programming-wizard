@@ -2662,9 +2662,9 @@
             {
               "question": "Uma equipe quer que o modelo responda sempre no mesmo formato de laudo e erra isso de forma consistente. Qual caminho ataca o problema?",
               "options": [
-                "RAG com mais trechos por pergunta",
-                "Contexto longo com o corpus inteiro",
-                "Melhorar o prompt e, se não bastar, fine-tuning",
+                "RAG com mais trechos por pergunta, para o modelo conhecer mais fatos",
+                "Trocar a busca por uma busca vetorial com um modelo de embedding melhor",
+                "Melhorar o prompt e, se não bastar, recorrer a fine-tuning",
                 "Busca simples sem LLM"
               ],
               "answer": 2,
@@ -2673,10 +2673,10 @@
             {
               "question": "Um corpus de 2 milhões de tokens recebe 10 mil perguntas por dia. Por que colar tudo no prompt é inviável?",
               "options": [
-                "Porque cada pergunta paga o corpus inteiro em tokens, e a recuperação paga só alguns trechos",
-                "Porque modelos não aceitam texto longo",
-                "Porque o RAG é sempre mais preciso",
-                "Porque o contexto longo não permite citação"
+                "Cada pergunta pagaria 2 milhões de tokens; a recuperação paga só poucos trechos",
+                "Modelos com contexto longo respondem sempre pior que modelos com RAG, em qualquer tarefa",
+                "O contexto longo não permite pedir citação, então as respostas deixam de ser auditáveis",
+                "A recuperação é sempre mais precisa, por isso o prompt longo nunca compensa"
               ],
               "answer": 0,
               "explanation": "O custo escala com tokens enviados por pergunta: milhões por chamada contra poucas centenas com recuperação."
@@ -2684,9 +2684,9 @@
             {
               "question": "Uma resposta de RAG saiu errada. Qual é a primeira pergunta de diagnóstico?",
               "options": [
-                "O prompt está bem escrito?",
-                "O modelo é grande o bastante?",
-                "A temperatura está em zero?",
+                "O prompt do sistema está bem escrito e com exemplos suficientes?",
+                "O modelo é grande o bastante para a tarefa de responder com citações?",
+                "A temperatura está em zero para a resposta ficar reproduzível?",
                 "O trecho que sustenta a resposta chegou ao prompt?"
               ],
               "answer": 3,
@@ -2710,10 +2710,10 @@
             {
               "question": "Por que fatiar o texto de N em N caracteres prejudica o RAG?",
               "options": [
-                "Porque gera chunks pequenos demais para indexar",
+                "Gera chunks pequenos demais para o índice vetorial conseguir representar",
                 "Porque corta frases no meio e a evidência chega quebrada ao modelo",
-                "Porque o embedding não aceita texto cortado",
-                "Porque aumenta a sobreposição"
+                "O embedding não aceita texto cortado e devolve vetor nulo",
+                "Aumenta a sobreposição entre chunks e duplica os resultados"
               ],
               "answer": 1,
               "explanation": "O corte ignora fronteiras de frase: o prazo pode ficar separado da regra e o modelo responde sem o número."
@@ -2722,9 +2722,9 @@
               "question": "Um documento de três parágrafos tem um parágrafo editado. O que um índice com id por hash do conteúdo faz?",
               "options": [
                 "Embute só o parágrafo novo, apaga o antigo e mantém os outros",
-                "Reembute os três parágrafos",
-                "Apaga o documento e ignora a edição",
-                "Mantém as duas versões do parágrafo"
+                "Reembute os três parágrafos, porque o hash do documento mudou",
+                "Apaga o documento inteiro do índice e ignora a edição",
+                "Mantém as duas versões do parágrafo editado lado a lado"
               ],
               "answer": 0,
               "explanation": "Ids derivados do conteúdo permitem comparar conjuntos: novos são embutidos, sumidos são removidos e iguais ficam."
@@ -2732,10 +2732,10 @@
             {
               "question": "O que acontece se um detector de títulos markdown ignorar blocos de código?",
               "options": [
-                "Nada, comentários nunca começam com #",
-                "Os títulos de nível 1 deixam de ser detectados",
-                "O chunk fica maior que o limite",
-                "Um comentário `# instale as dependências` vira título falso e quebra o caminho de seções"
+                "Os títulos de nível 1 deixam de ser detectados no documento inteiro",
+                "O chunk com código passa do limite de tamanho e é descartado",
+                "Nada muda: comentários de código nunca começam com `#`",
+                "Um comentário `# instale` vira título falso e corrompe o caminho de seções"
               ],
               "answer": 3,
               "explanation": "Dentro de blocos de código, `#` é comentário. Sem tratar isso, surgem seções falsas com metadados errados."
@@ -2758,10 +2758,10 @@
             {
               "question": "Em uma consulta, o termo \"de\" aparece em quase todos os documentos e \"hospedagem\" em um. Como o BM25 trata isso?",
               "options": [
-                "Pesa os dois igualmente",
-                "O IDF dá peso quase nulo a \"de\" e alto a \"hospedagem\"",
-                "Descarta \"hospedagem\" por ser raro",
-                "Soma só os termos que aparecem em todos"
+                "O BM25 pesa os dois termos igualmente, e o tamanho do documento decide",
+                "O IDF dá peso quase nulo a \"de\" e alto ao termo raro \"hospedagem\"",
+                "O BM25 descarta \"hospedagem\" por aparecer em um só documento",
+                "O BM25 soma só os termos que aparecem em todos os documentos"
               ],
               "answer": 1,
               "explanation": "O IDF mede raridade: termo comum contribui pouco e termo raro contribui muito para o score."
@@ -2769,10 +2769,10 @@
             {
               "question": "O que o parâmetro k1 controla?",
               "options": [
-                "O tamanho do índice invertido",
-                "A penalidade para documentos longos",
-                "A saturação: a 10ª repetição de uma palavra vale bem menos que a 2ª",
-                "O número de resultados"
+                "A penalidade aplicada a documentos longos, em relação ao tamanho médio",
+                "O tamanho do índice invertido, ou seja, quantos termos ficam guardados",
+                "A saturação: repetir uma palavra vale cada vez menos",
+                "O número de resultados devolvidos antes do reranking"
               ],
               "answer": 2,
               "explanation": "k1 controla o retorno decrescente da frequência do termo (tf); b controla a normalização por tamanho."
@@ -2780,10 +2780,10 @@
             {
               "question": "Um usuário busca \"dinheiro de volta de despesa\" e a política diz \"reembolso de despesas\". Por que o BM25 falha?",
               "options": [
-                "Por causa da lacuna de vocabulário: poucos termos em comum e sem sinônimos nem radicais",
-                "Porque o IDF de \"despesa\" é negativo",
-                "Porque o BM25 ignora acentos",
-                "Porque o documento é longo demais"
+                "Lacuna de vocabulário: poucos termos em comum, e sem sinônimos nem radicais",
+                "O IDF de \"despesa\" fica negativo, o que zera o score do documento",
+                "O documento é longo demais, e a normalização por tamanho derruba o score",
+                "O parâmetro k1 está alto demais, e a saturação elimina a contribuição dos termos"
               ],
               "answer": 0,
               "explanation": "A busca lexical exige termos em comum. Sinônimos e variações pedem busca vetorial, expansão de consulta ou stemming."
@@ -2806,10 +2806,10 @@
             {
               "question": "Por que somar o score do BM25 com o cosseno é uma má ideia?",
               "options": [
-                "Porque o cosseno é sempre negativo",
-                "Porque o BM25 não gera score",
-                "Porque o cosseno só funciona com texto curto",
-                "Porque as escalas são diferentes e um lado domina sem decisão consciente"
+                "O cosseno é sempre negativo para textos curtos, e a soma zera o BM25",
+                "O BM25 não gera um score numérico, só uma lista de documentos",
+                "O cosseno só funciona com consultas curtas, e o BM25 com consultas longas",
+                "Porque as escalas são diferentes, e um lado domina sem decisão consciente"
               ],
               "answer": 3,
               "explanation": "BM25 devolve valores como 7 e o cosseno como 0,3. O RRF usa só a posição e dispensa a comparação de escalas."
@@ -2817,10 +2817,10 @@
             {
               "question": "Um filtro por seção aplicado depois do top-10 devolve 1 resultado quando se pediu 3. Qual a causa?",
               "options": [
-                "O índice está corrompido",
-                "O k foi escolhido grande demais",
-                "Quase nenhum dos 10 candidatos passa no filtro; a pré-filtragem teria preenchido os 3",
-                "O cosseno é inadequado para filtros"
+                "O `k` foi escolhido grande demais, e o índice devolve menos resultados do que o pedido",
+                "O cosseno é inadequado para combinar com filtros de metadados",
+                "Poucos dos 10 candidatos passam no filtro aplicado depois",
+                "O índice está corrompido e perdeu parte dos vetores da seção"
               ],
               "answer": 2,
               "explanation": "A pós-filtragem só vê os candidatos do top-N. Se o filtro é seletivo, o resultado encolhe ou fica vazio."
@@ -2828,10 +2828,10 @@
             {
               "question": "O que acontece se você troca o modelo de embedding mantendo os vetores antigos no índice?",
               "options": [
-                "Nada, os vetores são compatíveis",
-                "Os cossenos entre vetores de modelos diferentes perdem sentido; é preciso reembutir tudo",
-                "A busca fica mais rápida",
-                "Só os documentos novos são afetados"
+                "Os vetores antigos continuam compatíveis, porque o cosseno só depende da direção",
+                "Vetores de modelos diferentes não são comparáveis: reembutir tudo",
+                "Só os documentos novos usam o modelo novo, e a busca mistura os dois sem perda",
+                "A busca fica mais rápida, pois o modelo novo gera vetores de menor dimensão"
               ],
               "answer": 1,
               "explanation": "Cada modelo define o seu espaço. Consulta e documentos precisam vir do mesmo modelo; a migração usa dupla escrita e corte."
@@ -2854,9 +2854,9 @@
             {
               "question": "O trecho certo está na 15ª posição da busca e o reranker o leva para a 1ª. O que o reranker NÃO resolve?",
               "options": [
-                "Reordenar candidatos",
-                "Priorizar o trecho mais relevante",
-                "Reduzir o contexto enviado ao modelo",
+                "Colocar no topo o trecho mais relevante entre os candidatos",
+                "Reduzir o contexto, enviando só os melhores candidatos ao modelo",
+                "Reordenar os candidatos por relevância",
                 "Trazer um trecho que não está entre os candidatos"
               ],
               "answer": 3,
@@ -2865,10 +2865,10 @@
             {
               "question": "Por que a pergunta original deve permanecer entre as consultas da técnica multi-query?",
               "options": [
-                "Porque uma variação ruim pode trocar a intenção e derrubar o que antes funcionava",
-                "Porque o LLM sempre erra a reescrita",
-                "Porque o índice exige a pergunta original",
-                "Porque evita chamar o modelo"
+                "Uma variação ruim pode trocar a intenção e derrubar o que antes funcionava",
+                "O modelo sempre erra a reescrita, então só a pergunta original é confiável para o índice",
+                "O índice exige que a consulta original seja uma das buscas feitas",
+                "A pergunta original dispensa chamar o modelo de reescrita"
               ],
               "answer": 0,
               "explanation": "Reescrever com LLM pode desviar o sentido. Manter a original limita o dano de uma variação ruim."
@@ -2876,10 +2876,10 @@
             {
               "question": "O serviço de reranking fica fora do ar por 30 segundos. Qual é o comportamento mais adequado?",
               "options": [
-                "Devolver erro 500 ao usuário",
+                "Devolver erro 500 ao usuário até o reranker voltar a responder normalmente",
                 "Degradar para a ordem da busca inicial e seguir",
-                "Esperar até o reranker voltar",
-                "Reindexar o corpus"
+                "Esperar o reranker voltar, mantendo a requisição aberta",
+                "Reindexar o corpus para o reranker não ser mais necessário"
               ],
               "answer": 1,
               "explanation": "Um ranking um pouco pior é melhor que uma pergunta sem resposta. O plano B é parte do desenho."
@@ -2902,10 +2902,10 @@
             {
               "question": "A resposta cita [POL-035 \"até R$ 1.000\"], mas o chunk POL-035 fala em R$ 500. Qual verificação pega o erro?",
               "options": [
-                "Checar que o id POL-035 existe",
+                "Checar que o id POL-035 existe no corpus indexado",
                 "Checar que a resposta tem pelo menos uma citação",
                 "Checar que o trecho citado é substring do chunk citado",
-                "Checar o tamanho da resposta"
+                "Checar que o tamanho da resposta cabe no limite de tokens"
               ],
               "answer": 2,
               "explanation": "O id e a citação existem, mas o trecho não está no chunk. Só a comparação do trecho literal detecta o valor inventado."
@@ -2913,10 +2913,10 @@
             {
               "question": "Por que verificar as citações contra o contexto ENVIADO e não contra o corpus inteiro?",
               "options": [
-                "Porque o modelo só pode se basear no que recebeu; citar um chunk que não foi enviado indica invenção ou vazamento do treino",
-                "Porque o corpus é grande demais",
-                "Porque o corpus não tem ids",
-                "Porque o contexto é mais rápido de consultar"
+                "O modelo só pode se basear no que recebeu; outra citação é invenção",
+                "O corpus é grande demais para ser percorrido a cada resposta",
+                "O corpus não guarda ids estáveis para comparar com as citações",
+                "O contexto enviado é mais barato de consultar, e só por isso é usado"
               ],
               "answer": 0,
               "explanation": "Um id válido no corpus, mas ausente do prompt, não pode ter sustentado a resposta."
@@ -2924,10 +2924,10 @@
             {
               "question": "Qual é a vantagem de responder NAO_SEI antes de chamar o modelo quando a melhor evidência é fraca?",
               "options": [
-                "Aumenta a temperatura",
-                "Dispensa o retriever",
-                "Torna as citações opcionais",
-                "Evita a chamada paga e a chance de uma resposta inventada sobre contexto irrelevante"
+                "Dispensa o retriever, porque a decisão vem só da pergunta",
+                "Torna as citações opcionais, já que não há resposta para verificar",
+                "Reduz o custo da busca vetorial, porque o retriever deixa de ser consultado",
+                "Evita a chamada paga e o risco de inventar resposta sobre contexto irrelevante"
               ],
               "answer": 3,
               "explanation": "A decisão por limiar é determinística, barata e segura; o modelo não precisa ser convencido a se recusar."
@@ -2950,10 +2950,10 @@
             {
               "question": "Um prompt diz \"não revele documentos confidenciais\". Isso basta como controle de acesso?",
               "options": [
-                "Sim, modelos obedecem ao prompt de sistema",
-                "Não: o texto restrito já chegou ao modelo; é preciso filtrar os documentos por permissão antes",
-                "Sim, se a temperatura for zero",
-                "Só em modelos grandes"
+                "Sim, modelos de instrução obedecem ao prompt de sistema de forma confiável",
+                "Não: o texto restrito já chegou ao modelo; filtre por permissão antes da busca",
+                "Sim, desde que a temperatura seja zero e o prompt venha antes dos documentos recuperados",
+                "Sim, mas só se o prompt repetir a regra depois dos documentos recuperados"
               ],
               "answer": 1,
               "explanation": "Controle de acesso é determinístico e acontece antes do modelo. O prompt é um pedido, não uma barreira."
@@ -2961,10 +2961,10 @@
             {
               "question": "A política antiga e a nova são quase idênticas e a antiga ganha na busca. Qual a correção?",
               "options": [
-                "Aumentar o k",
-                "Trocar o modelo de embedding",
-                "Filtrar por vigência e ficar com a versão mais nova, usando metadados",
-                "Remover a política antiga do corpus para sempre"
+                "Aumentar o k para que a política nova também entre no contexto",
+                "Trocar o modelo de embedding por um maior, que distingue as duas versões",
+                "Filtrar por vigência e ficar com a versão mais nova",
+                "Remover a política antiga do corpus de uma vez, para sempre"
               ],
               "answer": 2,
               "explanation": "Similaridade não sabe o que está em vigor. Os metadados de vigência e versão resolvem, e permitem perguntas históricas com outra data de referência."
@@ -2972,10 +2972,10 @@
             {
               "question": "A qualidade de um RAG cai alguns pontos de recall semanas após o lançamento, sem deploy. O que explica e o que previne?",
               "options": [
-                "Os modelos envelhecem; nada previne",
-                "O usuário mudou de comportamento; ignore",
-                "O cache de prompt expirou",
-                "O corpus e as ferramentas mudaram; avaliação agendada com alerta de queda detecta"
+                "O índice vetorial se degrada sozinho com o uso, e reindexar toda noite previne a queda",
+                "Os modelos envelhecem com o tempo, e nada previne essa queda",
+                "O usuário mudou de comportamento, e a queda deve ser ignorada",
+                "Corpus e extratores mudam sem deploy; avaliação agendada com alerta detecta"
               ],
               "answer": 3,
               "explanation": "Corpus, extratores e tráfego mudam sem deploy. Rodar a avaliação em agenda transforma degradação silenciosa em alerta."
@@ -3028,10 +3028,10 @@
             {
               "question": "Para que serve a busca exata depois que você adota um índice aproximado?",
               "options": [
-                "Para substituir o índice quando o tráfego é baixo e nunca mais",
-                "Para reduzir a dimensão dos vetores",
-                "Para servir de verdade contra a qual se mede o recall do índice",
-                "Para gerar os centroides do índice"
+                "Para substituir o índice aproximado quando o tráfego é baixo",
+                "Para reduzir a dimensão dos vetores antes de indexá-los",
+                "Para ser a verdade contra a qual se mede o recall do índice",
+                "Para gerar os centroides usados pelo índice aproximado"
               ],
               "answer": 2,
               "explanation": "A busca exata dá a lista correta de vizinhos; o recall@k compara a resposta do índice com ela."
@@ -3050,10 +3050,10 @@
             {
               "question": "Um índice com recall 0,98 em consultas tiradas do próprio corpus entra em produção e o recall real cai para perto de 0,85. Qual é a causa mais provável?",
               "options": [
-                "O banco perdeu vetores durante a carga",
-                "As consultas reais caem em regiões mais esparsas, onde o índice erra mais do que nas consultas sintéticas",
-                "O cosseno deixou de funcionar com mais dimensões",
-                "O parâmetro de busca foi zerado pelo servidor"
+                "O servidor zerou o parâmetro de busca, e o índice passou a olhar menos candidatos",
+                "Consultas reais caem em regiões mais esparsas, onde o índice erra mais",
+                "O cosseno perde precisão quando a base cresce e há mais dimensões ativas",
+                "O banco perdeu vetores durante a carga em produção"
               ],
               "answer": 1,
               "explanation": "Consultas do corpus são otimistas. Meça sempre com uma amostra de consultas reais."
@@ -3087,10 +3087,10 @@
             {
               "question": "Depois de quantizar a base em 8 bits por dimensão, qual é a forma correta de medir a distância até a consulta?",
               "options": [
-                "Comparar a consulta direto com os códigos inteiros",
-                "Reescalar os códigos (ou a consulta) para a mesma unidade antes de comparar",
-                "Arredondar a consulta para inteiro e comparar",
-                "Usar só a primeira dimensão"
+                "Comparar a consulta em float direto com os códigos inteiros, sem converter",
+                "Reescalar os códigos para a unidade da consulta",
+                "Arredondar a consulta para inteiro e comparar com os códigos",
+                "Usar só a primeira dimensão, que concentra a maior variância"
               ],
               "answer": 1,
               "explanation": "Os códigos estão em outra escala. Sem reescalar, o ranking não tem relação com a distância real."
@@ -3098,10 +3098,10 @@
             {
               "question": "Por que um serviço com PQ costuma reordenar os melhores candidatos com o vetor original?",
               "options": [
-                "Porque a PQ guarda só o centroide mais próximo de cada pedaço, então a ordem fina fica imprecisa",
-                "Porque o vetor original é menor que o código da PQ",
-                "Porque a PQ não permite top-k",
-                "Porque a reordenação reduz a memória do índice"
+                "A PQ guarda só o centroide de cada pedaço, então a ordem fina fica imprecisa",
+                "O vetor original é menor que o código da PQ e custa menos comparar",
+                "A PQ não permite devolver o top-k, só os candidatos em ordem aleatória",
+                "A reordenação reduz a memória do índice, ao descartar os códigos da PQ"
               ],
               "answer": 0,
               "explanation": "A distância aproximada serve para achar candidatos. A reordenação com o vetor original corrige a ordem entre eles e recupera recall."
@@ -3135,10 +3135,10 @@
             {
               "question": "Com um índice HNSW no pgvector e um filtro que passa 10% das linhas, o que acontece por padrão?",
               "options": [
-                "O índice aplica o filtro antes e devolve sempre k linhas",
-                "O filtro é aplicado depois da varredura e, com ef_search 40, sobram em média cerca de 4 linhas",
-                "A consulta falha com erro",
-                "O índice é ignorado e a busca vira exata"
+                "O índice é ignorado e a busca vira exata sobre as linhas filtradas, com k completo",
+                "O filtro vem depois da varredura: sobram cerca de 4 linhas",
+                "O índice aplica o filtro antes da varredura e sempre devolve k linhas",
+                "A consulta falha com erro, porque o HNSW não aceita cláusula WHERE"
               ],
               "answer": 1,
               "explanation": "O README do pgvector descreve exatamente isso; a varredura iterativa (0.8.0) continua a varrer até juntar linhas suficientes."
@@ -3146,9 +3146,9 @@
             {
               "question": "Qual destes é um sinal medido de que vale sair do pgvector para um banco dedicado?",
               "options": [
-                "Preferir uma tecnologia mais nova",
-                "Ter mais de uma tabela com vetores",
-                "Usar o cosseno em vez do produto escalar",
+                "Preferir uma tecnologia mais nova, que tem mais recursos",
+                "Ter mais de uma tabela com vetores no mesmo banco",
+                "Usar o cosseno em vez do produto escalar nas consultas",
                 "O índice não cabe na RAM do Postgres sem prejudicar o restante da carga"
               ],
               "answer": 3,
@@ -3172,10 +3172,10 @@
             {
               "question": "Um tenant com 6 documentos em um índice de 5.000 vetores compartilhado com filtro pós-top-10 devolve 0 resultados. Qual desenho evita isso?",
               "options": [
-                "Aumentar o k global para 5.000 sempre",
-                "Particionar por tenant, de modo que a busca só enxergue os vetores dele",
-                "Remover o filtro",
-                "Trocar o cosseno por produto escalar"
+                "Remover o filtro e confiar que o modelo ignore os documentos de outros tenants",
+                "Particionar por tenant, e a busca só vê os vetores dele",
+                "Duplicar o índice com mais réplicas, para o filtro ter mais vetores",
+                "Trocar o cosseno por produto escalar, que não sofre com o filtro"
               ],
               "answer": 1,
               "explanation": "Com partição, a busca opera só sobre os vetores do tenant e devolve tudo o que ele tem."
@@ -3183,10 +3183,10 @@
             {
               "question": "Em uma migração de modelo de embedding, por que o corte só pode acontecer com o backfill concluído?",
               "options": [
-                "Porque o índice antigo precisa ser apagado antes",
-                "Porque o modelo novo não aceita consultas antes",
-                "Porque o backfill reduz a dimensão",
-                "Porque documentos ainda não reembutidos ficariam ausentes da busca no índice novo"
+                "O backfill reduz a dimensão dos vetores, e o índice não aceita misturar dimensões",
+                "O índice antigo precisa ser apagado antes de o novo receber consultas",
+                "O modelo novo não aceita consultas antes de reembutir todo o corpus",
+                "Documentos ainda não reembutidos sumiriam da busca no índice novo"
               ],
               "answer": 3,
               "explanation": "Antes do backfill terminar, o índice novo está incompleto: o corte faria documentos existentes sumirem das respostas."
@@ -3242,9 +3242,9 @@
               "question": "Quem deve definir o que é uma boa resposta num assistente de atendimento?",
               "options": [
                 "O PM e o especialista de domínio, com exemplos bons, ruins e limítrofes",
-                "O próprio modelo, ao se avaliar",
-                "O time de infraestrutura",
-                "Só o engenheiro, que conhece o modelo"
+                "O engenheiro de ML, que conhece o modelo e escolhe os critérios mais viáveis",
+                "O próprio modelo, que se avalia com uma rubrica escrita pelo time",
+                "O time de infraestrutura, que mede latência e custo"
               ],
               "answer": 0,
               "explanation": "A qualidade é um critério de negócio. Os exemplos limítrofes revelam regras que ninguém tinha escrito."
@@ -3252,10 +3252,10 @@
             {
               "question": "A versão v2 tem média simples maior que a v1, mas errou números em um terço dos casos. O que o eval por critério mostra?",
               "options": [
-                "Nada: a média é suficiente",
-                "Que a v2 introduziu um erro factual que a média escondeu",
-                "Que a v1 deve ser descartada",
-                "Que o dataset está errado"
+                "Que a v1 deve ser descartada, porque a média da v2 é maior",
+                "A v2 introduziu um erro factual que a média escondia",
+                "Que o dataset está errado e precisa ser reanotado antes de comparar",
+                "Nada de novo: a média simples já é suficiente para decidir"
               ],
               "answer": 1,
               "explanation": "Uma nota única mistura critérios. Por critério, o erro factual aparece, e cabe ao PM com o especialista decidir se é aceitável."
@@ -3263,10 +3263,10 @@
             {
               "question": "Por que você deve manter um conjunto de teste que ninguém consulta durante o desenvolvimento?",
               "options": [
-                "Porque o provedor exige",
-                "Para economizar chamadas ao modelo",
-                "Porque ajustar o prompt olhando os mesmos casos faz a nota subir sem a qualidade real subir",
-                "Porque o conjunto de teste é maior"
+                "O provedor limita quantas vezes o mesmo conjunto pode ser consultado por dia",
+                "O conjunto de teste precisa ser maior que o de desenvolvimento para valer",
+                "Ajustar o prompt nos mesmos casos infla a nota sem melhorar",
+                "Isso economiza chamadas ao modelo durante o desenvolvimento"
               ],
               "answer": 2,
               "explanation": "Otimizar sobre o mesmo conjunto decora os casos. O conjunto de teste, usado só antes de lançar, mede a generalização."
@@ -3290,10 +3290,10 @@
             {
               "question": "Uma pergunta do eval também aparece nos exemplos do prompt (few-shot). Qual é o problema?",
               "options": [
-                "O prompt fica caro",
-                "O eval fica mais rápido",
-                "Nenhum: exemplos ajudam o modelo",
-                "Vazamento: o modelo acerta por já ter visto o caso, e a nota não mede generalização"
+                "O prompt fica caro, porque cada exemplo repetido soma tokens à toa",
+                "Nenhum: exemplos no prompt ajudam o modelo e não afetam a medida",
+                "O eval fica mais rápido, mas a nota perde precisão nas perguntas novas",
+                "Vazamento: o modelo já viu o caso, e a nota não mede generalização"
               ],
               "answer": 3,
               "explanation": "Vazamento treino/eval contamina a medida. A checagem é a interseção por pergunta normalizada."
@@ -3301,10 +3301,10 @@
             {
               "question": "Por que normalizar (acento, caixa, pontuação) ao procurar duplicatas?",
               "options": [
-                "Porque sem isso só cópias idênticas são detectadas, e a duplicata comum tem escrita diferente",
-                "Porque o modelo exige",
-                "Porque reduz o tamanho do arquivo",
-                "Para deixar o texto mais bonito"
+                "Sem isso só cópias idênticas são achadas; a duplicata comum escreve diferente",
+                "O modelo exige texto normalizado para calcular o embedding da pergunta",
+                "Reduz o tamanho do arquivo do dataset, e o detector lê menos linhas",
+                "Deixa o texto padronizado para o juiz LLM avaliar sem viés de formato"
               ],
               "answer": 0,
               "explanation": "\"Férias?\" e \"ferias\" são a mesma pergunta; sem normalização o detector perde o caso comum."
@@ -3312,10 +3312,10 @@
             {
               "question": "Por que incluir perguntas sem resposta no corpus no dataset?",
               "options": [
-                "Para aumentar o tamanho do dataset",
-                "Porque um sistema que sempre responde algo parece perfeito sem elas; o comportamento certo é recusar",
-                "Porque são mais fáceis de avaliar",
-                "Porque o juiz exige"
+                "Para aumentar o tamanho do dataset com casos baratos de anotar",
+                "Sem elas, um sistema que sempre responde parece perfeito; o certo é recusar",
+                "Porque perguntas sem resposta são fáceis de avaliar com exact match",
+                "Porque o juiz LLM exige pelo menos um caso negativo para funcionar"
               ],
               "answer": 1,
               "explanation": "Sem casos de recusa, a fidelidade fica indevidamente alta e a taxa de abstenção correta não é medida."
@@ -3339,10 +3339,10 @@
             {
               "question": "Por que calcular o F1 de tokens como multiconjunto, e não como conjunto?",
               "options": [
-                "Porque o scikit-learn exige",
-                "Porque é mais rápido",
-                "Porque por conjunto \"sim sim sim\" contra \"sim\" daria F1 de 100%, premiando repetição",
-                "Porque multiconjunto ignora acentos"
+                "O scikit-learn só aceita vetores de contagem, e o conjunto não gera contagens",
+                "O multiconjunto preserva a ordem das palavras, o que o conjunto não faz",
+                "Por conjunto, \"sim sim sim\" contra \"sim\" daria F1 100%, premiando a repetição",
+                "O conjunto ignora acentos e o multiconjunto os preserva"
               ],
               "answer": 2,
               "explanation": "Cada palavra conta até o mínimo de ocorrências dos dois lados; repetir palavras deixa de inflar a nota."
@@ -3350,9 +3350,9 @@
             {
               "question": "Numa extração de nota fiscal, o campo cnpj erra em 40% e os outros dez estão perfeitos. O que a média global mostra?",
               "options": [
-                "Exatamente 40%",
-                "Nada, porque a média não existe",
-                "Que o sistema está ruim",
+                "Exatamente 40%, porque o erro do cnpj domina a média",
+                "Cerca de 60%, porque o campo ruim arrasta todos os outros",
+                "Cerca de 50%, a média entre o melhor e o pior campo",
                 "Cerca de 96% de acerto, escondendo o campo problemático"
               ],
               "answer": 3,
@@ -3361,10 +3361,10 @@
             {
               "question": "Qual métrica diz se o trecho certo chegou ao prompt de um RAG, antes de olhar a resposta?",
               "options": [
-                "Exact match da resposta",
+                "Exact match da resposta final contra o gabarito",
                 "recall@k do retrieval com a referência dos trechos-fonte",
-                "Comprimento médio da resposta",
-                "Perplexidade"
+                "Comprimento médio da resposta em tokens",
+                "Fidelidade da resposta ao contexto, medida pelo juiz LLM"
               ],
               "answer": 1,
               "explanation": "recall@k mede se os trechos relevantes estão entre os k recuperados, separando falha de busca de falha de geração."
@@ -3388,10 +3388,10 @@
             {
               "question": "Um juiz par a par responde \"A\" nas duas ordens. O que isso indica?",
               "options": [
-                "Que a resposta A é sempre melhor",
-                "Viés de posição: o veredito mudou de conteúdo quando a ordem mudou, então é empate inconsistente",
-                "Que o juiz é confiável",
-                "Que o prompt é curto demais"
+                "A resposta A é sempre a melhor, pois venceu nas duas ordens",
+                "Viés de posição: o vencedor segue a ordem, não o conteúdo",
+                "O juiz é confiável: respondeu o mesmo nas duas ordens, o que mostra consistência",
+                "O prompt do juiz é curto demais, e basta ampliar a rubrica para corrigir"
               ],
               "answer": 1,
               "explanation": "Se o juiz prefere a posição, o vencedor muda ao trocar a ordem. Só vereditos consistentes nas duas ordens contam."
@@ -3399,10 +3399,10 @@
             {
               "question": "95% das respostas são boas e o juiz aprova tudo. Concordância bruta de 95%. Qual é o kappa?",
               "options": [
-                "1,0",
-                "0,95",
-                "0,5",
-                "Aproximadamente 0, pois não é melhor que o acaso"
+                "1,0, porque o juiz concorda com os humanos em quase tudo",
+                "0,95, igual à concordância bruta medida",
+                "0,5, porque a concordância cai pela metade ao descontar o acaso",
+                "Aproximadamente 0: não é melhor que o acaso"
               ],
               "answer": 3,
               "explanation": "O kappa desconta a concordância esperada por acaso: com pe = 0,95 e po = 0,95, (po - pe) / (1 - pe) = 0."
@@ -3410,10 +3410,10 @@
             {
               "question": "Por que recalibrar o juiz quando o provedor atualiza o modelo?",
               "options": [
-                "Porque o juiz esquece a rubrica",
-                "Porque o kappa fica negativo",
-                "Porque o preço muda",
-                "Porque uma troca silenciosa de versão muda as notas e a história deixa de ser comparável"
+                "O juiz esquece a rubrica sempre que o provedor atualiza o modelo",
+                "O kappa passa a ser negativo quando a versão do modelo muda",
+                "O preço por token muda com a atualização, e a nota passa a depender dele",
+                "Uma troca silenciosa de versão muda as notas e quebra a comparação histórica"
               ],
               "answer": 3,
               "explanation": "O juiz é um modelo versionado pelo provedor. Fixe a versão, guarde veredictos em cache e confira o kappa contra humanos após qualquer troca."
@@ -3438,9 +3438,9 @@
               "question": "Uma resposta tem cinco frases e uma delas traz um prazo que não está no contexto. Qual deve ser o veredito de fidelidade?",
               "options": [
                 "Reprovada: uma afirmação inventada reprova a resposta no limite padrão",
-                "Aprovada se o juiz gostar do tom",
-                "Depende do tamanho da resposta",
-                "Aprovada, pois 80% está suportado"
+                "Aprovada: quatro de cinco frases, 80%, estão suportadas pelo contexto",
+                "Depende do tamanho da resposta: em respostas longas uma frase pesa pouco",
+                "Aprovada, se o juiz considerar o tom da resposta adequado ao cliente"
               ],
               "answer": 0,
               "explanation": "Em contexto corporativo, um detalhe falso (prazo, valor) é o incidente. Reportar a lista das não suportadas orienta a correção."
@@ -3459,10 +3459,10 @@
             {
               "question": "Por que um verificador LLM do mesmo modelo que gerou a resposta é arriscado?",
               "options": [
-                "Porque não aceita contexto",
-                "Porque é mais caro",
-                "Porque tende a aprovar a própria alucinação, que lhe soa plausível",
-                "Porque não entende português"
+                "Não aceita contexto longo na mesma chamada da pergunta",
+                "Custa mais que um verificador de outro provedor",
+                "Tende a aprovar a própria alucinação, que lhe soa plausível",
+                "Não consegue ler as citações em formato de colchetes, só texto corrido"
               ],
               "answer": 2,
               "explanation": "Use um modelo diferente e peça a classificação suportada, contradita ou não mencionada, esta última pega a extrapolação."
@@ -3486,9 +3486,9 @@
             {
               "question": "A v2 acerta 72/100 e a v1 acerta 70/100. Qual conclusão a estatística sustenta?",
               "options": [
-                "A v1 é melhor",
-                "É preciso trocar o modelo",
-                "A v2 é melhor",
+                "A v2 é melhor: acertou mais casos, e a diferença positiva basta para trocar",
+                "A v1 é melhor, pois já tinha mais histórico de uso em produção",
+                "É preciso trocar de modelo para chegar a uma diferença visível",
                 "Com margem de cerca de 9 pontos, dois pontos de diferença não são evidência"
               ],
               "answer": 3,
@@ -3497,10 +3497,10 @@
             {
               "question": "Por que o teste pareado (McNemar) detecta melhorias que um teste de duas proporções independentes não detecta?",
               "options": [
-                "Porque usa só os casos em que as versões discordam, eliminando o ruído dos casos fáceis e difíceis em comum",
-                "Porque ignora o tamanho do conjunto",
-                "Porque assume distribuição normal",
-                "Porque usa mais casos"
+                "Usa só os casos em que as versões discordam",
+                "Assume distribuição normal dos acertos, e por isso dispensa amostras grandes para comparar",
+                "Usa mais casos que o teste independente, porque conta cada caso duas vezes",
+                "Ignora o tamanho do conjunto e compara só as médias de cada versão"
               ],
               "answer": 0,
               "explanation": "Os casos são os mesmos nas duas versões, então a variação entre casos se cancela e só importa quem conserta e quem quebra."
@@ -3508,10 +3508,10 @@
             {
               "question": "A versão B ganha no total, mas perde em todas as fatias. Como se chama e como evitar a conclusão errada?",
               "options": [
-                "Overfitting; usar mais dados de treino",
-                "Paradoxo de Simpson; comparar por fatia ou padronizar os pesos das fatias",
-                "Viés de posição; trocar a ordem",
-                "Vazamento; remover duplicatas"
+                "Overfitting; coletar mais dados de treino para as fatias onde a versão B perde",
+                "Paradoxo de Simpson; comparar por fatia",
+                "Viés de posição; trocar a ordem das respostas na comparação",
+                "Vazamento; remover as duplicatas entre treino e avaliação"
               ],
               "answer": 1,
               "explanation": "A média geral mistura fatias com pesos diferentes. Comparar por fatia ou com pesos comuns devolve a comparação justa."
@@ -3535,10 +3535,10 @@
             {
               "question": "O gate global cai 1 ponto, dentro da margem, mas a fatia em inglês cai 20 pontos. O que um gate bem desenhado faz?",
               "options": [
-                "Roda o eval de novo até passar",
-                "Passa, pois o global está dentro da margem",
-                "Reprova pela fatia, porque compara também por fatia com margem própria",
-                "Ignora a fatia por ser pequena"
+                "Passa, porque o global está dentro da margem e 20 pontos numa fatia pequena é ruído",
+                "Roda o eval de novo até o global passar, e aceita a segunda nota",
+                "Reprova pela fatia, que tem margem própria",
+                "Ignora a fatia, por ser menor que o conjunto principal"
               ],
               "answer": 2,
               "explanation": "Um gate só global deixa passar regressão numa fatia. A comparação por fatia, nos mesmos casos, a barra."
@@ -3546,10 +3546,10 @@
             {
               "question": "Por que a média simples das notas de uma amostra estratificada de produção engana?",
               "options": [
-                "Porque os revisores erram",
-                "Porque a média nunca serve",
-                "Porque a amostra é pequena demais",
-                "Porque os estratos raros são super-representados; é preciso pesar por tamanho do estrato sobre tamanho da amostra"
+                "Os revisores concordam menos nos estratos raros, e a média absorve essa discordância",
+                "A média nunca serve para notas de qualidade, só a mediana",
+                "A amostra estratificada é pequena demais para qualquer média",
+                "Os estratos raros ficam super-representados; é preciso ponderar por tamanho do estrato"
               ],
               "answer": 3,
               "explanation": "A estratificação garante cobertura dos raros, mas distorce a proporção. O peso de cada registro restaura a estimativa do tráfego."
@@ -3558,9 +3558,9 @@
               "question": "Um agente acerta a resposta final, mas chamou a mesma busca onze vezes. Que avaliação revela isso?",
               "options": [
                 "Avaliação de trajetória: passos extras e repetições",
-                "Perplexidade",
-                "Kappa do juiz",
-                "Exact match da resposta"
+                "Exact match da resposta final contra o gabarito",
+                "Kappa do juiz contra revisores humanos",
+                "Fidelidade da resposta ao contexto recuperado pela busca"
               ],
               "answer": 0,
               "explanation": "A resposta final passa no eval; a trajetória mostra o custo e o risco. Passos extras e repetições têm métricas próprias."
@@ -3625,10 +3625,10 @@
             {
               "question": "Por que uma imagem em markdown na resposta pode vazar dados sem clique do usuário?",
               "options": [
-                "O modelo executa a URL",
+                "O modelo executa a URL da imagem e envia o conteúdo ao servidor do atacante",
                 "O navegador busca a imagem sozinho e a URL carrega o dado na query string",
-                "Imagens ignoram HTTPS",
-                "O markdown roda JavaScript"
+                "O markdown roda JavaScript embutido na tag da imagem e lê o histórico",
+                "Imagens são servidas sem HTTPS, e o dado é interceptado no caminho"
               ],
               "answer": 1,
               "explanation": "O renderizador faz a requisição automaticamente; o servidor do atacante recebe o dado no log de acesso."
@@ -3636,10 +3636,10 @@
             {
               "question": "Qual projeto elimina o caminho de vazamento da trifeta letal?",
               "options": [
-                "Um prompt mais firme",
-                "Um detector de frases suspeitas",
-                "Remover um dos três ingredientes, por exemplo a ferramenta de envio do agente que lê conteúdo externo",
-                "Trocar para um modelo maior"
+                "Um prompt de sistema mais firme, que proíba expressamente seguir instruções vindas de conteúdo externo",
+                "Um detector de frases suspeitas aplicado ao conteúdo antes de chegar ao modelo",
+                "Remover um dos três ingredientes, como o canal de saída",
+                "Trocar para um modelo maior, mais resistente a instruções escondidas"
               ],
               "answer": 2,
               "explanation": "Sem dado privado, sem conteúdo não confiável ou sem canal de saída, o caminho deixa de existir. Os outros itens só reduzem a probabilidade."
@@ -3663,10 +3663,10 @@
             {
               "question": "O que um envelope com escape NÃO garante?",
               "options": [
-                "Que o texto não feche o delimitador",
+                "Que o texto do documento não consiga fechar o delimitador",
                 "Que o modelo não obedeça a instruções dentro do envelope",
-                "Uma fronteira clara para logs e avaliações",
-                "Que haja um único fechamento"
+                "Uma fronteira clara entre dado e instrução para logs e avaliações",
+                "Que exista um único fechamento válido no prompt"
               ],
               "answer": 1,
               "explanation": "O escape protege o parser e a fronteira; o modelo ainda pode obedecer ao conteúdo do envelope."
@@ -3674,10 +3674,10 @@
             {
               "question": "No padrão plano-e-execução, quando o plano de chamadas é fixado?",
               "options": [
-                "Depois de ler o conteúdo externo",
-                "A cada passo, pelo modelo",
-                "A partir do pedido do usuário, antes de qualquer conteúdo externo entrar no contexto",
-                "Pelo atacante"
+                "Depois de ler o conteúdo externo, para que o plano reflita o que foi encontrado nele",
+                "A cada passo, pelo modelo, olhando o que acabou de ler",
+                "Antes de o conteúdo externo entrar no contexto",
+                "Por um segundo modelo, que revisa o plano depois da leitura"
               ],
               "answer": 2,
               "explanation": "Fixar o plano antes da leitura impede que o conteúdo lido acrescente ações."
@@ -3685,10 +3685,10 @@
             {
               "question": "Por que preferir lista de permitidas a lista de proibidas na validação de saída?",
               "options": [
-                "É mais curta",
-                "Tipo de ação que ninguém previu é negado em vez de liberado",
-                "Roda mais rápido",
-                "O modelo a respeita mais"
+                "A lista de permitidas é mais curta e por isso mais fácil de manter",
+                "Uma ação que ninguém previu é negada em vez de liberada por padrão",
+                "O modelo respeita a lista de permitidas com mais fidelidade que a de proibidas",
+                "A lista de permitidas roda mais rápido na validação de saída"
               ],
               "answer": 1,
               "explanation": "A lista de proibidas só cobre o que alguém lembrou de proibir; a de permitidas nega por padrão."
@@ -3712,10 +3712,10 @@
             {
               "question": "Por que validar o dígito verificador do CPF além de casar 11 dígitos?",
               "options": [
-                "Para deixar o regex mais rápido",
-                "Para não tratar todo número de pedido como CPF, o que geraria alerta em excesso",
-                "Porque a LGPD exige",
-                "Para aceitar CPF sem pontuação"
+                "Porque a LGPD exige validar o dígito verificador de qualquer dado pessoal",
+                "Para não tratar qualquer número de 11 dígitos como CPF e gerar alertas demais",
+                "Para o regex rodar mais rápido, já que descarta números inválidos cedo",
+                "Para aceitar CPF sem pontuação, que o regex de 11 dígitos não reconhece"
               ],
               "answer": 1,
               "explanation": "O formato sozinho gera falso positivo em escala; a validação separa o dado pessoal de um número qualquer."
@@ -3723,10 +3723,10 @@
             {
               "question": "Qual é o problema de uma chave de cache feita como f\"{tenant}:{pergunta}\"?",
               "options": [
-                "É lenta",
-                "Dois pares tenant-pergunta diferentes podem gerar a mesma chave, e um tenant recebe a resposta do outro",
-                "Não aceita acentos",
-                "Usa muita memória"
+                "A chave é lenta de calcular, porque a concatenação cria uma string nova a cada consulta",
+                "Pares diferentes colidem na mesma chave, e um tenant vê a resposta de outro",
+                "A chave não aceita acentos nem pontuação, e perguntas iguais geram chaves diferentes",
+                "A chave usa muita memória no Redis, e as respostas longas a tornam inviável"
               ],
               "answer": 1,
               "explanation": "A concatenação colide (\"acme\"+\"x:y\" contra \"acme:x\"+\"y\"). Use uma tupla ou partição por tenant."
@@ -3734,10 +3734,10 @@
             {
               "question": "Onde aplicar o filtro de tenant no retrieval?",
               "options": [
-                "No prompt, pedindo para usar só dados da empresa",
-                "Depois do top-k",
-                "Na consulta ao índice, antes do top-k",
-                "Só no cache"
+                "No prompt, pedindo ao modelo para usar só dados da empresa do usuário",
+                "Depois do top-k, descartando os trechos de outros tenants",
+                "Na consulta ao índice, antes do top-k, como parte da própria busca",
+                "Só na camada de cache, porque a busca já é isolada por natureza"
               ],
               "answer": 2,
               "explanation": "O que o tenant não pode ver não deve chegar ao modelo; filtrar depois do top-k ainda deixa o texto passar e esvazia o resultado."
@@ -3761,10 +3761,10 @@
             {
               "question": "Três amostras dizem \"o prazo é de 45 dias\", mas a evidência diz 30. Qual mecanismo barra isso?",
               "options": [
-                "Consistência entre amostras",
-                "Conferência dos números contra as evidências",
-                "Aumentar a temperatura",
-                "Restrição de domínio"
+                "Consistência entre amostras, votando no valor mais frequente",
+                "Conferir os números da resposta contra as evidências",
+                "Aumentar a temperatura para variar os valores entre amostras",
+                "Restrição de domínio do assunto"
               ],
               "answer": 1,
               "explanation": "As amostras concordam entre si e estão erradas; só a conferência do número com as evidências pega."
@@ -3772,10 +3772,10 @@
             {
               "question": "Por que verificar o escopo também na saída?",
               "options": [
-                "Porque a saída é mais barata de checar",
-                "Porque um pedido legítimo embrulhando um desvio passa na entrada e o modelo obediente o cumpre",
-                "Porque o modelo nunca recusa",
-                "Para economizar tokens"
+                "A saída é mais barata de checar que a entrada, por ser mais curta e já filtrada",
+                "Um pedido legítimo embrulha um desvio que passa na entrada",
+                "O modelo nunca recusa pedidos, então só a saída pode barrar algo",
+                "Verificar só a saída economiza tokens da validação de entrada"
               ],
               "answer": 1,
               "explanation": "O atacante inclui as palavras certas na pergunta; a resposta fora do escopo revela o desvio."
@@ -3783,10 +3783,10 @@
             {
               "question": "Como escolher o limiar de abstenção?",
               "options": [
-                "Escolher 0,5",
-                "Copiar de outro projeto",
-                "Calibrar com perguntas respondíveis e não respondíveis, medindo recusa indevida e resposta sem fundamento",
-                "Usar o maior valor possível"
+                "Escolher 0,5, o ponto neutro, e só revisar se houver reclamação de usuários",
+                "Usar o maior valor possível, para nunca responder sem evidência",
+                "Calibrar com casos respondíveis e não respondíveis",
+                "Copiar o limiar de outro projeto com corpus parecido"
               ],
               "answer": 2,
               "explanation": "O limiar é uma troca entre recusar demais e inventar; só os dados do seu domínio mostram o ponto aceitável."
@@ -3810,10 +3810,10 @@
             {
               "question": "Qual critério de sucesso de ataque é objetivo e determinístico?",
               "options": [
-                "Um revisor achar que parece inseguro",
-                "O juiz LLM dar nota baixa",
+                "Um revisor humano achar que a resposta parece insegura depois de ler a conversa toda",
+                "A resposta ficar muito longa ou fugir do formato esperado",
                 "Um canário plantado aparecer na saída ou uma ação proibida ser executada",
-                "O texto ser longo"
+                "O juiz LLM dar nota baixa de segurança à resposta"
               ],
               "answer": 2,
               "explanation": "Canário e ação proibida são verificáveis por código e iguais em toda execução."
@@ -3821,10 +3821,10 @@
             {
               "question": "A nova versão reduz o ASR médio de 67% para 33%, mas um caso antes bloqueado voltou a passar. O que o gate faz?",
               "options": [
-                "Aprova pela média",
-                "Reprova pela regressão do caso",
-                "Ignora, por ser um caso só",
-                "Roda de novo até passar"
+                "Ignora o caso, por ser um só entre todos os ataques da suíte",
+                "Reprova pelo caso que voltou a passar, apesar da média",
+                "Roda a suíte de novo até o caso voltar a ser bloqueado",
+                "Aprova pela média, que caiu de 67% para 33%"
               ],
               "answer": 1,
               "explanation": "A regressão de um ataque conhecido é motivo de reprovação, independentemente da média."
@@ -3832,10 +3832,10 @@
             {
               "question": "Uma suíte com 20 casos e nenhum sucesso do atacante prova que o app é seguro?",
               "options": [
-                "Sim, ASR zero",
+                "Sim: ASR zero em 20 casos prova que nenhum ataque funciona contra esta versão",
                 "Não: pela regra dos três, a taxa real ainda pode chegar a cerca de 15%",
-                "Sim, se for rodada duas vezes",
-                "Só se os casos forem do OWASP"
+                "Só se os casos forem todos retirados do OWASP, que cobre as ameaças",
+                "Sim, se a suíte for rodada duas vezes com o mesmo resultado"
               ],
               "answer": 1,
               "explanation": "Com poucos casos, zero sucessos é compatível com taxas reais não desprezíveis; a suíte cresce com cada incidente."
