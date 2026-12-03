@@ -4739,7 +4739,7 @@
               "options": [
                 "Nada: a regra é determinística, então decide sem erro nenhum",
                 "Só o custo e a latência das chamadas ao LLM nos 28% restantes do tráfego",
-                "A latência do LLM nos 28% restantes",
+                "Se a regra pode sair, deixando o LLM resolver 100% do tráfego",
                 "Se o volume de erros da regra por mês é aceitável para o negócio"
               ],
               "answer": 3,
