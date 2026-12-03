@@ -41,10 +41,10 @@
             {
               "question": "O que acontece com `a` depois de `b = a; b.append(4)`, sendo `a = [1, 2, 3]`?",
               "options": [
-                "Nada: `b` é uma cópia independente",
-                "`a` também passa a ter o 4, pois ambos nomes apontam para a mesma lista",
-                "Levanta `TypeError`, porque listas não podem ser atribuídas",
-                "`a` vira `None`"
+                "`a` continua `[1, 2, 3]`: a atribuição `b = a` fez uma cópia rasa da lista",
+                "`a` também passa a ter o 4: os dois nomes apontam para a mesma lista",
+                "`a` continua `[1, 2, 3]` e `b` vira `[1, 2, 3, 4]`, porque `append` cria uma lista nova",
+                "`b` vira `None` e `a` fica como estava, porque `append` devolve `None`"
               ],
               "answer": 1,
               "explanation": "Atribuição não copia: `a` e `b` são dois nomes para o mesmo objeto, então a mutação é visível pelos dois."
@@ -52,10 +52,10 @@
             {
               "question": "Por que `temperatura or 0.7` é um bug quando o usuário passa `0.0`?",
               "options": [
-                "Porque `or` só funciona com strings",
-                "Porque `0.0` é falso e a expressão devolve silenciosamente 0.7",
-                "Porque `0.0` não é um número válido",
-                "Porque `or` levanta exceção para floats"
+                "`or` converte o resultado para `bool`, então a função recebe `True` em vez de um número",
+                "`0.0` é falso, então `or` devolve 0.7",
+                "Floats têm erro de arredondamento, e o `0.0` pode virar outro valor antes do teste",
+                "`or` só funciona com `None`, não com números"
               ],
               "answer": 1,
               "explanation": "Zero é falso em Python, então `0.0 or 0.7` resulta em 0.7. Teste `is None` quando zero é um valor legítimo."
@@ -63,10 +63,10 @@
             {
               "question": "Qual é o problema de `def registrar(e, historico=[])`?",
               "options": [
-                "A lista padrão é criada uma vez e compartilhada entre todas as chamadas",
-                "Python não aceita listas como valor padrão",
-                "A lista é recriada a cada chamada, o que é lento",
-                "O parâmetro precisa de anotação de tipo"
+                "A lista é criada uma só vez, na definição, e reaproveitada entre as chamadas",
+                "A lista padrão é copiada a cada chamada, e a cópia custa caro",
+                "`historico` vira `None` se o chamador não passar nada",
+                "Parâmetros com valor padrão não podem ser alterados dentro da função"
               ],
               "answer": 0,
               "explanation": "O valor padrão é avaliado na definição da função, então a mesma lista é reutilizada entre chamadas (e entre usuários, num servidor)."
@@ -90,9 +90,9 @@
               "question": "Como ordenar por nota decrescente e, em empate, por nome crescente?",
               "options": [
                 "`sorted(xs, key=lambda c: (-c[\"nota\"], c[\"nome\"]))`",
-                "`sorted(xs).reverse()`",
-                "`xs.sort(reverse=True)` apenas",
-                "Não é possível ordenar por dois critérios"
+                "`sorted(xs, key=lambda c: (c[\"nome\"], -c[\"nota\"]))`",
+                "`sorted(xs, key=lambda c: c[\"nota\"], reverse=True)`",
+                "`sorted(xs, key=lambda c: (c[\"nota\"], c[\"nome\"]), reverse=True)`"
               ],
               "answer": 0,
               "explanation": "Tuplas comparam elemento a elemento; negar o número inverte só esse critério."
@@ -100,10 +100,10 @@
             {
               "question": "Qual a diferença entre `[x for x in xs]` e `(x for x in xs)`?",
               "options": [
-                "Nenhuma",
-                "A primeira cria a lista inteira em memória; a segunda é um gerador que produz um item por vez",
-                "A segunda é uma tupla",
-                "A primeira é mais lenta sempre"
+                "A primeira é avaliada na hora e a segunda só quando o programa termina",
+                "A primeira cria a lista inteira em memória; a segunda gera um item por vez",
+                "A segunda produz uma tupla imutável com os mesmos elementos",
+                "A primeira só aceita listas, e a segunda qualquer iterável"
               ],
               "answer": 1,
               "explanation": "Com parênteses a compreensão vira gerador, útil para somar ou procurar sem materializar tudo."
@@ -111,10 +111,10 @@
             {
               "question": "Por que `if chave in lista_de_ids` dentro de um laço grande é um problema?",
               "options": [
-                "`in` não funciona em listas",
-                "A busca em lista é O(n), tornando o laço O(n²); um set faz isso em O(1) em média",
-                "Listas não guardam inteiros",
-                "`in` altera a lista"
+                "`in` em lista compara por identidade e perde ids iguais que são objetos diferentes",
+                "`in` em lista é O(n) por teste; em set, O(1) em média",
+                "`in` em lista é O(log n), mas o laço ainda fica O(n log n) e o set não melhora isso",
+                "`in` copia a lista a cada teste, e o set evita a cópia"
               ],
               "answer": 1,
               "explanation": "Trocar a lista por um set (ou dict) é a otimização mais barata para pertinência."
@@ -137,10 +137,10 @@
             {
               "question": "O que `[lambda: i for i in range(3)]` produz ao chamar cada função?",
               "options": [
-                "0, 1 e 2",
-                "2, 2 e 2, porque a closure captura a variável `i`, não o valor",
-                "Um erro de sintaxe",
-                "None três vezes"
+                "0, 1 e 2: cada `lambda` guarda o valor de `i` do momento em que foi criado",
+                "2, 2 e 2: a closure captura a variável, não o valor",
+                "3, 3 e 3, porque `i` termina valendo o `stop` do `range`",
+                "`TypeError`: um `lambda` sem parâmetros não pode usar a variável `i` do laço"
               ],
               "answer": 1,
               "explanation": "As três funções compartilham a mesma variável `i`, que vale 2 no fim do laço. Fixe o valor com `lambda i=i: i`."
@@ -148,10 +148,10 @@
             {
               "question": "Por que usar `functools.wraps` num decorator?",
               "options": [
-                "Para o decorator rodar mais rápido",
-                "Para preservar `__name__` e `__doc__` da função original",
-                "Para permitir argumentos nomeados",
-                "É obrigatório para o decorator funcionar"
+                "Fazer o decorator aceitar funções com argumentos nomeados",
+                "Preservar `__name__` e `__doc__` da função original",
+                "Guardar em cache o resultado da função decorada",
+                "Registrar cada chamada da função decorada nos logs automaticamente"
               ],
               "answer": 1,
               "explanation": "Sem `wraps`, todas as funções decoradas ficam com o nome do embrulho, atrapalhando logs e relatórios de teste."
@@ -159,10 +159,10 @@
             {
               "question": "Qual o risco de um retry com `except Exception`?",
               "options": [
-                "Nenhum, é a melhor prática",
-                "Repetir também erros de programação (KeyError, TypeError), escondendo o bug atrás de várias tentativas lentas",
-                "Impedir que o programa termine",
-                "Consumir menos memória"
+                "O `except Exception` só captura erros de rede, então os de timeout escapam",
+                "Repetir também erros de programação, como `KeyError`, em vez de falhar logo",
+                "Cada tentativa extra cria uma nova thread, e as threads se acumulam",
+                "O retry deixa de respeitar o número máximo de tentativas configurado"
               ],
               "answer": 1,
               "explanation": "Repita só erros transitórios (limite de taxa, timeout, 5xx) e deixe os demais propagarem imediatamente."
@@ -186,9 +186,9 @@
               "question": "O que acontece ao chamar uma função anotada com `x: int` passando `\"abc\"`?",
               "options": [
                 "O Python levanta `TypeError` antes de executar a função",
-                "Nada é verificado pelo interpretador: a função roda e pode falhar mais adiante",
-                "O Python converte \"abc\" para 0",
-                "O código nem importa"
+                "O interpretador não verifica nada: a função roda e pode falhar depois",
+                "O Python tenta converter `\"abc\"` para `int` e levanta `ValueError` dentro da função",
+                "A anotação vira uma asserção, que só dispara com o modo de depuração ligado"
               ],
               "answer": 1,
               "explanation": "Type hints são lidos por editores e verificadores estáticos, não pelo interpretador. Quem valida em runtime é o código, por exemplo o pydantic."
@@ -196,10 +196,10 @@
             {
               "question": "Qual a vantagem do `Protocol` sobre uma classe base abstrata para trocar um repositório por um falso nos testes?",
               "options": [
-                "O Protocol é mais rápido em runtime",
+                "O Protocol é resolvido em tempo de compilação, e o teste roda mais rápido",
                 "A implementação falsa só precisa ter os métodos certos, sem herdar de nada",
-                "O Protocol impede qualquer implementação além da principal",
-                "O Protocol valida os tipos dos argumentos em runtime"
+                "O Protocol valida em runtime os tipos de retorno do falso",
+                "O Protocol pode ser instanciado direto e já serve como falso pronto"
               ],
               "answer": 1,
               "explanation": "Tipagem estrutural: qualquer objeto com os métodos do protocolo serve, o que facilita injetar falsos sem acoplar a uma hierarquia."
@@ -207,10 +207,10 @@
             {
               "question": "Um modelo pydantic padrão recebe um JSON com um campo extra que você não declarou. O que acontece?",
               "options": [
-                "Levanta ValidationError sempre",
+                "Levanta `ValidationError`, a não ser que se configure `extra=\"ignore\"`",
                 "O campo é ignorado em silêncio, a não ser que se configure `extra=\"forbid\"`",
-                "O campo é adicionado ao objeto",
-                "O pydantic reescreve o schema"
+                "O campo é guardado no objeto como atributo dinâmico, acessível por nome",
+                "O campo é descartado e o pydantic emite um aviso no log"
               ],
               "answer": 1,
               "explanation": "Por padrão campos extras são ignorados. Com `ConfigDict(extra=\"forbid\")` viram erro, útil para devolver ao modelo uma mensagem de reparo."
@@ -233,10 +233,10 @@
             {
               "question": "O que o código `g = stream(); list(g); list(g)` devolve na segunda chamada a `list(g)`, sendo `stream` um gerador?",
               "options": [
-                "A mesma lista da primeira chamada",
-                "Uma lista vazia, porque o gerador já foi consumido",
-                "Levanta StopIteration",
-                "Reinicia o gerador do começo"
+                "A mesma lista da primeira chamada, porque `list` guarda o resultado dentro do gerador",
+                "Uma lista vazia: o gerador já foi consumido",
+                "Levanta `StopIteration`, porque o gerador não pode ser percorrido duas vezes",
+                "Uma lista com só o último item que o gerador produziu"
               ],
               "answer": 1,
               "explanation": "Geradores se esgotam. Para percorrer de novo é preciso chamar a função geradora outra vez ou materializar o resultado."
@@ -244,10 +244,10 @@
             {
               "question": "Por que usar `asyncio.Semaphore` ao disparar 800 chamadas a um provedor de modelo?",
               "options": [
-                "Para que as chamadas rodem em threads diferentes",
-                "Para limitar quantas ficam em andamento ao mesmo tempo e não estourar o limite de requisições",
-                "Para que os resultados saiam ordenados",
-                "Para evitar o uso de await"
+                "Garantir que as respostas voltem na mesma ordem em que as chamadas foram feitas",
+                "Limitar as chamadas simultâneas para não estourar o limite de requisições",
+                "Fazer cada chamada rodar numa thread própria, sem bloquear o laço de eventos",
+                "Repetir automaticamente as chamadas que o provedor recusar com erro 429"
               ],
               "answer": 1,
               "explanation": "O semáforo controla a concorrência. Sem ele as 800 começariam juntas e o provedor responderia com erro 429."
@@ -255,10 +255,10 @@
             {
               "question": "O que acontece se uma corrotina chama `time.sleep(2)` ou `requests.get(...)` diretamente?",
               "options": [
-                "Só aquela corrotina espera; as outras seguem",
-                "O laço de eventos inteiro fica bloqueado, e os timeouts das outras podem estourar",
-                "O Python converte a chamada em assíncrona",
-                "Nada, são equivalentes a await"
+                "Só aquela corrotina espera; o laço continua atendendo as outras",
+                "O laço de eventos inteiro fica parado, e as outras corrotinas não avançam",
+                "O Python detecta a chamada bloqueante e a executa numa thread de apoio",
+                "A corrotina é cancelada com `RuntimeError`, pois bloquear é proibido"
               ],
               "answer": 1,
               "explanation": "O laço roda numa thread só. Uma chamada bloqueante o congela; use um cliente assíncrono ou `asyncio.to_thread`."
@@ -281,10 +281,10 @@
             {
               "question": "Qual a forma correta de testar que uma função levanta `ValueError` com mensagem contendo \"negativos\"?",
               "options": [
-                "`assert func(-1) == ValueError`",
+                "`assert func(-1) == ValueError(\"negativos\")`",
                 "`with pytest.raises(ValueError, match=\"negativos\"): func(-1)`",
-                "`try: func(-1) except: pass`",
-                "`assert not func(-1)`"
+                "`@pytest.mark.raises(ValueError, match=\"negativos\")`",
+                "`with pytest.raises(ValueError) as e: func(-1); assert e == \"negativos\"`"
               ],
               "answer": 1,
               "explanation": "`pytest.raises` exige a exceção e `match` confere a mensagem com uma expressão regular."
@@ -303,10 +303,10 @@
             {
               "question": "Por que `np.linalg.norm(A, axis=1, keepdims=True)` é preferível a `keepdims=False` ao normalizar linhas?",
               "options": [
-                "Porque é mais rápido",
-                "Porque mantém o formato (n, 1), que permite dividir a matriz (n, d) por ele com broadcasting correto",
-                "Porque evita NaN",
-                "Porque converte para float32"
+                "Mantém o formato (n,), que é o único que o broadcasting aceita na divisão de matrizes",
+                "Mantém o formato (n, 1), e a divisão por ele alinha cada linha com a sua norma",
+                "Evita que o resultado vire `float64`, mantendo o tipo original da matriz",
+                "Com `keepdims=False` a função devolve a soma dos quadrados, sem a raiz"
               ],
               "answer": 1,
               "explanation": "Com keepdims o resultado tem formato (n, 1) e a divisão linha a linha funciona; sem ele o formato é (n,) e o broadcasting faria outra coisa ou falharia."
@@ -358,10 +358,10 @@
             {
               "question": "Um documento tem a mesma direção da consulta, mas o vetor dele é 10 vezes maior. Qual medida o coloca em primeiro lugar?",
               "options": [
-                "Distância euclidiana",
-                "Cosseno",
-                "Nenhuma: o tamanho do vetor invalida a comparação",
-                "A que tiver o menor valor numérico"
+                "Distância euclidiana, porque considera também o tamanho do vetor",
+                "Cosseno, porque mede o ângulo entre os vetores e ignora o tamanho",
+                "Distância de Manhattan, porque soma as diferenças em cada dimensão",
+                "Nenhuma: o tamanho do vetor invalida a comparação"
               ],
               "answer": 1,
               "explanation": "O cosseno ignora o tamanho e só olha a direção, então ele vence. A distância euclidiana o penaliza porque as pontas dos vetores ficam longe."
@@ -369,10 +369,10 @@
             {
               "question": "Depois de normalizar todos os vetores para norma 1, o que acontece com os rankings?",
               "options": [
-                "Cosseno e distância euclidiana passam a discordar mais",
-                "Só o cosseno continua válido",
+                "O cosseno vira o produto escalar, mas a distância euclidiana inverte o ranking",
+                "Só o cosseno continua válido; os outros dois perdem o sentido",
                 "Produto escalar, cosseno e distância euclidiana dão o mesmo ranking",
-                "O ranking passa a depender da ordem de inserção"
+                "O produto escalar passa a depender do tamanho dos vetores, e os outros dois não"
               ],
               "answer": 2,
               "explanation": "Com norma 1, o produto escalar é o cosseno e a distância ao quadrado vale 2 - 2 x cosseno, uma função decrescente dele: a ordem é a mesma."
@@ -381,9 +381,9 @@
               "question": "Quanto ocupam, só em dados, 2 milhões de vetores de 1.536 dimensões em float32?",
               "options": [
                 "Cerca de 12,3 GB",
-                "Cerca de 1,5 GB",
-                "Cerca de 3,1 GB",
-                "Cerca de 49 GB"
+                "Cerca de 24,6 GB",
+                "Cerca de 6,1 GB",
+                "Cerca de 3,1 GB"
               ],
               "answer": 0,
               "explanation": "2.000.000 x 1.536 x 4 bytes = 12,29 GB, antes do overhead do índice."
@@ -454,10 +454,10 @@
             {
               "question": "Um filtro tem sensibilidade e especificidade altas, mas o evento procurado é raro. Qual é o efeito esperado?",
               "options": [
-                "A maioria dos alertas é verdadeira",
+                "A maioria dos alertas é verdadeira, porque o filtro acerta quase sempre",
                 "A precisão dos alertas pode ser baixa: muitos falsos positivos",
-                "A sensibilidade cai automaticamente",
-                "Bayes deixa de se aplicar"
+                "A sensibilidade cai automaticamente, porque o evento é raro",
+                "O teorema de Bayes deixa de se aplicar, e é preciso medir de outro jeito"
               ],
               "answer": 1,
               "explanation": "Com prevalência baixa, os poucos casos reais acertados são superados pelos falsos positivos dos muitos casos normais."
@@ -477,9 +477,9 @@
               "question": "Cada chamada falha com 5% de chance. Qual é a probabilidade de 10 chamadas independentes terem 0 falhas?",
               "options": [
                 "Cerca de 59,9%",
+                "Cerca de 40,1%",
                 "Cerca de 95%",
-                "Cerca de 50%",
-                "Cerca de 5%"
+                "Cerca de 50%"
               ],
               "answer": 0,
               "explanation": "0,95^10 = 0,5987. Os 95% são de uma chamada só; a chance acumulada cai a cada tentativa."
@@ -502,10 +502,10 @@
             {
               "question": "O que significa corretamente um intervalo de confiança de 95%?",
               "options": [
-                "Há 95% de chance de o parâmetro estar dentro deste intervalo já calculado",
-                "95% dos dados caem dentro dele",
-                "O procedimento gera intervalos que contêm o valor verdadeiro em cerca de 95% das repetições",
-                "A média amostral tem 95% de chance de se repetir"
+                "Há 95% de chance de o valor verdadeiro estar dentro do intervalo já calculado",
+                "95% dos dados da amostra caem dentro do intervalo",
+                "Repetindo o procedimento, cerca de 95% dos intervalos contêm o valor verdadeiro",
+                "Se repetirmos o estudo, 95% das novas médias caem dentro deste intervalo"
               ],
               "answer": 2,
               "explanation": "O valor verdadeiro é fixo; é o intervalo que varia entre amostras. A garantia é sobre o procedimento, repetido muitas vezes."
@@ -524,10 +524,10 @@
             {
               "question": "Você mediu 0 erros em 50 casos. Qual afirmação é a mais honesta?",
               "options": [
-                "A taxa de erro é zero",
-                "A taxa de erro é zero com 95% de confiança",
+                "A taxa de erro é zero, porque nenhum dos 50 casos falhou",
+                "A taxa de erro é zero com 95% de confiança, pois 0 em 50 é significativo",
                 "É impossível calcular um intervalo com zero erros",
-                "A taxa de erro é compatível com valores até cerca de 7%, pelo intervalo de Wilson"
+                "A taxa pode ser de até cerca de 7%, segundo o intervalo de Wilson"
               ],
               "answer": 3,
               "explanation": "Wilson dá [0; 0,0713]: com 50 casos, não ver erros não exclui taxas de alguns por cento. A aproximação normal responderia, incorretamente, um intervalo de largura zero."
@@ -550,10 +550,10 @@
             {
               "question": "Um teste A/B retorna p = 0,03. Qual leitura é correta?",
               "options": [
-                "A variante B é melhor com 97% de probabilidade",
-                "A chance de a hipótese nula ser verdadeira é 3%",
-                "Se não houvesse diferença, veríamos um resultado tão extremo em cerca de 3% das repetições",
-                "O resultado se repetirá em 97% dos novos testes"
+                "A variante B é melhor com 97% de probabilidade, porque 1 menos o p-valor mede a confiança na diferença",
+                "A chance de a hipótese nula ser verdadeira é de 3%, dado este resultado",
+                "Sem diferença real, resultados tão extremos aparecem em cerca de 3% das repetições",
+                "O mesmo resultado se repetirá em 97% dos novos testes com amostra igual"
               ],
               "answer": 2,
               "explanation": "O p-valor é calculado assumindo H0: é a probabilidade dos dados (ou mais extremos) sob H0, e não a probabilidade de H0 ou de B ser melhor."
@@ -561,9 +561,9 @@
             {
               "question": "Você olha o painel 10 vezes durante o teste e para na primeira com p < 0,05. O que acontece com os falsos positivos?",
               "options": [
-                "Ficam em 5%",
-                "Caem abaixo de 5%",
-                "Dependem só do tamanho do efeito",
+                "Ficam em 5%, pois o alfa de cada olhada continua sendo 5%",
+                "Caem abaixo de 5%, porque parar cedo evita ruído",
+                "Dependem só do tamanho do efeito, não do número de olhadas",
                 "Passam bem de 5%, porque cada olhada é outro teste"
               ],
               "answer": 3,
@@ -598,9 +598,9 @@
             {
               "question": "Em f(w) = (w - 3)^2, com lr = 1,1, o que acontece com o erro (w - 3) a cada passo?",
               "options": [
-                "Diminui pela metade",
-                "Fica constante",
-                "Diminui lentamente",
+                "É multiplicado por -0,1 e encolhe a cada passo, oscilando de sinal",
+                "Fica constante: lr acima de 1 só inverte o sinal do erro",
+                "Diminui, só que mais devagar, porque o passo ficou grande demais",
                 "É multiplicado por -1,2 e cresce em módulo: o treino diverge"
               ],
               "answer": 3,
@@ -609,10 +609,10 @@
             {
               "question": "A perda de treino continua caindo, mas a de validação começou a subir. O que isso indica e o que fazer?",
               "options": [
-                "Sobreajuste: pare (early stopping) e fique com os melhores pesos da validação",
-                "Convergência perfeita: continue treinando",
-                "Bug no gradiente de validação",
-                "A taxa de aprendizado está baixa demais"
+                "Sobreajuste: use early stopping e guarde os melhores pesos",
+                "Convergência perfeita: o modelo já aprendeu e deve treinar por mais épocas",
+                "Taxa de aprendizado baixa demais: aumente-a para a validação acompanhar o treino",
+                "Bug no cálculo do gradiente de validação, que não deveria ser usado"
               ],
               "answer": 0,
               "explanation": "O modelo está decorando o treino. Early stopping guarda os pesos da melhor época de validação."
@@ -620,10 +620,10 @@
             {
               "question": "Por que padronizar as colunas antes de um gradiente descendente?",
               "options": [
-                "Para o resultado ser inteiro",
-                "Porque features em escalas muito diferentes estreitam o vale da perda, e o mesmo lr estoura numa feature e é lento na outra",
-                "Porque o numpy exige",
-                "Para eliminar o viés b"
+                "A padronização elimina outliers, e com isso o gradiente deixa de explodir",
+                "Com escalas muito diferentes, o mesmo lr estoura numa feature e engatinha na outra",
+                "O gradiente só existe se as colunas tiverem média zero, senão fica indefinido",
+                "Padronizar torna a perda convexa, e sem isso o gradiente descendente não converge"
               ],
               "answer": 1,
               "explanation": "Escalas distintas criam curvaturas muito diferentes por direção, e uma só taxa de aprendizado não serve a todas."
@@ -672,10 +672,10 @@
             {
               "question": "Com 3,5% de positivos, um modelo tem 96,6% de acurácia e recall de 4%. O que isso indica?",
               "options": [
-                "O modelo é ótimo, porque passa de 95%",
-                "A acurácia só serve quando o recall é zero",
-                "Ele quase não supera o baseline que responde sempre a classe majoritária (96,5%) e quase não detecta positivos",
-                "Basta treinar por mais tempo para o recall subir"
+                "O modelo é bom: acima de 95% de acurácia, o recall baixo é um detalhe a ajustar",
+                "A acurácia está errada: com classes desbalanceadas ela só pode ser calculada sobre os positivos",
+                "O modelo quase não supera o baseline \"sempre negativo\" (96,5%) e quase não detecta positivos",
+                "Há vazamento: acurácia tão alta com recall tão baixo só acontece quando o rótulo está nas features"
               ],
               "answer": 2,
               "explanation": "O baseline \"sempre negativo\" já acerta 96,5%. O modelo ganha 0,1 ponto e acha 4% dos positivos: a acurácia isolada não diz nada."
@@ -683,10 +683,10 @@
             {
               "question": "No exemplo de custo por mil, por que o modelo B (recall 70%, taxa de falsos positivos 30%) custa mais que aprovar todos?",
               "options": [
-                "Com 98% de bons clientes, os falsos positivos de uma taxa alta custam mais que os falsos negativos evitados",
-                "Porque recall de 70% é baixo demais para qualquer modelo",
-                "Porque aprovar todos tem custo zero",
-                "Porque o modelo B tem acurácia menor que 50%"
+                "Com 98% de bons clientes, os falsos positivos custam mais que os falsos negativos evitados",
+                "O modelo B deixa passar mais maus clientes do que aprovar todos os clientes",
+                "Aprovar todos tem custo zero, pois nenhum cliente bom é recusado",
+                "Com acurácia abaixo de 50%, qualquer modelo custa mais que aprovar todos os clientes"
               ],
               "answer": 0,
               "explanation": "980 bons clientes x 30% x custo 5 = 1.470, mais 600 dos falsos negativos: 2.070, acima dos 2.000 de aprovar todos."
@@ -694,10 +694,10 @@
             {
               "question": "Qual destes é um bom motivo para NÃO usar ML?",
               "options": [
-                "Os dados são tabulares",
-                "A taxa de positivos é baixa",
-                "Há mais de dez features",
-                "Existe uma regra determinística que resolve o problema e serve de baseline"
+                "Os dados são tabulares, e ML só funciona bem com texto ou imagem",
+                "A taxa de positivos é baixa, e ML não aprende classes raras",
+                "Há mais de dez features, e o modelo vai sobreajustar com tantas colunas",
+                "Existe uma regra determinística, auditável, que já resolve o problema"
               ],
               "answer": 3,
               "explanation": "Se uma regra auditável resolve (por exemplo, um dígito verificador), um modelo só acrescenta custo e risco; a regra ainda vira o baseline."
@@ -720,10 +720,10 @@
             {
               "question": "Por que selecionar as 20 melhores colunas com todos os rótulos antes da validação cruzada dá 0,81 em dados de ruído?",
               "options": [
-                "A validação cruzada tem um bug com muitas colunas",
-                "A seleção usou os rótulos das próprias dobras de validação, então as colunas escolhidas já \"conhecem\" a resposta",
-                "O ruído sempre gera correlações fortes nas 2.000 colunas",
-                "A regressão logística memoriza as linhas"
+                "A validação cruzada infla a nota sempre que há mais colunas que linhas, mesmo sem seleção",
+                "A seleção usou os rótulos das dobras de validação, então as colunas já carregam a resposta",
+                "Sem `shuffle=True`, as dobras ficam ordenadas e o modelo aprende a ordem dos rótulos",
+                "A regressão logística memoriza as linhas de treino"
               ],
               "answer": 1,
               "explanation": "Dentro do Pipeline a seleção é refeita só com o treino de cada dobra e o acerto cai para o acaso (0,52)."
@@ -732,8 +732,8 @@
               "question": "Um modelo vai prever clientes que nunca apareceram no treino. Qual split de avaliação é o correto?",
               "options": [
                 "KFold embaralhado por linha",
-                "Holdout por linha com estratificação",
-                "TimeSeriesSplit em qualquer caso",
+                "Holdout por linha com estratificação pelo rótulo, que mantém a proporção de classes",
+                "TimeSeriesSplit, porque cada cliente novo aparece depois dos anteriores",
                 "Split por grupo: todas as linhas de um cliente no mesmo conjunto"
               ],
               "answer": 3,
@@ -742,10 +742,10 @@
             {
               "question": "Uma feature preenchida pelo atendimento depois do cancelamento aparece com importância enorme no modelo de churn. Qual a hipótese mais provável?",
               "options": [
-                "É a melhor feature do modelo",
-                "O modelo é pequeno demais",
-                "Vazamento de definição: ela não existe no momento da previsão",
-                "Falta regularização"
+                "É sinal legítimo: o atendimento conhece o cliente e isso explica o churn",
+                "Falta de regularização: o modelo está dando peso demais a uma coluna esparsa",
+                "Vazamento de definição: ela só passa a existir depois do evento previsto",
+                "Multicolinearidade com outra feature, o que infla artificialmente a importância"
               ],
               "answer": 2,
               "explanation": "A feature só é conhecida depois do fato. Offline a métrica sai ótima; em produção a coluna chega vazia."
@@ -769,9 +769,9 @@
               "question": "Na regressão logística, o coeficiente 1,6 de uma feature padronizada significa que...",
               "options": [
                 "cada +1 desvio nela multiplica as odds por e^1,6 (cerca de 4,9), com as demais fixas",
-                "cada +1 desvio aumenta a probabilidade em 1,6 ponto percentual",
-                "a probabilidade sobe 160%",
-                "a feature explica 1,6 unidade do erro"
+                "cada +1 desvio soma 1,6 ponto percentual à probabilidade da classe positiva, com as demais fixas",
+                "cada +1 desvio multiplica a probabilidade por 1,6, com as demais fixas",
+                "cada +1 desvio soma 1,6 às odds, com as demais fixas"
               ],
               "answer": 0,
               "explanation": "O modelo é linear no log das odds, então o efeito é multiplicativo nas odds, e não aditivo na probabilidade."
@@ -779,10 +779,10 @@
             {
               "question": "No scikit-learn, o que significa usar C = 0,01 em uma LogisticRegression?",
               "options": [
-                "Pouca regularização",
-                "Nenhuma regularização",
-                "Regularização forte; com L1 quase todos os pesos vão a zero",
-                "Taxa de aprendizado pequena"
+                "Regularização fraca: o modelo se ajusta quase sem penalidade aos dados",
+                "Taxa de aprendizado pequena, o que torna o treino mais lento e estável",
+                "Regularização forte; com L1, quase todos os pesos vão a zero",
+                "Sem regularização: C só controla o número máximo de iterações"
               ],
               "answer": 2,
               "explanation": "C é o inverso da força da regularização. Na tabela da aula, a L1 com C = 0,01 zerou os 23 pesos e caiu para 50%."
@@ -790,9 +790,9 @@
             {
               "question": "Qual a diferença prática entre as penalidades L1 e L2?",
               "options": [
-                "A L2 zera pesos e a L1 apenas os encolhe",
-                "A L1 zera pesos de features inúteis (seleção); a L2 encolhe todos sem zerá-los",
-                "Não há diferença quando as features estão padronizadas",
+                "A L2 zera pesos de features inúteis; a L1 apenas encolhe todos, sem zerá-los",
+                "A L1 zera pesos de features inúteis; a L2 só encolhe todos os pesos",
+                "A L1 penaliza o quadrado dos pesos, e a L2 penaliza o valor absoluto",
                 "A L1 serve para regressão e a L2 para classificação"
               ],
               "answer": 1,
@@ -816,10 +816,10 @@
             {
               "question": "Uma árvore sem limite de profundidade teve 1,000 no treino e 0,763 na validação. Isso é...",
               "options": [
-                "subajuste",
-                "vazamento",
-                "boa generalização",
-                "sobreajuste: ela decorou o treino"
+                "subajuste: a árvore é simples demais para os dados",
+                "vazamento: o rótulo entrou nas features",
+                "boa generalização: o modelo acertou todo o treino e boa parte da validação",
+                "sobreajuste: a árvore decorou o treino"
               ],
               "answer": 3,
               "explanation": "Nota máxima no treino com queda na validação é o gap típico de sobreajuste; floresta e limites de profundidade reduzem isso."
@@ -827,10 +827,10 @@
             {
               "question": "Treinado com x entre 0 e 10 e y = 2x, o boosting previu 19,6 para x = 20. Por quê?",
               "options": [
-                "Overfitting do learning_rate",
-                "Árvores repetem o valor da última folha fora da faixa do treino: não extrapolam",
-                "Falta de escala nas features",
-                "Erro de arredondamento"
+                "O learning_rate foi alto demais, e o boosting subestimou o valor por sobreajuste",
+                "Árvores não extrapolam: fora da faixa do treino, repetem o valor da última folha",
+                "Falta de escala nas features: x = 20 está longe da média usada no treino",
+                "Faltam árvores: com mais estimadores o modelo converge para 40 em x = 20"
               ],
               "answer": 1,
               "explanation": "O modelo linear previu 39,8. Contra tendência, prefira prever diferenças ou taxas, ou somar um componente linear."
@@ -838,10 +838,10 @@
             {
               "question": "Qual afirmação sobre floresta e boosting está correta?",
               "options": [
-                "A floresta reduz principalmente a variância ao tirar a média de árvores profundas; o boosting reduz o viés somando árvores rasas em sequência",
-                "Ambos treinam as árvores em paralelo e independentes",
-                "O boosting exige árvores profundas",
-                "A floresta precisa de early stopping"
+                "A floresta reduz a variância ao tirar a média de árvores profundas; o boosting reduz o viés somando árvores rasas",
+                "A floresta reduz o viés somando árvores rasas em sequência, e o boosting reduz a variância ao tirar a média delas",
+                "Ambas treinam árvores em paralelo e independentes, e a diferença é só o tamanho de cada árvore",
+                "O boosting precisa de árvores profundas para corrigir o viés, e a floresta usa árvores rasas"
               ],
               "answer": 0,
               "explanation": "Floresta: árvores independentes e profundas, média. Boosting: árvores rasas, cada uma corrigindo o resíduo das anteriores, com early stopping."
@@ -864,10 +864,10 @@
             {
               "question": "As dobras de uma validação cruzada deram de 0,61 a 0,81. Qual a melhor forma de reportar?",
               "options": [
-                "A melhor dobra",
-                "Só a média",
-                "A média e o desvio entre dobras",
-                "A última dobra"
+                "Só a melhor dobra, que mostra o potencial do modelo",
+                "Só a média, porque o desvio entre dobras é só ruído de sorteio das linhas",
+                "A média e o desvio entre as dobras, para mostrar a incerteza",
+                "Só a última dobra, por ser a mais recente"
               ],
               "answer": 2,
               "explanation": "O desvio mostra o quanto a estimativa varia com 400 linhas; a média sozinha esconde essa incerteza."
@@ -875,10 +875,10 @@
             {
               "question": "A busca em grade deu best_score_ de 0,667 e o teste 0,467 em dados sem sinal. Qual a explicação?",
               "options": [
-                "best_score_ é o máximo de 120 estimativas ruidosas e por isso otimista; o teste não participou da escolha",
-                "O teste tem bug de estratificação",
-                "A busca em grade não funciona com árvores",
-                "O teste é pequeno demais para qualquer conclusão"
+                "`best_score_` é o melhor de 120 notas ruidosas, logo otimista; o teste ficou fora da escolha",
+                "O teste tem um bug de estratificação, e as classes ficaram desbalanceadas",
+                "O modelo final foi retreinado só com a metade dos dados, o que derruba a nota no teste",
+                "A busca em grade não funciona com árvores"
               ],
               "answer": 0,
               "explanation": "Escolher a melhor entre muitas combinações infla a nota. Teste intocável ou validação aninhada mostram o valor real."
@@ -886,10 +886,10 @@
             {
               "question": "Quando usar TimeSeriesSplit?",
               "options": [
-                "Sempre que houver mais de 1.000 linhas",
-                "Quando há várias linhas por cliente",
-                "Quando as classes são desbalanceadas",
-                "Quando os dados são ordenados no tempo e o treino deve ficar sempre antes da validação"
+                "Quando há mais de 1.000 linhas, para que a validação seja confiável",
+                "Quando há várias linhas por cliente e o mesmo cliente não pode estar nos dois lados",
+                "Quando as classes são desbalanceadas e cada dobra precisa manter a proporção",
+                "Quando os dados têm ordem no tempo e o treino deve vir antes da validação"
               ],
               "answer": 3,
               "explanation": "Embaralhar série temporal coloca o futuro no treino; o split temporal mantém a ordem (com embargo se o alvo olha para frente)."
@@ -912,10 +912,10 @@
             {
               "question": "Com o mesmo classificador (TPR 90%, FPR 5%), a precisão cai de 94,7% para 15,4% quando a prevalência vai de 50% a 1%. Por quê?",
               "options": [
-                "Porque o modelo piora em dados raros",
-                "Há muito mais negativos, e a mesma taxa de falsos positivos gera muitos alarmes falsos diante de poucos positivos",
-                "Porque a ROC-AUC também cai",
-                "Porque o recall depende da prevalência"
+                "O modelo piora em dados raros: o recall dele cai junto com a prevalência",
+                "Há muito mais negativos, e a mesma taxa de falsos positivos gera muitos alarmes falsos",
+                "A ROC-AUC também cai com a prevalência, e a precisão acompanha a queda",
+                "O limiar de decisão muda sozinho quando a prevalência cai, e passa a barrar mais casos"
               ],
               "answer": 1,
               "explanation": "Pelo teorema de Bayes, precisão = p·TPR / (p·TPR + (1-p)·FPR). Com p = 1%, os falsos positivos dominam."
@@ -923,10 +923,10 @@
             {
               "question": "Na série de demanda, MAPE = 153% e WAPE = 7,1%. Qual a leitura correta?",
               "options": [
-                "O modelo erra 153% em média e o WAPE está errado",
-                "MAPE e WAPE sempre coincidem",
-                "O MAPE divide pelo valor real e o dia de demanda 2 contribui sozinho com 150%; o WAPE pondera pelo volume total",
-                "O WAPE só funciona com demanda zero"
+                "O modelo erra 153% em média, e o WAPE de 7,1% está errado por ignorar os dias de demanda baixa",
+                "MAPE e WAPE medem a mesma coisa; a diferença vem de arredondamento na divisão",
+                "O MAPE divide cada erro pelo real, e o dia de demanda 2 pesa demais; o WAPE divide pelo volume total",
+                "O MAPE soma os erros em unidades e o WAPE em percentual, por isso os valores diferem"
               ],
               "answer": 2,
               "explanation": "O erro absoluto no dia fraco é 18 unidades sobre uma demanda de 2: 900% naquele ponto, contra 7,1% do volume total."
@@ -934,10 +934,10 @@
             {
               "question": "O que a calibração por Platt scaling faz com as notas do modelo?",
               "options": [
-                "Melhora o Brier sem alterar a ordenação (ROC-AUC igual)",
-                "Aumenta a ROC-AUC",
-                "Remove vazamento",
-                "Faz o modelo prever mais positivos"
+                "Melhora o Brier sem alterar a ordenação, então a ROC-AUC fica igual",
+                "Aumenta a ROC-AUC, porque as probabilidades passam a separar melhor as classes",
+                "Remove o vazamento de dados que contaminou as notas do modelo",
+                "Treina de novo o modelo, com pesos maiores para os positivos"
               ],
               "answer": 0,
               "explanation": "Platt aplica uma transformação monótona às notas: muda o valor da probabilidade, não o ranking."
@@ -960,10 +960,10 @@
             {
               "question": "Com class_weight=\"balanced\", a probabilidade média prevista foi 0,354 para uma taxa real de 0,029. O que isso significa?",
               "options": [
-                "O modelo ficou mais preciso",
-                "O limiar 0,5 passou a ser ótimo",
-                "O recall não mudou",
-                "As probabilidades deixaram de ser calibradas: se entrarem em contas de custo, precisam ser recalibradas"
+                "O modelo ficou mais preciso, já que passou a detectar mais positivos e a prever mais perto da realidade",
+                "O recall não mudou: a probabilidade média sobe, mas o modelo acerta os mesmos casos",
+                "A taxa real foi alterada pelo class_weight, e o valor 0,029 deve ser descartado",
+                "As probabilidades deixaram de ser calibradas; para contas de custo é preciso recalibrar"
               ],
               "answer": 3,
               "explanation": "Os pesos elevam o recall (77%) e derrubam a precisão (8%), e a saída passa a se comportar como se os positivos fossem comuns."
@@ -972,8 +972,8 @@
               "question": "Com probabilidades calibradas, custo de falso positivo 5 e de falso negativo 100 (valores hipotéticos), qual o limiar ótimo teórico?",
               "options": [
                 "custo_fp / (custo_fp + custo_fn), cerca de 0,048",
-                "Sempre 0,5",
                 "custo_fn / (custo_fp + custo_fn), cerca de 0,95",
+                "0,5, que é o limiar neutro de probabilidades calibradas",
                 "A prevalência dos positivos"
               ],
               "answer": 0,
@@ -982,10 +982,10 @@
             {
               "question": "Uma feature e sua quase-cópia mostram importância por permutação de 0,080 e 0,051, enquanto a feature sozinha tinha 0,233. Qual a leitura correta?",
               "options": [
-                "A feature não importa mais",
-                "A cópia tem efeito causal",
-                "O crédito se divide: embaralhar uma das duas deixa a outra segurar a previsão",
-                "A importância foi calculada no treino"
+                "A cópia tem efeito causal próprio, e por isso a original deve ser removida",
+                "A importância caiu porque foi calculada no treino, onde a cópia ainda não existe",
+                "O crédito se divide entre as duas: embaralhar uma deixa a outra segurar a previsão",
+                "A feature perdeu importância porque o modelo foi retreinado com menos dados"
               ],
               "answer": 2,
               "explanation": "Agrupe as features correlacionadas ao interpretar, e lembre que a importância mede a dependência do modelo, e não causalidade."
@@ -1038,10 +1038,10 @@
             {
               "question": "Uma série diária de pedidos mantém um pico de autocorrelação no lag 7 mesmo depois de remover a tendência. O que isso indica e qual baseline usar?",
               "options": [
-                "Tendência de alta; usar a média histórica",
-                "Ciclo semanal; usar o sazonal ingênuo com período 7",
-                "Ruído puro; usar a previsão ingênua",
-                "Dado faltante; usar interpolação"
+                "Tendência residual; usar a média histórica",
+                "Ciclo semanal; o baseline é o sazonal ingênuo com período 7",
+                "Ruído puro, sem estrutura; usar a previsão ingênua do último valor",
+                "Valores faltantes a cada sete dias; preencher por interpolação"
               ],
               "answer": 1,
               "explanation": "Um pico no lag do período, depois de tirar a tendência, denuncia sazonalidade. O sazonal ingênuo repete o valor de um ciclo atrás e é a régua natural."
@@ -1049,10 +1049,10 @@
             {
               "question": "Numa série com tendência de alta, por que a média das quatro últimas semanas por dia da semana perde para o sazonal ingênuo?",
               "options": [
-                "Porque a média ignora o dia da semana",
-                "Porque o sazonal ingênuo usa mais dados",
-                "Porque a média mistura semanas mais antigas, de nível menor, e fica sistematicamente abaixo",
-                "Porque a média não é afetada pelo ruído"
+                "O sazonal ingênuo usa mais dados históricos, então a estimativa dele é menos ruidosa",
+                "A média ignora o dia da semana, então não capta o padrão semanal",
+                "A média mistura semanas mais antigas, de nível menor, e fica sistematicamente abaixo",
+                "O sazonal ingênuo ajusta a inclinação da tendência, e a média não"
               ],
               "answer": 2,
               "explanation": "Com tendência, o nível das semanas antigas é menor que o atual. A média atrasa a tendência; o sazonal ingênuo usa o ciclo mais recente."
@@ -1060,10 +1060,10 @@
             {
               "question": "Nos dias em que o estoque acabou, as vendas aparecem como zero no histórico. Como tratar isso no treino de um modelo de demanda?",
               "options": [
-                "Marcar como dado faltante (demanda censurada), porque a demanda existiu e não foi registrada",
-                "Manter o zero, que é a venda real",
-                "Substituir pela média global",
-                "Remover a série inteira"
+                "Marcar como faltante: a demanda existiu, mas as vendas ficaram censuradas pelo estoque",
+                "Manter o zero: é o que o sistema registrou, e prever zero nas rupturas está certo",
+                "Aumentar o peso desses dias no treino, para o modelo aprender o efeito da ruptura",
+                "Remover a série inteira do treino, já que ela está contaminada"
               ],
               "answer": 0,
               "explanation": "Treinar com vendas censuradas ensina o modelo a prever pouco justamente nas rupturas, o que gera mais ruptura. O correto é marcar o período como faltante."
@@ -1087,10 +1087,10 @@
             {
               "question": "Por que a suavização exponencial simples não serve para uma série com tendência de alta constante?",
               "options": [
-                "Porque o alfa não pode passar de 0,5",
-                "Porque exige dados sazonais",
-                "Porque prevê o último nível, uma reta horizontal que fica abaixo da série que sobe",
-                "Porque não tem parâmetros para ajustar"
+                "O alfa precisa passar de 0,5, e com tendência o suavizado oscila",
+                "Exige sazonalidade para ajustar o nível, e a tendência de alta mascara o ciclo",
+                "Ela prevê o último nível, uma reta horizontal que fica abaixo da série que sobe",
+                "Atribui peso maior aos valores mais antigos, o que atrasa a previsão"
               ],
               "answer": 2,
               "explanation": "O SES não tem componente de tendência: a previsão de qualquer horizonte é o nível atual. Holt acrescenta a inclinação."
@@ -1099,9 +1099,9 @@
               "question": "Qual feature viola a regra de não olhar o futuro ao prever y[t]?",
               "options": [
                 "A média dos valores de t-7 até t, inclusive o próprio y[t]",
-                "O valor y[t-7]",
-                "A média dos valores de t-7 até t-1",
-                "O dia da semana de t"
+                "A média dos sete valores anteriores, de t-7 até t-1",
+                "O valor y[t-7], de uma semana antes",
+                "O dia da semana e o feriado de t, que o calendário já conhece"
               ],
               "answer": 0,
               "explanation": "Uma janela que termina em t inclui o alvo. As demais usam só o passado ou o calendário, conhecido com antecedência."
@@ -1109,10 +1109,10 @@
             {
               "question": "Um gradient boosting treinado com lags 'empaca' num período em que a série passa do máximo visto no treino. Qual é a correção usual?",
               "options": [
-                "Aumentar o número de árvores",
-                "Embaralhar as linhas de treino",
-                "Remover os lags",
-                "Prever a diferença para o valor de 7 dias atrás (ou a razão) e somá-lo de volta"
+                "Aumentar o número de árvores até o modelo alcançar o novo patamar",
+                "Embaralhar as linhas de treino, para as árvores verem o patamar novo",
+                "Remover os lags e prever só com o calendário",
+                "Prever a variação em relação a 7 dias atrás e somá-la de volta"
               ],
               "answer": 3,
               "explanation": "Árvores devolvem valores vistos no treino e não extrapolam. Prever a variação tira a tendência do alvo."
@@ -1136,10 +1136,10 @@
             {
               "question": "Por que usar origem móvel em vez de uma única divisão treino/teste?",
               "options": [
-                "Porque é mais rápido",
-                "Porque dispensa o baseline",
-                "Porque evita o uso de métricas",
-                "Porque mostra o erro por horizonte e a variação entre períodos; uma divisão única pode ter sido sorte"
+                "É mais rápido, porque treina uma vez e reaproveita o modelo em todas as origens",
+                "Dispensa o baseline, porque o erro de cada origem já é comparável",
+                "Evita vazamento, porque cada origem embaralha as linhas de treino",
+                "Mostra o erro por horizonte e a variação entre períodos; uma divisão única pode ter sido sorte"
               ],
               "answer": 3,
               "explanation": "Várias origens dão uma distribuição do erro e o erro em cada horizonte, informação que um único número esconde."
@@ -1147,10 +1147,10 @@
             {
               "question": "Um modelo tem MASE de 0,4. Como interpretar?",
               "options": [
-                "Erra 0,4% dos pontos",
-                "O erro médio é 40% do erro do ingênuo de um passo medido no treino: bate o ingênuo",
-                "Perde para o ingênuo",
-                "O intervalo cobre 40% dos valores"
+                "Erra 0,4% dos pontos da série",
+                "O erro médio é 40% do erro do ingênuo de um passo: o modelo bate o ingênuo",
+                "Perde para o ingênuo, porque o MASE precisa passar de 0,5 para ser bom",
+                "O intervalo de previsão cobre 40% dos valores observados no backtest"
               ],
               "answer": 1,
               "explanation": "O MASE é o MAE do modelo dividido pelo MAE do ingênuo no treino. Abaixo de 1, o modelo é melhor que o baseline."
@@ -1158,10 +1158,10 @@
             {
               "question": "Um intervalo de previsão de 90%, calibrado com erros de backtest, cobre só 78% dos valores em origens novas. Qual é a leitura e a ação?",
               "options": [
-                "O regime provavelmente mudou ou a calibração ficou estreita: investigar, recalibrar e considerar retreino",
-                "Está ótimo, 78% é perto de 90%",
-                "Aumentar o horizonte de previsão",
-                "Trocar a métrica por MAPE"
+                "O regime provavelmente mudou ou a calibração ficou estreita: investigar e recalibrar",
+                "Está ótimo: 78% é perto de 90%, e a diferença cabe no ruído do backtest",
+                "Aumentar o horizonte de previsão até a cobertura voltar a 90%",
+                "Trocar a métrica de erro por MAPE, que corrige a cobertura dos intervalos"
               ],
               "answer": 0,
               "explanation": "A cobertura deve ficar perto do nível pedido. Queda sistemática é sinal de mudança de regime e é o gatilho natural de retreino."
@@ -1207,10 +1207,10 @@
             {
               "question": "Num problema de alocação, o linprog devolve success=False. Qual é o tratamento correto em produção?",
               "options": [
-                "Levantar exceção e derrubar o serviço",
-                "Tratar como resultado: registrar e acionar a contingência (permitir falta com penalidade ou relaxar uma restrição)",
-                "Reexecutar até funcionar",
-                "Aumentar a demanda prevista"
+                "Levantar exceção, derrubar a requisição e deixar o orquestrador tentar de novo",
+                "Tratar como resultado: registrar e acionar o plano de contingência",
+                "Reexecutar o solver com outra semente até ele devolver uma solução viável",
+                "Aumentar a demanda prevista até o problema ficar viável"
               ],
               "answer": 1,
               "explanation": "Inviável é uma resposta legítima quando a previsão passa da capacidade. O plano de contingência deve existir antes do problema aparecer."
