@@ -7,7 +7,7 @@
  *   npm run ambiente -- estado --json         o mesmo, em JSON
  *   npm run ambiente -- instalar              instala os passos essenciais que faltam
  *   npm run ambiente -- instalar treino       instala passos escolhidos (python ollama modelos quantizacao treino)
- *   npm run ambiente -- remover treino        apaga o venv de treino (.runner/treino)
+ *   npm run ambiente -- remover treino        apaga o venv de treino e o cache dele (.runner/treino e .runner/treino-cache)
  *   npm run ambiente -- cancelar              cancela a instalação em andamento
  *
  * Nenhum argumento vira caminho, URL ou comando: os passos vêm de uma lista fixa e os comandos são fixos.
@@ -29,6 +29,7 @@ const REQ_PY = path.join(RUNNER, "python", "requirements.txt");
 const REQ_TREINO = path.join(RUNNER, "treino", "requirements.txt");
 const VENV_PY = path.join(ROOT, ".runner", "py");
 const VENV_TREINO = path.join(ROOT, ".runner", "treino");
+const CACHE_TREINO = path.join(ROOT, ".runner", "treino-cache"); // modelo base e conversor baixados pelo laboratório de QLoRA
 const venvPython = (dir) => (process.platform === "win32" ? path.join(dir, "Scripts", "python.exe") : path.join(dir, "bin", "python"));
 
 function loadDotEnv() {
@@ -919,16 +920,17 @@ function cmdRemover(args) {
     console.log("[simulado] Ambiente de treino removido.");
     return 0;
   }
-  if (!fs.existsSync(VENV_TREINO)) {
+  if (!fs.existsSync(VENV_TREINO) && !fs.existsSync(CACHE_TREINO)) {
     console.log("O ambiente de treino não está instalado.");
     return 0;
   }
   try {
     fs.rmSync(VENV_TREINO, { recursive: true, force: true });
+    fs.rmSync(CACHE_TREINO, { recursive: true, force: true });
   } catch (e) {
     return erro(`Não consegui apagar .runner/treino (${e.code ?? "erro"}). Feche programas que estejam usando esse Python e tente de novo.`);
   }
-  console.log("✓ Ambiente de treino removido (.runner/treino).");
+  console.log("✓ Ambiente de treino removido (.runner/treino e .runner/treino-cache).");
   return 0;
 }
 

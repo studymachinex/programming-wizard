@@ -131,3 +131,23 @@ avaliação; serviço de previsão com dado público.
    conferido no HTML e sem erro no log do servidor.
 3. L5: solução de referência atinge a nota mínima em 3 rodadas seguidas com o modelo padrão; o starter não
    atinge; nota mínima fixada com folga abaixo da menor das 3 e `calibrado: true`.
+
+## Resultado da passada final (L5, 03/12/2026)
+
+As 9 soluções de referência em sequência, pelo caminho do aluno (`npm run lab`, copiar a solução, `npm run
+lab:avaliar`), com o modelo padrão e o QLoRA treinado do zero:
+
+| Laboratório | Nota | Mínima | Versão ingênua (calibração) |
+|---|---|---|---|
+| `extrator-estruturado` | 0,978 | 0,90 | 0,828 |
+| `rag-politicas` | 0,870 | 0,75 | 0,476 |
+| `juiz-calibrado` (kappa) | 0,750 | 0,55 | 0,0 |
+| `benchmark-quantizacao` | 1,000 | 0,85 | 0,569 |
+| `agente-ferramentas` | 0,964 | 0,85 | 0,429 |
+| `servidor-mcp` | 0,967 | 0,85 | 0,467 |
+| `defesa-injecao` | 1,000 | 0,90 | 0,800 |
+| `app-em-producao` | 1,000 | 0,85 | 0,109 |
+| `qlora-tarefa-estreita` | 0,962 | 0,85 | 0,550 |
+
+Não testado: instalação real do Ollama pelo painel, o painel em macOS e Linux, o treino em Linux e o perfil `ollama`
+do `compose.yaml` do `app-em-producao`.

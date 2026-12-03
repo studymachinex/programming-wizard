@@ -78,7 +78,9 @@ def converter(pasta_modelo: Path, destino: Path, conversor: Path) -> None:
     if destino.exists():
         return
     destino.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([sys.executable, str(conversor / "convert_hf_to_gguf.py"), str(pasta_modelo), "--outfile", str(destino), "--outtype", "f16"], check=True, stdout=subprocess.DEVNULL)
+    parcial = destino.with_name(f"parcial-{destino.name}")  # conversão interrompida não pode passar por arquivo pronto
+    subprocess.run([sys.executable, str(conversor / "convert_hf_to_gguf.py"), str(pasta_modelo), "--outfile", str(parcial), "--outtype", "f16"], check=True, stdout=subprocess.DEVNULL)
+    os.replace(parcial, destino)
 
 
 def registrar(nome: str, gguf: Path) -> None:
@@ -121,6 +123,7 @@ if not gguf_base.exists() and not (base_regravada / "model.safetensors").exists(
     AutoTokenizer.from_pretrained(base).save_pretrained(base_regravada)
     del modelo_base
 converter(base_regravada, gguf_base, conv)
+shutil.rmtree(base_regravada.parent, ignore_errors=True)  # já virou GGUF: não precisa ocupar mais 1,2 GB
 if gguf_ajustado.exists():
     gguf_ajustado.unlink()
 converter(mesclado, gguf_ajustado, conv)

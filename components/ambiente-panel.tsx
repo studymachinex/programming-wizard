@@ -400,7 +400,7 @@ export function AmbientePanel() {
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {confirmaRemover ? (
                     <>
-                      <span className="text-[11.5px] text-zinc-400">Apagar o ambiente de treino do disco?</span>
+                      <span className="text-[11.5px] text-zinc-400">Apagar do disco o ambiente de treino e o modelo que ele baixou?</span>
                       <button type="button" className="btn-secondary !px-3 !py-1.5 !text-[12px]" onClick={() => void removerTreino()} disabled={removendo}>
                         {removendo && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />} Sim, remover
                       </button>
