@@ -3881,10 +3881,10 @@
             {
               "question": "Por que a amostragem na cauda é melhor que sortear 10% das requisições na entrada?",
               "options": [
-                "É mais simples de implementar",
-                "Decide depois do trace pronto e pode manter todo erro e toda requisição lenta, que são raros",
-                "Reduz o custo do modelo",
-                "Dispensa o trace id"
+                "Reduz o custo do modelo, porque as requisições descartadas nem chegam ao provedor",
+                "Decide depois do trace pronto e mantém todo erro e toda requisição lenta",
+                "Dispensa o trace id, porque a decisão acontece dentro de um único serviço",
+                "É mais simples de implementar, pois não precisa guardar spans até o fim"
               ],
               "answer": 1,
               "explanation": "Na entrada você ainda não sabe se a requisição vai falhar ou demorar, e descarta justamente os casos que mais interessam."
@@ -3892,10 +3892,10 @@
             {
               "question": "Uma execução de agente fez duas chamadas de modelo. Onde o custo da execução aparece?",
               "options": [
-                "Só no span raiz, calculado pelo agente",
-                "Em cada span de modelo, e o custo da execução é a soma da subárvore da raiz",
-                "Apenas na fatura mensal",
-                "No span da ferramenta"
+                "Só no span raiz, que o agente preenche com o total de tokens da execução",
+                "Em cada span de modelo; o custo da execução é a soma da subárvore da raiz",
+                "No span da ferramenta, que registra o preço de cada chamada feita",
+                "Apenas na fatura mensal do provedor, sem detalhe por execução"
               ],
               "answer": 1,
               "explanation": "O custo mora na chamada de modelo (folha). A atribuição à execução, ao cliente ou à feature vem de somar a subárvore."
@@ -3903,10 +3903,10 @@
             {
               "question": "O que fazer com o texto completo de prompts e respostas nos traces?",
               "options": [
-                "Guardar tudo em log de aplicação para facilitar a busca",
-                "Nunca guardar nada",
-                "Guardar sempre os metadados e o conteúdo só nos traces amostrados, com retenção curta e acesso restrito",
-                "Guardar o conteúdo e descartar os metadados"
+                "Guardar tudo no log da aplicação, para facilitar a busca por texto",
+                "Nunca guardar nada, nem metadados, para evitar qualquer risco de privacidade",
+                "Metadados sempre; conteúdo só nos traces amostrados, com retenção curta e acesso restrito",
+                "Guardar o conteúdo completo de todas as requisições e descartar os metadados"
               ],
               "answer": 2,
               "explanation": "O conteúdo ajuda no diagnóstico, mas é volumoso e contém dados de clientes; metadados baratos cobrem a maior parte das perguntas."
@@ -3930,10 +3930,10 @@
             {
               "question": "Por que um carimbo de data e hora no começo do prompt de sistema encarece a conta?",
               "options": [
-                "Aumenta o número de tokens de saída",
-                "O prefixo muda a cada chamada e o cache de prompt nunca acerta",
-                "O provedor cobra por data",
-                "Quebra o streaming"
+                "A data aumenta o número de tokens de saída que o modelo precisa gerar",
+                "O prefixo muda a cada chamada e o cache de prompt deixa de acertar",
+                "O provedor cobra uma tarifa adicional por cada data enviada no prompt",
+                "Quebra o streaming da resposta"
               ],
               "answer": 1,
               "explanation": "O cache funciona por prefixo idêntico. Um valor que muda no início invalida todo o resto; dados voláteis vão no fim."
@@ -3941,10 +3941,10 @@
             {
               "question": "Em um agente em laço, o custo do passo n cresce com n. Qual a defesa mais direta?",
               "options": [
-                "Aumentar o timeout",
-                "Um orçamento por requisição com teto de chamadas e de dinheiro, que interrompe com falha explícita",
-                "Usar temperatura zero",
-                "Reduzir o número de usuários"
+                "Aumentar o timeout da requisição para o laço ter mais tempo de terminar",
+                "Teto de chamadas e de custo por requisição, com falha explícita ao estourar",
+                "Usar temperatura zero, para o agente chegar à resposta em menos passos",
+                "Trocar o modelo por um menor, que torna o passo mais barato e dispensa limites"
               ],
               "answer": 1,
               "explanation": "Cada passo reenvia o histórico crescente. O teto transforma um laço sem fim em uma falha tratável."
@@ -3952,10 +3952,10 @@
             {
               "question": "As respostas de um modelo voltam em 1 s em 98% das chamadas e em 5 s nas outras 2%. O que a média de latência mostra?",
               "options": [
-                "Mostra bem a experiência dos usuários",
-                "Esconde a cauda: p99 é 5 s, e a média parece saudável",
-                "É igual ao p50",
-                "É maior que o p99"
+                "Mostra bem a experiência, porque 98% das chamadas voltam em 1 s",
+                "Esconde a cauda: o p99 é 5 s, enquanto a média de 1,08 s parece saudável",
+                "É maior que o p99, porque as chamadas lentas puxam a média para cima",
+                "Mostra a cauda: 2% das chamadas aparecem como média de 5 s"
               ],
               "answer": 1,
               "explanation": "Média de 1,08 s parece ótima, mas 1 usuário em 50 espera cinco vezes mais. SLO se define em percentil."
@@ -3979,10 +3979,10 @@
             {
               "question": "A média do tamanho das mensagens não mudou, mas metade ficou muito curta e metade muito longa. O que isso significa?",
               "options": [
-                "Não há drift, porque a média é a mesma",
-                "Há drift de formato que o PSI sobre a distribuição acusa e a média esconde",
-                "O modelo piorou",
-                "O PSI é inválido"
+                "Não há drift, porque a média é a mesma e o PSI só compara médias",
+                "Há drift de formato que o PSI acusa e a média esconde",
+                "O modelo piorou, porque mensagens muito curtas e muito longas degradam a qualidade",
+                "O PSI é inválido nesse caso, por não aceitar distribuições bimodais"
               ],
               "answer": 1,
               "explanation": "A média resume demais. A distribuição por faixas mostra a mudança e é o que o PSI compara."
@@ -3990,10 +3990,10 @@
             {
               "question": "Em uma amostra julgada, 8 de 10 respostas foram aprovadas e a base histórica é 90%. Qual a decisão correta?",
               "options": [
-                "Disparar o alarme: 80% é menor que 90%",
+                "Disparar o alarme: 80% está abaixo da base histórica de 90%",
                 "Não alarmar: com 10 amostras o intervalo de confiança ainda inclui 90%",
-                "Trocar o modelo",
-                "Descartar a amostra"
+                "Trocar o modelo por outro, porque a taxa de aprovação caiu 10 pontos",
+                "Descartar a amostra e esperar o próximo ciclo sem registrar o resultado"
               ],
               "answer": 1,
               "explanation": "Com n pequeno o intervalo é largo. Alarme exige amostra suficiente para a queda não caber no acaso."
@@ -4001,10 +4001,10 @@
             {
               "question": "Por que fixar a versão do juiz LLM e guardá-la com cada julgamento?",
               "options": [
-                "Para economizar tokens",
-                "Uma troca do juiz pode mover a taxa de aprovação sem que o sistema avaliado tenha mudado",
-                "Porque o juiz precisa ser menor que o modelo",
-                "Para evitar o drift de entrada"
+                "O juiz precisa ser sempre menor que o modelo avaliado, e a versão registrada prova isso",
+                "Trocar de juiz move a taxa de aprovação sem mudar o sistema",
+                "Para evitar o drift de entrada nos dados que chegam ao sistema",
+                "Para que o juiz consiga explicar por que reprovou cada resposta"
               ],
               "answer": 1,
               "explanation": "Mudança de juiz é mudança de régua. Sem a versão registrada, uma queda pode ser confundida com regressão do produto."
@@ -4028,10 +4028,10 @@
             {
               "question": "Por que o nome do experimento entra no hash da alocação?",
               "options": [
-                "Para o hash ficar maior",
-                "Para que experimentos diferentes sejam independentes e os mesmos usuários não sejam variante em todos",
-                "Porque o provedor exige",
-                "Para facilitar o rollback"
+                "Para o hash ficar maior e reduzir a chance de dois usuários diferentes caírem na mesma variante",
+                "Para os experimentos serem independentes entre si",
+                "Para facilitar o rollback, já que o nome identifica qual fatia voltar",
+                "Porque o provedor exige um identificador de experimento no hash"
               ],
               "answer": 1,
               "explanation": "Sem o sal, a mesma fatia de usuários cairia na variante em todo teste e os efeitos se misturariam."
@@ -4039,10 +4039,10 @@
             {
               "question": "Um canary recebeu 40 requisições e acertou as 40. A base acerta 90%. O que fazer?",
               "options": [
-                "Promover: 100% é maior que 90%",
-                "Continuar coletando: 40 amostras não bastam para afirmar que não piorou",
-                "Fazer rollback",
-                "Aumentar a base"
+                "Promover: 100% de acerto é maior que os 90% da base",
+                "Continuar coletando: 40 amostras ainda não bastam",
+                "Fazer rollback: a base acerta 90%, e 40 amostras ainda não provam que o canary seja melhor",
+                "Aumentar a base para 90% de tráfego, já que o canary não errou"
               ],
               "answer": 1,
               "explanation": "O intervalo de confiança de 40/40 ainda é largo. Promoção exige amostra grande e limite inferior aceitável."
@@ -4050,10 +4050,10 @@
             {
               "question": "Qual o risco de configurar o modelo como um alias que aponta para a versão mais recente?",
               "options": [
-                "O alias é mais lento",
-                "O comportamento muda sem nenhum commit seu e o mesmo hash passa a significar outra coisa",
-                "O provedor cobra mais",
-                "Não há risco"
+                "O alias é mais lento, porque o provedor resolve a versão a cada chamada",
+                "O comportamento muda sem nenhum commit seu, e o mesmo hash vira outro sistema",
+                "O provedor cobra o preço da versão mais cara, mesmo quando a antiga bastaria",
+                "O alias deixa de aceitar parâmetros de amostragem em versões novas"
               ],
               "answer": 1,
               "explanation": "Reprodutibilidade exige snapshot datado. O alias torna impossível comparar antes e depois e identificar a mudança."
@@ -4077,10 +4077,10 @@
             {
               "question": "Por que adicionar jitter ao backoff exponencial?",
               "options": [
-                "Para as esperas ficarem mais longas",
-                "Para clientes que falharam juntos não voltarem no mesmo instante e derrubarem o provedor de novo",
-                "Para economizar tokens",
-                "Para evitar o disjuntor"
+                "Para as esperas ficarem mais longas e dar tempo ao provedor se recuperar",
+                "Para clientes que falharam juntos não repetirem todos no mesmo instante",
+                "Para o disjuntor não abrir com poucas falhas seguidas",
+                "Para reduzir os tokens gastos em cada tentativa de repetição"
               ],
               "answer": 1,
               "explanation": "Sem jitter os retries ficam sincronizados e formam uma tempestade na recuperação."
@@ -4088,10 +4088,10 @@
             {
               "question": "A taxa de sucesso caiu na quinta. Houve mudança de modelo na terça, de índice na quarta e de prompt na quinta. Como achar a culpada?",
               "options": [
-                "É sempre a mais recente",
-                "Comparar a taxa de sucesso antes e depois de cada mudança, usando a configuração gravada nos traces",
-                "É sempre a primeira",
-                "Reiniciar os serviços"
+                "A mais recente, a de prompt na quinta, porque a última mudança é sempre a culpada",
+                "Comparar a taxa antes e depois de cada mudança, com a configuração gravada nos traces",
+                "A primeira, a de modelo na terça, porque mudanças de modelo pesam mais",
+                "Reiniciar os serviços e ver se a taxa volta ao normal"
               ],
               "answer": 1,
               "explanation": "Cada mudança divide a linha do tempo em segmentos. A culpada é a que tem a queda, e não necessariamente a primeira nem a última."
@@ -4099,10 +4099,10 @@
             {
               "question": "O que um disjuntor aberto faz com o provedor principal?",
               "options": [
-                "Duplica as chamadas",
-                "Para de chamá-lo por um tempo, desvia para o fallback e depois deixa passar uma tentativa",
-                "Aumenta o timeout",
-                "Descarta o fallback"
+                "Duplica as chamadas, enviando cada uma também ao fallback para comparar",
+                "Para de chamá-lo por um tempo, usa o fallback e depois testa com uma tentativa",
+                "Aumenta o timeout do provedor principal, para esperar a recuperação",
+                "Descarta o fallback e enfileira todas as chamadas até o provedor voltar"
               ],
               "answer": 1,
               "explanation": "Insistir no provedor caído só soma latência e carga. A tentativa periódica detecta a recuperação."
@@ -4150,10 +4150,10 @@
             {
               "question": "Um modelo extrai uma nota fiscal e devolve JSON válido com todos os campos, mas o total não bate com a soma dos itens. O que o pipeline deve fazer?",
               "options": [
-                "Aceitar, porque o formato está correto",
-                "Mandar para revisão com o motivo, mesmo que a confiança declarada seja alta",
-                "Arredondar o total para cobrir a diferença",
-                "Descartar o documento sem registro"
+                "Aceitar, porque o JSON é válido, traz todos os campos obrigatórios e a confiança declarada é alta",
+                "Revisão com o motivo, mesmo com confiança declarada alta",
+                "Arredondar o total para cobrir a diferença e seguir o fluxo normal",
+                "Descartar o documento sem registro e pedir que o fornecedor reenvie"
               ],
               "answer": 1,
               "explanation": "Validação de formato não pega erro de conteúdo. A regra cruzada detecta a divergência, e o documento vai para a fila de revisão com o motivo anotado."
@@ -4161,10 +4161,10 @@
             {
               "question": "Como escolher o limiar de confiança para aprovar documentos automaticamente?",
               "options": [
-                "Usar 0,5, que é o padrão das probabilidades",
-                "Pedir ao modelo para escolher",
-                "Medir a precisão por faixa de confiança em amostras conferidas por uma pessoa e escolher o menor limiar que atinge a meta do negócio",
-                "Usar o maior valor possível, para nunca errar"
+                "Usar 0,5, que é o limiar padrão para probabilidades de duas classes",
+                "Pedir ao próprio modelo que declare qual limiar é adequado para cada documento",
+                "Medir a precisão por faixa em amostras conferidas e escolher o menor limiar que atinge a meta",
+                "Usar o maior valor possível, para nunca aprovar um documento com erro"
               ],
               "answer": 2,
               "explanation": "A confiança do modelo é um ranking, não uma probabilidade calibrada. A escolha vem de dados rotulados e do trade-off entre precisão e quantos documentos passam sozinhos."
@@ -4172,10 +4172,10 @@
             {
               "question": "Por que usar Decimal e não float para somar os itens de uma nota?",
               "options": [
-                "Decimal é mais rápido",
-                "Float não representa 0,10 exatamente e a soma cai em meios centavos ambíguos, gerando falsos alarmes ou erros escondidos",
-                "Decimal aceita mais casas decimais que o banco de dados",
-                "O Python proíbe float em comparações"
+                "Decimal é mais rápido que float em somas de valores monetários",
+                "Float não representa 0,10 exatamente, e a soma acumula erro de arredondamento",
+                "Decimal aceita mais casas decimais do que a coluna do banco de dados",
+                "Float arredonda sempre para baixo, então o total sai menor que a soma dos itens"
               ],
               "answer": 1,
               "explanation": "A representação binária do float acumula erro (3 x 0,10 não é exatamente 0,30). Com Decimal criado a partir do texto e arredondamento explícito, a comparação é determinística."
@@ -4200,10 +4200,10 @@
             {
               "question": "Por que o texto extraído de uma tabela em PDF pode sair com colunas misturadas?",
               "options": [
-                "O PDF não permite tabelas",
-                "O texto vem na ordem em que foi desenhado, não na ordem de leitura; a estrutura está nas coordenadas",
-                "O modelo não sabe ler números",
-                "Tabelas são sempre imagens"
+                "O PDF guarda cada célula como um parágrafo separado, e o extrator as concatena em ordem alfabética",
+                "O texto vem na ordem de desenho, não de leitura",
+                "O PDF não permite tabelas, então o extrator inventa colunas ao ler",
+                "Tabelas em PDF são sempre imagens, e o OCR mistura as colunas"
               ],
               "answer": 1,
               "explanation": "O PDF registra posições de desenho. Para recuperar linhas e colunas é preciso usar as caixas (x0, y0, x1, y1) dos blocos."
@@ -4211,10 +4211,10 @@
             {
               "question": "Qual é o papel da tolerância vertical ao agrupar blocos em linhas?",
               "options": [
-                "Acelerar o processamento",
+                "Acelerar o processamento, descartando blocos com posição repetida",
                 "Absorver o pequeno desvio de y que o OCR produz entre células da mesma linha",
-                "Separar páginas diferentes",
-                "Remover o cabeçalho"
+                "Separar páginas diferentes quando o y volta ao topo da folha",
+                "Remover o cabeçalho e o rodapé de cada página, que ficam fora da faixa de y da tabela"
               ],
               "answer": 1,
               "explanation": "Células da mesma linha raramente têm o mesmo y exato; sem tolerância, uma linha vira várias. Tolerância grande demais funde linhas vizinhas."
@@ -4222,10 +4222,10 @@
             {
               "question": "Como um dígito verificador ajuda no OCR de um CNPJ?",
               "options": [
-                "Torna o OCR mais rápido",
-                "Permite detectar leituras erradas e testar correções típicas (O por 0, l por 1), enviando para revisão o que não validar",
-                "Dispensa a revisão humana",
-                "Substitui o scan por texto digital"
+                "Torna o OCR mais rápido, porque limita as leituras possíveis ao alfabeto dos dígitos",
+                "Detecta leitura errada, tenta confusões típicas (O por 0) e envia à revisão o que não validar",
+                "Dispensa a revisão humana, porque o dígito garante que a leitura está certa",
+                "Substitui o scan por texto digital, extraído do cadastro oficial da empresa"
               ],
               "answer": 1,
               "explanation": "A regra é um detector barato: se a leitura não valida, tenta-se desfazer confusões típicas; se ainda assim não valida, vai para uma pessoa."
@@ -4249,10 +4249,10 @@
             {
               "question": "Uma imagem muito acima do teto de tamanho do provedor é enviada sem redimensionar. O que acontece?",
               "options": [
-                "O modelo enxerga mais detalhes",
-                "O provedor reduz a imagem; você paga banda e latência a mais sem ganho de qualidade",
-                "A requisição é sempre gratuita",
-                "O custo cai"
+                "O modelo enxerga mais detalhes, porque recebe a imagem na resolução original sem perdas",
+                "O provedor reduz a imagem e você paga banda sem ganho",
+                "O custo cai, porque imagens maiores são processadas em lotes mais baratos",
+                "O custo em tokens da imagem cai, porque o provedor corta as bordas"
               ],
               "answer": 1,
               "explanation": "Acima do teto por lado o provedor redimensiona. O ganho de resolução se perde e o custo de transferência e a latência continuam."
@@ -4260,10 +4260,10 @@
             {
               "question": "Qual estratégia reduz mais o custo de processar 100 mil páginas mistas por mês?",
               "options": [
-                "Enviar todas para o modelo com visão",
-                "Rotear por página: texto direto quando há camada de texto, OCR para scans limpos e modelo com visão só para o que precisa",
-                "Trocar o modelo por um maior",
-                "Aumentar a resolução das imagens"
+                "Enviar todas as páginas ao modelo com visão, para padronizar o pipeline",
+                "Rotear por página: texto direto, OCR nos scans limpos e modelo com visão só no resto",
+                "Trocar o modelo por um maior, que lê mais páginas por requisição",
+                "Aumentar a resolução das imagens para o modelo errar menos e precisar de menos revisão"
               ],
               "answer": 1,
               "explanation": "O custo é dominado pela fração de páginas na rota mais cara; roteamento controla essa fração."
@@ -4271,10 +4271,10 @@
             {
               "question": "Para analisar reuniões gravadas e responder perguntas sobre elas, qual é o caminho padrão?",
               "options": [
-                "Mandar o áudio para um modelo de áudio a cada pergunta",
+                "Mandar o áudio inteiro a um modelo de áudio a cada pergunta, sem guardar transcrição",
                 "Transcrever com carimbos de tempo, guardar a transcrição e trabalhar sobre o texto",
-                "Descartar o áudio e pedir um resumo à equipe",
-                "Converter o áudio em imagem"
+                "Converter o áudio em espectrograma e enviar como imagem a um modelo com visão",
+                "Descartar o áudio e pedir à equipe um resumo escrito de cada reunião"
               ],
               "answer": 1,
               "explanation": "A transcrição é barata, auditável e reutilizável; os tempos permitem citar o trecho. Modelo de áudio fica para quando tom e entonação fazem parte do requisito."
@@ -4459,10 +4459,10 @@
             {
               "question": "Para que serve a temperatura T maior que 1 na destilação com rótulos suaves?",
               "options": [
-                "Deixar o professor mais aleatório ao responder",
-                "Reduzir o tamanho do modelo aluno",
-                "Zerar os logits pequenos do professor",
-                "Suavizar a distribuição do professor e revelar a relação entre as classes"
+                "Deixar o professor mais aleatório e criativo ao responder",
+                "Reduzir o tamanho do aluno, comprimindo os pesos do professor",
+                "Zerar os logits pequenos do professor, deixando só os maiores",
+                "Suavizar a distribuição do professor e revelar quais classes se parecem"
               ],
               "answer": 3,
               "explanation": "softmax(logits / T) com T > 1 aproxima as probabilidades, e o aluno aprende também quais classes o professor considera parecidas."
@@ -4481,10 +4481,10 @@
             {
               "question": "Contra o que o modelo ajustado deve ser comparado para a conclusão ser justa?",
               "options": [
-                "Apenas o base com um prompt ingênuo",
+                "Apenas o base com um prompt curto e sem exemplos",
                 "O base com o melhor prompt, nos mesmos casos e por fatia",
-                "O professor, usando os casos do treino",
-                "Nenhum: a perda de treino basta"
+                "O professor, nos casos que ele mesmo viu no treino",
+                "Nenhum: a queda da perda de treino já prova a melhora"
               ],
               "answer": 1,
               "explanation": "O ajuste precisa vencer a alternativa barata de verdade, não um prompt fraco."
@@ -4523,10 +4523,10 @@
             {
               "question": "Qual a melhor ordem para os primeiros 20 minutos da rodada?",
               "options": [
-                "Desenhar a arquitetura e depois pensar em avaliação",
-                "Escolher o modelo e o banco vetorial",
-                "Esclarecer requisitos, fixar métricas e planejar a eval, depois desenhar",
-                "Estimar custo antes de entender o problema"
+                "Desenhar a arquitetura primeiro e deixar a avaliação para o fim da rodada, quando sobrar tempo",
+                "Escolher o modelo e o banco vetorial primeiro, para ter algo concreto",
+                "Requisitos, métricas e eval primeiro; só depois desenhar",
+                "Estimar o custo por requisição antes de entender o problema"
               ],
               "answer": 2,
               "explanation": "A eval e a métrica definem o que o desenho precisa provar; desenhar antes deixa a pergunta 'como sabe que funciona?' sem resposta."
@@ -4545,10 +4545,10 @@
             {
               "question": "Qual pergunta de esclarecimento mais protege a interpretação de 'o assistente acerta 90%'?",
               "options": [
-                "Qual a taxa de acerto do processo atual (baseline)?",
-                "Qual linguagem o time usa?",
-                "Qual o logotipo do cliente?",
-                "Qual provedor de nuvem eles preferem?"
+                "Qual é a taxa de acerto do processo atual, usada como baseline?",
+                "Quantos usuários simultâneos o sistema precisa atender no horário de pico?",
+                "Qual provedor de nuvem o time prefere para hospedar o sistema?",
+                "Qual é o orçamento mensal disponível para chamadas ao modelo?"
               ],
               "answer": 0,
               "explanation": "Sem baseline, 90% não diz se é melhora ou piora."
@@ -4571,10 +4571,10 @@
             {
               "question": "Por que o custo por requisição cresce com os turnos de uma conversa?",
               "options": [
-                "O preço por token sobe",
+                "O preço por token sobe conforme a conversa fica mais longa",
                 "O histórico anterior entra de novo na entrada de cada turno",
-                "O modelo gera respostas mais longas",
-                "O cache de prefixo para de funcionar"
+                "O modelo gera respostas cada vez mais longas a cada turno",
+                "O cache de prefixo deixa de funcionar a partir do segundo turno"
               ],
               "answer": 1,
               "explanation": "Cada turno reenvia o histórico; só o prefixo fixo é cacheável, então a entrada média cresce com o número de turnos."
@@ -4593,10 +4593,10 @@
             {
               "question": "O `cliente_id` usado pela ferramenta de consulta de pedidos deve vir de onde?",
               "options": [
-                "Da escolha do modelo, a partir da conversa",
-                "Da sessão autenticada, nunca do modelo",
-                "Do texto da pergunta",
-                "De um valor padrão"
+                "Da escolha do modelo, a partir do que o cliente disse na conversa",
+                "Da sessão autenticada, e não da escolha do modelo",
+                "Do texto da pergunta, extraído por uma expressão regular",
+                "De um valor padrão do ambiente, e o modelo só informa o pedido"
               ],
               "answer": 1,
               "explanation": "Identidade é um dado de segurança e vem da sessão; o modelo poderia ser induzido a pedir o pedido de outro cliente."
@@ -4619,10 +4619,10 @@
             {
               "question": "Por que filtrar permissões depois do top-k é pior que antes?",
               "options": [
-                "É mais lento sempre",
-                "O usuário pode ficar sem resposta apesar de haver documentos permitidos, e conteúdo restrito pode chegar ao modelo",
-                "O índice não aceita filtros",
-                "Não há diferença"
+                "O filtro depois do top-k é sempre mais lento, porque recalcula os embeddings",
+                "O top-k pode vir todo de documentos proibidos, e o usuário fica sem resposta",
+                "O índice vetorial não aceita filtros, então só a pós-filtragem pode existir",
+                "Não há diferença: o conjunto de resultados fica igual nos dois casos"
               ],
               "answer": 1,
               "explanation": "Com o filtro antes, o top-k é calculado só entre documentos permitidos; depois, ele pode ser todo de documentos proibidos."
@@ -4630,10 +4630,10 @@
             {
               "question": "Como tratar o frescor de 400 mil documentos em que 2% mudam por dia?",
               "options": [
-                "Reindexar tudo toda noite",
-                "Nunca reindexar",
-                "Reindexação incremental guiada por eventos e controle de vigência de versões",
-                "Pedir ao modelo para ignorar documentos antigos"
+                "Reindexar tudo toda noite, para o índice sempre estar atualizado",
+                "Nunca reindexar, e usar a data de modificação do documento como critério de ranking",
+                "Reindexação incremental por eventos e controle de vigência",
+                "Pedir ao modelo para ignorar os documentos antigos ao responder"
               ],
               "answer": 2,
               "explanation": "Reindexar só o que mudou custa uma fração, e a versão revogada precisa sair do índice ou ter vigência."
@@ -4642,9 +4642,9 @@
               "question": "O que o verificador de citações faz?",
               "options": [
                 "Confere que cada citação existe e sustenta a frase, senão recusa",
-                "Aumenta a temperatura do modelo",
-                "Traduz a resposta",
-                "Troca o modelo"
+                "Aumenta a temperatura do modelo quando as citações estão fracas ou incompletas",
+                "Traduz a resposta para o idioma do documento citado",
+                "Troca o modelo por um maior quando uma citação falha"
               ],
               "answer": 0,
               "explanation": "Sem verificação, o modelo pode citar um trecho que não diz o que a resposta afirma."
@@ -4667,10 +4667,10 @@
             {
               "question": "Quem decide se um reembolso exige aprovação humana?",
               "options": [
-                "O próprio modelo, pela confiança que declara",
-                "Uma regra em código por valor e tipo de ação",
-                "O cliente",
-                "Sempre ninguém"
+                "O próprio modelo, pela confiança que declara em cada resposta",
+                "Uma regra em código, por valor e tipo da ação",
+                "O cliente, ao clicar em aceitar a proposta de reembolso",
+                "Ninguém: todo reembolso passa direto, e a auditoria ocorre depois"
               ],
               "answer": 1,
               "explanation": "A confiança declarada não é calibrada; o nível de autonomia é política de negócio e fica fora do modelo."
@@ -4678,10 +4678,10 @@
             {
               "question": "Como desfazer um reembolso indevido preservando a auditoria?",
               "options": [
-                "Apagar o registro",
-                "Reiniciar o serviço",
-                "Criar um lançamento inverso (estorno) e manter o histórico",
-                "Pedir ao modelo para esquecer"
+                "Apagar o registro do reembolso do banco, para refletir o estado correto",
+                "Reiniciar o serviço de pagamentos",
+                "Criar um lançamento inverso (estorno) e manter todo o histórico",
+                "Pedir ao modelo para esquecer a decisão tomada"
               ],
               "answer": 2,
               "explanation": "Rollback de negócio é compensação: o histórico fica e o efeito é revertido."
@@ -4690,9 +4690,9 @@
               "question": "Um modelo de previsão tem erro de 12%. O que falta para julgar?",
               "options": [
                 "Comparar com um baseline nas mesmas janelas de backtest e fatias",
-                "Aumentar o número de camadas",
-                "Nada, 12% é bom",
-                "Trocar a métrica depois de ver o resultado"
+                "Aumentar o número de camadas do modelo até o erro cair abaixo de 10%",
+                "Nada: 12% já é um erro baixo para decisões de previsão em geral",
+                "Trocar a métrica de erro depois de ver o resultado, escolhendo a que favorece"
               ],
               "answer": 0,
               "explanation": "O erro só tem significado contra um baseline, e o critério deve ser fixado antes do resultado."
@@ -4715,10 +4715,10 @@
             {
               "question": "Um cliente quer validar CPF no cadastro com um LLM. Qual a melhor resposta?",
               "options": [
-                "Usar o maior modelo disponível",
-                "Usar uma regra com dígito verificador, que é exata, instantânea e sem custo por chamada",
-                "Treinar um modelo próprio",
-                "Usar busca vetorial"
+                "Usar o maior modelo disponível, para minimizar os erros de formato",
+                "Uma regra com dígito verificador: exata e sem custo",
+                "Treinar um modelo próprio com CPFs válidos e inválidos do cadastro",
+                "Usar busca vetorial sobre uma base de CPFs já validados"
               ],
               "answer": 1,
               "explanation": "Validação de formato é determinística; o LLM custa mais e pode errar."
@@ -4726,10 +4726,10 @@
             {
               "question": "A resposta para a pergunta do usuário já existe numa política escrita. O caminho é:",
               "options": [
-                "Fine-tuning",
-                "Gerar com LLM sem fontes",
-                "Um agente de vários passos",
-                "Busca com citação, em vez de geração"
+                "Fine-tuning do modelo com a política escrita",
+                "Um agente de vários passos que gera a resposta com o modelo",
+                "Gerar a resposta com o LLM, usando só o conhecimento do treino",
+                "Buscar o trecho e citá-lo, em vez de gerar a resposta"
               ],
               "answer": 3,
               "explanation": "Se a resposta existe, achar e citar é mais barato e auditável que gerar."
@@ -4737,9 +4737,9 @@
             {
               "question": "Numa cascata em que a regra resolve 72% e erra 0,4% quando decide, o que ainda precisa ser avaliado?",
               "options": [
-                "Nada, a regra é determinística",
-                "Só o custo do LLM",
-                "O número de GPUs",
+                "Nada: a regra é determinística, então decide sem erro nenhum",
+                "Só o custo e a latência das chamadas ao LLM nos 28% restantes do tráfego",
+                "A latência do LLM nos 28% restantes",
                 "Se o volume de erros da regra por mês é aceitável para o negócio"
               ],
               "answer": 3,
