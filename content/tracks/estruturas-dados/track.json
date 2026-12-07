@@ -38,10 +38,10 @@
             {
               "question": "Um endpoint faz `lista.contains(id)` para cada item de outra lista de mesmo tamanho. Qual é a complexidade dominante?",
               "options": [
-                "O(n), porque há apenas um loop",
-                "O(n log n), porque contains usa busca binária",
+                "O(n), porque o loop externo visita cada item uma única vez",
+                "O(n log n), porque contains faz uma busca binária na lista",
                 "O(n²), porque cada contains percorre a lista inteira",
-                "O(1), porque ArrayList é indexado"
+                "O(1), porque ArrayList é indexado e contains acessa direto o elemento"
               ],
               "answer": 2,
               "explanation": "O loop externo é O(n) e cada contains em ArrayList é O(n); o produto é O(n²). Trocar a lista por HashSet derruba para O(n) esperado."
@@ -49,10 +49,10 @@
             {
               "question": "Por que entrevistas insistem em implementar estruturas em vez de só usar Collections?",
               "options": [
-                "Porque as Collections do Java são lentas",
+                "Porque as Collections do Java são lentas demais para casos de uso reais em produção",
                 "Porque implementar expõe se você entende custos, invariantes e casos de borda",
-                "Porque toda empresa proíbe bibliotecas padrão",
-                "Porque a implementação manual é sempre mais rápida"
+                "Porque toda empresa proíbe o uso de bibliotecas padrão na entrevista",
+                "Porque a implementação manual é sempre mais rápida que a da biblioteca"
               ],
               "answer": 1,
               "explanation": "A implementação é um instrumento de avaliação: revela entendimento de invariantes, alocação, colisões e limites — não uma preferência por reinventar a roda."
@@ -60,10 +60,10 @@
             {
               "question": "Qual é a melhor primeira pergunta diante de um problema novo de DSA?",
               "options": [
-                "Qual coleção do Java eu já sei usar?",
-                "Consigo ordenar e depois resolver?",
+                "Qual coleção do Java eu já conheço melhor para este caso?",
+                "Consigo ordenar a entrada e depois resolver com um loop?",
                 "Que operações o enunciado exige e com que frequência?",
-                "Qual é o menor código possível?"
+                "Qual é a solução com o menor número de linhas de código?"
               ],
               "answer": 2,
               "explanation": "Operações e frequência definem a estrutura: busca, inserção, remoção, mínimo, ordenação. Ordenar é uma consequência possível, não o ponto de partida."
@@ -85,10 +85,10 @@
             {
               "question": "Dois loops consecutivos sobre o mesmo array de tamanho n custam:",
               "options": [
-                "O(n²)",
+                "O(n²), porque os dois loops se multiplicam",
                 "O(2n), que é Θ(n)",
-                "O(log n)",
-                "O(n/2)"
+                "O(log n), porque o segundo loop reaproveita o primeiro",
+                "O(n log n), porque cada passada ordena o array"
               ],
               "answer": 1,
               "explanation": "Loops consecutivos somam: n + n = 2n. Constantes são descartadas na notação assintótica, então Θ(n)."
@@ -96,10 +96,10 @@
             {
               "question": "O que Big-O garante formalmente?",
               "options": [
-                "O tempo exato de execução",
+                "O tempo exato de execução, medido em operações para cada n",
                 "Um limite superior assintótico, a menos de constantes",
-                "O pior caso de memória",
-                "A média de todas as entradas"
+                "O pior caso de uso de memória, e não de tempo de execução",
+                "A média do custo entre todas as entradas possíveis de tamanho n"
               ],
               "answer": 1,
               "explanation": "O(f(n)) diz que o crescimento é limitado por f para n suficientemente grande, ignorando constantes. Não é tempo exato nem necessariamente pior caso."
@@ -107,10 +107,10 @@
             {
               "question": "Um loop percorre `n` elementos e, dentro, outro loop percorre `n - i`. O custo é:",
               "options": [
-                "O(n)",
-                "O(n log n)",
+                "O(n), porque o loop interno encolhe a cada iteração externa",
+                "O(n log n), porque o loop interno cai pela metade",
                 "O(n²) no pior caso, Θ(n²)",
-                "O(2ⁿ)"
+                "O(2ⁿ), porque os loops se aninham"
               ],
               "answer": 2,
               "explanation": "A soma é n + (n-1) + ... + 1 = n(n+1)/2, que é Θ(n²). Metade da constante não muda a classe."
@@ -132,10 +132,10 @@
             {
               "question": "Por que o crescimento por dobra garante O(1) amortizado no add?",
               "options": [
-                "Porque cada add copia no máximo um elemento",
+                "Porque cada add copia no máximo um elemento do array antigo",
                 "Porque a soma das cópias é 1 + 2 + 4 + ... + n < 2n",
-                "Porque o garbage collector limpa as cópias",
-                "Porque o array nunca precisa crescer"
+                "Porque o garbage collector limpa as cópias antes do próximo add",
+                "Porque o array nunca precisa crescer, já que reserva memória de sobra"
               ],
               "answer": 1,
               "explanation": "As cópias somam uma série geométrica limitada por 2n; dividindo por n inserções, o custo médio é constante."
@@ -143,10 +143,10 @@
             {
               "question": "Qual medição é mais confiável para comparar duas implementações?",
               "options": [
-                "Uma execução única com nanoTime",
-                "Comparar o tamanho do código-fonte",
+                "Uma única execução cronometrada com `System.nanoTime`, em entrada grande",
+                "Comparar o tamanho do código-fonte das duas implementações",
                 "Várias execuções com warmup, entradas variadas e mediana",
-                "Contar linhas de código dentro dos loops"
+                "Contar as linhas de código dentro dos loops de cada implementação"
               ],
               "answer": 2,
               "explanation": "O JIT compila e otimiza durante a execução; uma única medida mede interpretação. Warmup, repetição e mediana reduzem ruído."
@@ -154,10 +154,10 @@
             {
               "question": "Por que somar `ArrayList<Integer>` pode ser bem mais lento que somar `int[]`?",
               "options": [
-                "Porque Integer não pode ser somado",
+                "Porque `Integer` não pode ser somado sem converter para `String` antes",
                 "Porque cada elemento é um objeto separado, com indireção e boxing",
-                "Porque ArrayList não tem acesso indexado",
-                "Porque o array primitivo usa mais memória"
+                "Porque `ArrayList` não tem acesso indexado e percorre da cabeça",
+                "Porque o array primitivo usa mais memória e satura o cache"
               ],
               "answer": 1,
               "explanation": "Integer é objeto; a lista guarda referências para objetos espalhados no heap, custando desreferência e sacrificando localidade de cache."
@@ -190,10 +190,10 @@
             {
               "question": "Inserir no início de um array com n elementos custa:",
               "options": [
-                "O(1)",
-                "O(log n)",
+                "O(1), porque o array guarda o endereço do início",
+                "O(log n), porque o deslocamento usa busca binária",
                 "O(n), porque todos os elementos deslocam",
-                "O(n²)"
+                "O(n²), porque cada elemento desloca todos os outros"
               ],
               "answer": 2,
               "explanation": "É preciso abrir espaço deslocando n elementos uma posição para a direita. Acesso por índice é O(1), inserção no meio não."
@@ -201,10 +201,10 @@
             {
               "question": "Qual é a vantagem do array contíguo sobre a linked list?",
               "options": [
-                "Inserção no início mais barata",
+                "Inserção no início mais barata, porque não precisa de ponteiros",
                 "Localidade de cache e acesso O(1) por índice",
-                "Não precisa de memória",
-                "Crescimento ilimitado sem cópia"
+                "Não precisa de memória para ponteiros nem para o buffer interno",
+                "Crescimento ilimitado sem cópia, porque o array se expande no lugar"
               ],
               "answer": 1,
               "explanation": "Elementos contíguos cabem em menos linhas de cache e o endereço é calculado por índice, o que domina o desempenho real."
@@ -212,10 +212,10 @@
             {
               "question": "Ao remover o último elemento de um dynamic array, quando faz sentido encolher o buffer?",
               "options": [
-                "Sempre, para liberar memória imediatamente",
+                "Sempre, a cada remoção, para liberar a memória imediatamente",
                 "Quando o tamanho cai abaixo de 1/4 da capacidade, para evitar thrashing",
-                "Nunca, porque encolher é proibido",
-                "A cada remoção, para manter tamanho igual à capacidade"
+                "Nunca, porque o buffer só cresce e a memória é recuperada pelo GC",
+                "Quando o tamanho cai abaixo de 1/2 da capacidade, para manter o buffer cheio"
               ],
               "answer": 1,
               "explanation": "Encolher ao ficar abaixo de 1/4 evita alternância entre crescer e encolher quando o tamanho oscila perto da metade da capacidade."
@@ -237,10 +237,10 @@
             {
               "question": "No reverse iterativo, qual é a ordem correta de atualizações?",
               "options": [
-                "prev = curr; curr = next; next = curr.next",
+                "prev = curr; curr = next; next = curr.next; curr.next = prev",
                 "next = curr.next; curr.next = prev; prev = curr; curr = next",
-                "curr.next = next; prev = curr; next = prev",
-                "curr = prev; prev = curr.next; next = curr"
+                "curr.next = next; prev = curr; next = prev; curr = next",
+                "curr.next = prev; next = curr.next; curr = next; prev = curr"
               ],
               "answer": 1,
               "explanation": "Salvar o próximo antes de sobrescrever o ponteiro é essencial. Depois, curr.next aponta para prev, prev avança para curr e curr avança para o next salvo."
@@ -248,10 +248,10 @@
             {
               "question": "Qual operação é O(1) em uma linked list simples sem tail?",
               "options": [
-                "Inserir no fim",
-                "Acessar o k-ésimo elemento",
-                "Inserir no início",
-                "Buscar um valor"
+                "Inserir no fim, percorrendo a lista inteira até o último nó",
+                "Acessar o k-ésimo elemento, seguindo k ponteiros",
+                "Inserir no início, apontando o novo nó para a cabeça",
+                "Buscar um valor, comparando nó a nó"
               ],
               "answer": 2,
               "explanation": "Inserir no início só cria um nó e ajusta head. Inserir no fim exige percorrer até o último; acesso e busca são O(n)."
@@ -259,10 +259,10 @@
             {
               "question": "Para que serve um nó sentinela (dummy) no início da lista?",
               "options": [
-                "Aumentar a capacidade da lista",
+                "Aumentar a capacidade da lista sem alocar mais nós",
                 "Eliminar NULL checks e casos especiais ao remover/inserir no início",
-                "Guardar o tamanho da lista",
-                "Ordenar automaticamente"
+                "Guardar o tamanho da lista para consultá-lo em O(1)",
+                "Manter a lista ordenada automaticamente a cada inserção"
               ],
               "answer": 1,
               "explanation": "Com dummy, todo nó real tem um antecessor, então a lógica de remoção e inserção fica uniforme."
@@ -284,10 +284,10 @@
             {
               "question": "Qual operação fica O(1) na lista dupla e não na simples, dado um nó?",
               "options": [
-                "Buscar o valor",
+                "Buscar o valor, porque a lista dupla pode ser percorrida nos dois sentidos",
                 "Remover o nó, porque existe o ponteiro prev",
-                "Percorrer até o fim",
-                "Inserir no início"
+                "Percorrer até o fim, porque a lista dupla guarda o tamanho",
+                "Inserir no início, porque só a lista dupla guarda a cabeça"
               ],
               "answer": 1,
               "explanation": "Com prev, a remoção ajusta vizinhos sem procurar o antecessor. Na simples, remover um nó arbitrário exige O(n)."
@@ -295,10 +295,10 @@
             {
               "question": "Qual é o custo de memória extra de uma lista dupla em relação à simples?",
               "options": [
-                "Nenhum",
+                "Nenhum, porque o ponteiro prev reaproveita o espaço do ponteiro next",
                 "Um ponteiro adicional por nó, tipicamente 8 bytes comprimidos ou 16 sem compressão",
-                "O dobro de elementos",
-                "Um array auxiliar de tamanho n"
+                "O dobro de elementos, porque cada valor é guardado duas vezes",
+                "Um array auxiliar de tamanho n para mapear os nós anteriores"
               ],
               "answer": 1,
               "explanation": "Cada nó guarda prev e next; em JVM com compressed oops isso costuma custar 4 bytes extras por referência, mais alinhamento."
@@ -306,10 +306,10 @@
             {
               "question": "Em uma lista circular, qual é a condição de parada ao percorrer todos os nós?",
               "options": [
-                "node == null",
-                "node.next == null",
-                "voltar a head",
-                "node.prev == null"
+                "Chegar a um nó com `node == null`",
+                "Chegar a um nó cujo `node.next == null`, o último da lista",
+                "Voltar à `head`, depois de dar a volta completa",
+                "Chegar a um nó com `node.prev == null`"
               ],
               "answer": 2,
               "explanation": "Não existe null no ciclo; você para quando retorna ao nó inicial. Isso exige atenção em loops que podem não terminar."
@@ -331,10 +331,10 @@
             {
               "question": "Em two sum com array ordenado, se a soma é menor que o alvo, qual ponteiro move?",
               "options": [
-                "O da direita para a esquerda",
-                "O da esquerda para a direita",
-                "Os dois ao mesmo tempo",
-                "Nenhum"
+                "O da direita, que anda para a esquerda",
+                "O da esquerda, que anda para a direita",
+                "Os dois ao mesmo tempo, em direção ao centro",
+                "Nenhum: a soma menor encerra a busca"
               ],
               "answer": 1,
               "explanation": "Aumentar o menor valor é a única forma de aumentar a soma sem descartar pares válidos. Mover o da direita diminuiria ainda mais."
@@ -342,10 +342,10 @@
             {
               "question": "Por que remover duplicatas in-place com dois ponteiros é O(n)?",
               "options": [
-                "Porque usa ordenação",
+                "Porque usa ordenação, que já custa O(n) em arrays quase ordenados",
                 "Porque cada elemento é lido uma vez e escrito no máximo uma vez",
-                "Porque o array encolhe",
-                "Porque o HashSet é O(1)"
+                "Porque o array encolhe a cada remoção, e os loops ficam menores",
+                "Porque o HashSet auxiliar faz cada busca em O(1) e dispensa um loop"
               ],
               "answer": 1,
               "explanation": "O ponteiro de leitura avança n vezes e o de escrita só acompanha; não há deslocamento em massa."
@@ -353,10 +353,10 @@
             {
               "question": "No 3Sum, qual cuidado evita resultados duplicados?",
               "options": [
-                "Usar HashSet para tudo",
-                "Pular valores iguais ao anterior para i, left e right após encontrar um trio",
-                "Ordenar apenas no final",
-                "Usar três loops aninhados"
+                "Marcar cada valor já usado com um boolean[] e ignorá-lo nos loops seguintes",
+                "Pular valores repetidos de i, left e right depois de achar um trio",
+                "Ordenar o array apenas no final, depois de gerar todos os trios",
+                "Usar três loops aninhados, que nunca repetem uma combinação de valores"
               ],
               "answer": 1,
               "explanation": "Com o array ordenado, valores repetidos geram o mesmo trio; pular duplicatas em cada nível mantém a saída única."
@@ -378,10 +378,10 @@
             {
               "question": "Quando a janela variável deve encolher?",
               "options": [
-                "Sempre que o tamanho for par",
-                "Quando a condição de validade é violada e ainda há solução possível ao remover o left",
-                "Nunca, basta expandir",
-                "Somente no fim do array"
+                "Sempre que o tamanho da janela for par, para manter o equilíbrio",
+                "Quando a condição de validade é violada e remover o `left` pode restaurá-la",
+                "Nunca: basta expandir o right até o fim do array",
+                "Somente no fim do array, quando o right chega ao último índice"
               ],
               "answer": 1,
               "explanation": "A janela representa um intervalo válido; ao violar a restrição, você avança left até restaurar a validade, registrando o melhor tamanho."
@@ -389,10 +389,10 @@
             {
               "question": "Prefix sum permite responder soma de [l, r] em:",
               "options": [
-                "O(1)",
-                "O(log n)",
-                "O(n)",
-                "O(n log n)"
+                "O(1), com duas leituras do array de prefixos",
+                "O(log n), com busca binária nos prefixos",
+                "O(n), somando os elementos de l a r",
+                "O(n log n), ordenando os prefixos antes de cada consulta"
               ],
               "answer": 0,
               "explanation": "Com prefix[i] = soma dos i primeiros, a soma é prefix[r+1] - prefix[l]. Custo constante após O(n) de pré-processamento."
@@ -400,10 +400,10 @@
             {
               "question": "Para contar subarrays com soma k em array com negativos, o que funciona?",
               "options": [
-                "Janela deslizante simples",
+                "Janela deslizante simples, que encolhe quando a soma passa de k",
                 "Prefix sum + HashMap de frequências",
-                "Dois ponteiros opostos",
-                "Ordenar o array"
+                "Dois ponteiros opostos, movidos conforme a soma",
+                "Ordenar o array e usar busca binária pela soma"
               ],
               "answer": 1,
               "explanation": "Negativos quebram a monotonicidade da janela. O HashMap conta quantos prefixos anteriores valem prefixAtual - k."
@@ -436,10 +436,10 @@
             {
               "question": "Por que ArrayDeque é preferível a `java.util.Stack`?",
               "options": [
-                "Porque Stack não funciona",
+                "Porque `Stack` perde elementos quando a capacidade interna é ultrapassada",
                 "Porque Stack sincroniza métodos e herda Vector, com custo desnecessário",
-                "Porque ArrayDeque aceita null",
-                "Porque Stack não tem push"
+                "Porque `ArrayDeque` aceita elementos `null`, e `Stack` não",
+                "Porque `Stack` não tem o método `push`, só `add` e `remove`"
               ],
               "answer": 1,
               "explanation": "Stack é uma classe legada que estende Vector e sincroniza operações. ArrayDeque é mais rápida e não permite null."
@@ -447,10 +447,10 @@
             {
               "question": "Ao validar parênteses, o que fazer ao encontrar um fechamento?",
               "options": [
-                "Empilhar o fechamento",
-                "Verificar se a pilha está vazia ou se o topo não corresponde, e então desempilhar",
-                "Ignorar",
-                "Limpar a pilha"
+                "Empilhar o fechamento, para compará-lo com a próxima abertura",
+                "Se a pilha está vazia ou o topo não corresponde, falhar; senão, desempilhar",
+                "Ignorar o fechamento e seguir para o próximo caractere",
+                "Limpar a pilha e reiniciar a leitura a partir do fechamento"
               ],
               "answer": 1,
               "explanation": "Cada fechamento precisa casar com o último aberto (topo). Pilha vazia ou topo diferente significa string inválida."
@@ -458,10 +458,10 @@
             {
               "question": "Qual operação NÃO é O(1) em uma pilha baseada em array dinâmico?",
               "options": [
-                "push",
-                "pop",
-                "peek",
-                "buscar o menor elemento sem estrutura auxiliar"
+                "push, em O(1) amortizado",
+                "pop, removendo o topo",
+                "peek, lendo o topo sem removê-lo da pilha de elementos",
+                "Buscar o menor elemento sem estrutura auxiliar"
               ],
               "answer": 3,
               "explanation": "Pilha só garante acesso ao topo. Buscar um valor arbitrário é O(n); para mínimo O(1) é preciso uma pilha auxiliar de mínimos."
@@ -483,10 +483,10 @@
             {
               "question": "Em uma fila circular com capacidade fixa, por que manter um slot vazio?",
               "options": [
-                "Para guardar o tamanho",
+                "Para guardar o tamanho da fila sem um contador extra",
                 "Para distinguir fila cheia de fila vazia quando head == tail",
-                "Para melhorar o cache",
-                "Porque o array precisa ser potência de dois"
+                "Para melhorar a localidade de cache dos acessos ao array",
+                "Porque o array circular precisa ter tamanho potência de dois"
               ],
               "answer": 1,
               "explanation": "Sem contador, head == tail é ambíguo. Deixar um slot livre faz tail+1 == head significar cheia."
@@ -494,10 +494,10 @@
             {
               "question": "Em BFS, quando o nó deve ser marcado como visitado?",
               "options": [
-                "Ao desenfileirar",
+                "Somente depois de visitar todos os seus vizinhos",
                 "Ao enfileirar, para evitar duplicatas na fila",
-                "Somente ao terminar",
-                "Nunca"
+                "Somente ao terminar o BFS, em uma passada final",
+                "Nunca: a fila já impede revisitas por si só"
               ],
               "answer": 1,
               "explanation": "Marcar no enfileiramento evita que o mesmo nó entre várias vezes e explode a memória; a distância registrada é a primeira, portanto mínima."
@@ -505,10 +505,10 @@
             {
               "question": "Qual estrutura BFS usa e por que ela garante caminho mínimo em grafo não ponderado?",
               "options": [
-                "Pilha, porque explora fundo",
+                "Pilha, porque explora o caminho mais fundo antes de voltar",
                 "Fila, porque explora em ordem crescente de distância",
-                "Heap, porque ordena pesos",
-                "HashSet, porque remove duplicatas"
+                "Heap, porque ordena os nós pelo peso das arestas",
+                "HashSet, porque remove os nós duplicados da fronteira"
               ],
               "answer": 1,
               "explanation": "A fila processa todos os nós a distância d antes dos de d+1; por isso a primeira visita a um nó é o menor número de arestas."
@@ -530,10 +530,10 @@
             {
               "question": "Para achar o próximo elemento maior à direita, a pilha deve manter:",
               "options": [
-                "Valores crescentes do topo para a base",
+                "Valores crescentes do topo para a base, descartando maiores",
                 "Valores decrescentes do topo para a base, descartando menores",
-                "Todos os elementos",
-                "Apenas o maior"
+                "Todos os elementos já vistos, sem descartar nenhum",
+                "Apenas o maior elemento visto até agora, descartando os demais"
               ],
               "answer": 1,
               "explanation": "Você remove da pilha quem já encontrou seu próximo maior; o que sobra fica em ordem decrescente, e o novo elemento resolve o topo."
@@ -541,10 +541,10 @@
             {
               "question": "No histograma, ao encontrar uma barra menor, a largura de uma barra desempilhada é:",
               "options": [
-                "i - altura",
+                "i - altura da barra, ou 0 se a pilha ficou vazia",
                 "i - índice da barra - 1, ou i se a pilha ficou vazia",
-                "sempre 1",
-                "n - i"
+                "Sempre 1, porque cada barra desempilhada ocupa uma posição",
+                "n - i, a distância da barra menor até o fim do array"
               ],
               "answer": 1,
               "explanation": "A barra se estende até antes do índice atual e depois da barra anterior na pilha. Se a pilha esvazia, começa em 0, então a largura é i."
@@ -552,10 +552,10 @@
             {
               "question": "Por que monotonic stack é O(n) apesar do while interno?",
               "options": [
-                "Porque o while nunca executa",
+                "Porque o while interno só executa quando a pilha está cheia",
                 "Porque cada índice entra e sai da pilha no máximo uma vez",
-                "Porque a pilha tem tamanho fixo",
-                "Porque o array é ordenado"
+                "Porque a pilha tem tamanho fixo e o while roda no máximo k vezes",
+                "Porque o array de entrada está ordenado e o while termina cedo"
               ],
               "answer": 1,
               "explanation": "O número total de pushes é n e de pops é no máximo n; o trabalho amortizado por elemento é constante."
@@ -588,10 +588,10 @@
             {
               "question": "Se dois objetos são iguais por equals, o que deve valer para hashCode?",
               "options": [
-                "Pode ser diferente",
-                "Deve ser igual",
-                "Deve ser único no universo",
-                "Deve ser o endereço de memória"
+                "Pode ser diferente, desde que o equals continue consistente",
+                "Deve ser igual, para o HashMap achar o mesmo bucket",
+                "Deve ser único entre todos os objetos da JVM",
+                "Deve ser o endereço de memória do objeto"
               ],
               "answer": 1,
               "explanation": "O contrato exige hashCode igual para objetos iguais; caso contrário, o HashMap pode não encontrar a chave."
@@ -599,10 +599,10 @@
             {
               "question": "Load factor 0,75 significa:",
               "options": [
-                "Que 75% das chaves colidem",
+                "Que 75% das chaves do mapa colidem em algum bucket",
                 "Que o resize ocorre quando size > capacity * 0,75",
-                "Que só 75% dos buckets são usados",
-                "Que o hash é calculado 75% das vezes"
+                "Que só 75% dos buckets podem ser usados, e o resto fica reservado",
+                "Que o hash é calculado em 75% das operações, e o resto usa cache"
               ],
               "answer": 1,
               "explanation": "É o gatilho de ocupação média. Menor load factor reduz colisões e acelera busca, ao custo de mais memória."
@@ -610,10 +610,10 @@
             {
               "question": "Uma função hash que retorna sempre 42 para todas as chaves produz:",
               "options": [
-                "HashMap O(1) perfeito",
+                "Um HashMap O(1) perfeito, porque o valor constante é rápido de calcular",
                 "Todas as chaves no mesmo bucket, degradando para O(n)",
-                "Erro de compilação",
-                "Resize automático infinito"
+                "Erro de compilação, porque o hashCode precisa variar entre as chaves",
+                "Um resize a cada inserção, porque o bucket único sempre passa do load factor"
               ],
               "answer": 1,
               "explanation": "O hash é válido, mas inútil para distribuição. Todas as operações caem na mesma cadeia e viram busca linear."
@@ -635,10 +635,10 @@
             {
               "question": "No chaining, o que acontece quando duas chaves caem no mesmo bucket?",
               "options": [
-                "A segunda sobrescreve a primeira",
+                "A segunda sobrescreve a primeira, e a chave antiga é perdida",
                 "Elas são encadeadas e comparadas com equals na busca",
-                "O HashMap lança exceção",
-                "O bucket é descartado"
+                "O HashMap lança uma exceção de colisão na segunda inserção",
+                "O bucket é descartado e as duas chaves são inseridas de novo"
               ],
               "answer": 1,
               "explanation": "Chaves diferentes no mesmo bucket coexistem na cadeia; equals decide qual é a chave procurada."
@@ -646,10 +646,10 @@
             {
               "question": "Por que o resize dobra a capacidade em vez de somar 1?",
               "options": [
-                "Para gastar mais memória",
+                "Para reservar memória extra e nunca mais precisar de resize",
                 "Para garantir custo amortizado O(1) e permitir rehash eficiente",
-                "Porque a JVM exige potência de dois",
-                "Para evitar colisões completamente"
+                "Porque a especificação do `Map` exige capacidades que sejam múltiplos de 16",
+                "Para evitar colisões completamente, já que a nova tabela é maior"
               ],
               "answer": 1,
               "explanation": "Dobrar mantém a série geométrica de custos e, com capacidade potência de dois, parte dos buckets só se divide em dois."
@@ -657,10 +657,10 @@
             {
               "question": "Qual é o risco de usar um objeto mutável como chave?",
               "options": [
-                "Nenhum, o HashMap copia a chave",
+                "Nenhum: o HashMap guarda uma cópia da chave no momento da inserção",
                 "Se o hashCode mudar após a inserção, a chave fica no bucket errado e some",
-                "O HashMap fica mais rápido",
-                "O equals deixa de existir"
+                "O HashMap fica mais rápido, porque o hash passa a ser recalculado",
+                "O `equals` deixa de funcionar para chaves que foram modificadas"
               ],
               "answer": 1,
               "explanation": "O bucket é escolhido no put. Mutar campos usados no hashCode quebra a localização da entrada."
@@ -682,10 +682,10 @@
             {
               "question": "Para contar frequências de letras ASCII minúsculas, a melhor estrutura é:",
               "options": [
-                "HashMap<Character,Integer> sempre",
+                "`HashMap<Character,Integer>`, porque evita alocar um array de 26 posições",
                 "int[26], por acesso O(1) e zero boxing",
-                "TreeMap",
-                "LinkedList"
+                "`TreeMap<Character,Integer>`, que já mantém as letras em ordem",
+                "`LinkedList<Integer>` com um nó por letra"
               ],
               "answer": 1,
               "explanation": "O alfabeto é pequeno e conhecido; um array de 26 posições evita hashing, objetos e é mais cache-friendly."
@@ -693,10 +693,10 @@
             {
               "question": "Qual é a complexidade de agrupar n strings de tamanho L por anagrama usando chave ordenada?",
               "options": [
-                "O(nL)",
+                "O(nL), porque a chave é montada em um único passo por string",
                 "O(n L log L)",
-                "O(n²)",
-                "O(L)"
+                "O(n² L), porque cada string é comparada com todas as outras",
+                "O(L log n), porque só o agrupamento custa algo"
               ],
               "answer": 1,
               "explanation": "Cada string é ordenada em O(L log L) para gerar a chave; depois o HashMap faz o agrupamento esperado O(nL)."
@@ -704,10 +704,10 @@
             {
               "question": "Ao usar `map.getOrDefault(k, 0) + 1` em loop, qual cuidado importa?",
               "options": [
-                "Nenhum",
+                "Nenhum, porque getOrDefault já grava o valor padrão no mapa",
                 "Fazer put de volta no mapa; getOrDefault não insere",
-                "Usar synchronized",
-                "Converter para long"
+                "Usar `synchronized`, porque getOrDefault não é seguro em um laço",
+                "Converter o valor para `long`, para o contador não estourar"
               ],
               "answer": 1,
               "explanation": "getOrDefault só lê. Sem o put (ou merge/compute), a contagem nunca é atualizada."
@@ -729,10 +729,10 @@
             {
               "question": "Por que LRU precisa de HashMap e lista duplamente ligada?",
               "options": [
-                "HashMap para ordem e lista para busca",
+                "HashMap para manter a ordem de uso e lista para buscar a chave",
                 "HashMap para achar o nó em O(1) e lista para mover/remover em O(1)",
-                "As duas para contar frequência",
-                "Só a lista basta"
+                "As duas estruturas para contar a frequência de acesso de cada chave",
+                "Só a lista basta, porque ela já acha qualquer chave em O(1)"
               ],
               "answer": 1,
               "explanation": "O mapa dá acesso direto à chave; a lista mantém a ordem de recência com operações O(1) nos nós."
@@ -740,10 +740,10 @@
             {
               "question": "Em um get que encontra a chave, o que deve acontecer?",
               "options": [
-                "Nada",
-                "O nó vira o mais recente",
-                "O nó é removido",
-                "O cache é limpo"
+                "Nada, porque ler não altera a ordem de uso",
+                "O nó vira o mais recente, movido para a frente da lista",
+                "O nó é removido do cache depois de lido",
+                "O cache inteiro é limpo e recarregado"
               ],
               "answer": 1,
               "explanation": "LRU significa least recently used; um acesso conta como uso, então o nó vai para a frente."
@@ -751,10 +751,10 @@
             {
               "question": "Qual é o erro clássico ao remover o nó menos usado?",
               "options": [
-                "Atualizar o map apenas, deixando a lista intacta",
-                "Remover da lista e esquecer de remover do HashMap, mantendo referência e vazando memória",
-                "Mover o nó para o topo",
-                "Usar get"
+                "Remover o nó menos usado antes de inserir a nova chave, em vez de depois dela",
+                "Remover da lista e esquecer de remover do HashMap, que mantém a referência",
+                "Mover o nó para o topo da lista antes de removê-lo do cache",
+                "Consultar o tamanho do cache com `get` antes de decidir remover"
               ],
               "answer": 1,
               "explanation": "As duas estruturas precisam ficar consistentes; remover só da lista deixa a chave apontando para um nó órfão."
@@ -788,10 +788,10 @@
             {
               "question": "Na remoção de um nó com dois filhos, qual estratégia preserva a invariante?",
               "options": [
-                "Apagar a subárvore esquerda",
+                "Transformar o nó em folha, movendo os dois filhos para a raiz da árvore",
                 "Substituir pelo sucessor (mínimo da direita) ou antecessor (máximo da esquerda)",
-                "Transformar em folha",
-                "Reinserir todos os nós"
+                "Promover o filho esquerdo e rebaixar o direito, sem comparar chaves",
+                "Trocar o nó pelo seu filho direito e descartar o filho esquerdo"
               ],
               "answer": 1,
               "explanation": "O sucessor é o menor valor maior que o removido; colocá-lo no lugar mantém a ordem de todos os descendentes."
@@ -799,10 +799,10 @@
             {
               "question": "Inserir elementos já ordenados em uma BST simples produz:",
               "options": [
-                "Árvore balanceada",
+                "Uma árvore balanceada, porque a ordem de inserção organiza os nós",
                 "Lista degenerada com altura n e busca O(n)",
-                "Heap",
-                "Árvore vazia"
+                "Um heap, porque cada nó novo é maior que os anteriores",
+                "Uma árvore vazia, porque a inserção ordenada é rejeitada"
               ],
               "answer": 1,
               "explanation": "Cada novo valor é maior que todos, então vira filho direito do anterior. A altura cresce linearmente."
@@ -810,10 +810,10 @@
             {
               "question": "Para validar uma BST, passar apenas nos filhos imediatos é suficiente?",
               "options": [
-                "Sim, a definição é local",
+                "Sim, porque a definição de BST é local a cada nó e seus filhos",
                 "Não; é preciso propagar limites min/max para toda a subárvore",
-                "Sim, se a árvore for cheia",
-                "Só se os valores forem positivos"
+                "Sim, desde que a árvore seja cheia, com todos os níveis completos",
+                "Só se os valores forem positivos, para comparar sem sinal"
               ],
               "answer": 1,
               "explanation": "Um nó profundo pode violar a ordem em relação a um ancestral distante. A validação precisa de intervalos abertos."
@@ -835,10 +835,10 @@
             {
               "question": "Qual traversal de BST produz valores em ordem crescente?",
               "options": [
-                "Pré-ordem",
-                "Em ordem",
-                "Pós-ordem",
-                "Por nível"
+                "Pré-ordem, visitando a raiz antes das subárvores",
+                "Em ordem, visitando esquerda, raiz e direita",
+                "Pós-ordem, visitando a raiz depois das subárvores",
+                "Por nível, visitando camada a camada"
               ],
               "answer": 1,
               "explanation": "Em ordem visita esquerda, raiz e direita; na BST isso respeita a ordenação."
@@ -846,10 +846,10 @@
             {
               "question": "BFS em árvore normalmente usa:",
               "options": [
-                "Pilha",
-                "Fila",
-                "Heap",
-                "HashMap"
+                "Uma pilha, para visitar os nós por profundidade",
+                "Uma fila, para visitar os nós por camadas",
+                "Um heap, para visitar os nós por prioridade",
+                "Um HashMap, para visitar os nós por chave"
               ],
               "answer": 1,
               "explanation": "A fila garante que todos os nós de um nível sejam processados antes do próximo."
@@ -857,10 +857,10 @@
             {
               "question": "Qual é o risco de recursão em uma árvore degenerada de 1 milhão de nós?",
               "options": [
-                "Nenhum, a JVM otimiza toda recursão de cauda",
+                "Nenhum: a JVM otimiza toda recursão de cauda e a profundidade não cresce",
                 "StackOverflowError, porque a profundidade é O(n)",
-                "Perda de precisão",
-                "O algoritmo fica O(1)"
+                "Perda de precisão nos contadores, que estouram acima de 10⁶ chamadas",
+                "O algoritmo vira O(1) em tempo, mas gasta memória extra a cada nível"
               ],
               "answer": 1,
               "explanation": "Java não elimina recursão de cauda de forma geral; cada frame consome stack. Em profundidade alta, prefira iteração."
@@ -882,10 +882,10 @@
             {
               "question": "Um heap binário garante qual ordenação?",
               "options": [
-                "Array totalmente ordenado",
+                "Array totalmente ordenado, com o menor elemento na posição zero",
                 "Pai menor (ou maior) que os filhos, sem ordem entre irmãos",
-                "Apenas a raiz",
-                "Ordem de inserção"
+                "Apenas a raiz maior (ou menor), sem relação entre os demais níveis",
+                "Ordem de inserção dos elementos, preservada por nível"
               ],
               "answer": 1,
               "explanation": "Heap é ordenação parcial: a raiz é o extremo, mas os irmãos não têm relação de ordem."
@@ -893,10 +893,10 @@
             {
               "question": "Para manter os k maiores elementos, qual heap é mais eficiente?",
               "options": [
-                "Max-heap com todos os n",
+                "Max-heap de tamanho k, removendo o maior quando passa de k",
                 "Min-heap de tamanho k, removendo o menor quando passa de k",
-                "Duas pilhas",
-                "HashMap"
+                "Duas pilhas, trocando os elementos entre elas a cada comparação",
+                "HashMap de frequências, ordenado ao final por valor"
               ],
               "answer": 1,
               "explanation": "O min-heap de k guarda os k maiores; a raiz é o menor deles, candidato natural a sair. Custo O(n log k)."
@@ -904,10 +904,10 @@
             {
               "question": "Por que `(a, b) -> a - b` é um comparator perigoso?",
               "options": [
-                "Porque não compila",
+                "Porque não compila quando os tipos são `Integer` em vez de `int`",
                 "Porque pode estourar Integer em valores extremos",
-                "Porque inverte a ordem",
-                "Porque é mais lento que compare"
+                "Porque inverte a ordem e produz uma lista decrescente",
+                "Porque é mais lento que `Integer.compare` em cada comparação"
               ],
               "answer": 1,
               "explanation": "a - b pode ultrapassar o range de int. Use Integer.compare(a, b) ou Comparator.comparingInt."
@@ -929,10 +929,10 @@
             {
               "question": "Qual é a complexidade de buscar uma palavra de tamanho L em uma trie?",
               "options": [
-                "O(1)",
-                "O(L)",
-                "O(n)",
-                "O(L²)"
+                "O(1), porque a busca usa o hash da palavra",
+                "O(L), um passo por caractere",
+                "O(n), um passo por palavra guardada",
+                "O(L²), comparando cada prefixo"
               ],
               "answer": 1,
               "explanation": "Você desce um nó por caractere, independentemente do número de palavras armazenadas."
@@ -940,10 +940,10 @@
             {
               "question": "Por que marcar o fim da palavra é necessário?",
               "options": [
-                "Para economizar memória",
+                "Para economizar memória, liberando os nós depois do fim da palavra inserida",
                 "Porque um prefixo de outra palavra também existe como caminho",
-                "Para ordenar",
-                "Para permitir maiúsculas"
+                "Para ordenar as palavras na ordem em que foram inseridas",
+                "Para permitir letras maiúsculas e minúsculas na mesma trie"
               ],
               "answer": 1,
               "explanation": "Sem a flag, `car` seria indistinguível de um prefixo de `carta`."
@@ -951,10 +951,10 @@
             {
               "question": "Qual é o principal custo da trie com array fixo de 26 filhos?",
               "options": [
-                "Busca lenta",
-                "Memória: muitos arrays vazios/parcialmente usados",
-                "Não aceitar acentos",
-                "Não permitir prefixos"
+                "Busca lenta, porque cada nível percorre os 26 filhos",
+                "Memória: muitos arrays de 26 posições vazios ou pouco usados",
+                "Inserção lenta, porque cada letra exige realocar o array de filhos",
+                "Não permitir prefixos, porque cada palavra ocupa um caminho próprio"
               ],
               "answer": 1,
               "explanation": "Cada nó aloca 26 referências mesmo usando uma; para alfabetos grandes ou esparsos, HashMap de filhos reduz memória."
@@ -976,10 +976,10 @@
             {
               "question": "Qual é a altura máxima de uma AVL com n nós?",
               "options": [
-                "n",
-                "O(log n)",
-                "O(n log n)",
-                "O(1)"
+                "n, quando a inserção é ordenada",
+                "O(log n), cerca de 1,44 log₂ n",
+                "O(n log n), por causa das rotações",
+                "O(1), pois as rotações mantêm a altura constante"
               ],
               "answer": 1,
               "explanation": "O balanceamento restringe a diferença de alturas a 1, mantendo a altura em ~1,44 log₂ n."
@@ -987,10 +987,10 @@
             {
               "question": "Comparado à AVL, uma red-black tende a:",
               "options": [
-                "Ser mais balanceada e mais lenta para inserir",
-                "Ser menos rígida, com updates mais baratos e buscas ligeiramente mais profundas",
-                "Não permitir ordenação",
-                "Ser sempre O(1)"
+                "Ser mais balanceada e mais lenta para inserir, com buscas mais rasas",
+                "Ser menos rígida, com updates mais baratos e buscas um pouco mais profundas",
+                "Não permitir ordenação, porque a cor dos nós quebra a ordem das chaves",
+                "Ser sempre O(1) em busca, porque as cores guiam o caminho"
               ],
               "answer": 1,
               "explanation": "Red-black tolera desbalanceamento maior (altura até 2 log n), reduzindo rotações em escrita; AVL é mais rígida e favorece leitura."
@@ -998,10 +998,10 @@
             {
               "question": "Quando uma BST sem balanceamento é aceitável?",
               "options": [
-                "Com dados adversariais",
-                "Com dados aleatórios e tamanho moderado, ou quando você controla a ordem de inserção",
-                "Sempre",
-                "Nunca"
+                "Com dados adversariais, desde que o tamanho seja moderado",
+                "Com dados aleatórios e tamanho moderado, ou com ordem de inserção sob controle",
+                "Sempre, porque a altura média da BST é constante",
+                "Nunca, porque qualquer BST sem rotações degenera em lista"
               ],
               "answer": 1,
               "explanation": "A altura esperada com inserções aleatórias é O(log n); o risco é dado ordenado ou adversarial."
@@ -1035,10 +1035,10 @@
             {
               "question": "Qual algoritmo é estável por padrão?",
               "options": [
-                "Selection sort",
+                "Selection sort, que troca o menor elemento com o da posição atual",
                 "Bubble sort com troca só quando estritamente maior",
-                "Quick sort com Hoare",
-                "Heap sort"
+                "Quick sort com partição de Hoare, que troca elementos distantes",
+                "Heap sort, que extrai a raiz e reorganiza o heap"
               ],
               "answer": 1,
               "explanation": "Bubble e insertion preservam a ordem relativa de iguais. Selection troca elementos à distância e pode desestabilizar."
@@ -1046,10 +1046,10 @@
             {
               "question": "Por que insertion sort é O(n) no melhor caso?",
               "options": [
-                "Porque não faz comparações",
+                "Porque não faz nenhuma comparação quando o array já está ordenado",
                 "Porque cada elemento já está na posição e o while interno não executa",
-                "Porque usa recursão",
-                "Porque é estável"
+                "Porque usa recursão para dividir o array ao meio no melhor caso",
+                "Porque é estável, e algoritmos estáveis são sempre lineares no melhor caso"
               ],
               "answer": 1,
               "explanation": "Com o array ordenado, cada novo elemento é comparado uma vez e não há deslocamentos."
@@ -1057,10 +1057,10 @@
             {
               "question": "O que estabilidade garante?",
               "options": [
-                "Que o algoritmo nunca falha",
+                "Que o algoritmo nunca falha, mesmo com entradas inválidas",
                 "Que elementos com a mesma chave mantêm a ordem relativa de entrada",
-                "Que o tempo é O(n)",
-                "Que não usa memória extra"
+                "Que o tempo de execução é O(n) em qualquer entrada",
+                "Que o algoritmo não usa memória extra além do array original"
               ],
               "answer": 1,
               "explanation": "Isso importa em ordenações compostas: ordenar por nome e depois por departamento mantém nomes ordenados dentro de cada departamento."
@@ -1082,10 +1082,10 @@
             {
               "question": "Qual é o pior caso do quicksort com pivô fixo no primeiro elemento?",
               "options": [
-                "O(n)",
-                "O(n log n)",
+                "O(n), com array já ordenado",
+                "O(n log n), com array já ordenado",
                 "O(n²), com array já ordenado",
-                "O(log n)"
+                "O(log n), com array já ordenado"
               ],
               "answer": 2,
               "explanation": "O pivô mínimo/máximo gera partições 0 e n-1, recursão de profundidade n e custo quadrático."
@@ -1093,10 +1093,10 @@
             {
               "question": "Por que merge sort é estável?",
               "options": [
-                "Porque usa pivô",
+                "Porque usa um pivô que separa os elementos iguais nas duas metades",
                 "Porque no merge, empates são resolvidos pegando o elemento da metade esquerda",
-                "Porque ordena in-place",
-                "Porque usa heap"
+                "Porque ordena in-place, sem trocar a posição relativa dos elementos",
+                "Porque usa um heap para desempatar os elementos de mesma chave"
               ],
               "answer": 1,
               "explanation": "Ao comparar iguais, escolher sempre o da esquerda preserva a ordem original."
@@ -1104,10 +1104,10 @@
             {
               "question": "Qual é o custo de espaço do merge sort clássico?",
               "options": [
-                "O(1)",
-                "O(log n)",
+                "O(1), porque o merge ocorre in-place no array original",
+                "O(log n), só pela pilha de recursão",
                 "O(n) para o buffer de merge",
-                "O(n²)"
+                "O(n²), por causa das cópias em cada nível"
               ],
               "answer": 2,
               "explanation": "O merge precisa de um array auxiliar do tamanho da faixa. Existem variantes in-place, mas com mais complexidade e constantes."
@@ -1129,10 +1129,10 @@
             {
               "question": "Counting sort é O(n + k). O que é k?",
               "options": [
-                "O número de bits",
-                "O range de valores possíveis",
-                "O número de comparações",
-                "A altura da recursão"
+                "O número de bits de cada elemento da entrada",
+                "O intervalo de valores possíveis das chaves",
+                "O número de comparações feitas durante a ordenação",
+                "A altura da recursão do algoritmo de ordenação"
               ],
               "answer": 1,
               "explanation": "Você aloca um array de contagem do tamanho do range. Se k for enorme, memória e tempo explodem."
@@ -1140,10 +1140,10 @@
             {
               "question": "Por que radix sort precisa de um algoritmo estável em cada dígito?",
               "options": [
-                "Para economizar memória",
+                "Para economizar memória, reaproveitando o mesmo buffer em cada dígito",
                 "Porque a ordem dos dígitos anteriores deve ser preservada",
-                "Porque a JVM exige",
-                "Para lidar com negativos"
+                "Porque a JVM exige estabilidade em todo algoritmo de ordenação por dígito",
+                "Para lidar com números negativos, que mudam de sinal a cada dígito"
               ],
               "answer": 1,
               "explanation": "LSD processa do menos significativo ao mais; sem estabilidade, a ordenação dos dígitos anteriores é destruída."
@@ -1151,10 +1151,10 @@
             {
               "question": "Quando counting sort é uma escolha ruim?",
               "options": [
-                "Com notas de 0 a 100",
-                "Com idades de 0 a 120",
+                "Com notas de 0 a 100 em uma turma grande",
+                "Com idades de 0 a 120 em uma lista grande de pessoas",
                 "Com inteiros de 32 bits espalhados por todo o range",
-                "Com booleanos"
+                "Com booleanos, ou seja, só dois valores possíveis"
               ],
               "answer": 2,
               "explanation": "O range de 2³² inviabiliza o array de contagem; nesse caso, comparação O(n log n) é mais prática."
@@ -1176,10 +1176,10 @@
             {
               "question": "No template `lo <= hi` com `mid = lo + (hi-lo)/2`, o que fazer se nums[mid] < target?",
               "options": [
-                "hi = mid",
-                "lo = mid + 1",
-                "hi = mid - 1",
-                "lo = mid"
+                "hi = mid, mantendo mid dentro do intervalo",
+                "lo = mid + 1, descartando mid e a metade esquerda",
+                "hi = mid - 1, descartando mid e toda a metade direita",
+                "lo = mid, mantendo mid dentro do intervalo"
               ],
               "answer": 1,
               "explanation": "Se o meio é menor, o alvo só pode estar à direita; lo avança para mid+1. O template fecha os dois lados."
@@ -1187,10 +1187,10 @@
             {
               "question": "Por que `mid = (lo + hi) / 2` pode falhar?",
               "options": [
-                "Porque é lento",
+                "Porque a divisão por dois é lenta em arrays grandes",
                 "Porque lo + hi pode estourar int para arrays muito grandes",
-                "Porque trunca",
-                "Porque não funciona com negativos"
+                "Porque a divisão trunca e o índice do meio fica sempre deslocado",
+                "Porque não funciona quando os índices são negativos"
               ],
               "answer": 1,
               "explanation": "Em Java, int estoura em ~2,1 bilhões. Use lo + (hi - lo) / 2."
@@ -1198,10 +1198,10 @@
             {
               "question": "Binary search on answer é adequado quando:",
               "options": [
-                "A função é arbitrária",
-                "Existe monotonicidade: se uma resposta é viável, todas as maiores (ou menores) também são",
-                "O array não está ordenado",
-                "Só há duas respostas possíveis"
+                "A função de viabilidade é arbitrária, sem relação entre respostas vizinhas",
+                "Existe monotonicidade: se uma resposta é viável, as maiores (ou menores) também são",
+                "O array de entrada não está ordenado, e a ordenação é custosa",
+                "Só há duas respostas possíveis, uma viável e outra inviável"
               ],
               "answer": 1,
               "explanation": "A busca binária exige predicado monotônico para descartar metade do espaço a cada passo."
@@ -1232,10 +1232,10 @@
             {
               "question": "Para um grafo esparso com 10⁵ vértices e 2×10⁵ arestas, qual representação é melhor?",
               "options": [
-                "Matriz 10⁵ × 10⁵",
-                "Lista de adjacência",
-                "Mapa de bits completo",
-                "Array de arestas sem índice"
+                "Matriz de adjacência de 10⁵ × 10⁵ posições",
+                "Lista de adjacência, que gasta memória proporcional a V + E",
+                "Matriz de incidência, com uma coluna por aresta",
+                "Array de arestas sem índice, percorrido a cada consulta de vizinhos"
               ],
               "answer": 1,
               "explanation": "A matriz usaria 10¹⁰ posições; a lista guarda apenas 2×10⁵ arestas (ou 4×10⁵ em não direcionado)."
@@ -1243,10 +1243,10 @@
             {
               "question": "Em BFS, qual estrutura garante a ordem por distância?",
               "options": [
-                "Pilha",
-                "Fila",
-                "Heap",
-                "Set"
+                "Uma pilha, que atende primeiro quem entrou por último",
+                "Uma fila, que atende primeiro quem entrou antes",
+                "Um heap, que atende primeiro quem tem menor peso",
+                "Um Set, que atende os nós sem repetir"
               ],
               "answer": 1,
               "explanation": "FIFO processa os nós na ordem em que foram descobertos, o que corresponde a distâncias não decrescentes."
@@ -1254,10 +1254,10 @@
             {
               "question": "Por que DFS recursivo pode falhar em grafos grandes?",
               "options": [
-                "Porque não visita todos os nós",
+                "Porque o DFS recursivo não visita todos os nós alcançáveis",
                 "Porque a profundidade pode chegar a V e estourar a stack",
-                "Porque precisa de heap",
-                "Porque não funciona com pesos"
+                "Porque o DFS precisa de um heap auxiliar para marcar os visitados",
+                "Porque o DFS não funciona em grafos com arestas ponderadas"
               ],
               "answer": 1,
               "explanation": "Em um caminho de 100 mil vértices, a recursão cria 100 mil frames; a versão iterativa usa uma pilha no heap."
@@ -1279,10 +1279,10 @@
             {
               "question": "Kahn termina com menos de V vértices na ordem. O que isso significa?",
               "options": [
-                "Grafo desconexo, mas sem ciclo",
+                "O grafo é desconexo, mas sem ciclo, e cada componente termina separado",
                 "Existe um ciclo, pois os nós do ciclo nunca chegam a indegree zero",
-                "O grafo é uma árvore",
-                "Falta memória"
+                "O grafo é uma árvore, e as folhas nunca entram na fila",
+                "Falta memória, e o algoritmo encerra antes de visitar todos os vértices"
               ],
               "answer": 1,
               "explanation": "Se um conjunto nunca é liberado, há dependência circular entre eles. O tamanho menor que V é o teste de ciclo."
@@ -1290,10 +1290,10 @@
             {
               "question": "Por que topological sort só existe em DAG?",
               "options": [
-                "Porque arestas com peso não podem ser ordenadas",
+                "Porque arestas com peso não podem ser ordenadas linearmente",
                 "Porque um ciclo cria dependência circular sem ordem válida",
-                "Porque a fila não aceita ciclos",
-                "Porque Java não permite"
+                "Porque a fila usada no algoritmo não aceita nós repetidos",
+                "Porque o Java não permite ordenar grafos com ciclos"
               ],
               "answer": 1,
               "explanation": "Se A depende de B e B depende de A, nenhum pode vir primeiro. A ordem topológica exige ausência de ciclos."
@@ -1301,10 +1301,10 @@
             {
               "question": "No DFS com cores, encontrar um vizinho cinza indica:",
               "options": [
-                "Aresta para nó já finalizado",
+                "Uma aresta para um nó já finalizado, que não indica ciclo",
                 "Ciclo, porque o vizinho ainda está na pilha de recursão",
-                "Componente desconexo",
-                "Ordem topológica pronta"
+                "Um componente desconexo, que ainda não foi explorado",
+                "Que a ordem topológica já está pronta e pode ser lida"
               ],
               "answer": 1,
               "explanation": "Cinza significa em processamento; uma aresta de volta para um ancestral fecha o ciclo."
@@ -1326,10 +1326,10 @@
             {
               "question": "Por que Dijkstra não funciona com arestas de peso negativo?",
               "options": [
-                "Porque o heap não aceita negativos",
+                "Porque o heap binário não aceita prioridades negativas",
                 "Porque a distância finalizada pode ser melhorada depois por um caminho mais longo em arestas",
-                "Porque o grafo vira direcionado",
-                "Porque a fila fica vazia"
+                "Porque o grafo com pesos negativos passa a ser direcionado",
+                "Porque a fila de prioridade fica vazia antes de visitar todos os nós"
               ],
               "answer": 1,
               "explanation": "A prova gulosa assume que qualquer caminho adicional só aumenta a distância. Com pesos negativos, um desvio posterior pode reduzir."
@@ -1337,10 +1337,10 @@
             {
               "question": "Qual é a complexidade de Dijkstra com heap binário?",
               "options": [
-                "O(V²)",
+                "O(V²), mesmo com heap binário",
                 "O((V+E) log V)",
-                "O(E)",
-                "O(V log E)"
+                "O(E), porque cada aresta é relaxada uma vez",
+                "O(V log E), porque cada vértice entra uma vez no heap"
               ],
               "answer": 1,
               "explanation": "Cada aresta pode gerar uma atualização no heap e cada extração custa log V; logo O((V+E) log V)."
@@ -1348,10 +1348,10 @@
             {
               "question": "Por que ignorar entradas desatualizadas no heap é seguro?",
               "options": [
-                "Porque o heap as remove sozinho",
+                "Porque o heap as remove sozinho quando a distância melhora",
                 "Porque se a distância registrada for menor que a do par, a entrada é obsoleta",
-                "Porque o destino nunca muda",
-                "Porque são duplicatas exatas"
+                "Porque o destino de uma entrada nunca muda depois de inserida",
+                "Porque são duplicatas exatas de entradas já processadas"
               ],
               "answer": 1,
               "explanation": "Dijkstra pode empurrar várias distâncias para o mesmo vértice; só a menor vale. Comparar com dist[u] descarta o resto."
@@ -1373,10 +1373,10 @@
             {
               "question": "O que path compression faz no union-find?",
               "options": [
-                "Ordena os elementos",
+                "Ordena os elementos de cada componente pela distância até a raiz",
                 "Aponta nós do caminho diretamente para a raiz, reduzindo buscas futuras",
-                "Remove componentes",
-                "Guarda pesos"
+                "Remove componentes inteiros que ficaram com um só elemento",
+                "Guarda o peso de cada aresta ao longo do caminho até a raiz"
               ],
               "answer": 1,
               "explanation": "Ao encontrar a raiz, os nós visitados passam a apontar para ela; a altura efetiva cai e o custo amortizado fica quase constante."
@@ -1385,9 +1385,9 @@
               "question": "Kruskal decide incluir uma aresta com base em:",
               "options": [
                 "Ela ser a menor disponível e conectar componentes diferentes",
-                "Ela ser adjacente ao nó inicial",
-                "Ela ter peso negativo",
-                "Ela formar ciclo"
+                "Ela ser adjacente ao nó inicial, ou à árvore já construída até então",
+                "Ela ter peso negativo, o que a torna sempre vantajosa",
+                "Ela formar ciclo com as arestas já escolhidas"
               ],
               "answer": 0,
               "explanation": "Ordena arestas por peso e usa DSU para evitar ciclos. Se as pontas já estão no mesmo componente, descarta."
@@ -1395,10 +1395,10 @@
             {
               "question": "MST minimiza:",
               "options": [
-                "A distância de um nó a todos os outros",
+                "A distância de um nó a todos os outros nós do grafo",
                 "A soma dos pesos das arestas que conectam todos os vértices",
-                "O número de arestas apenas",
-                "O maior peso isolado"
+                "O número de arestas, deixando os pesos livres",
+                "O número de vértices que ficam fora da árvore geradora, desconectados"
               ],
               "answer": 1,
               "explanation": "MST é sobre conectividade total com custo mínimo, não sobre caminhos mínimos de uma origem."
