@@ -60,9 +60,9 @@
               "question": "Por que aumentar partições pode quebrar a ordem de uma chave existente?",
               "options": [
                 "Porque o hash da chave passa a apontar para outra partição",
-                "Porque o broker reinicia os offsets",
-                "Porque o consumer group é recriado",
-                "Porque a retenção é reduzida pela metade"
+                "Porque o broker reinicia os offsets das partições já existentes",
+                "Porque o consumer group é recriado e reatribui as partições do zero",
+                "Porque a retenção das partições antigas é reduzida pela metade"
               ],
               "answer": 0,
               "explanation": "O mapeamento key -> partição usa hash módulo o número de partições. Mudar o divisor muda o destino de parte das chaves, e eventos antigos ficam em outra partição."
@@ -84,10 +84,10 @@
             {
               "question": "Um consumidor parado por 10 dias em um tópico com retenção de 7 dias tenta ler o offset antigo. O que acontece?",
               "options": [
-                "O broker guarda a mensagem até a leitura",
-                "O consumo é reiniciado no começo do tópico",
+                "O broker guarda as mensagens até o consumidor voltar a ler",
+                "O consumo é reiniciado automaticamente no começo do tópico",
                 "O offset não existe mais e o cliente recebe OffsetOutOfRange",
-                "O consumidor passa a ler apenas mensagens compactadas"
+                "O consumidor passa a ler apenas as mensagens já compactadas"
               ],
               "answer": 2,
               "explanation": "A retenção removeu os segmentos antigos. Sem reset explícito, o cliente falha com OffsetOutOfRange; a política de auto.offset.reset decide o novo ponto."
@@ -95,10 +95,10 @@
             {
               "question": "Para que serve um tópico compactado?",
               "options": [
-                "Guardar apenas o último valor por chave, preservando o histórico recente",
-                "Comprimir o payload com gzip antes de gravar",
-                "Reduzir o número de partições automaticamente",
-                "Apagar mensagens assim que são consumidas"
+                "Guardar o último valor de cada chave, descartando os antigos",
+                "Comprimir o payload com gzip antes de gravar no disco do broker",
+                "Reduzir o número de partições automaticamente conforme o uso",
+                "Apagar as mensagens assim que todos os grupos as consumirem"
               ],
               "answer": 0,
               "explanation": "A compaction mantém ao menos o registro mais recente de cada chave. É a base de changelogs e materialized views, não um algoritmo de compressão de payload."
@@ -108,8 +108,8 @@
               "options": [
                 "acks=0 no produtor e replication.factor=1",
                 "min.insync.replicas=2 com acks=all e RF=3",
-                "unclean.leader.election.enable=true",
-                "retention.ms=3600000"
+                "unclean.leader.election.enable=true e acks=1",
+                "retention.ms=3600000 e log.segment.bytes baixo"
               ],
               "answer": 1,
               "explanation": "acks=all exige confirmação de todas as réplicas em sincronia, e min.insync.replicas=2 garante que ao menos duas cópias tenham o dado antes do commit."
@@ -143,9 +143,9 @@
               "question": "Por que aumentar linger.ms pode reduzir custo por evento?",
               "options": [
                 "Porque permite lotes maiores e melhor compressão",
-                "Porque diminui o replication factor",
-                "Porque remove a necessidade de acks",
-                "Porque aumenta o número de partições"
+                "Porque diminui o replication factor efetivo do tópico",
+                "Porque dispensa o envio de acks pelo broker nos lotes",
+                "Porque aumenta o número de partições usadas pelo produtor"
               ],
               "answer": 0,
               "explanation": "Esperar alguns milissegundos enche o batch, melhora a taxa de compressão e reduz o número de requisições por evento, ao custo de latência."
@@ -153,10 +153,10 @@
             {
               "question": "Uma key com milhões de eventos por minuto em um tópico de 24 partições causa qual problema?",
               "options": [
-                "Rebalance infinito",
-                "Hot partition: uma partição concentra a carga e o paralelismo se perde",
-                "Perda de mensagens por falta de acks",
-                "Compactação automática do tópico"
+                "Rebalance infinito, pois a chave muda de dono a cada poll",
+                "Hot partition: uma partição concentra a carga e o paralelismo some",
+                "Perda de mensagens, porque a partição quente deixa de aceitar acks",
+                "Compactação automática do tópico, que descarta as chaves repetidas"
               ],
               "answer": 1,
               "explanation": "Toda key igual cai na mesma partição. O limite de throughput passa a ser o de uma única partição, mesmo com 23 partições ociosas."
@@ -178,10 +178,10 @@
             {
               "question": "Um consumidor leva 8 minutos processando um lote e max.poll.interval.ms é 5 minutos. Qual é o efeito?",
               "options": [
-                "O broker aumenta o timeout automaticamente",
+                "O broker aumenta o timeout automaticamente e o lote termina",
                 "O consumidor é removido do grupo e ocorre rebalance",
-                "O commit é feito pelo broker",
-                "As mensagens são duplicadas no tópico"
+                "O commit do lote é feito pelo próprio broker ao fim do prazo",
+                "As mensagens do lote são duplicadas no tópico de origem"
               ],
               "answer": 1,
               "explanation": "Sem poll dentro do intervalo, o coordenador considera o consumidor morto, revoga partições e redistribui. O trabalho continua, mas o grupo rebalanceia e pode reprocessar."
@@ -189,10 +189,10 @@
             {
               "question": "Qual é a vantagem do protocolo cooperative-sticky?",
               "options": [
-                "Revogar todas as partições antes de reatribuir",
-                "Revogar apenas as partições que precisam mudar, reduzindo pausas",
-                "Eliminar a necessidade de commits",
-                "Permitir mais consumidores do que partições"
+                "Revogar todas as partições antes de reatribuí-las, em duas fases",
+                "Revogar só as partições que precisam mudar, reduzindo pausas",
+                "Eliminar a necessidade de commits de offset durante o rebalance",
+                "Permitir mais consumidores ativos do que partições no grupo"
               ],
               "answer": 1,
               "explanation": "O rebalance cooperativo faz uma rodada incremental: cada instância mantém o que pode e libera só o necessário, evitando parar o grupo inteiro."
@@ -200,10 +200,10 @@
             {
               "question": "Lag de offset está constante em 50 mil, mas o throughput do produtor dobrou. O que isso indica?",
               "options": [
-                "O consumidor acompanha o produtor e o lag relativo pode estar estável",
-                "O consumidor está morto",
-                "Há perda de mensagens",
-                "O tópico está compactando"
+                "O consumidor acompanha o produtor e o lag segue estável",
+                "O consumidor parou de processar, e o lag foi congelado pelo broker",
+                "Há perda de mensagens, pois o lag não acompanha o produtor",
+                "O tópico está compactando e removendo mensagens antigas"
               ],
               "answer": 0,
               "explanation": "Lag absoluto só tem significado junto com a taxa de produção. Se o consumidor acompanha o dobro de eventos mantendo 50 mil, o tempo de atraso pode estar estável."
@@ -236,10 +236,10 @@
             {
               "question": "Qual combinação implementa exactly-once de Kafka para Kafka?",
               "options": [
-                "acks=1 e commit automático",
-                "Produtor idempotente, transações e consumidor com read_committed",
-                "Retenção infinita e replication factor 1",
-                "Consumer group com um único membro"
+                "acks=1, commit automático e retries habilitados no produtor",
+                "Produtor idempotente, transações e consumidor read_committed",
+                "Retenção infinita, replication factor 1 e um único consumidor",
+                "Consumer group com um único membro e commit manual de offsets"
               ],
               "answer": 1,
               "explanation": "A transação grava dados e offsets atomicamente; o consumidor read_committed ignora registros de transações abortadas. Idempotência cobre retries do produtor."
@@ -260,8 +260,8 @@
               "options": [
                 "Porque o Kafka não suporta transações com mais de uma partição",
                 "Porque o banco não participa do protocolo de transação do Kafka",
-                "Porque o produtor idempotente é desligado",
-                "Porque o consumer group é recriado"
+                "Porque o produtor idempotente é desligado dentro da transação",
+                "Porque o consumer group é recriado a cada commit no banco"
               ],
               "answer": 1,
               "explanation": "A transação cobre tópicos e offsets do Kafka. O commit do banco é independente; é preciso outbox, idempotência ou transação distribuída (com os custos dela)."
@@ -283,10 +283,10 @@
             {
               "question": "Para que serve o transactional.id em um produtor transacional?",
               "options": [
-                "Identificar o tópico de destino",
-                "Permitir fencing de uma instância antiga que ainda tenta escrever",
-                "Definir o número de partições",
-                "Substituir o group.id do consumidor"
+                "Identificar o tópico de destino das mensagens da transação",
+                "Permitir fencing de uma instância antiga que ainda escreve",
+                "Definir o número de partições usadas pelo produtor transacional",
+                "Substituir o group.id do consumidor que lê dentro da transação"
               ],
               "answer": 1,
               "explanation": "O transactional.id é estável por instância lógica. Ao iniciar uma nova instância com o mesmo id, o broker incrementa o epoch e rejeita escritas da anterior."
@@ -294,10 +294,10 @@
             {
               "question": "No outbox, por que a linha de evento é inserida na mesma transação da regra de negócio?",
               "options": [
-                "Para reduzir o custo de serialização",
+                "Para reduzir o custo de serialização do evento publicado",
                 "Para garantir que evento e estado commitam ou falham juntos",
-                "Para dispensar o Schema Registry",
-                "Para evitar o uso de Kafka"
+                "Para dispensar o Schema Registry na serialização do evento",
+                "Para que o Kafka não precise de transações no produtor"
               ],
               "answer": 1,
               "explanation": "A transação local é o único mecanismo atômico disponível entre a tabela de negócio e a outbox. O relay publica depois, assumindo entrega ao menos uma vez."
@@ -305,10 +305,10 @@
             {
               "question": "Qual é a forma mais robusta de deduplicar um consumidor que grava em banco?",
               "options": [
-                "Guardar os últimos 100 ids em memória",
-                "Inserir event_id com constraint unique na mesma transação do efeito",
-                "Usar auto.offset.reset=latest",
-                "Aumentar session.timeout.ms"
+                "Guardar em memória os ids dos últimos 100 eventos processados",
+                "Inserir event_id com constraint unique na transação do efeito",
+                "Usar auto.offset.reset=latest, para nunca reler mensagens antigas",
+                "Aumentar session.timeout.ms para evitar rebalances e reentregas"
               ],
               "answer": 1,
               "explanation": "A constraint unique no banco sobrevive a restart, múltiplas instâncias e rebalance. Memória local se perde e não coordena instâncias."
@@ -341,10 +341,10 @@
             {
               "question": "Qual é o risco de um retry infinito no mesmo tópico para uma mensagem inválida?",
               "options": [
-                "Aumento do replication factor",
-                "A partição fica bloqueada e o lag cresce sem limite",
-                "O Schema Registry é desativado",
-                "O broker compacta o tópico"
+                "Aumento do replication factor do tópico a cada nova tentativa",
+                "A partição trava nessa mensagem e o lag cresce sem limite",
+                "O Schema Registry é desativado pelo cliente após várias falhas",
+                "O broker compacta o tópico para descartar a mensagem inválida"
               ],
               "answer": 1,
               "explanation": "Kafka entrega em ordem por partição. Se a mensagem envenenada não avança, todas as seguintes esperam, mesmo que sejam válidas."
@@ -352,10 +352,10 @@
             {
               "question": "O que deve acompanhar uma mensagem enviada para a DLQ?",
               "options": [
-                "Apenas o payload original",
-                "Motivo da falha, offset, partição e timestamp para permitir replay",
-                "O offset do consumer group apenas",
-                "Uma cópia do schema sem versão"
+                "Apenas o payload original, já que o resto é descartável",
+                "Motivo, offset, partição e timestamp, para permitir replay",
+                "Apenas o offset do consumer group no momento da falha",
+                "Uma cópia do schema, sem a versão, e o tópico de origem"
               ],
               "answer": 1,
               "explanation": "Sem metadados de origem e erro, a DLQ vira um cemitério. Com eles, é possível corrigir, reprocessar e auditar sem adivinhar de onde veio."
@@ -399,10 +399,10 @@
             {
               "question": "O que groupBy causa na topologia?",
               "options": [
-                "Nada, é puramente local",
-                "Uma repartição dos dados pela nova chave, com tráfego e latência extras",
-                "A criação de um novo cluster",
-                "A remoção do state store"
+                "Nada: a operação é puramente local e não gera tópicos internos",
+                "Uma repartição dos dados pela nova chave, com tráfego extra",
+                "A criação de um novo cluster para a nova chave de agrupamento",
+                "A remoção do state store e do changelog antigos da topologia"
               ],
               "answer": 1,
               "explanation": "Trocar a chave exige garantir que todos os registros da mesma chave estejam na mesma instância. O Streams materializa isso em um tópico de repartition."
@@ -410,10 +410,10 @@
             {
               "question": "Por que KStream não tem operação de 'update'?",
               "options": [
-                "Porque cada registro é um fato imutável no log, não um estado mutável",
-                "Porque o Kafka não permite sobrescrever registros",
-                "Porque o state store é sempre em memória",
-                "Porque o consumidor não pode fazer seek"
+                "Porque cada registro é um fato imutável, não um estado mutável",
+                "Porque o Kafka bloqueia a sobrescrita de registros já gravados",
+                "Porque o state store do KStream é sempre mantido em memória",
+                "Porque o consumidor de um KStream não pode fazer seek no log"
               ],
               "answer": 0,
               "explanation": "Um stream é uma sequência de eventos; atualizar um registro não faz sentido conceitual. Para estado por chave, use KTable ou um state store."
@@ -435,10 +435,10 @@
             {
               "question": "De onde vem o estado de um Kafka Streams após um restart em outra máquina?",
               "options": [
-                "Do disco local, sempre",
+                "Do disco local da máquina antiga, copiado antes do restart",
                 "Do tópico de changelog, reconstruído até o offset do checkpoint",
-                "Do Schema Registry",
-                "Do coordenador do consumer group"
+                "Do Schema Registry, que guarda uma cópia do estado de cada store",
+                "Do coordenador do consumer group, que guarda o estado dos stores"
               ],
               "answer": 1,
               "explanation": "O changelog registra cada atualização do store. Na atribuição da tarefa, o Streams restaura o estado e depois retoma o processamento."
@@ -446,10 +446,10 @@
             {
               "question": "Para que serve uma standby replica de state store?",
               "options": [
-                "Aumentar o replication factor do tópico de entrada",
-                "Manter uma cópia quente do estado para reduzir o tempo de failover",
-                "Substituir o changelog",
-                "Distribuir offsets entre partições"
+                "Aumentar o replication factor do tópico de entrada da topologia",
+                "Manter uma cópia quente do estado para acelerar o failover",
+                "Substituir o changelog, evitando gravar o estado no Kafka",
+                "Distribuir os offsets das tarefas entre as partições do tópico"
               ],
               "answer": 1,
               "explanation": "A standby acompanha o changelog sem processar. Quando assume a tarefa, já tem o estado quase atualizado, reduzindo a janela de restauração."
@@ -457,10 +457,10 @@
             {
               "question": "Qual é o risco de um state store sem limite de tamanho?",
               "options": [
-                "O broker apaga o changelog automaticamente",
+                "O broker apaga o changelog quando o store passa do limite",
                 "Disco cresce sem controle e a restauração pode levar horas",
-                "O consumer group perde o coordenador",
-                "O tópico muda de partição"
+                "O consumer group perde o coordenador quando o store cresce",
+                "O tópico de entrada muda de partição para acomodar o estado"
               ],
               "answer": 1,
               "explanation": "O estado é local e também replicado no changelog. Chaves de alta cardinalidade sem TTL ou janela fazem o disco e o tempo de restore crescerem juntos."
@@ -482,10 +482,10 @@
             {
               "question": "Um evento chega 30 segundos atrasado, mas a janela tem grace de 2 minutos. O que acontece?",
               "options": [
-                "É descartado",
-                "Atualiza o resultado da janela",
-                "Abre uma nova janela",
-                "Vai para a DLQ"
+                "É descartado, pois chegou depois do fim da janela",
+                "Atualiza o resultado da janela, ainda no grace",
+                "Abre uma nova janela só para esse evento atrasado",
+                "Vai para a DLQ de eventos fora de ordem do tópico"
               ],
               "answer": 1,
               "explanation": "Dentro do grace period, o evento ainda é aceito e o agregado é recalculado. Depois que a janela fecha, ele é descartado (ou tratado por outra rota)."
@@ -493,10 +493,10 @@
             {
               "question": "Qual é a condição para um stream-stream join entre dois tópicos?",
               "options": [
-                "Mesmo número de brokers",
-                "Mesma chave de join e mesmo número de partições, com dados co-particionados",
-                "Mesmo Schema Registry",
-                "Retenção infinita nos dois tópicos"
+                "Mesmo número de brokers e mesmo fator de replicação",
+                "Mesma chave de join e mesmo número de partições",
+                "Mesmo Schema Registry e mesmo subject de schema nos dois",
+                "Retenção infinita e compactação ligada nos dois tópicos"
               ],
               "answer": 1,
               "explanation": "O Streams só consegue juntar localmente registros que caem na mesma tarefa. Isso exige a mesma estratégia de particionamento e contagem de partições."
@@ -504,10 +504,10 @@
             {
               "question": "Por que `suppress` pode aumentar a latência de saída?",
               "options": [
-                "Porque espera o fechamento da janela para emitir um resultado final",
-                "Porque desliga a compactação",
-                "Porque aumenta o replication factor",
-                "Porque força commits síncronos no broker"
+                "Porque espera a janela fechar para emitir o resultado final",
+                "Porque desliga a compactação do changelog durante a janela",
+                "Porque aumenta o replication factor do tópico de saída",
+                "Porque força commits síncronos no broker a cada registro"
               ],
               "answer": 0,
               "explanation": "Suppress bufferiza atualizações até o critério definido, normalmente o fim da janela mais o grace. Você troca emissões parciais por um resultado consolidado."
@@ -529,10 +529,10 @@
             {
               "question": "O que exactly_once_v2 garante em uma topologia Kafka para Kafka?",
               "options": [
-                "Que um efeito externo via HTTP ocorre uma única vez",
-                "Que entradas, saídas e atualizações de estado commitam atomicamente",
+                "Que um efeito externo, como uma chamada HTTP, ocorre uma única vez",
+                "Que entradas, saídas e estados do store commitam atomicamente",
                 "Que o tópico nunca terá mensagens duplicadas de outros produtores",
-                "Que o state store fica em memória"
+                "Que o state store é mantido apenas em memória, sem changelog"
               ],
               "answer": 1,
               "explanation": "A garantia cobre as escritas e offsets gerenciados pelo Streams. Chamadas externas continuam exigindo idempotência própria."
@@ -540,10 +540,10 @@
             {
               "question": "O que acontece ao subir uma segunda instância com o mesmo application.id?",
               "options": [
-                "Ela processa todas as partições em duplicidade",
-                "As tarefas são redistribuídas e cada instância fica com um subconjunto de partições",
-                "O Kafka rejeita a conexão",
-                "O state store é apagado"
+                "Ela processa as mesmas partições em duplicidade, como réplica",
+                "As tarefas são redistribuídas entre as duas instâncias",
+                "O Kafka rejeita a conexão por haver outra instância ativa",
+                "O state store local da primeira instância é apagado"
               ],
               "answer": 1,
               "explanation": "O application.id define o consumer group. Novas instâncias entram no grupo e assumem tarefas; é assim que o Streams escala horizontalmente."
@@ -551,10 +551,10 @@
             {
               "question": "Por que mudar o nome de um state store em produção é arriscado?",
               "options": [
-                "Porque o changelog antigo deixa de ser encontrado e o estado é reconstruído do zero",
-                "Porque o broker reinicia",
-                "Porque o Schema Registry rejeita a topologia",
-                "Porque o tópico de saída é apagado"
+                "Porque o changelog antigo some e o estado é refeito do zero",
+                "Porque o broker reinicia ao detectar um store com nome novo",
+                "Porque o Schema Registry rejeita a nova versão da topologia",
+                "Porque o tópico de saída é apagado e recriado pelo Streams"
               ],
               "answer": 0,
               "explanation": "O nome do store faz parte dos tópicos internos e do diretório local. Renomear cria um estado novo e vazio, com custo de restauração e resultados temporariamente errados."
@@ -587,10 +587,10 @@
             {
               "question": "\"ReserveCredit\" é o quê?",
               "options": [
-                "Um evento de domínio",
+                "Um evento de domínio, pois relata algo que já aconteceu",
                 "Um comando, pois expressa uma intenção que pode ser recusada",
-                "Um snapshot de estado",
-                "Uma política de retenção"
+                "Um snapshot do estado atual do crédito de cada cliente",
+                "Uma política de retenção aplicada ao tópico de crédito"
               ],
               "answer": 1,
               "explanation": "Comandos pedem uma ação e podem ser rejeitados. Eventos relatam algo que já aconteceu e não devem ser recusados pelo consumidor."
@@ -598,10 +598,10 @@
             {
               "question": "Por que um consumidor não deve depender do banco interno do produtor?",
               "options": [
-                "Porque o banco é sempre lento",
-                "Porque isso acopla os serviços e viola a autonomia do produtor sobre seu estado",
-                "Porque o Kafka proíbe JDBC",
-                "Porque o Schema Registry não indexa tabelas"
+                "Porque o banco do produtor é sempre mais lento que o Kafka",
+                "Porque acopla os serviços e tira a autonomia do produtor",
+                "Porque o Kafka proíbe conexões JDBC a partir de consumidores",
+                "Porque o Schema Registry não indexa tabelas de outros serviços"
               ],
               "answer": 1,
               "explanation": "O contrato é o evento publicado, não o esquema interno. Se o consumidor lê tabelas alheias, qualquer refatoração do produtor quebra o consumidor."
@@ -609,10 +609,10 @@
             {
               "question": "Qual campo do envelope permite rastrear a causa de um evento em uma cadeia de sagas?",
               "options": [
-                "partition",
-                "correlation_id e causation_id",
-                "compression.type",
-                "linger.ms"
+                "partition e offset do evento original",
+                "correlation_id e causation_id do evento",
+                "compression.type e schema.id do evento",
+                "linger.ms e batch.size do produtor"
               ],
               "answer": 1,
               "explanation": "Correlation id liga a transação de negócio inteira; causation id aponta o evento ou comando que gerou aquele evento específico."
@@ -634,10 +634,10 @@
             {
               "question": "Em uma saga, o que substitui o rollback do banco?",
               "options": [
-                "Uma transação XA entre serviços",
-                "Uma compensação explícita que desfaz semanticamente o passo anterior",
-                "Um backup do tópico",
-                "O commit automático do consumer"
+                "Uma transação XA distribuída entre os serviços da saga",
+                "Uma compensação explícita que desfaz o passo anterior",
+                "Um backup do tópico, restaurado quando um passo falha",
+                "O commit automático do offset no consumer de cada passo"
               ],
               "answer": 1,
               "explanation": "Não existe rollback distribuído. A compensação cria um novo fato (estorno, cancelamento) e precisa lidar com efeitos já visíveis."
@@ -646,9 +646,9 @@
               "question": "Qual problema o CQRS resolve?",
               "options": [
                 "Consultas que precisam juntar dados de vários serviços",
-                "A falta de partições no Kafka",
-                "A duplicação de mensagens no produtor",
-                "O rebalance do consumer group"
+                "A falta de partições no Kafka para escalar a escrita",
+                "A duplicação de mensagens no produtor após falhas de rede",
+                "O rebalance do consumer group a cada nova instância"
               ],
               "answer": 0,
               "explanation": "CQRS mantém uma projeção de leitura alimentada por eventos, permitindo consultas desnormalizadas sem chamadas síncronas a todos os serviços."
@@ -656,10 +656,10 @@
             {
               "question": "O que é um snapshot em event sourcing?",
               "options": [
-                "Uma cópia do tópico compactado",
-                "Um estado materializado em um ponto do stream para evitar reaplicar todos os eventos",
-                "Um backup do Schema Registry",
-                "Um offset de consumer"
+                "Uma cópia do tópico compactado, usada como backup do log",
+                "Um estado materializado para não reaplicar todos os eventos",
+                "Um backup do Schema Registry com as versões dos eventos",
+                "Um offset de consumer gravado para retomar a leitura"
               ],
               "answer": 1,
               "explanation": "Reconstruir um agregado com milhares de eventos é caro. O snapshot guarda o estado em uma versão e o rebuild aplica só os eventos seguintes."
@@ -681,10 +681,10 @@
             {
               "question": "O que é dual write?",
               "options": [
-                "Gravar em duas partições do mesmo tópico",
-                "Atualizar o banco e publicar no broker em operações separadas, sem atomicidade",
-                "Usar dois consumers no mesmo grupo",
-                "Replicar o broker em duas zonas"
+                "Gravar em duas partições do mesmo tópico em uma só chamada",
+                "Gravar no banco e publicar no broker em operações separadas",
+                "Usar dois consumers no mesmo grupo para ler a mesma partição",
+                "Replicar o broker em duas zonas de disponibilidade distintas"
               ],
               "answer": 1,
               "explanation": "Se o banco commita e o publish falha, o evento se perde; se o publish ocorre antes, o evento pode descrever algo que não commitou."
@@ -692,10 +692,10 @@
             {
               "question": "Qual é uma vantagem do CDC sobre o poller na outbox?",
               "options": [
-                "Não precisa de schema",
+                "Não precisa de schema, pois lê as linhas como bytes",
                 "Lê o log do banco e reduz a latência, sem polling constante",
-                "Dispensa deduplicação no consumidor",
-                "Garante exactly-once no efeito externo"
+                "Dispensa deduplicação no consumidor, por entregar uma só vez",
+                "Garante exactly-once no efeito externo, como e-mails enviados"
               ],
               "answer": 1,
               "explanation": "O CDC acompanha o WAL/binlog e publica quase em tempo real. Ainda há entrega ao menos uma vez: o consumidor precisa ser idempotente."
@@ -703,10 +703,10 @@
             {
               "question": "Como tratar a janela de inconsistência na interface após criar um pedido?",
               "options": [
-                "Mostrar erro até a projeção atualizar",
-                "Retornar o id e exibir estado 'processando', com polling ou push até confirmar",
-                "Bloquear a thread até o evento chegar",
-                "Ler direto do banco de outro serviço"
+                "Mostrar erro ao usuário até a projeção ser atualizada",
+                "Retornar o id e mostrar 'processando' até a confirmação",
+                "Bloquear a thread da requisição até o evento chegar à projeção",
+                "Ler direto do banco de outro serviço para evitar o atraso"
               ],
               "answer": 1,
               "explanation": "Consistência eventual é um contrato de UX. Um estado explícito de processamento e atualização por push/poll evita mentir para o usuário sem acoplar serviços."
@@ -749,9 +749,9 @@
               "question": "Qual alerta é mais acionável para um consumidor atrasado?",
               "options": [
                 "Lag absoluto maior que 10 mil, independentemente do horário",
-                "Taxa de crescimento do lag ou lag em tempo acima do SLO por 10 minutos",
-                "Número de partições do tópico",
-                "Tamanho do último batch"
+                "Crescimento contínuo do lag ou lag em tempo acima do SLO",
+                "Número de partições do tópico consumido, que quase não muda",
+                "Tamanho do último batch processado pelo consumidor"
               ],
               "answer": 1,
               "explanation": "Lag absoluto varia com o tráfego. Tempo estimado de recuperação e tendência distinguem pico normal de consumidor incapaz de acompanhar."
@@ -759,10 +759,10 @@
             {
               "question": "O que significa under-replicated partitions maior que zero por muito tempo?",
               "options": [
-                "Que o tópico está compactando",
-                "Que alguma réplica está fora do ISR e o cluster perdeu redundância",
-                "Que o produtor está usando acks=0",
-                "Que há consumers demais"
+                "Que o tópico está sendo compactado e reduziu o número de réplicas",
+                "Que uma réplica saiu do ISR e o cluster perdeu redundância",
+                "Que o produtor está usando acks=0 e não espera réplicas",
+                "Que há mais consumers do que partições, e o grupo está lento"
               ],
               "answer": 1,
               "explanation": "Réplicas fora do ISR reduzem a tolerância a falhas. Se o líder cair nesse estado, com min.insync.replicas alto, a produção pode ficar indisponível."
@@ -784,10 +784,10 @@
             {
               "question": "Qual é o princípio para autorizar tenants em um cluster compartilhado?",
               "options": [
-                "Todos os clientes podem ler todos os tópicos",
-                "ACLs por prefixo de tópico e group id, concedendo apenas o necessário",
-                "Uma senha única compartilhada",
-                "Desligar autenticação na rede interna"
+                "Todos os clientes leem todos os tópicos; só a escrita é restrita",
+                "ACLs por prefixo de tópico e group id, só com o necessário",
+                "Uma senha única compartilhada entre os clientes de cada tenant",
+                "Desligar a autenticação dentro da rede interna do cluster"
               ],
               "answer": 1,
               "explanation": "Prefixos bem definidos e ACLs por usuário limitam o blast radius. O modelo de menor privilégio vale também para o group id, não só para o tópico."
@@ -797,8 +797,8 @@
               "options": [
                 "Atualizar todos os brokers ao mesmo tempo para economizar tempo",
                 "Atualizar clientes primeiro e brokers depois, sem compatibilidade",
-                "Atualizar brokers um a um, mantendo protocolo antigo durante a janela, depois clientes",
-                "Apagar os tópicos e recriar"
+                "Atualizar brokers um a um, com protocolo antigo, depois clientes",
+                "Apagar os tópicos e recriá-los depois de atualizar o cluster"
               ],
               "answer": 2,
               "explanation": "Brokers suportam versões antigas de protocolo durante a transição. Atualize um broker por vez, valide ISR e depois mova os clientes e o protocolo."
@@ -806,10 +806,10 @@
             {
               "question": "Por que uma quota apenas por client.id é insuficiente?",
               "options": [
-                "Porque client.id é sempre nulo",
-                "Porque um cliente pode mudar o id e escapar da quota; a quota por usuário cobre isso",
-                "Porque quotas só existem para consumers",
-                "Porque o broker ignora quotas em KRaft"
+                "Porque client.id é sempre nulo em clientes que usam SASL",
+                "Porque um cliente pode trocar o id e escapar da quota",
+                "Porque quotas por client.id só existem para consumers",
+                "Porque o broker ignora quotas por client.id em clusters KRaft"
               ],
               "answer": 1,
               "explanation": "client.id é autodeclarado. Para limite de tenant, use quota por usuário/principal e combine com ACLs."
