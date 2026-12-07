@@ -38,10 +38,10 @@
             {
               "question": "Qual é o critério mais importante para embutir um documento dentro de outro?",
               "options": [
-                "O tamanho do documento filho",
-                "O fato de os dois serem sempre lidos e escritos juntos, com cardinalidade limitada",
-                "A preferência pessoal do time",
-                "A quantidade de campos do filho"
+                "O tamanho do documento filho, que precisa ser pequeno",
+                "Serem sempre lidos e escritos juntos, com poucos filhos",
+                "A preferência do time pelo modelo relacional tradicional",
+                "A quantidade de campos do filho, que deve ser pequena"
               ],
               "answer": 1,
               "explanation": "Embed reduz round-trips e mantém atomicidade no documento, mas exige que o acesso seja conjunto e que o array não cresça sem limite."
@@ -49,10 +49,10 @@
             {
               "question": "Quando uma referência entre coleções é a melhor escolha?",
               "options": [
-                "Sempre que houver mais de 10 campos",
-                "Quando o filho é grande, muda com frequência ou é compartilhado por muitos pais",
-                "Quando o banco é pequeno",
-                "Quando não existem índices"
+                "Sempre que o filho tiver mais de dez campos, mesmo pequenos",
+                "Quando o filho é grande, muda muito ou tem vários pais",
+                "Quando o banco é pequeno e a coleção cabe em memória",
+                "Quando não existem índices e o filho precisa ser lido sempre"
               ],
               "answer": 1,
               "explanation": "Referências evitam duplicação e documentos gigantes; o custo é resolver o join na aplicação ou com $lookup."
@@ -60,10 +60,10 @@
             {
               "question": "O que o MongoDB garante por padrão em uma escrita de um único documento?",
               "options": [
-                "Atomicidade entre coleções",
+                "Atomicidade entre coleções, no mesmo banco de dados",
                 "Atomicidade no documento, sem transação multi-documento",
-                "Isolamento serializable global",
-                "Nada além de durabilidade eventual"
+                "Isolamento serializable global entre todos os documentos",
+                "Nada além de durabilidade eventual, sem atomicidade"
               ],
               "answer": 1,
               "explanation": "Uma escrita em um documento é atômica. Operações que afetam vários documentos exigem transações explícitas, com custo maior."
@@ -85,10 +85,10 @@
             {
               "question": "Por que `skip(100000).limit(20)` fica lento no MongoDB?",
               "options": [
-                "Porque o servidor precisa varrer e descartar os documentos anteriores",
-                "Porque o driver Java não suporta skip",
-                "Porque limit é aplicado antes do skip",
-                "Porque índices não funcionam com skip"
+                "Porque o servidor varre e descarta os documentos anteriores",
+                "Porque o driver Java faz o skip no cliente, após baixar tudo",
+                "Porque o limit é aplicado antes do skip e lê tudo de novo",
+                "Porque índices deixam de ser usados quando há skip e limit"
               ],
               "answer": 0,
               "explanation": "Skip profundo paga o custo de percorrer tudo até o offset. Keyset pagination usando o último valor indexado evita esse custo."
@@ -107,10 +107,10 @@
             {
               "question": "Para que serve uma projeção em uma consulta?",
               "options": [
-                "Para criar um índice automaticamente",
-                "Para retornar apenas os campos necessários e reduzir rede e memória",
-                "Para embaralhar os resultados",
-                "Para aplicar transações"
+                "Para criar um índice automaticamente sobre os campos listados",
+                "Para retornar só os campos necessários e reduzir rede e memória",
+                "Para embaralhar os resultados e evitar ordenação no servidor",
+                "Para aplicar uma transação apenas aos campos selecionados"
               ],
               "answer": 1,
               "explanation": "Projeções diminuem o payload e permitem covered queries quando todos os campos estão no índice."
@@ -143,10 +143,10 @@
             {
               "question": "Um explain mostra `COLLSCAN` e `docsExamined` igual ao total da coleção. O que isso indica?",
               "options": [
-                "A query está ótima",
+                "A query está ótima, pois examinou todos os documentos",
                 "Não há índice adequado e o servidor varreu a coleção",
-                "O índice está corrompido",
-                "A transação falhou"
+                "O índice está corrompido e foi ignorado pelo planner",
+                "A transação falhou e a consulta foi reexecutada do zero"
               ],
               "answer": 1,
               "explanation": "COLLSCAN é varredura completa. A correção é criar um índice que cubra igualdade, ordenação e intervalo usados na consulta."
@@ -179,10 +179,10 @@
             {
               "question": "Onde `$match` deve ficar em um pipeline de agregação?",
               "options": [
-                "No final, depois do $group",
-                "O mais cedo possível, para reduzir documentos antes dos estágios caros",
-                "Sempre depois de $unwind",
-                "Não importa"
+                "No final, depois do $group, para filtrar só o resultado",
+                "O mais cedo possível, para reduzir os documentos do pipeline",
+                "Sempre logo depois de $unwind, para filtrar cada elemento",
+                "Não importa: o otimizador sempre reordena os estágios"
               ],
               "answer": 1,
               "explanation": "Filtrar cedo reduz o volume que atravessa group, unwind e lookup. O otimizador move parte do match, mas não garante tudo."
@@ -190,10 +190,10 @@
             {
               "question": "Qual é o risco de `$lookup` sem índice na coleção estrangeira?",
               "options": [
-                "Nenhum, o MongoDB sempre usa hash join",
-                "Uma varredura por documento de entrada, com custo potencialmente quadrático",
-                "Perda de durabilidade",
-                "Bloqueio global do banco"
+                "Nenhum, pois o MongoDB sempre resolve o $lookup com hash join",
+                "Uma varredura por documento de entrada, com custo quadrático",
+                "Perda de durabilidade dos documentos da coleção estrangeira",
+                "Bloqueio global do banco enquanto o $lookup executa"
               ],
               "answer": 1,
               "explanation": "$lookup precisa localizar correspondências para cada documento; sem índice, cada busca pode varrer a coleção estrangeira."
@@ -201,10 +201,10 @@
             {
               "question": "Para que serve `$facet`?",
               "options": [
-                "Para criar réplicas",
-                "Para executar múltiplos subpipelines sobre o mesmo conjunto de entrada",
-                "Para compactar documentos",
-                "Para criar transações"
+                "Para criar réplicas parciais dos documentos do pipeline",
+                "Para rodar vários subpipelines sobre a mesma entrada",
+                "Para compactar os documentos antes de gravar o resultado",
+                "Para criar transações de leitura sobre cada estágio"
               ],
               "answer": 1,
               "explanation": "$facet permite gerar, por exemplo, contagem por categoria, top N e total na mesma passada, reaproveitando o resultado filtrado."
@@ -226,10 +226,10 @@
             {
               "question": "Qual problema o bucket pattern resolve?",
               "options": [
-                "Excesso de índices",
-                "Arrays ou séries que cresceriam sem limite dentro de um documento",
-                "Falta de autenticação",
-                "Latência de rede do driver"
+                "Excesso de índices em coleções de documentos pequenos",
+                "Arrays que cresceriam sem limite dentro de um documento",
+                "Falta de autenticação nos acessos às coleções de séries",
+                "Latência de rede entre o driver Java e o servidor mongod"
               ],
               "answer": 1,
               "explanation": "O bucket pattern agrupa leituras relacionadas em documentos limitados, evitando documentos gigantes e rewrites caros."
@@ -237,10 +237,10 @@
             {
               "question": "Transações multi-documento no MongoDB:",
               "options": [
-                "São gratuitas e devem ser o padrão",
-                "Têm custo e duração limitada; use quando a invariante realmente cruza documentos",
-                "Não existem",
-                "Só funcionam em standalone"
+                "São gratuitas e, por isso, devem ser o padrão de toda escrita",
+                "Têm custo e limite de duração; só para invariantes entre documentos",
+                "Não existem no MongoDB, que só garante atomicidade por documento",
+                "Só funcionam em instâncias standalone, e não em replica sets"
               ],
               "answer": 1,
               "explanation": "Transações existem em replica sets/sharded clusters, mas mantêm locks e têm limites de tempo. Modelar para atomicidade no documento costuma ser melhor."
@@ -262,10 +262,10 @@
             {
               "question": "O que `writeConcern: majority` garante?",
               "options": [
-                "Que a escrita foi aplicada em todas as shards",
-                "Que a escrita foi reconhecida pela maioria dos membros votantes do replica set",
-                "Que a escrita nunca será revertida",
-                "Que a escrita foi compactada"
+                "Que a escrita foi aplicada em todas as shards do cluster",
+                "Que a maioria dos membros votantes confirmou a escrita",
+                "Que a escrita nunca será revertida, nem em caso de failover",
+                "Que a escrita foi compactada antes de ser replicada"
               ],
               "answer": 1,
               "explanation": "Majority confirma replicação na maioria, reduzindo risco de rollback em failover, ao custo de latência."
@@ -273,10 +273,10 @@
             {
               "question": "Qual é o sintoma clássico de uma shard key monotônica como timestamp?",
               "options": [
-                "Distribuição uniforme",
+                "Distribuição uniforme das escritas entre todas as shards",
                 "Hotspot: todas as escritas novas caem na mesma shard",
-                "Perda de índices",
-                "Aumento de durabilidade"
+                "Perda dos índices da shard key a cada migração de chunk",
+                "Aumento de durabilidade, pois as escritas ficam agrupadas"
               ],
               "answer": 1,
               "explanation": "Valores sempre crescentes concentram inserções na última faixa. Uma chave hashed ou composta distribui melhor."
@@ -307,10 +307,10 @@
             {
               "question": "Qual estrutura é ideal para um ranking paginado por pontuação?",
               "options": [
-                "List",
-                "Sorted set",
-                "Hash",
-                "String"
+                "List, ordenada pelo índice de inserção",
+                "Sorted set, com score por membro",
+                "Hash, com campos de pontuação por usuário",
+                "String, com o ranking serializado em JSON"
               ],
               "answer": 1,
               "explanation": "Sorted sets mantêm ordem por score com ZRANGE/ZREVRANGE em O(log n), e permitem rank em O(log n)."
@@ -318,10 +318,10 @@
             {
               "question": "Por que evitar `KEYS *` em produção?",
               "options": [
-                "Porque só funciona em cluster",
-                "Porque varre o keyspace inteiro e bloqueia o event loop do Redis",
-                "Porque apaga chaves",
-                "Porque não retorna TTL"
+                "Porque só funciona em modo cluster e falha em standalone",
+                "Porque varre o keyspace inteiro e bloqueia o Redis",
+                "Porque apaga as chaves que não casam com o padrão",
+                "Porque retorna só as chaves, sem o TTL e sem os valores"
               ],
               "answer": 1,
               "explanation": "KEYS é O(n) e bloqueante. Use SCAN com cursor, que é incremental e não trava o servidor por longos períodos."
@@ -365,10 +365,10 @@
             {
               "question": "Como mitigar cache stampede em uma chave muito quente?",
               "options": [
-                "Aumentar o TTL para infinito",
-                "Usar lock ou single-flight para recomputar, e TTL com jitter",
-                "Desligar o cache",
-                "Usar KEYS para encontrar a chave"
+                "Aumentar o TTL para infinito em todas as chaves quentes",
+                "Usar lock ou single-flight para recomputar, com TTL e jitter",
+                "Desligar o cache nas chaves quentes durante o pico",
+                "Usar KEYS para achar a chave e renovar o TTL antes do pico"
               ],
               "answer": 1,
               "explanation": "Single-flight evita que N requisições recomputem ao mesmo tempo; jitter espalha expirações para não derrubarem tudo junto."
@@ -376,10 +376,10 @@
             {
               "question": "O que é cache penetration?",
               "options": [
-                "Quando o cache está cheio",
-                "Quando requisições de chaves inexistentes atravessam o cache e chegam ao banco",
-                "Quando o Redis reinicia",
-                "Quando o TTL é muito alto"
+                "Quando o cache está cheio e passa a rejeitar novas chaves",
+                "Quando chaves inexistentes atravessam o cache e chegam ao banco",
+                "Quando o Redis reinicia e o cache perde todas as chaves",
+                "Quando o TTL é muito alto e as chaves ficam desatualizadas"
               ],
               "answer": 1,
               "explanation": "Chaves que nunca existem não são cacheadas e geram carga constante. Cachear null com TTL curto ou usar Bloom filter resolve."
@@ -401,10 +401,10 @@
             {
               "question": "Por que a liberação de um lock Redis deve verificar o token?",
               "options": [
-                "Para economizar memória",
-                "Para não apagar o lock de outro dono após expiração e reaquisição",
-                "Porque o Redis exige",
-                "Para aumentar o TTL"
+                "Para economizar memória, guardando só o token de cada dono",
+                "Para não apagar o lock que outro dono readquiriu após expirar",
+                "Porque o Redis exige o token em todo comando DEL de lock",
+                "Para aumentar o TTL do lock a cada liberação bem-sucedida"
               ],
               "answer": 1,
               "explanation": "Se o lock expirou e outro cliente o adquiriu, deletar sem comparar o token remove o lock alheio. O check-and-delete precisa ser atômico via Lua."
@@ -412,10 +412,10 @@
             {
               "question": "Qual é a principal limitação de um lock baseado apenas em Redis?",
               "options": [
-                "Não funciona em Java",
-                "Sob partição de rede, o cliente pode acreditar que ainda detém o lock",
-                "Não suporta TTL",
-                "Só funciona com uma chave"
+                "Não funciona com clientes Java que usam pool de conexões",
+                "Sob partição, o cliente pode crer que ainda detém o lock",
+                "Não suporta TTL em chaves de lock, só em chaves de cache",
+                "Só funciona com uma chave por lock, nunca com várias"
               ],
               "answer": 1,
               "explanation": "Locks distribuídos não eliminam a necessidade de fencing tokens ou idempotência nas operações protegidas; o processo pode ficar isolado."
@@ -449,10 +449,10 @@
             {
               "question": "Qual é o trade-off central entre RDB e AOF?",
               "options": [
-                "RDB é sempre mais seguro",
-                "RDB é compacto e rápido no restart, mas pode perder mais dados; AOF perde menos, com arquivos maiores",
-                "AOF não sobrevive a restart",
-                "Os dois são idênticos"
+                "RDB é sempre mais seguro, pois grava cada comando antes de responder",
+                "RDB é compacto, mas pode perder mais; AOF perde menos e pesa mais",
+                "AOF não sobrevive a restart: só o RDB persiste dados em disco",
+                "Os dois são idênticos em durabilidade e só mudam o formato"
               ],
               "answer": 1,
               "explanation": "RDB tira snapshots periódicos; AOF registra operações. A escolha depende de quanto de dados você aceita perder e do custo de replay."
@@ -460,10 +460,10 @@
             {
               "question": "Por que uma operação com múltiplas chaves pode falhar no Redis Cluster?",
               "options": [
-                "Porque o cluster não suporta TTL",
-                "Porque as chaves podem estar em slots diferentes, e operações multi-key exigem o mesmo slot",
-                "Porque o cluster é read-only",
-                "Porque o Lua não existe no cluster"
+                "Porque o cluster não suporta TTL nas chaves envolvidas",
+                "Porque multi-key exige que as chaves estejam no mesmo slot",
+                "Porque o cluster é read-only durante a migração de slots",
+                "Porque o Lua não existe no cluster e as operações usam Lua"
               ],
               "answer": 1,
               "explanation": "Use hash tags como `{user:42}:profile` e `{user:42}:sessions` para forçar o mesmo slot quando precisar de operações atômicas entre chaves."
@@ -485,10 +485,10 @@
             {
               "question": "Qual é o benefício do pipelining?",
               "options": [
-                "Executar comandos em paralelo no servidor",
-                "Enviar vários comandos sem esperar a resposta de cada um, reduzindo RTT",
-                "Aumentar a durabilidade",
-                "Compactar a memória"
+                "Executar os comandos em paralelo em várias threads do servidor",
+                "Enviar vários comandos sem esperar cada resposta, reduzindo RTT",
+                "Aumentar a durabilidade dos comandos, gravando cada lote em disco",
+                "Compactar a memória usada pelas chaves dos comandos em lote"
               ],
               "answer": 1,
               "explanation": "O pipeline amortiza o custo de rede. Os comandos continuam sendo processados em ordem pelo servidor."
@@ -496,10 +496,10 @@
             {
               "question": "O que uma big key pode causar?",
               "options": [
-                "Nada, o Redis é sempre O(1)",
-                "Latência alta e bloqueio do event loop ao acessar, deletar ou serializar a chave",
-                "Perda de persistência",
-                "Aumento de segurança"
+                "Nada, pois o Redis trata qualquer chave em tempo O(1)",
+                "Latência alta e bloqueio do event loop ao acessar a chave",
+                "Perda de persistência nas chaves acima de certo tamanho",
+                "Aumento de segurança, pois a chave fica mais difícil de ler"
               ],
               "answer": 1,
               "explanation": "Operações em big keys são O(n) e podem bloquear o servidor. Divida a estrutura e evite DEL síncrono de volumes enormes."
@@ -507,10 +507,10 @@
             {
               "question": "Para um cache que pode perder dados, qual política de eviction faz sentido?",
               "options": [
-                "noeviction",
-                "allkeys-lru ou allkeys-lfu",
-                "volatile-ttl apenas",
-                "Nenhuma"
+                "noeviction, que rejeita escritas quando a memória enche",
+                "allkeys-lru ou allkeys-lfu, que descartam as menos usadas",
+                "volatile-ttl apenas, só em chaves com TTL",
+                "Nenhuma: o cache deve crescer sem limite de memória"
               ],
               "answer": 1,
               "explanation": "Se tudo no Redis é cache descartável, allkeys-lru/lfu mantém os itens mais úteis. noeviction passa a rejeitar escritas quando a memória enche."
