@@ -37,10 +37,10 @@
             {
               "question": "Por que o mesmo artefato deve ser promovido de staging para produção?",
               "options": [
-                "Para economizar espaço no registry",
-                "Porque rebuildar por ambiente introduz diferenças não testadas e quebra a rastreabilidade",
-                "Porque o Kubernetes exige imagens iguais",
-                "Para evitar scan de segurança em produção"
+                "Para economizar espaço no registry, que cobra por imagem",
+                "Porque rebuildar por ambiente introduz diferenças não testadas",
+                "Porque o Kubernetes recusa imagens com tags diferentes por ambiente",
+                "Para que o scan de segurança só precise rodar em produção"
               ],
               "answer": 1,
               "explanation": "Buildar de novo no deploy muda dependências, base image e até o compilador. A imagem testada deve ser a promovida; configuração varia por ambiente, binário não."
@@ -48,10 +48,10 @@
             {
               "question": "Qual tag de imagem oferece rastreabilidade e imutabilidade?",
               "options": [
-                "latest",
-                "stable",
-                "O SHA do commit ou um digest",
-                "v1"
+                "latest, que sempre aponta para a versão mais recente",
+                "stable, movida manualmente a cada release",
+                "O SHA do commit ou o digest da imagem, imutáveis",
+                "v1, reaproveitada a cada correção da versão"
               ],
               "answer": 2,
               "explanation": "SHA do commit ou digest identifica exatamente o artefato. Tags móveis como latest e stable podem ser sobrescritas e o pod de amanhã não é o mesmo de hoje."
@@ -59,10 +59,10 @@
             {
               "question": "O que um quality gate de cobertura mal calibrado pode causar?",
               "options": [
-                "Aumento automático de performance",
+                "Aumento automático de performance dos testes e do build",
                 "Testes vazios para bater a meta, criando confiança falsa",
-                "Remoção de vulnerabilidades",
-                "Builds mais rápidos"
+                "Remoção automática das vulnerabilidades do código testado",
+                "Builds mais rápidos, pois os testes passam a ser opcionais"
               ],
               "answer": 1,
               "explanation": "Meta de cobertura isolada incentiva testes sem asserção. Combine cobertura de linhas com testes de comportamento, mutação ou revisão para medir o que importa."
@@ -95,10 +95,10 @@
             {
               "question": "Por que pull_request_target é perigoso?",
               "options": [
-                "Porque roda apenas em forks",
-                "Porque roda com permissões e segredos do repositório base enquanto o código do PR pode ser controlado por terceiros",
-                "Porque não aceita cache",
-                "Porque desativa a matriz"
+                "Porque roda apenas em forks e expõe o código do repositório base",
+                "Porque roda com segredos do repo base e executa código externo",
+                "Porque não aceita cache e reconstrói tudo a cada pull request",
+                "Porque desativa a matriz de testes e roda só uma configuração"
               ],
               "answer": 1,
               "explanation": "O evento roda no contexto do repositório base, com secrets. Se o workflow fizer checkout do código do PR e executá-lo, um contribuidor malicioso pode exfiltrar credenciais."
@@ -106,10 +106,10 @@
             {
               "question": "Qual é o benefício de uma matriz com duas versões do Postgres?",
               "options": [
-                "Baixar menos imagens",
-                "Detectar incompatibilidades de SQL/driver antes de produção, mantendo o mesmo código testado em versões suportadas",
-                "Eliminar a necessidade de testes",
-                "Aumentar o cache Maven"
+                "Baixar menos imagens, pois as duas versões compartilham camadas",
+                "Detectar incompatibilidades de SQL e driver antes de produção",
+                "Eliminar a necessidade de testes de integração em cada versão",
+                "Aumentar a taxa de acerto do cache Maven entre as versões"
               ],
               "answer": 1,
               "explanation": "A matriz roda o mesmo conjunto em ambientes diferentes. O custo é tempo de CI; o benefício é descobrir diferenças de comportamento e sintaxe antes do upgrade em produção."
@@ -131,10 +131,10 @@
             {
               "question": "Por que um rollback de imagem pode falhar depois de uma migração de banco destrutiva?",
               "options": [
-                "Porque o Kubernetes não guarda imagens antigas",
-                "Porque o código antigo pode não entender o schema novo, e dados removidos não voltam",
-                "Porque o Ingress bloqueia versões antigas",
-                "Porque o Terraform impede o rollback"
+                "Porque o Kubernetes apaga as imagens da versão anterior",
+                "Porque o código antigo pode não entender o schema novo",
+                "Porque o Ingress bloqueia o tráfego para versões antigas",
+                "Porque o Terraform impede o rollback depois do apply"
               ],
               "answer": 1,
               "explanation": "Imagem é só uma parte do estado. Migrações devem ser compatíveis para frente e para trás (expand/contract); remover coluna antes de todo o código antigo sair inviabiliza o rollback."
@@ -142,10 +142,10 @@
             {
               "question": "Qual é a vantagem central do canary sobre blue/green?",
               "options": [
-                "Não precisa de métricas",
-                "Expõe uma fração pequena do tráfego à versão nova antes de promover, limitando o raio de impacto",
-                "Dobra o custo de infraestrutura",
-                "Elimina a necessidade de testes"
+                "Não precisa de métricas, porque a promoção é automática",
+                "Expõe só parte do tráfego à versão nova, limitando o impacto",
+                "Dobra o custo de infraestrutura enquanto durar o rollout",
+                "Elimina a necessidade de testes automatizados antes do deploy"
               ],
               "answer": 1,
               "explanation": "Canary libera 1–5% do tráfego e compara métricas. Blue/green troca 100% de uma vez, mas permite rollback instantâneo; as duas estratégias resolvem riscos diferentes."
@@ -153,10 +153,10 @@
             {
               "question": "Por que o state do Terraform não deve ficar no Git?",
               "options": [
-                "Porque é binário e ilegível",
-                "Porque contém dados sensíveis e precisa de lock para evitar applies concorrentes",
-                "Porque o Git não aceita arquivos grandes",
-                "Porque o Terraform só funciona com S3"
+                "Porque é binário e o Git não consegue mostrar diferenças",
+                "Porque guarda segredos e exige lock contra applies concorrentes",
+                "Porque o Git não aceita arquivos grandes e o state cresce rápido",
+                "Porque o Terraform só funciona com state guardado em um bucket S3"
               ],
               "answer": 1,
               "explanation": "O state mapeia recursos reais e pode conter segredos. O backend remoto com lock (S3 + DynamoDB, por exemplo) evita corrupção por execuções simultâneas e permite trabalho em equipe."
@@ -201,10 +201,10 @@
             {
               "question": "Qual é a forma recomendada de dar a uma aplicação na AWS acesso ao S3?",
               "options": [
-                "Access key e secret em variável de ambiente",
-                "Role anexada à instância/tarefa, com credenciais temporárias via STS",
-                "Usuário root com MFA",
-                "Chave SSH no container"
+                "Access key e secret em variável de ambiente, rotacionadas",
+                "Role anexada à instância ou tarefa, com credenciais temporárias",
+                "Usuário root com MFA, usado pela aplicação para acessar o S3",
+                "Chave SSH gravada no container, com acesso ao bucket via SFTP"
               ],
               "answer": 1,
               "explanation": "Roles entregam credenciais temporárias rotacionadas pelo STS e podem ser restringidas por policy. Access keys estáticas vazam em logs, imagens e repositórios e não expiram."
@@ -212,10 +212,10 @@
             {
               "question": "Por que subnets privadas com NAT Gateway podem dominar a conta?",
               "options": [
-                "Porque o NAT é gratuito mas limitado",
-                "Porque há custo por hora do NAT e por GB processado, além de transferência entre AZs",
-                "Porque NAT não funciona com containers",
-                "Porque subnets privadas não acessam a internet"
+                "Porque o NAT é gratuito, mas limita a banda a poucos Mbps",
+                "Porque o NAT cobra por hora e por GB de dados processado",
+                "Porque o NAT não funciona com containers sem uma EC2 dedicada",
+                "Porque subnets privadas não conseguem acessar a internet"
               ],
               "answer": 1,
               "explanation": "O NAT Gateway cobra por hora e por GB. Tráfego de saída de várias AZs, logs e pulls de imagem podem somar mais que as instâncias. VPC endpoints para S3/ECR reduzem esse custo."
@@ -223,10 +223,10 @@
             {
               "question": "Qual configuração deixa um bucket S3 novo privado por padrão?",
               "options": [
-                "ACL public-read",
+                "ACL public-read no bucket, com Block Public Access desativado",
                 "Block Public Access ativado e bucket policy sem Principal *",
-                "Static website hosting",
-                "Criptografia SSE-S3 apenas"
+                "Static website hosting habilitado, com política restrita",
+                "Apenas criptografia SSE-S3 e versionamento habilitados"
               ],
               "answer": 1,
               "explanation": "Block Public Access bloqueia ACLs e policies públicas. Criptografia protege em repouso, mas não controla quem lê. Combine os dois com policies de menor privilégio."
@@ -259,10 +259,10 @@
             {
               "question": "SQS garante exactly-once por padrão?",
               "options": [
-                "Sim, sempre",
-                "Não; a entrega é at-least-once em fila padrão, então o consumidor precisa ser idempotente",
-                "Só com criptografia",
-                "Só em filas FIFO"
+                "Sim: toda fila SQS, padrão ou FIFO, entrega cada mensagem uma só vez",
+                "Não: a fila padrão é at-least-once, exigindo consumidor idempotente",
+                "Só quando a fila tem criptografia SSE-KMS habilitada",
+                "Só quando a fila tem uma dead-letter queue configurada"
               ],
               "answer": 1,
               "explanation": "Filas padrão podem entregar duplicatas. FIFO reduz duplicação com deduplication ID, mas ainda exige idempotência no efeito de negócio. Projete para reprocessar sem cobrar duas vezes."
@@ -270,10 +270,10 @@
             {
               "question": "O que acontece se o visibility timeout do SQS for menor que o tempo de processamento?",
               "options": [
-                "A mensagem é apagada",
-                "Outro consumidor pode receber a mesma mensagem enquanto o primeiro ainda processa",
-                "O SQS aumenta o timeout automaticamente",
-                "A fila entra em modo somente leitura"
+                "A mensagem é apagada da fila antes de o processamento terminar",
+                "Outra instância pode receber a mensagem durante o processamento",
+                "O SQS aumenta o timeout automaticamente até o fim do processamento",
+                "A fila entra em modo somente leitura até o consumidor responder"
               ],
               "answer": 1,
               "explanation": "A mensagem volta a ficar visível após o timeout. Sem idempotência, o trabalho é duplicado; se isso se repetir, a mensagem pode ir para a DLQ. Ajuste o timeout ao p99 e renove com heartbeat."
@@ -295,10 +295,10 @@
             {
               "question": "Em uma função Lambda Java com tráfego constante e latência sensível, qual combinação costuma reduzir cold start?",
               "options": [
-                "Aumentar o timeout",
-                "SnapStart ou provisioned concurrency, aceitando o custo correspondente",
-                "Diminuir a memória ao mínimo",
-                "Usar uma VPC sem NAT"
+                "Aumentar o timeout da função para cobrir a inicialização",
+                "SnapStart ou provisioned concurrency, aceitando o custo",
+                "Diminuir a memória ao mínimo para iniciar mais rápido",
+                "Colocar a função em uma VPC sem NAT para ganhar velocidade"
               ],
               "answer": 1,
               "explanation": "SnapStart restaura o snapshot da JVM inicializada; provisioned concurrency mantém ambientes aquecidos. Ambos têm custo/limitações e devem ser comparados com o custo de latência do negócio."
@@ -306,10 +306,10 @@
             {
               "question": "Por que EKS pode sair caro para um time pequeno com poucos serviços?",
               "options": [
-                "Porque não suporta Java",
-                "Porque há custo fixo do control plane e custo de nós/operação; para pouca carga, Fargate ou Lambda podem ser mais baratos",
-                "Porque EKS não tem autoescaler",
-                "Porque o Kubernetes é sempre mais caro por vCPU"
+                "Porque o EKS não suporta aplicações Java com mais de um serviço",
+                "Porque há custo fixo do control plane e dos nós para pouca carga",
+                "Porque o EKS não tem autoescaler e exige nós fixos o mês todo",
+                "Porque o vCPU do EKS custa mais que o de qualquer outro serviço"
               ],
               "answer": 1,
               "explanation": "O control plane do EKS tem custo por hora e você ainda paga nós e o tempo de operar o cluster. A diferença compensa com muitos serviços e densidade; com dois serviços, a conta e a complexidade pesam."
@@ -317,10 +317,10 @@
             {
               "question": "Qual item costuma crescer silenciosamente na fatura de uma aplicação containerizada?",
               "options": [
-                "A quantidade de commits",
+                "A quantidade de commits do repositório da aplicação",
                 "Logs ingeridos no CloudWatch e tráfego de saída/NAT",
-                "O número de namespaces",
-                "O tamanho do Dockerfile"
+                "O número de namespaces e de labels criados no cluster",
+                "O tamanho do Dockerfile e do contexto de build"
               ],
               "answer": 1,
               "explanation": "Logs são cobrados por GB ingerido e retido; NAT e transferência entre AZs também. Um DEBUG esquecido ou log de request body pode custar mais que a computação."
@@ -363,10 +363,10 @@
             {
               "question": "Por que um label com o ID do usuário em uma métrica Prometheus é problemático?",
               "options": [
-                "Porque o Prometheus não aceita números",
-                "Porque multiplica séries temporais e estoura memória/custo do Prometheus",
-                "Porque impede o uso de Grafana",
-                "Porque desativa o OpenTelemetry"
+                "Porque o Prometheus não aceita labels numéricas",
+                "Porque multiplica as séries temporais e estoura memória",
+                "Porque impede o uso de Grafana nos painéis de usuários",
+                "Porque desativa o OpenTelemetry na coleta dessa métrica"
               ],
               "answer": 1,
               "explanation": "Cada combinação de labels é uma série. ID de usuário, request ID ou URL completa criam cardinalidade explosiva. Use labels de baixa cardinalidade e deixe o detalhe para logs/traces."
@@ -375,9 +375,9 @@
               "question": "Qual consulta calcula a taxa de requisições 5xx nos últimos 5 minutos?",
               "options": [
                 "sum(rate(http_requests_total{status=~\"5..\"}[5m]))",
-                "avg(http_requests_total)",
+                "avg(http_requests_total) sem janela de tempo",
                 "histogram_quantile(0.95, http_requests_total)",
-                "count(http_requests_total)"
+                "count(http_requests_total) por instância, sem rate"
               ],
               "answer": 0,
               "explanation": "rate calcula a variação por segundo de um counter na janela. Filtrar status 5xx e somar produz a taxa de erros; a taxa relativa divide pelo total."
@@ -385,10 +385,10 @@
             {
               "question": "Latência p95 de um serviço deve ser calculada a partir de qual métrica?",
               "options": [
-                "Um gauge com a média",
+                "Um gauge com a média móvel das últimas requisições",
                 "O histograma _bucket com a label le e histogram_quantile",
-                "O contador _total diretamente",
-                "Um summary sem quantis"
+                "O contador _total dividido pelo tempo de execução",
+                "Um summary sem quantis, agregado entre as instâncias"
               ],
               "answer": 1,
               "explanation": "histogram_quantile usa os buckets acumulados. A média esconde a cauda; um gauge de média não permite reconstruir percentis."
@@ -421,10 +421,10 @@
             {
               "question": "Por que alertar com burn rate é melhor do que alertar em qualquer 5xx isolado?",
               "options": [
-                "Porque 5xx nunca importam",
-                "Porque mede a velocidade de consumo do error budget e reduz alertas que não exigem ação",
-                "Porque o Prometheus não coleta 5xx",
-                "Porque burn rate substitui o SLO"
+                "Porque 5xx isolados nunca importam para os usuários",
+                "Porque mede a velocidade de consumo do error budget",
+                "Porque o Prometheus não coleta respostas 5xx isoladas",
+                "Porque burn rate dispensa a definição de um SLO"
               ],
               "answer": 1,
               "explanation": "Um 5xx isolado pode ser ruído. Burn rate alto indica que o orçamento está sendo consumido rápido e justifica acordar alguém; janelas curtas e longas juntas evitam flapping."
@@ -432,10 +432,10 @@
             {
               "question": "Qual é o papel do incident commander?",
               "options": [
-                "Corrigir o bug sozinho",
-                "Coordenar resposta, comunicação e prioridades, sem necessariamente mexer no código",
-                "Escrever o postmortem antes do incidente",
-                "Aprovar o deploy"
+                "Corrigir o bug sozinho, sem envolver o restante do time",
+                "Coordenar a resposta, a comunicação e as prioridades",
+                "Escrever o postmortem enquanto o incidente ainda ocorre",
+                "Aprovar o deploy e decidir quando liberar para produção"
               ],
               "answer": 1,
               "explanation": "O IC mantém o quadro geral, delega investigação, controla comunicação e decide quando escalar. Separar coordenação de execução evita que todos fiquem no mesmo terminal."
