@@ -38,9 +38,9 @@
             {
               "question": "Em uma partição de rede, o que o A do CAP exige de cada nó não falho?",
               "options": [
-                "Responder em menos de 100 ms",
-                "Responder sem erro, mesmo que o valor retornado esteja desatualizado",
-                "Retornar sempre a última escrita",
+                "Responder dentro de um limite de latência definido, como 100 ms",
+                "Responder sem erro, mesmo que o valor esteja desatualizado",
+                "Retornar sempre o valor da última escrita confirmada no sistema",
                 "Continuar aceitando escritas mesmo se todos os discos falharem"
               ],
               "answer": 1,
@@ -49,10 +49,10 @@
             {
               "question": "O que o E de PACELC adiciona ao debate?",
               "options": [
-                "Que, sem partição, ainda existe trade-off entre latência e consistência",
-                "Que a durabilidade é mais importante que a disponibilidade",
-                "Que partições só importam em data centers multi-região",
-                "Que todo sistema precisa de consenso para ser consistente"
+                "Que, sem partição, ainda há trade-off entre latência e consistência",
+                "Que, sem partição, ainda há trade-off entre latência e consistência",
+                "Que partições só importam em sistemas replicados entre regiões",
+                "Que todo sistema consistente precisa de consenso, mesmo sem falhas"
               ],
               "answer": 0,
               "explanation": "PACELC lembra que mesmo no caminho feliz há escolha: quorum remoto ou confirmação local. Spanner escolhe consistência e paga com commit-wait; Dynamo escolhe latência e aceita leituras mais fracas."
@@ -60,10 +60,10 @@
             {
               "question": "Um time configura N=3, W=1 e R=1 para o carrinho de compras. Durante uma partição, cada lado continua aceitando escritas. Qual é a consequência mais provável?",
               "options": [
-                "O sistema perde a disponibilidade, mas mantém linearizability",
-                "Duas versões divergentes do carrinho podem existir e precisam de merge ou conflito explícito",
-                "O sistema garante read-your-writes em qualquer réplica",
-                "O banco passa a exigir 2PC para toda escrita"
+                "O sistema perde disponibilidade na partição, mas mantém linearizability",
+                "Duas versões divergentes do carrinho podem existir e precisam de merge",
+                "O sistema garante read-your-writes mesmo lendo de qualquer réplica",
+                "O banco passa a exigir 2PC entre as réplicas para toda escrita"
               ],
               "answer": 1,
               "explanation": "Com W=1 e R=1 não há sobreposição de quóruns. Lados distintos da partição aceitam versões diferentes; alguém terá de resolver o conflito depois, e o usuário pode ver estados diferentes conforme a réplica consultada."
@@ -85,10 +85,10 @@
             {
               "question": "Qual afirmação descreve corretamente linearizability?",
               "options": [
-                "Toda transação parece executar em alguma ordem serial, sem relação com o tempo real",
-                "Cada operação de leitura e escrita em um único objeto parece ocorrer instantaneamente entre seu início e fim, respeitando o tempo real",
-                "As réplicas convergem depois que as escritas param",
-                "É o mesmo que snapshot isolation"
+                "Toda transação parece executar em uma ordem serial, sem tempo real",
+                "Cada operação em um objeto parece instantânea, respeitando o tempo real",
+                "As réplicas convergem para o mesmo valor depois que as escritas param",
+                "É o mesmo que snapshot isolation, só que aplicado a um objeto único"
               ],
               "answer": 1,
               "explanation": "Linearizability é uma garantia de objeto único com tempo real: se a escrita terminou antes da leitura começar, a leitura precisa enxergá-la. Serializability é sobre transações e não exige ordem de tempo real."
@@ -108,9 +108,9 @@
               "question": "Consistência eventual significa que:",
               "options": [
                 "As leituras sempre retornam o valor mais recente após 1 segundo",
-                "Na ausência de novas escritas, as réplicas eventualmente convergem, sem limite de tempo definido",
-                "O sistema fica indisponível durante a convergência",
-                "Toda leitura é linearizável, mas a escrita não"
+                "Sem novas escritas, as réplicas convergem, sem prazo definido",
+                "O sistema fica indisponível para escritas durante a convergência",
+                "Toda leitura é linearizável, mas as escritas demoram a convergir"
               ],
               "answer": 1,
               "explanation": "Eventual não define prazo; define convergência na ausência de escritas. Para transformar isso em contrato de produto, você precisa de métricas de lag, limites de staleness ou garantias de sessão."
@@ -132,10 +132,10 @@
             {
               "question": "Por que medir latência com System.currentTimeMillis é uma armadilha?",
               "options": [
-                "Porque o relógio de parede pode sofrer ajuste do NTP e até andar para trás",
-                "Porque ele tem resolução de apenas 1 segundo",
-                "Porque só funciona em Linux",
-                "Porque não pode ser serializado em JSON"
+                "Porque ele só tem resolução de segundos e arredonda medidas curtas",
+                "Porque o relógio de parede sofre ajuste do NTP e pode andar para trás",
+                "Porque o valor depende do sistema operacional e não é portável",
+                "Porque o valor estoura um int de 32 bits e volta a zero com frequência"
               ],
               "answer": 0,
               "explanation": "Relógios de parede são ajustados por NTP e podem dar saltos. Para duração, use System.nanoTime, que é monotônico e não representa uma data."
@@ -143,10 +143,10 @@
             {
               "question": "Um relógio de Lamport consegue dizer o que sobre dois eventos A e B?",
               "options": [
-                "Se A aconteceu antes de B no tempo real",
-                "Se A aconteceu antes de B causalmente ou se são concorrentes, mas não distingue os dois casos apenas pelo valor",
-                "A duração exata entre A e B",
-                "Qual evento foi persistido primeiro em disco"
+                "Se A aconteceu antes de B no tempo real, com precisão de milissegundos",
+                "Que A precede B ou são concorrentes, sem distinguir os casos pelo valor",
+                "A duração exata entre A e B, a partir da diferença dos contadores",
+                "Qual dos dois eventos foi gravado primeiro no disco do líder"
               ],
               "answer": 1,
               "explanation": "Lamport garante que A → B implica L(A) < L(B), mas a recíproca não vale. Para detectar concorrência é preciso um version vector ou estruturas equivalentes."
@@ -154,10 +154,10 @@
             {
               "question": "Para que serve um fencing token em um sistema com líderes e leases?",
               "options": [
-                "Para renovar o lease mais rápido",
-                "Para impedir que um líder antigo, ainda se achando líder, escreva depois de um novo líder assumir",
-                "Para sincronizar os relógios com o NTP",
-                "Para criptografar o tráfego entre réplicas"
+                "Para renovar o lease mais rápido, sem passar pela coordenação",
+                "Para impedir que um líder antigo escreva depois que outro assumir",
+                "Para sincronizar os relógios dos líderes com o NTP antes do lease",
+                "Para criptografar o tráfego entre líder e seguidores durante o lease"
               ],
               "answer": 1,
               "explanation": "O token é um número monotônico emitido a cada eleição. O recurso rejeita tokens menores que o último visto, então um líder pausado por GC não consegue sobrescrever o novo líder."
@@ -190,9 +190,9 @@
             {
               "question": "Por que o timeout de eleição do Raft é randomizado?",
               "options": [
-                "Para reduzir o uso de disco",
-                "Para evitar que vários seguidores iniciem eleições simultâneas e dividam o voto indefinidamente",
-                "Para garantir que o líder nunca falhe",
+                "Para reduzir o uso de disco, espaçando as gravações do log",
+                "Para evitar eleições simultâneas que dividem o voto sem fim",
+                "Para garantir que o líder atual nunca perca a eleição seguinte",
                 "Para permitir que qualquer nó confirme escritas sem quórum"
               ],
               "answer": 1,
@@ -201,10 +201,10 @@
             {
               "question": "Qual é o efeito de adicionar um quarto nó a um cluster Raft de 3 nós?",
               "options": [
-                "A tolerância sobe de 1 para 2 falhas",
-                "A tolerância continua em 1 falha, mas o quórum passa de 2 para 3 e a latência de escrita tende a subir",
-                "O cluster deixa de precisar de líder",
-                "A consistência passa a ser eventual"
+                "A tolerância sobe de 1 para 2 falhas, pois o quórum continua em 2",
+                "Continua tolerando 1 falha, mas o quórum sobe de 2 para 3",
+                "O cluster passa a aceitar escritas em qualquer nó, sem líder",
+                "A consistência vira eventual, pois o quarto nó atrasa a replicação"
               ],
               "answer": 1,
               "explanation": "Com 4 nós o quórum é 3; ainda se tolera 1 falha. Você pagou mais um nó, aumentou o custo de cada escrita e não ganhou resiliência. Para ganhar, vá para 5."
@@ -257,10 +257,10 @@
             {
               "question": "Qual mudança em um evento Avro/Protobuf é normalmente compatível para consumidores antigos?",
               "options": [
-                "Renomear um campo existente",
-                "Adicionar um campo opcional com um novo número de tag",
+                "Mudar o número de tag de um campo existente para outro livre",
+                "Adicionar um campo opcional, com um novo número de tag livre",
                 "Reutilizar o número de um campo removido com outro tipo",
-                "Trocar o tipo de int para string no mesmo campo"
+                "Trocar o tipo de int32 para string mantendo o mesmo campo"
               ],
               "answer": 1,
               "explanation": "Campos opcionais novos, com tags novas, são ignorados por consumidores antigos. Renomear, reutilizar tags e mudar tipo quebram o contrato binário."
@@ -268,10 +268,10 @@
             {
               "question": "Por que publicar no Kafka dentro da mesma transação do banco não resolve o dual-write em geral?",
               "options": [
-                "Porque o Kafka não aceita transações",
-                "Porque não há transação atômica entre o commit do banco e o publish no broker; o outbox resolve isso com uma transação local",
-                "Porque o banco sempre commita antes",
-                "Porque o Kafka só aceita JSON"
+                "Porque o Kafka não aceita transações, nem mesmo entre tópicos",
+                "Porque não há atomicidade entre o commit do banco e o publish no broker",
+                "Porque o driver do Kafka só publica depois que a conexão com o banco fecha",
+                "Porque o Kafka só aceita JSON, o que impede serializar a linha do banco"
               ],
               "answer": 1,
               "explanation": "São dois recursos distintos. Se o processo cair entre o commit e o publish, o evento se perde; se publicar antes, o evento pode falar de algo que não commitou. O outbox grava os dois na mesma transação local."
@@ -293,10 +293,10 @@
             {
               "question": "Por que nunca se deve reutilizar o número de um campo removido no Protobuf?",
               "options": [
-                "Porque o compilador recusa números ímpares",
-                "Porque consumidores antigos podem interpretar o novo campo como o antigo, corrompendo dados",
-                "Porque aumenta o tamanho da mensagem",
-                "Porque impede o uso de streaming"
+                "Porque o compilador recusa números reutilizados e não gera o código",
+                "Porque consumidores antigos leem o campo novo como o antigo",
+                "Porque aumenta o tamanho da mensagem, já que o tag passa a usar mais bytes",
+                "Porque impede o uso de streaming bidirecional no mesmo serviço"
               ],
               "answer": 1,
               "explanation": "O número é a identidade no fio. Reutilizá-lo com outro tipo ou significado faz um leitor antigo decodificar bytes errados. Use reserved para aposentar tags."
@@ -304,10 +304,10 @@
             {
               "question": "Qual é a função de um deadline no gRPC?",
               "options": [
-                "Definir o timeout do load balancer apenas",
-                "Propagar o tempo restante para que o servidor cancele trabalho que já não interessa ao cliente",
-                "Garantir que a resposta chegue em ordem",
-                "Substituir a necessidade de idempotência"
+                "Definir o timeout do load balancer entre o cliente e o servidor",
+                "Propagar o tempo restante para que o servidor cancele trabalho inútil",
+                "Garantir que as respostas de chamadas em lote cheguem em ordem",
+                "Substituir a necessidade de idempotência nas chamadas com retry"
               ],
               "answer": 1,
               "explanation": "O deadline viaja como header grpc-timeout. O servidor deve abortar quando ele expira; sem isso, o cliente desiste mas o backend continua gastando CPU e conexões."
@@ -315,10 +315,10 @@
             {
               "question": "Um cliente recebe 503 de um serviço idempotente. Qual é a leitura correta?",
               "options": [
-                "É erro permanente; não tente de novo",
-                "É falha transitória ou sobrecarga; pode tentar de novo com backoff e jitter, respeitando o orçamento",
-                "É sempre erro de validação",
-                "Indica que o payload está grande demais"
+                "É erro permanente do cliente: retentar só repetiria o mesmo pedido inválido",
+                "É transitório: dá para retentar com backoff e jitter, dentro do orçamento",
+                "É erro de validação do payload, e só um novo pedido corrigido resolve",
+                "Indica que o payload está grande demais e precisa ser dividido"
               ],
               "answer": 1,
               "explanation": "503 sinaliza indisponibilidade temporária. Com idempotência e backoff, o retry é razoável. Já 400/422 não devem ser repetidos sem mudar a requisição."
@@ -340,10 +340,10 @@
             {
               "question": "Um cliente recebe timeout ao cobrar um cartão. O que se sabe sobre o efeito colateral?",
               "options": [
-                "Com certeza não aconteceu",
-                "Com certeza aconteceu",
+                "Com certeza não aconteceu, pois o servidor não respondeu a tempo",
+                "Com certeza aconteceu, mas a resposta chegou depois do timeout",
                 "É ambíguo: pode ter acontecido e a resposta ter se perdido",
-                "Aconteceu exatamente duas vezes"
+                "Aconteceu duas vezes, uma por tentativa interna do cliente"
               ],
               "answer": 2,
               "explanation": "Timeout não informa se o servidor processou. Por isso a operação precisa ser idempotente ou consultável por chave antes de tentar de novo."
@@ -351,10 +351,10 @@
             {
               "question": "Qual fórmula representa full jitter no retry?",
               "options": [
-                "base × 2^attempt",
+                "base × 2^attempt, sem limite superior",
                 "random(0, min(cap, base × 2^attempt))",
-                "cap × attempt",
-                "base + attempt"
+                "min(cap, base × attempt^2)",
+                "random(base, base + attempt)"
               ],
               "answer": 1,
               "explanation": "Full jitter sorteia uniformemente entre zero e o teto exponencial. Isso espalha os retries e evita que todos os clientes batam no backend no mesmo instante."
@@ -387,10 +387,10 @@
             {
               "question": "O que o estado open de um circuit breaker faz?",
               "options": [
-                "Aumenta o timeout da dependência",
-                "Falha rápido sem chamar a dependência, até que a janela de teste permita uma chamada de sondagem",
-                "Abre uma conexão TCP dedicada",
-                "Redistribui a carga para todas as réplicas"
+                "Aumenta o timeout da dependência para esperar a recuperação dela",
+                "Falha rápido, sem chamar a dependência, até a próxima sondagem",
+                "Abre uma conexão TCP dedicada para cada chamada à dependência",
+                "Redistribui a carga entre todas as réplicas da dependência"
               ],
               "answer": 1,
               "explanation": "Open interrompe chamadas e libera recursos. Depois do intervalo, half-open deixa passar um número limitado de requisições para verificar se a dependência se recuperou."
@@ -409,10 +409,10 @@
             {
               "question": "Por que um bulkhead com pool separado por dependência ajuda?",
               "options": [
-                "Porque aumenta a largura de banda da rede",
-                "Porque uma dependência lenta esgota apenas seu pool, deixando threads para as demais rotas",
-                "Porque elimina a necessidade de timeout",
-                "Porque garante consistência forte"
+                "Porque aumenta a largura de banda disponível para cada dependência",
+                "Porque uma dependência lenta esgota só o seu pool, e as demais seguem",
+                "Porque elimina a necessidade de timeout, já que o pool limita a espera",
+                "Porque garante consistência forte entre as chamadas de cada pool"
               ],
               "answer": 1,
               "explanation": "Sem isolamento, uma dependência lenta consome todo o pool compartilhado. Com pools separados, o dano fica contido, embora você aceite subutilização e mais complexidade."
@@ -464,10 +464,10 @@
             {
               "question": "Um failover de leader com replicação assíncrona para outra região tende a ter qual propriedade?",
               "options": [
-                "RPO zero e RTO zero",
-                "RPO maior que zero: as últimas escritas podem não ter chegado à réplica promovida",
-                "Consistência linearizável garantida",
-                "Perda de dados impossível"
+                "RPO zero, porque a réplica sempre tem todas as escritas, e RTO zero",
+                "RPO maior que zero: as últimas escritas podem não ter chegado à réplica",
+                "Consistência linearizável garantida entre a região antiga e a nova",
+                "Perda de dados impossível, pois o líder só confirma após replicar"
               ],
               "answer": 1,
               "explanation": "Assíncrono significa que o líder confirma antes da réplica. Na falha, transações ainda não replicadas se perdem. O RPO é a janela de lag no momento do desastre."
@@ -475,10 +475,10 @@
             {
               "question": "Qual problema um fencing token resolve no failover?",
               "options": [
-                "Réplicas atrasadas retornando dados velhos",
-                "Um líder antigo pausado que volta a escrever depois de perder o lease",
-                "Latência entre data centers",
-                "Corrupção de disco"
+                "Réplicas atrasadas que retornam dados velhos em leituras",
+                "Um líder antigo que volta a escrever depois de perder o lease",
+                "Latência alta entre data centers durante a replicação",
+                "Corrupção de disco em um dos nós, após a promoção do líder"
               ],
               "answer": 1,
               "explanation": "O token monotônico invalida escritas de líderes com geração anterior. Sem ele, um processo pausado por GC pode acordar e sobrescrever o novo líder."
@@ -511,10 +511,10 @@
             {
               "question": "Por que consistent hashing costuma usar virtual nodes?",
               "options": [
-                "Para criptografar as chaves",
-                "Para distribuir melhor a carga quando o número de nós é pequeno ou irregular",
-                "Para eliminar a necessidade de replicação",
-                "Para garantir linearizability"
+                "Para criptografar as chaves antes de distribuí-las pelo anel",
+                "Para distribuir melhor a carga com poucos nós ou nós desiguais",
+                "Para eliminar a necessidade de replicação entre os nós do anel",
+                "Para garantir linearizability nas leituras feitas pelo anel"
               ],
               "answer": 1,
               "explanation": "Com poucos pontos no anel, um nó pode receber uma faixa enorme. Várias posições virtuais por nó suavizam a distribuição e facilitam o rebalanceamento."
@@ -522,10 +522,10 @@
             {
               "question": "Um usuário com 80 milhões de seguidores publica um post. Qual estratégia evita gravar 80 milhões de linhas no fan-out de escrita?",
               "options": [
-                "Aumentar o timeout do banco",
-                "Fan-out híbrido: escrever no feed dos seguidores ativos e mesclar o conteúdo do autor na leitura",
-                "Usar 2PC em todos os shards",
-                "Recolocar o usuário para um shard maior"
+                "Aumentar o timeout do banco para aguentar as 80 milhões de escritas",
+                "Fan-out híbrido: gravar para os ativos e mesclar o autor na leitura",
+                "Usar 2PC em todos os shards para gravar o post de forma atômica",
+                "Mover o usuário para um shard maior, com mais disco, CPU e memória"
               ],
               "answer": 1,
               "explanation": "O fan-out híbrido trata celebridades como exceção: o post fica em um storage do autor e é mesclado no read path. Você troca custo de escrita por latência e complexidade de leitura."
@@ -548,9 +548,9 @@
               "question": "Qual é o principal risco operacional do 2PC quando o coordenador falha após o prepare?",
               "options": [
                 "Os participantes ficam com locks e em estado in-doubt até a recuperação",
-                "Os dados são automaticamente apagados",
+                "Os dados preparados são apagados automaticamente pelos participantes",
                 "O sistema perde a disponibilidade para leitura, mas não para escrita",
-                "O protocolo vira consistência eventual"
+                "O protocolo passa a funcionar como consistência eventual, sem locks"
               ],
               "answer": 0,
               "explanation": "Participantes que votaram sim não podem commitar nem abortar sozinhos. Ficam bloqueados segurando locks até o coordenador voltar, o que pode derrubar throughput."
@@ -559,9 +559,9 @@
               "question": "Em uma saga, o que uma compensação faz?",
               "options": [
                 "Desfaz fisicamente a transação original com rollback do banco",
-                "Executa uma ação de negócio que neutraliza o efeito anterior, como estornar ou liberar reserva",
-                "Garante isolamento serializável",
-                "Reinicia todo o workflow do zero"
+                "Executa uma ação de negócio que neutraliza o efeito anterior",
+                "Garante isolamento serializável entre as etapas da saga",
+                "Reinicia todo o workflow do zero, repetindo as etapas concluídas"
               ],
               "answer": 1,
               "explanation": "Saga não tem rollback global. Compensar é uma nova operação de negócio, idempotente e muitas vezes visível ao cliente, como um estorno que pode ter tarifa."
@@ -569,10 +569,10 @@
             {
               "question": "O padrão outbox resolve qual problema?",
               "options": [
-                "A latência de escrita no banco",
-                "A inconsistência entre commitar o estado e publicar o evento, usando uma transação local para ambos",
-                "A necessidade de idempotência no consumidor",
-                "O hot partition do banco"
+                "A latência de escrita no banco quando há muitos eventos",
+                "A inconsistência entre gravar o estado e publicar o evento",
+                "A necessidade de idempotência no consumidor dos eventos",
+                "O hot partition do banco, ao distribuir os eventos por chave"
               ],
               "answer": 1,
               "explanation": "O outbox grava o evento na mesma transação local do estado. Um relay lê e publica depois; o consumidor ainda precisa deduplicar porque a entrega é at-least-once."
@@ -614,10 +614,10 @@
             {
               "question": "Qual é o benefício primário de microservices em uma organização grande?",
               "options": [
-                "Latência menor em qualquer cenário",
-                "Autonomia de times e deploys independentes, ao custo de complexidade distribuída",
-                "Consistência forte automática",
-                "Eliminação da necessidade de observabilidade"
+                "Latência menor em qualquer cenário, por dividir o trabalho entre serviços",
+                "Times autônomos e deploys independentes, ao custo de complexidade distribuída",
+                "Consistência forte automática entre os dados de todos os serviços",
+                "Eliminação da necessidade de observabilidade, por serem serviços menores"
               ],
               "answer": 1,
               "explanation": "O ganho principal é organizacional: times conseguem evoluir e implantar sem coordenação total. Tecnicamente, quase tudo fica mais difícil."
@@ -626,9 +626,9 @@
               "question": "Qual sintoma indica um distributed monolith?",
               "options": [
                 "Serviços com bancos separados e contratos versionados",
-                "Deploys coordenados entre serviços e um banco compartilhado como fonte de verdade",
-                "Uso de filas para desacoplar picos",
-                "Serviços com SLOs próprios"
+                "Deploys coordenados e um banco compartilhado entre serviços",
+                "Uso de filas entre serviços para desacoplar picos de carga",
+                "Serviços com SLOs e donos próprios, cada um com seu on-call"
               ],
               "answer": 1,
               "explanation": "Se você precisa deployar vários serviços juntos e todos leem/escrevem o mesmo schema, você pagou o preço de distribuir sem ganhar autonomia."
@@ -661,10 +661,10 @@
             {
               "question": "O que é um bounded context?",
               "options": [
-                "Um módulo de código com o mesmo nome do time",
-                "Uma fronteira explícita onde um modelo e sua linguagem têm significado preciso",
-                "Um cluster de bancos de dados",
-                "Uma camada de API gateway"
+                "Um módulo de código mantido por um único time, com o nome dele",
+                "Uma fronteira com modelo e linguagem de significado preciso",
+                "Um cluster de bancos de dados dedicado a um único serviço",
+                "Uma camada de API gateway na frente dos serviços do domínio"
               ],
               "answer": 1,
               "explanation": "Bounded context é uma fronteira linguística e de modelo. Pode ser implementado como módulo, serviço ou processo, mas não é sinônimo de nenhum deles."
@@ -672,10 +672,10 @@
             {
               "question": "Qual é o critério prático para o limite de um agregado?",
               "options": [
-                "O número de tabelas do banco",
-                "O conjunto de invariantes que precisa ser consistente em uma única transação",
-                "O número de endpoints REST",
-                "A quantidade de classes do domínio"
+                "O número de tabelas do banco usadas pelas entidades do agregado",
+                "As invariantes que precisam ser consistentes em uma só transação",
+                "O número de endpoints REST que expõem as entidades do domínio",
+                "A quantidade de classes do domínio que cabem em um mesmo pacote"
               ],
               "answer": 1,
               "explanation": "Agregado é a unidade de consistência transacional. Se duas partes não precisam ser atualizadas atomicamente, provavelmente são agregados distintos."
@@ -683,10 +683,10 @@
             {
               "question": "Para que serve uma anti-corruption layer entre contextos?",
               "options": [
-                "Impedir acesso não autorizado",
-                "Traduzir o modelo externo para o modelo local, evitando que a linguagem de outro contexto contamine o seu",
-                "Acelerar consultas SQL",
-                "Replicar dados entre regiões"
+                "Impedir acesso não autorizado de outros contextos ao seu modelo",
+                "Traduzir o modelo externo para o local, sem contaminar o seu contexto",
+                "Acelerar consultas SQL entre contextos, com um cache de leitura",
+                "Replicar os dados do contexto entre regiões, para tolerar falhas"
               ],
               "answer": 1,
               "explanation": "A ACL é uma camada de tradução. Ela protege o modelo local de mudanças e idiossincrasias do fornecedor, ao custo de código e latência adicionais."
@@ -708,10 +708,10 @@
             {
               "question": "CQRS implica event sourcing?",
               "options": [
-                "Sim, sempre",
-                "Não: CQRS separa modelos de leitura e escrita; event sourcing é uma forma específica de persistir o estado como eventos",
-                "Só quando se usa Kafka",
-                "Só em microservices"
+                "Sim: separar leitura e escrita exige guardar o estado como eventos",
+                "Não: CQRS separa leitura e escrita; event sourcing é outra técnica",
+                "Só quando o modelo de leitura é alimentado por um broker, como o Kafka",
+                "Só em microservices, onde cada serviço tem seu próprio banco"
               ],
               "answer": 1,
               "explanation": "Você pode ter CQRS com um banco relacional e projeções materializadas, sem event sourcing. E pode ter event sourcing sem separar consultas."
@@ -719,10 +719,10 @@
             {
               "question": "Qual problema snapshots resolvem em event sourcing?",
               "options": [
-                "A falta de transações",
-                "O tempo de reconstrução de um agregado a partir de milhares de eventos",
-                "A duplicação de mensagens",
-                "O hot partition"
+                "A falta de transações entre agregados de contextos diferentes",
+                "O tempo de reconstruir um agregado a partir de milhares de eventos",
+                "A duplicação de eventos entregues aos consumidores da projeção",
+                "O hot partition do banco quando um agregado recebe muitos eventos"
               ],
               "answer": 1,
               "explanation": "Um snapshot é o estado em uma versão. Para reconstruir, carrega-se o snapshot e aplica-se apenas os eventos posteriores, reduzindo latência de leitura."
@@ -730,10 +730,10 @@
             {
               "question": "Qual é o maior risco de configurar retries automáticos no service mesh e também no código da aplicação?",
               "options": [
-                "Aumento do custo de certificados",
-                "Multiplicação de tentativas e amplificação de carga durante uma falha",
-                "Perda de suporte a HTTP/2",
-                "Impossibilidade de usar mTLS"
+                "Aumento do custo de certificados, por haver duas camadas de TLS",
+                "Multiplicação de tentativas e amplificação de carga na falha",
+                "Perda de suporte a HTTP/2 nas conexões entre os serviços",
+                "Impossibilidade de usar mTLS entre o sidecar e a aplicação"
               ],
               "answer": 1,
               "explanation": "Camadas diferentes repetindo a mesma chamada multiplicam o tráfego. Defina um único ponto responsável por retry e um orçamento global."
@@ -781,10 +781,10 @@
             {
               "question": "Para que serve o error budget?",
               "options": [
-                "Para justificar 100% de disponibilidade",
-                "Para equilibrar confiabilidade e velocidade de mudança com um limite acordado de erro",
-                "Para medir apenas CPU e memória",
-                "Para substituir postmortems"
+                "Para justificar a meta de 100% de disponibilidade ao cliente",
+                "Para equilibrar confiabilidade e velocidade de mudança",
+                "Para medir o consumo de CPU e memória dos serviços",
+                "Para substituir os postmortems depois de cada incidente"
               ],
               "answer": 1,
               "explanation": "O budget é o complemento do SLO. Se está sobrando, você pode arriscar mais deploys; se está queimando rápido, prioriza estabilidade."
@@ -792,10 +792,10 @@
             {
               "question": "Por que manter utilização de servidores perto de 100% é perigoso?",
               "options": [
-                "Porque o custo de energia dobra",
-                "Porque o tempo de fila cresce de forma não linear e qualquer pico cria latência exponencial",
-                "Porque o TLS deixa de funcionar",
-                "Porque impede o uso de containers"
+                "Porque o custo de energia dobra a cada 10% de utilização extra",
+                "Porque o tempo de fila explode de forma não linear ao saturar",
+                "Porque as conexões TLS deixam de ser aceitas com a CPU saturada",
+                "Porque impede o uso de containers, que exigem folga de CPU"
               ],
               "answer": 1,
               "explanation": "Em sistemas de fila, a espera cresce com ρ/(1-ρ). A 80% já há 4× o tempo de serviço; a 95%, 20×. Headroom é seguro, não desperdício."
@@ -817,10 +817,10 @@
             {
               "question": "O que um experimento de chaos engineering precisa ter antes de rodar?",
               "options": [
-                "Aprovação de todos os clientes",
-                "Hipótese mensurável, steady state, blast radius limitado e critério de abort",
-                "Um ambiente exclusivamente de desenvolvimento",
-                "Pelo menos 10 regiões"
+                "Aprovação formal de todos os clientes afetados pelo teste",
+                "Hipótese mensurável, blast radius limitado e critério de abort",
+                "Um ambiente exclusivo de desenvolvimento, sem nenhum tráfego real",
+                "Pelo menos 10 regiões, para poder testar falhas em cascata"
               ],
               "answer": 1,
               "explanation": "Caos não é sair matando instâncias. É um experimento controlado: você observa uma métrica de steady state, injeta uma variável e compara com o controle."
@@ -828,10 +828,10 @@
             {
               "question": "Uma estratégia warm standby com 30% da capacidade do primário consegue absorver uma falha total de região?",
               "options": [
-                "Sim, porque o failover dobra a capacidade",
-                "Não, a menos que haja degradação graciosa ou escala rápida suficiente; 30% não atende 100% da carga",
-                "Sim, se o DNS tiver TTL de 60 segundos",
-                "Sim, porque o standby herda os servidores do primário"
+                "Sim, porque o failover dobra automaticamente a capacidade restante",
+                "Não: 30% da capacidade não atende a carga toda sem escala rápida",
+                "Sim, desde que o DNS tenha TTL de 60 segundos ou menos",
+                "Sim, porque o standby herda os servidores do primário na falha"
               ],
               "answer": 1,
               "explanation": "Capacidade não aparece por mágica. Sem escala comprovada ou degradação planejada, o standby afunda. O dimensionamento precisa considerar o pico, não a média."
@@ -839,10 +839,10 @@
             {
               "question": "Qual é o objetivo de um postmortem blameless?",
               "options": [
-                "Identificar e punir o operador que errou",
+                "Identificar o operador que errou para treiná-lo e puni-lo se reincidir",
                 "Entender causas sistêmicas e melhorar detecção, resposta e prevenção",
-                "Reduzir o número de incidentes escondendo métricas",
-                "Substituir o plano de continuidade"
+                "Reduzir o número de incidentes registrados, escondendo métricas",
+                "Substituir o plano de continuidade de negócio após cada incidente"
               ],
               "answer": 1,
               "explanation": "Sem culpa não significa sem responsabilidade. O foco é no sistema que permitiu o erro humano causar impacto, com ações verificáveis e donos."
@@ -879,10 +879,10 @@
             {
               "question": "Qual é o papel da Open Connect na arquitetura da Netflix?",
               "options": [
-                "Bancos de dados relacionais multi-região",
-                "Rede de entrega de conteúdo com appliances próximos aos provedores, reduzindo latência e tráfego na nuvem",
-                "Serviço de autenticação de usuários",
-                "Fila de eventos para billing"
+                "Bancos de dados relacionais replicados entre regiões da nuvem",
+                "Rede de entrega com appliances próximos aos provedores de internet",
+                "Serviço de autenticação de usuários e de perfis dos assinantes",
+                "Fila de eventos para o billing e o faturamento dos assinantes"
               ],
               "answer": 1,
               "explanation": "A Open Connect tira o vídeo do caminho crítico da nuvem. O catálogo e a sessão ficam nos serviços, mas os bytes são servidos por CDN embarcada."
@@ -890,10 +890,10 @@
             {
               "question": "Para que a Uber usa H3?",
               "options": [
-                "Para criptografar IDs de corrida",
-                "Para indexar e agregar dados geoespaciais em células hexagonais hierárquicas",
-                "Para armazenar eventos em log append-only",
-                "Para substituir o DNS"
+                "Para criptografar os IDs de corrida e de motorista em trânsito",
+                "Para indexar dados geoespaciais em células hexagonais hierárquicas",
+                "Para armazenar eventos de viagem em log append-only, como no Kafka",
+                "Para substituir o DNS na resolução dos serviços internos"
               ],
               "answer": 1,
               "explanation": "H3 transforma lat/long em um índice de célula com resoluções hierárquicas. Isso permite agregações e buscas por vizinhança sem varrer todos os pontos."
@@ -901,10 +901,10 @@
             {
               "question": "No feed de uma rede social, fan-out on write significa:",
               "options": [
-                "Montar o feed na leitura consultando todos os autores",
-                "Gravar o post na caixa de entrada de cada seguidor no momento da publicação",
-                "Deixar o post apenas no cache",
-                "Publicar em todos os data centers ao mesmo tempo"
+                "Montar o feed na hora da leitura, consultando os autores seguidos",
+                "Gravar o post na caixa de entrada de cada seguidor ao publicar",
+                "Deixar o post apenas no cache e buscá-lo de lá na leitura",
+                "Publicar o post em todos os data centers ao mesmo tempo"
               ],
               "answer": 1,
               "explanation": "Fan-out on write paga na publicação para deixar a leitura barata. Com celebridades, o custo explode; por isso arquiteturas reais usam híbridos."
@@ -926,10 +926,10 @@
             {
               "question": "Por que um índice de busca distribuído precisa se preocupar com tail latency?",
               "options": [
-                "Porque a média é sempre igual ao p99",
-                "Porque uma consulta espera o shard mais lento; com centenas de shards, o p99 de cada um aparece com frequência",
-                "Porque índices não podem ser replicados",
-                "Porque o disco é mais rápido que a rede"
+                "Porque a média de cada shard é sempre igual ao p99 da consulta",
+                "Porque a consulta espera o shard mais lento e todos os p99 aparecem",
+                "Porque índices distribuídos não podem ser replicados entre shards",
+                "Porque o disco de cada shard é sempre mais rápido que a rede"
               ],
               "answer": 1,
               "explanation": "Fan-out faz a cauda de cada shard dominar. Se cada shard tem 1% de chance de passar de 100 ms e você consulta 100 shards, a chance de ao menos um estourar é ~63%."
@@ -937,10 +937,10 @@
             {
               "question": "O que o paper Dynamo descreve?",
               "options": [
-                "Um banco SQL fortemente consistente com TrueTime",
-                "Um key-value store altamente disponível com consistent hashing, vector clocks e sloppy quorum",
-                "Um serviço de mensagens Erlang",
-                "Um sistema de arquivos distribuído"
+                "Um banco SQL fortemente consistente, com relógios TrueTime globais",
+                "Um key-value store disponível com consistent hashing e vector clocks",
+                "Um serviço de mensagens em Erlang, com milhões de conexões por nó",
+                "Um sistema de arquivos distribuído, com blocos replicados em três nós"
               ],
               "answer": 1,
               "explanation": "Dynamo é o paper de 2007 com eventual consistency, hinted handoff e anti-entropy. DynamoDB é um serviço posterior com outras escolhas e garantias."
@@ -948,10 +948,10 @@
             {
               "question": "Em mensageria, por que uma fila por destinatário ajuda no WhatsApp?",
               "options": [
-                "Porque elimina a necessidade de ack",
-                "Porque mantém ordem por conversa e permite entregar ou armazenar offline sem bloquear outros usuários",
-                "Porque permite broadcast sem custo",
-                "Porque substitui a criptografia ponta a ponta"
+                "Porque elimina a necessidade de ack na entrega de cada mensagem",
+                "Porque mantém a ordem e guarda offline sem bloquear os demais",
+                "Porque permite broadcast para grupos grandes sem custo extra",
+                "Porque substitui a criptografia ponta a ponta no armazenamento"
               ],
               "answer": 1,
               "explanation": "A fila por destinatário isola o estado de entrega. Se o usuário está offline, a mensagem fica armazenada; a ordem por conversa é preservada sem uma fila global."
