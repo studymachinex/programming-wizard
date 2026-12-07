@@ -48,10 +48,10 @@
             {
               "question": "Um `NoClassDefFoundError` em produção normalmente indica o quê?",
               "options": [
-                "Que a classe nunca existiu no classpath",
-                "Que a classe existia na compilação, mas falhou ao ser carregada ou inicializada em runtime",
-                "Que o garbage collector removeu a classe",
-                "Que o método main foi compilado com a versão errada do JDK"
+                "Que a classe nunca esteve no classpath, nem na compilação nem em runtime",
+                "Que a classe existia na compilação, mas falhou ao carregar ou inicializar",
+                "Que o garbage collector descarregou a classe enquanto ainda era usada",
+                "Que a classe foi compilada com uma versão de Java mais nova que a JVM"
               ],
               "answer": 1,
               "explanation": "O erro costuma significar que a classe estava disponível na compilação, mas não está no classpath de execução, ou que sua inicialização estática falhou. Já ClassNotFoundException é lançado por APIs de carregamento quando o nome não é encontrado."
@@ -59,10 +59,10 @@
             {
               "question": "Por que um classloader customizado que não libera referências pode causar OOM em um servidor de aplicação?",
               "options": [
-                "Porque cada classe carregada consome uma thread do pool",
-                "Porque o classloader mantém a metaspace e as classes carregadas vivas enquanto houver referência a ele",
+                "Porque cada classe carregada ocupa uma thread do pool de requisições",
+                "Porque o classloader retido mantém suas classes e a metaspace vivas",
                 "Porque o JIT não consegue compilar classes de classloaders customizados",
-                "Porque o heap jovem não aceita objetos dessas classes"
+                "Porque o heap jovem não aceita objetos de classes carregadas dinamicamente"
               ],
               "answer": 1,
               "explanation": "Um classloader referencia todas as classes que carregou, e cada classe referencia seu classloader. Se um objeto ou thread mantém o classloader vivo após um redeploy, as classes e a metaspace associada nunca são coletadas."
@@ -95,10 +95,10 @@
             {
               "question": "O que é um TLAB?",
               "options": [
-                "Um buffer de rede usado pelo HttpClient",
-                "Uma área privada de cada thread no Eden para alocar objetos sem contenção",
-                "Um log binário de eventos do GC",
-                "Uma fila de tarefas do ForkJoinPool"
+                "Um buffer de rede por thread usado pelo HttpClient para ler respostas",
+                "Uma área do Eden reservada a cada thread, para alocar sem contenção",
+                "Um log binário de eventos do GC, lido pelo JFR em cada thread",
+                "Uma fila de tarefas privada de cada thread do ForkJoinPool"
               ],
               "answer": 1,
               "explanation": "Thread-Local Allocation Buffers são fatias do Eden reservadas por thread. O caminho rápido de alocação é apenas um bump pointer dentro do TLAB, sem sincronização entre threads."
@@ -106,9 +106,9 @@
             {
               "question": "Por que o RSS de um processo Java pode ser bem maior que o -Xmx configurado?",
               "options": [
-                "Porque o -Xmx inclui apenas o heap jovem",
-                "Porque metaspace, code cache, stacks, buffers diretos e estruturas nativas ficam fora do heap",
-                "Porque a JVM reserva sempre o dobro do -Xmx em swap",
+                "Porque o -Xmx limita só o heap jovem e deixa o old generation sem teto",
+                "Porque metaspace, stacks, code cache e buffers diretos ficam fora do heap",
+                "Porque a JVM reserva em RAM o dobro do -Xmx, como margem de segurança",
                 "Porque o GC copia todo o heap para a memória nativa a cada pausa"
               ],
               "answer": 1,
@@ -131,10 +131,10 @@
             {
               "question": "No G1, o que é um objeto humongous?",
               "options": [
-                "Um objeto que vive mais de dez coletas",
+                "Um objeto que sobrevive a mais de dez coletas jovens",
                 "Um objeto maior que metade de uma região do heap",
-                "Um objeto alocado diretamente na metaspace",
-                "Um array que o JIT decide alocar na stack"
+                "Um objeto alocado diretamente na metaspace, fora do heap",
+                "Um array que o JIT decide alocar na stack por ser grande"
               ],
               "answer": 1,
               "explanation": "Objetos maiores que 50% do tamanho de uma região são tratados como humongous e ocupam regiões inteiras, o que pode gerar fragmentação e coletas caras."
@@ -142,10 +142,10 @@
             {
               "question": "Qual é a principal troca ao escolher ZGC em vez de G1?",
               "options": [
-                "Pausas muito menores, com maior custo de barreiras de leitura e throughput",
-                "Pausas maiores, mas sem qualquer uso de memória nativa",
-                "Menor uso de CPU, mas pausas de vários segundos",
-                "Compatibilidade apenas com heaps menores que 4 GB"
+                "Pausas bem menores, ao custo de barreiras de leitura e menos throughput",
+                "Pausas maiores, em troca de throughput mais alto e uso menor de memória",
+                "Menor uso de CPU e de memória, mas pausas de vários segundos",
+                "Suporte apenas a heaps menores que 4 GB, em troca de pausas menores"
               ],
               "answer": 0,
               "explanation": "ZGC usa colored pointers e load barriers para mover objetos concorrentemente, alcançando pausas sub-milissegundo. O preço aparece em throughput, uso de CPU e memória extra para estruturas de forwarding."
@@ -153,10 +153,10 @@
             {
               "question": "O que `-XX:MaxGCPauseMillis=50` garante no G1?",
               "options": [
-                "Que nenhuma pausa passará de 50 ms",
-                "Que o GC fará no máximo 50 pausas por minuto",
+                "Que nenhuma pausa do G1 passará de 50 ms, abortando a coleta se necessário",
+                "Que o GC fará no máximo 50 pausas por minuto, adiando as demais coletas",
                 "Que o G1 vai tentar se aproximar dessa meta, sem garantia contratual",
-                "Que o heap será dividido em regiões de 50 MB"
+                "Que o heap será dividido em regiões de 50 MB, para limitar o tempo de pausa"
               ],
               "answer": 2,
               "explanation": "É uma meta de best effort usada pelo coletor para dimensionar o conjunto de regiões a coletar. Pausas de young collection, humongous allocations e eventos externos podem estourá-la."
@@ -178,10 +178,10 @@
             {
               "question": "Por que um microbenchmark com `System.nanoTime()` em volta de um loop pode concluir que uma operação custa zero?",
               "options": [
-                "Porque nanoTime tem resolução de um segundo",
+                "Porque o nanoTime só tem resolução de milissegundos e arredonda para zero",
                 "Porque o JIT pode eliminar código cujo resultado não é usado",
-                "Porque o GC pausa o cronômetro",
-                "Porque a JVM arredonda tempos abaixo de 1 ms"
+                "Porque o GC pausa o cronômetro durante o loop e desconta o tempo",
+                "Porque a JVM arredonda para zero qualquer medida abaixo de 1 ms"
               ],
               "answer": 1,
               "explanation": "Dead code elimination e constant folding podem remover o trabalho medido. JMH usa Blackhole e outras técnicas para impedir que o compilador apague o experimento."
@@ -189,10 +189,10 @@
             {
               "question": "O que escape analysis permite ao JIT fazer com um objeto que não escapa do método?",
               "options": [
-                "Movê-lo automaticamente para a metaspace",
+                "Movê-lo para a metaspace, onde é coletado junto com as classes",
                 "Substituí-lo por campos escalares e, às vezes, eliminar a alocação",
-                "Promovê-lo direto para o old generation",
-                "Serializá-lo no code cache"
+                "Promovê-lo direto para o old generation, evitando coletas jovens",
+                "Serializá-lo no code cache para reaproveitar entre execuções"
               ],
               "answer": 1,
               "explanation": "Se o objeto não escapa, o JIT pode fazer scalar replacement, desmontando o objeto em variáveis locais. Isso remove a alocação e pode permitir eliminar locks associados."
@@ -248,9 +248,9 @@
               "question": "Qual é o custo típico dominante de criar muitas platform threads?",
               "options": [
                 "Cada thread reserva uma stack, tipicamente ~1 MB de memória virtual",
-                "Cada thread duplica o heap jovem",
-                "Cada thread cria um novo classloader",
-                "Cada thread exige um garbage collector dedicado"
+                "Cada thread duplica o heap jovem para evitar contenção na alocação",
+                "Cada thread cria um novo classloader com sua própria cópia das classes",
+                "Cada thread exige uma thread dedicada de garbage collector para o seu heap"
               ],
               "answer": 0,
               "explanation": "A stack de uma platform thread é reservada no espaço nativo, com padrão próximo de 1 MB (dependendo de plataforma e flags). O commit real cresce com o uso, mas a reserva limita a quantidade de threads."
@@ -258,10 +258,10 @@
             {
               "question": "Por que nomear threads importa em produção?",
               "options": [
-                "Porque a JVM só agenda threads com nome",
-                "Porque jstack, JFR e logs passam a identificar o dono da thread sem correlação manual",
-                "Porque nomes reduzem o custo de context switch",
-                "Porque threads sem nome não podem ser interrompidas"
+                "Porque a JVM dá prioridade de agendamento às threads que têm nome",
+                "Porque jstack, JFR e logs identificam o dono da thread sem correlação",
+                "Porque nomes reduzem o custo de context switch ao facilitar o agendamento",
+                "Porque threads sem nome não respondem a interrupt() nem aparecem no jstack"
               ],
               "answer": 1,
               "explanation": "Um nome como `order-worker-7` transforma um dump de 400 threads em informação utilizável. Sem nome, você vê apenas pool-3-thread-17 e perde minutos correlacionando."
@@ -283,10 +283,10 @@
             {
               "question": "O que `volatile` garante em Java?",
               "options": [
-                "Atomicidade para qualquer operação composta",
+                "Atomicidade de operações compostas, como contador++, entre threads",
                 "Visibilidade e ordenação, mas não atomicidade de incremento",
-                "Que a variável fica na stack em vez do heap",
-                "Exclusão mútua entre threads"
+                "Que a variável fica na stack da thread em vez do heap compartilhado",
+                "Exclusão mútua entre threads que acessam a variável ao mesmo tempo"
               ],
               "answer": 1,
               "explanation": "volatile estabelece happens-before entre escrita e leitura e impede certos reordenamentos, mas `x++` continua sendo leitura-modificação-escrita não atômica."
@@ -294,10 +294,10 @@
             {
               "question": "Por que o double-checked locking quebrado precisa de `volatile` no campo?",
               "options": [
-                "Para impedir que o objeto seja coletado",
+                "Para impedir que o garbage collector colete a instância criada",
                 "Porque a publicação pode expor uma referência antes da construção terminar",
-                "Porque sem volatile o campo não aceita null",
-                "Porque o JIT não compila construtores sem volatile"
+                "Porque sem volatile o campo não pode ser verificado duas vezes contra null",
+                "Porque o JIT não compila métodos que acessam campos não voláteis"
               ],
               "answer": 1,
               "explanation": "Sem volatile, a escrita da referência pode ser visível antes das escritas dos campos do objeto, e outra thread pode ver um objeto parcialmente construído. Volatile impede esse reordenamento."
@@ -305,10 +305,10 @@
             {
               "question": "Qual é um risco de sincronizar em uma `String` literal ou em `Integer.valueOf(1)`?",
               "options": [
-                "O compilador remove o synchronized",
-                "Outro código pode usar o mesmo objeto como lock sem saber, criando contenção ou deadlock",
-                "Strings não podem ser usadas como monitor",
-                "O lock fica limitado a 1 ms"
+                "O compilador remove o synchronized, por ser sobre objeto imutável",
+                "Outro código pode usar o mesmo objeto como lock e gerar deadlock",
+                "Strings internadas não podem ser usadas como monitor de synchronized",
+                "O lock expira sozinho depois de alguns milissegundos sem uso"
               ],
               "answer": 1,
               "explanation": "Literais e valores de cache podem ser compartilhados por todo o processo. Um lock deve ser um objeto privado e final, cuja identidade você controla."
@@ -330,10 +330,10 @@
             {
               "question": "Qual vantagem o `ReentrantLock` tem sobre `synchronized`?",
               "options": [
-                "É sempre mais rápido",
+                "É sempre mais rápido, pois dispensa a fila de espera do monitor",
                 "Permite tryLock com timeout, interrupção e múltiplas Conditions",
-                "Não exige liberar o lock",
-                "Funciona apenas com virtual threads"
+                "Libera o lock sozinho ao fim do método, sem precisar do unlock",
+                "Só pode ser usado com virtual threads, enquanto synchronized não"
               ],
               "answer": 1,
               "explanation": "A API explícita permite tentar adquirir sem bloquear indefinidamente, responder a interrupção e ter condições nomeadas. Em troca, exige try/finally e é mais fácil de errar."
@@ -341,10 +341,10 @@
             {
               "question": "Por que `LongAdder` costuma superar `AtomicLong` em alta contenção?",
               "options": [
-                "Porque usa um único CAS mais rápido",
+                "Porque usa um CAS mais rápido, que nunca falha mesmo sob disputa",
                 "Porque distribui as atualizações em células separadas e soma no final",
-                "Porque não é thread-safe",
-                "Porque usa synchronized internamente"
+                "Porque relaxa a thread-safety e aceita perder algumas atualizações",
+                "Porque usa synchronized em blocos menores, que bloqueiam menos threads"
               ],
               "answer": 1,
               "explanation": "LongAdder mantém uma célula por thread (ou grupo) e reduz o contended CAS. O custo aparece na leitura, que precisa somar as células e não é um snapshot atômico."
@@ -352,10 +352,10 @@
             {
               "question": "O que é false sharing?",
               "options": [
-                "Duas threads lendo o mesmo objeto imutável",
+                "Duas threads lendo a mesma variável e invalidando o cache uma da outra",
                 "Threads escrevendo variáveis distintas que caem na mesma linha de cache",
-                "Compartilhar um lock entre dois serviços",
-                "Um bug de serialização de objetos"
+                "Compartilhar o mesmo lock entre duas instâncias da aplicação",
+                "Um bug em que a thread vê um valor antigo por falta de volatile"
               ],
               "answer": 1,
               "explanation": "A coerência de cache trabalha em linhas de 64 bytes. Variáveis independentes na mesma linha fazem o cache ping-pong e degradam a performance mesmo sem disputa lógica."
@@ -377,10 +377,10 @@
             {
               "question": "Com `corePoolSize=4`, `maximumPoolSize=8` e fila `ArrayBlockingQueue(100)`, quando uma nova tarefa cria a quinta thread?",
               "options": [
-                "Imediatamente ao chegar a quinta tarefa",
+                "Imediatamente, quando as quatro threads core estão ocupadas",
                 "Somente quando a fila de 100 posições estiver cheia",
-                "Somente após 60 segundos",
-                "Nunca, porque o máximo é ignorado"
+                "Somente depois do keepAliveTime de 60 segundos sem tarefas",
+                "Nunca, porque o máximo é ignorado quando há fila limitada"
               ],
               "answer": 1,
               "explanation": "O ThreadPoolExecutor só cresce além do core quando a fila está cheia. Com fila grande, o máximo raramente é atingido, o que surpreende quem espera escalar por número de tarefas."
@@ -399,10 +399,10 @@
             {
               "question": "Por que um pool de threads dentro de outro pool pode causar deadlock?",
               "options": [
-                "Porque a JVM proíbe pools aninhados",
-                "Porque tarefas podem esperar resultados de tarefas enfileiradas atrás delas no mesmo pool saturado",
-                "Porque o GC pausa pools aninhados",
-                "Porque ThreadLocal não funciona em pools"
+                "Porque a JVM proíbe criar um pool de threads dentro da tarefa de outro",
+                "Porque tarefas esperam resultados de outras na fila do mesmo pool cheio",
+                "Porque o GC pausa as threads do pool interno enquanto o externo roda",
+                "Porque o ThreadLocal não é propagado do pool externo para o interno"
               ],
               "answer": 1,
               "explanation": "Se todas as threads do pool externo esperam tarefas submetidas ao mesmo pool e não há thread livre, ocorre starvation. A solução é pools separados, virtual threads ou não bloquear dentro da tarefa."
@@ -435,10 +435,10 @@
             {
               "question": "O que `orTimeout(2, TimeUnit.SECONDS)` faz?",
               "options": [
-                "Interrompe a thread que executa a etapa",
-                "Completa excepcionalmente o future com TimeoutException, sem cancelar o trabalho subjacente",
-                "Cancela o executor inteiro",
-                "Repete a etapa até completar"
+                "Interrompe a thread que executa a etapa e completa o future com timeout",
+                "Completa o future com TimeoutException, sem cancelar o trabalho feito",
+                "Cancela o executor inteiro, encerrando todas as etapas pendentes",
+                "Reexecuta a etapa em outra thread até completar dentro do prazo"
               ],
               "answer": 1,
               "explanation": "orTimeout agenda uma falha no future; a tarefa original pode continuar rodando. Para tentar parar o trabalho, é preciso combinar com cancelamento e código interruptível."
@@ -446,10 +446,10 @@
             {
               "question": "Por que é arriscado usar `supplyAsync` sem executor em uma aplicação web?",
               "options": [
-                "Porque o ForkJoinPool.commonPool tem paralelismo fixo e é compartilhado com parallel streams",
-                "Porque não aceita exceções",
-                "Porque só funciona com virtual threads",
-                "Porque impede o uso de timeouts"
+                "Porque usa o commonPool, que tem paralelismo fixo e é compartilhado",
+                "Porque não propaga exceções lançadas pelo Supplier para o future",
+                "Porque só funciona quando a aplicação usa virtual threads",
+                "Porque impede o uso de orTimeout e de completeOnTimeout"
               ],
               "answer": 0,
               "explanation": "O common pool tem paralelismo igual a CPUs-1 por padrão e é compartilhado. Tarefas bloqueantes podem esgotá-lo e afetar parallel streams e outras partes do processo."
@@ -473,8 +473,8 @@
               "options": [
                 "O carrier thread também bloqueia até o I/O terminar",
                 "A virtual thread desmonta e libera o carrier para outra tarefa",
-                "A JVM cria um novo processo",
-                "O GC pausa para liberar a stack"
+                "A JVM cria uma nova thread de plataforma para continuar a tarefa",
+                "O GC pausa a aplicação para liberar a stack da virtual thread"
               ],
               "answer": 1,
               "explanation": "Em operações integradas ao scheduler, a virtual thread é desmontada da carrier e sua stack vai para o heap. O carrier fica livre para executar outras virtual threads."
@@ -482,10 +482,10 @@
             {
               "question": "Qual é o principal motivo para NÃO fazer pool de virtual threads?",
               "options": [
-                "Elas não podem ser reutilizadas",
-                "Elas são baratas e o pool reintroduz limite, fila e complexidade desnecessários",
-                "O pool impede o GC de coletá-las",
-                "A JVM lança exceção ao criar mais de 10 mil"
+                "Elas não podem ser reutilizadas depois que a primeira tarefa termina",
+                "Elas são baratas, e o pool só reintroduz limite e fila sem necessidade",
+                "O pool as mantém vivas e impede o GC de coletá-las enquanto há tarefas",
+                "A JVM lança exceção ao criar mais de 10 mil virtual threads por processo"
               ],
               "answer": 1,
               "explanation": "O ponto de virtual threads é criar uma por tarefa. Fazer pool limita concorrência sem necessidade e traz de volta problemas de fila e vazamento. Para limitar acesso a recurso, use Semaphore."
@@ -493,10 +493,10 @@
             {
               "question": "O que pode prender uma virtual thread ao carrier em Java 21?",
               "options": [
-                "Usar `Thread.sleep`",
+                "Chamar `Thread.sleep` dentro de uma virtual thread",
                 "Bloquear dentro de um bloco `synchronized` ou em chamada nativa",
-                "Ler um arquivo com `Files.readString`",
-                "Aguardar em `CompletableFuture.join`"
+                "Bloquear em um `ReentrantLock.lock()` ou em uma `BlockingQueue`",
+                "Aguardar o resultado com `CompletableFuture.join()`"
               ],
               "answer": 1,
               "explanation": "Em Java 21, synchronized e chamadas nativas podem pinar a virtual thread ao carrier. A recomendação é preferir ReentrantLock em caminhos que bloqueiam."
@@ -551,10 +551,10 @@
             {
               "question": "Por que usar um objeto mutável como chave de HashMap é perigoso?",
               "options": [
-                "Porque o HashMap copia a chave e ocupa mais memória",
+                "Porque o HashMap copia a chave ao inserir e ocupa mais memória",
                 "Porque mudar campos usados no hashCode torna a entrada inalcançável",
-                "Porque o HashMap não aceita objetos",
-                "Porque o hash é recalculado a cada leitura"
+                "Porque o HashMap só aceita chaves imutáveis e lança exceção com as demais",
+                "Porque o HashMap converte a chave em String e a compara por texto"
               ],
               "answer": 1,
               "explanation": "O bucket é escolhido no momento da inserção. Se o hashCode mudar depois, a busca passa a olhar outro bucket e não encontra a entrada, que fica viva até o próximo resize."
@@ -576,10 +576,10 @@
             {
               "question": "Quando as operações intermediárias de um Stream são executadas?",
               "options": [
-                "Assim que são encadeadas",
+                "Assim que cada operação é encadeada ao pipeline",
                 "Somente quando uma operação terminal é invocada",
-                "Durante a compilação JIT",
-                "A cada chamada de toString"
+                "Na compilação JIT do método que monta o pipeline",
+                "Quando a stream é atribuída a uma variável local"
               ],
               "answer": 1,
               "explanation": "Streams são lazy: filter e map apenas constroem o pipeline. O trabalho acontece quando uma operação terminal como collect, forEach ou reduce é chamada."
@@ -587,10 +587,10 @@
             {
               "question": "Para que serve o método `combiner` de um Collector?",
               "options": [
-                "Para ordenar o resultado final",
+                "Para ordenar os elementos do resultado final do coletor",
                 "Para mesclar dois acumuladores parciais em execução paralela",
-                "Para converter o tipo do Stream",
-                "Para fechar recursos abertos"
+                "Para converter o tipo dos elementos antes da acumulação",
+                "Para fechar os recursos abertos pelo acumulador ao fim"
               ],
               "answer": 1,
               "explanation": "Em processamento paralelo, cada partição tem seu acumulador. O combiner une esses acumuladores. Em sequential, ele normalmente não é chamado, mas ainda precisa estar correto."
@@ -598,10 +598,10 @@
             {
               "question": "O que acontece ao chamar `Collectors.toMap` com duas chaves iguais e sem merge function?",
               "options": [
-                "A última entrada vence silenciosamente",
-                "Uma `IllegalStateException` é lançada",
-                "As entradas são descartadas",
-                "O mapa vira uma lista"
+                "A última entrada sobrescreve a anterior, sem nenhum aviso",
+                "Uma `IllegalStateException` é lançada com a chave duplicada",
+                "As duas entradas são descartadas e a chave fica ausente",
+                "O mapa guarda os dois valores em uma lista, por chave"
               ],
               "answer": 1,
               "explanation": "O toMap de dois argumentos usa uma merge function que lança IllegalStateException em duplicatas. Use a sobrecarga com merge para decidir o comportamento."
@@ -634,10 +634,10 @@
             {
               "question": "Em qual cenário parallel stream tende a piorar?",
               "options": [
-                "Soma de um array grande de primitivos",
+                "Soma de um array grande de primitivos, sem I/O nem estado compartilhado",
                 "Pipeline com I/O bloqueante ou operação sequencial cara por elemento",
-                "Filtro e map sobre ArrayList grande",
-                "Redução de números com operação associativa"
+                "Filtro e map sobre uma ArrayList grande, sem efeitos colaterais",
+                "Agrupamento de uma coleção grande em memória com groupingByConcurrent"
               ],
               "answer": 1,
               "explanation": "I/O bloqueante consome threads do common pool sem paralelizar trabalho de CPU. Operações sequenciais caras também dominam e o custo de coordenar supera o ganho."
@@ -645,10 +645,10 @@
             {
               "question": "O que `forEachOrdered` garante em um parallel stream?",
               "options": [
-                "Que cada elemento será processado na thread principal",
+                "Que cada elemento será processado sempre na thread principal",
                 "Que os efeitos colaterais ocorrem na ordem de encounter do stream",
-                "Que o pipeline fica mais rápido",
-                "Que exceções são ignoradas"
+                "Que o pipeline paralelo fica mais rápido que o forEach comum",
+                "Que exceções lançadas por elementos anteriores são ignoradas"
               ],
               "answer": 1,
               "explanation": "forEachOrdered preserva a ordem de encontro, mas exige coordenação e pode anular ganhos de paralelismo. Ainda assim, efeitos colaterais em forEach são má prática."
@@ -681,10 +681,10 @@
             {
               "question": "Por que JMH usa forks por padrão?",
               "options": [
-                "Para usar mais núcleos no mesmo benchmark",
-                "Para isolar o JIT e o estado do heap entre execuções",
-                "Para reduzir o tempo de compilação",
-                "Para permitir benchmarks sem warmup"
+                "Para usar mais núcleos e paralelizar o mesmo benchmark",
+                "Para isolar o estado do JIT e do heap entre as execuções",
+                "Para reduzir o tempo de compilação do benchmark em cada execução",
+                "Para dispensar o warmup, já que cada fork reaproveita o JIT"
               ],
               "answer": 1,
               "explanation": "Cada fork é uma nova JVM. Isso evita que perfil de compilação, inflação de código e estado de heap de um benchmark contaminem o próximo."
@@ -692,10 +692,10 @@
             {
               "question": "Qual é a função do `Blackhole`?",
               "options": [
-                "Descartar exceções",
+                "Descartar as exceções do código medido para não interromper o teste",
                 "Consumir resultados para impedir que o JIT elimine o código medido",
-                "Limpar o heap entre iterações",
-                "Fixar a thread em um núcleo"
+                "Limpar o heap entre as iterações para zerar o efeito do GC",
+                "Fixar a thread do benchmark em um núcleo para evitar migração"
               ],
               "answer": 1,
               "explanation": "O Blackhole torna o resultado observável, impedindo dead code elimination, e oferece operações que não podem ser otimizadas para fora."
@@ -703,10 +703,10 @@
             {
               "question": "Por que a média sozinha é insuficiente para avaliar latência?",
               "options": [
-                "Porque o JMH não calcula média",
-                "Porque caudas (p99, p99.9) podem esconder experiências ruins mesmo com média baixa",
-                "Porque a média só existe em benchmarks de throughput",
-                "Porque a média ignora o warmup"
+                "Porque o JMH calcula só medianas, o que torna a média imprecisa",
+                "Porque a média baixa pode esconder caudas (p99) com experiência ruim",
+                "Porque a média só existe em benchmarks de throughput, não em latência",
+                "Porque a média inclui as iterações de warmup e distorce o resultado"
               ],
               "answer": 1,
               "explanation": "Distribuições de latência têm cauda. Um p99 alto significa que 1 em 100 requisições é lenta, o que afeta SLOs mesmo que a média pareça saudável."
@@ -729,9 +729,9 @@
               "question": "O que uma alta taxa de alocação (GB/s) provoca?",
               "options": [
                 "Mais coletas jovens e maior chance de promoção prematura",
-                "Menos uso de CPU",
-                "Eliminação automática de objetos pelo JIT",
-                "Redução do metaspace"
+                "Menos uso de CPU, pois o GC trabalha menos com objetos novos",
+                "Eliminação automática dos objetos alocados pelo JIT, sem coleta",
+                "Redução do uso de metaspace, por reaproveitar as classes"
               ],
               "answer": 0,
               "explanation": "Alocar rápido enche o Eden rápido. Coletas jovens frequentes custam CPU, e objetos que sobrevivem são promovidos, aumentando a pressão no old generation."
@@ -739,10 +739,10 @@
             {
               "question": "Quando faz sentido aumentar o young generation?",
               "options": [
-                "Quando há muitas coletas jovens e objetos de vida curta, com pausas aceitáveis",
-                "Sempre que o old generation enche",
-                "Quando o metaspace cresce",
-                "Quando o CPU está ocioso"
+                "Quando há muitas coletas jovens de objetos de vida curta",
+                "Quando o old generation enche e faz coletas completas frequentes",
+                "Quando o metaspace cresce e há muitas classes carregadas em runtime",
+                "Quando a CPU está ociosa e o throughput da aplicação está baixo"
               ],
               "answer": 0,
               "explanation": "Mais Eden reduz a frequência de young GCs e dá tempo para objetos morrerem antes da promoção. O limite é o custo de pausa e o espaço disponível no container."
@@ -750,10 +750,10 @@
             {
               "question": "Por que object pooling manual costuma piorar a performance em Java moderno?",
               "options": [
-                "Porque o GC não coleta objetos de pools",
-                "Porque alocação em TLAB é barata e o pool adiciona sincronização, estado e vazamento",
-                "Porque pools desativam o JIT",
-                "Porque a JVM proíbe reutilização"
+                "Porque o GC não consegue coletar objetos que pertencem a pools",
+                "Porque alocar em TLAB é barato e o pool só soma sincronização",
+                "Porque pools desativam a otimização de inlining dos métodos chamados",
+                "Porque a JVM proíbe reutilizar instâncias após a primeira coleta"
               ],
               "answer": 1,
               "explanation": "A alocação jovem é extremamente barata e o GC foi desenhado para objetos de vida curta. Pools introduzem contenção, limites e bugs de reciclagem, sendo úteis apenas para recursos caros como buffers e conexões."
@@ -775,10 +775,10 @@
             {
               "question": "Em um flame graph de CPU, o que uma barra larga no topo representa?",
               "options": [
-                "Uma função que consome muito tempo de CPU em suas próprias instruções",
-                "Uma função que foi compilada pelo C1",
-                "Uma exceção frequente",
-                "Um vazamento de memória"
+                "Uma função que gasta muita CPU nas próprias instruções",
+                "Uma função compilada só pelo C1, ainda não otimizada pelo C2",
+                "Uma exceção lançada com frequência naquele ponto do código",
+                "Um vazamento de memória que cresce a cada chamada daquela função"
               ],
               "answer": 0,
               "explanation": "A largura representa amostras. Uma barra larga no topo indica tempo gasto naquela função sem filhos dominantes, ou seja, CPU própria."
@@ -786,10 +786,10 @@
             {
               "question": "Qual ferramenta mostra quais objetos retêm mais memória, incluindo caminhos de referência?",
               "options": [
-                "jstack",
-                "Heap dump analisado com dominator tree",
-                "jcmd VM.version",
-                "javap -c"
+                "jstack, que lista as pilhas de todas as threads em execução",
+                "Um heap dump aberto em uma ferramenta com dominator tree",
+                "jcmd Thread.print, que lista as threads e os locks que seguram",
+                "javap -c, que desmonta o bytecode das classes compiladas"
               ],
               "answer": 1,
               "explanation": "O heap dump captura o grafo de objetos. Ferramentas como Eclipse MAT calculam dominadores e mostram o que mantém os objetos vivos, algo que um histograma de classes não revela."
@@ -797,10 +797,10 @@
             {
               "question": "Por que otimizar sem medir o cenário real é arriscado?",
               "options": [
-                "Porque a JVM muda de comportamento a cada execução",
-                "Porque o gargalo pode estar em I/O, contenção ou GC, e não no código que parece lento",
-                "Porque benchmarks não podem ser repetidos",
-                "Porque o compilador proíbe otimizações manuais"
+                "Porque a JVM muda de comportamento a cada execução, tornando medidas inúteis",
+                "Porque o gargalo pode estar em I/O, contenção ou GC, e não onde parece",
+                "Porque benchmarks não podem ser repetidos, então toda medida é descartável",
+                "Porque o compilador proíbe otimizações manuais que mudem a ordem dos campos"
               ],
               "answer": 1,
               "explanation": "Sem profiling, você otimiza o que é visível, não o que domina. Muitas vezes o tempo está em espera de lock, rede ou coleta, e micro-otimizações não movem a agulha."
@@ -833,10 +833,10 @@
             {
               "question": "O que `flip()` faz em um ByteBuffer após uma leitura?",
               "options": [
-                "Inverte a ordem dos bytes",
-                "Ajusta limit para position e position para zero, preparando a leitura do que foi escrito",
-                "Limpa todo o buffer",
-                "Aumenta a capacidade"
+                "Inverte a ordem dos bytes entre big-endian e little-endian no buffer",
+                "Define limit na position e zera a position, para ler o que foi escrito",
+                "Zera o buffer inteiro e restaura position e limit para a capacidade",
+                "Aumenta a capacidade para o dobro, copiando o conteúdo para um novo array"
               ],
               "answer": 1,
               "explanation": "Depois de escrever, position aponta para o fim dos dados. flip() transforma esse limite em limit e rebobina position, permitindo ler exatamente o que foi escrito."
@@ -844,10 +844,10 @@
             {
               "question": "Qual é o risco de buffers diretos em excesso?",
               "options": [
-                "Eles são coletados apenas pelo GC normal, sem custo",
-                "Eles consomem memória nativa fora do heap e podem causar OOM difícil de diagnosticar",
-                "Eles impedem o uso de FileChannel",
-                "Eles são sempre mais lentos"
+                "São coletados só pelo GC normal, sem nenhum custo de memória nativa",
+                "Consomem memória nativa fora do heap e causam OOM difícil de achar",
+                "Impedem o uso de FileChannel, que só aceita buffers no heap da JVM",
+                "São sempre mais lentos que os buffers no heap, mesmo em I/O de arquivos"
               ],
               "answer": 1,
               "explanation": "DirectByteBuffer aloca memória nativa, limitada por MaxDirectMemorySize e pela RAM do processo. O GC só os libera quando o buffer é coletado, então vazamentos aparecem como OOM nativo."
@@ -855,10 +855,10 @@
             {
               "question": "Por que `FileChannel.transferTo` pode ser mais eficiente para copiar arquivos?",
               "options": [
-                "Porque carrega o arquivo inteiro no heap",
-                "Porque pode usar zero-copy no sistema operacional, evitando cópias para o espaço do usuário",
-                "Porque usa compressão automática",
-                "Porque ignora o sistema de arquivos"
+                "Porque carrega o arquivo inteiro no heap e depois o grava de uma só vez",
+                "Porque pode usar zero-copy do SO, evitando cópias para espaço de usuário",
+                "Porque comprime automaticamente os dados durante a cópia entre arquivos",
+                "Porque ignora o sistema de arquivos e copia os blocos direto do disco"
               ],
               "answer": 1,
               "explanation": "transferTo pode delegar a cópia ao kernel (sendfile), reduzindo cópias e mudanças de contexto. A disponibilidade e o desempenho dependem da plataforma."
@@ -880,10 +880,10 @@
             {
               "question": "O que acontece com um `HttpClient` que não define request timeout?",
               "options": [
-                "Ele usa 30 segundos por padrão",
+                "Ele aplica um timeout padrão de 30 segundos a cada requisição",
                 "Uma requisição pode esperar indefinidamente por uma resposta",
-                "Ele cancela após 1 minuto",
-                "O sistema operacional impõe 5 segundos"
+                "Ele cancela a requisição depois de 1 minuto sem resposta",
+                "O sistema operacional impõe um limite de 5 segundos à conexão"
               ],
               "answer": 1,
               "explanation": "O HttpClient não tem request timeout padrão. Sem configurar, uma conexão estabelecida pode ficar esperando resposta por tempo indeterminado e prender a thread."
@@ -891,10 +891,10 @@
             {
               "question": "Por que adicionar jitter ao backoff de retries?",
               "options": [
-                "Para aumentar o tempo total de espera",
-                "Para espalhar tentativas e evitar que muitos clientes retentem no mesmo instante",
-                "Para garantir que o retry sempre funcione",
-                "Para reduzir o tamanho da resposta"
+                "Para aumentar o tempo total de espera até o serviço se recuperar",
+                "Para espalhar as tentativas e evitar retries sincronizados",
+                "Para garantir que o retry funcione na segunda tentativa",
+                "Para reduzir o tamanho do payload reenviado a cada tentativa"
               ],
               "answer": 1,
               "explanation": "Sem jitter, clientes que falharam juntos retentam juntos, criando ondas de carga. O jitter distribui as tentativas ao longo do tempo."
@@ -902,10 +902,10 @@
             {
               "question": "Qual prática reduz o risco de desserialização insegura com Jackson?",
               "options": [
-                "Habilitar default typing globalmente",
-                "Evitar polimorfismo baseado em nomes vindos do cliente e usar tipos concretos/allowlist",
-                "Usar ObjectMapper novo a cada requisição",
-                "Desabilitar todas as validações"
+                "Habilitar default typing globalmente, para aceitar qualquer subtipo",
+                "Evitar tipos escolhidos pelo cliente e usar tipos concretos ou allowlist",
+                "Criar um ObjectMapper novo a cada requisição, para zerar a configuração",
+                "Desabilitar as validações do Bean Validation para não rejeitar o JSON"
               ],
               "answer": 1,
               "explanation": "Default typing com tipos controlados pelo atacante é uma superfície de gadget chains. Prefira DTOs concretos, valide campos e restrinja subtipos quando polimorfismo for necessário."
