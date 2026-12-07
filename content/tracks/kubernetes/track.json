@@ -44,10 +44,10 @@
             {
               "question": "Um controller perde um evento de \"pod apagado\" porque estava reiniciando. Por que o Kubernetes ainda converge para o estado desejado?",
               "options": [
-                "Porque o API server reenvia todos os eventos perdidos quando o controller volta",
-                "Porque o etcd desfaz a remoção do pod automaticamente",
-                "Porque o controller decide comparando o estado desejado com o atual, e não reagindo a um evento isolado",
-                "Porque o scheduler recria os pods que somem"
+                "Porque o etcd mantém uma fila durável de eventos por controller e a reentrega na ordem original, sem perder nenhum",
+                "Porque o kubelet do nó detecta a remoção e recria o pod por conta própria",
+                "Porque o controller compara o estado desejado com o atual, em vez de depender de um evento isolado",
+                "Porque o scheduler observa a remoção e agenda um pod substituto no mesmo nó"
               ],
               "answer": 2,
               "explanation": "O laço é level-triggered: a cada rodada o controller lê o estado e calcula a diferença. O evento só o acorda mais cedo; a decisão não depende dele, então perdê-lo não impede a convergência."
@@ -55,10 +55,10 @@
             {
               "question": "Qual afirmação descreve corretamente `spec` e `status` de um objeto?",
               "options": [
-                "O spec é o estado desejado, escrito pelo usuário; o status é o estado observado, escrito pelos controllers",
-                "O spec é escrito pelos controllers e o status, pelo usuário",
-                "Os dois são escritos pelo usuário, e o status é só um comentário",
-                "O spec existe apenas em Pods, e o status, só em Deployments"
+                "O `spec` é o estado desejado, escrito pelo usuário; o `status` é o observado, escrito pelos controllers",
+                "O `spec` é o estado observado, escrito pelos controllers; o `status` é o desejado, escrito pelo usuário",
+                "O `spec` é o estado desejado, e o `status` é o histórico de tudo que o usuário já aplicou",
+                "O `spec` é escrito por usuário e controllers em conjunto; o `status` é uma cópia somente leitura do `spec`"
               ],
               "answer": 0,
               "explanation": "Você declara o spec; o sistema escreve o status de volta. É essa diferença que o laço de reconciliação tenta fechar."
@@ -66,10 +66,10 @@
             {
               "question": "Rodar o laço de reconciliação duas vezes seguidas, sem nenhuma mudança no mundo, deve:",
               "options": [
-                "Criar o dobro de réplicas na segunda rodada",
-                "Apagar e recriar todos os objetos para garantir a consistência",
-                "Falhar, porque o estado já foi reconciliado",
-                "Não fazer nada na segunda rodada, porque o laço é idempotente"
+                "Criar réplicas extras na segunda rodada, porque o laço acumula o que já fez",
+                "Recriar todos os objetos na segunda rodada, para confirmar que o estado continua o mesmo",
+                "Falhar com erro de conflito, porque o estado já foi reconciliado e não há o que alterar",
+                "Não alterar nada, porque o laço é idempotente"
               ],
               "answer": 3,
               "explanation": "Se o estado atual já é igual ao desejado, a diferença é vazia e não há ação. Idempotência é o que permite repetir o laço quantas vezes for preciso."
@@ -77,10 +77,10 @@
             {
               "question": "Para duas aplicações em uma única máquina, sem necessidade de autocura entre nós, qual é a recomendação mais sensata?",
               "options": [
-                "Adotar Kubernetes de qualquer forma, porque é o padrão do mercado",
-                "Avaliar uma opção mais simples, como o Compose, porque operar o cluster tem custo fixo alto",
-                "Montar um cluster de 5 nós para ter alta disponibilidade",
-                "Usar apenas pods soltos com `kubectl run` para evitar controllers"
+                "Adotar Kubernetes mesmo assim, porque o custo de operação cai quando há poucas aplicações",
+                "Avaliar algo mais simples, como o Compose, porque operar um cluster tem custo fixo alto",
+                "Montar um cluster de 3 nós para as duas aplicações, porque o Kubernetes exige ao menos 3 máquinas",
+                "Rodar pods soltos com `kubectl run`, porque eles dispensam o custo de operar controllers"
               ],
               "answer": 1,
               "explanation": "O Kubernetes compensa com muitos serviços, vários times e deploys frequentes. Para cenários pequenos, o custo de operar o control plane, as versões e a rede costuma superar o ganho."
@@ -114,10 +114,10 @@
             {
               "question": "O que o kube-scheduler escreve ao decidir onde um pod vai rodar?",
               "options": [
-                "Ele cria os containers no nó escolhido",
-                "Ele envia um comando direto ao kubelet do nó",
-                "Ele grava o status `Running` no pod",
-                "Ele preenche `spec.nodeName` do pod por meio de um binding"
+                "Ele cria os containers do pod no nó escolhido, por meio do runtime",
+                "Ele envia ao kubelet do nó escolhido uma ordem para criar os containers",
+                "Ele muda `status.phase` do pod para `Scheduled` depois de escolher o nó",
+                "Ele preenche `spec.nodeName` do pod, por meio de um binding"
               ],
               "answer": 3,
               "explanation": "O scheduler só decide e registra a decisão em `spec.nodeName`. Quem cria os containers é o kubelet do nó, ao observar um pod destinado a ele."
@@ -125,10 +125,10 @@
             {
               "question": "Dez eventos MODIFIED do mesmo pod chegam enquanto o controller ainda processa o anterior. O que acontece com a fila de trabalho?",
               "options": [
-                "A chave `namespace/nome` aparece uma vez na fila, e o controller relê o estado atual",
-                "Os dez eventos são processados em ordem, um por um",
-                "Apenas o primeiro é guardado, e os outros são perdidos sem aviso",
-                "O controller é reiniciado para limpar a fila"
+                "A chave `namespace/nome` entra uma vez na fila, e o controller relê o estado atual",
+                "Os dez eventos entram na fila e são processados em ordem, cada um com o estado do seu momento",
+                "Só o primeiro evento fica na fila, e os outros nove são descartados sem reler o estado",
+                "O controller aplica os dez eventos em lote, mesclando os campos alterados por cada um"
               ],
               "answer": 0,
               "explanation": "A fila deduplica por chave: o evento só diz \"olhe para este objeto\". O trabalho fica limitado ao número de objetos, e a decisão vem do estado atual."
@@ -136,10 +136,10 @@
             {
               "question": "Por que o scheduler e o controller-manager usam eleição de líder, e o API server não?",
               "options": [
-                "Porque o API server é sempre uma única instância por cluster",
-                "Porque o etcd escolhe o líder do API server automaticamente",
-                "Porque o API server não guarda estado e pode atender em todas as réplicas, enquanto dois schedulers ou controllers decidindo ao mesmo tempo causariam conflitos",
-                "Porque o scheduler e o controller-manager não têm acesso ao etcd"
+                "Porque o API server é uma instância única por cluster, e só os outros dois componentes são replicados",
+                "Porque o API server escolhe o líder entre as réplicas do etcd, e os outros dois não têm réplicas",
+                "Porque o API server não tem estado próprio e atende em todas as réplicas, enquanto dois schedulers decidindo juntos entrariam em conflito",
+                "Porque o scheduler e o controller-manager gravam direto no etcd, e o API server só lê dele"
               ],
               "answer": 2,
               "explanation": "O API server é stateless e escala horizontalmente atrás de um balanceador. Scheduler e controller-manager disputam uma Lease para garantir um único decisor ativo."
@@ -162,9 +162,9 @@
             {
               "question": "Em um nó de um cluster moderno, qual comando enxerga os containers dos pods quando o runtime é o containerd?",
               "options": [
-                "`docker ps`, sempre",
-                "`kubectl docker ps`",
-                "`systemctl list-containers`",
+                "`docker ps`",
+                "`kubectl get containers`",
+                "`containerd ps`",
                 "`crictl ps`"
               ],
               "answer": 3,
@@ -173,10 +173,10 @@
             {
               "question": "O que foi removido do kubelet na versão 1.24?",
               "options": [
-                "O suporte a imagens no formato OCI",
+                "O suporte ao formato de imagem do Docker, trocado por um formato exclusivo do Kubernetes",
                 "O dockershim, a camada que traduzia a CRI para a API do Docker",
-                "O suporte a containerd",
-                "O kube-proxy"
+                "O containerd embutido, trocado pelo CRI-O como runtime padrão",
+                "O kube-proxy no modo iptables, trocado pelo modo IPVS como padrão"
               ],
               "answer": 1,
               "explanation": "O dockershim era uma adaptação interna. Quem ainda quer o Docker Engine como runtime usa o `cri-dockerd`. Imagens construídas com `docker build` continuam funcionando."
@@ -184,10 +184,10 @@
             {
               "question": "Com o kube-proxy no modo iptables, o processo `kube-proxy` morre. O que acontece com o tráfego dos Services?",
               "options": [
-                "O tráfego continua com as regras já instaladas, mas as atualizações (pods novos) deixam de ser aplicadas",
-                "Todo o tráfego para, porque os pacotes passam pelo processo",
-                "O kubelet assume o encaminhamento",
-                "O API server passa a encaminhar os pacotes"
+                "As regras já instaladas continuam valendo, mas mudanças nos endpoints deixam de ser aplicadas",
+                "Todo o tráfego dos Services para na hora, porque os pacotes passam pelo processo do kube-proxy",
+                "O kubelet reinstala as regras do iptables e passa a encaminhar o tráfego no lugar dele",
+                "O tráfego continua, e o kernel reconstrói as regras a partir do etcd a cada poucos segundos"
               ],
               "answer": 0,
               "explanation": "O kube-proxy só escreve as regras; quem encaminha é o kernel. Por isso as conexões continuam, mas mudanças nos endpoints não chegam às regras."
@@ -195,10 +195,10 @@
             {
               "question": "Um pod fica preso em `ContainerCreating` com o evento `failed to setup network for sandbox`. Qual componente do nó é o suspeito principal?",
               "options": [
-                "O scheduler",
-                "O etcd",
-                "O plugin CNI, responsável por configurar a rede do pod",
-                "O controller-manager"
+                "O kube-scheduler, que reserva o IP do pod ao agendá-lo no nó",
+                "O CoreDNS, que atribui o IP do pod ao sandbox",
+                "O plugin CNI, que configura a rede do sandbox do pod",
+                "O controller-manager, que cria a interface de rede dentro do sandbox"
               ],
               "answer": 2,
               "explanation": "O kubelet cria o sandbox e chama o CNI para a rede. O pod já foi agendado, então o problema está no nó, na configuração da rede."
@@ -221,10 +221,10 @@
             {
               "question": "Como o control plane de um cluster `kubeadm` sobe se o API server ainda não existe para o kubelet consultar?",
               "options": [
-                "O kubelet baixa os componentes de um registry central",
-                "O etcd inicia os outros componentes",
+                "O kubelet lê os manifestos do control plane de um ConfigMap em `kube-system` e os inicia",
+                "O etcd inicia o API server e os demais componentes ao subir, por um hook de boot",
                 "O kubelet lê manifestos de pods estáticos em `/etc/kubernetes/manifests` e os inicia",
-                "O kubectl envia os pods diretamente ao containerd"
+                "O kubectl envia os pods do control plane ao containerd do nó, por um socket local"
               ],
               "answer": 2,
               "explanation": "Pods estáticos são arquivos locais que o kubelet observa. O kubeadm escreve ali os manifestos do apiserver, do etcd, do scheduler e do controller-manager."
@@ -232,10 +232,10 @@
             {
               "question": "Um pod no kind fica em `ErrImagePull` com a imagem `loja-api:dev`, que aparece no `docker images` do host. Qual é a causa mais provável?",
               "options": [
-                "A imagem do host não existe para o containerd de dentro dos nós; falta o `kind load docker-image`",
-                "O host não tem internet",
-                "O kind não suporta imagens locais",
-                "A tag `dev` é reservada pelo Kubernetes"
+                "A imagem do host não existe para o containerd dos nós; falta o `kind load docker-image`",
+                "O kubelet do nó rejeita tags terminadas em `dev`; falta renomear a imagem para `loja-api:latest`",
+                "O pod precisa de `imagePullPolicy: Always`; sem isso o kubelet nunca procura a imagem",
+                "O Docker do host e o runtime do nó compartilham o cache; falta só limpar o cache do kubelet"
               ],
               "answer": 0,
               "explanation": "Cada nó do kind tem seu próprio containerd e armazenamento. O `kind load docker-image` exporta a imagem do Docker e a importa em cada nó."
@@ -243,10 +243,10 @@
             {
               "question": "Para que serve o `--discovery-token-ca-cert-hash` no `kubeadm join`?",
               "options": [
-                "Para criptografar o tráfego entre pods",
-                "Para renovar os certificados do control plane",
-                "Para identificar o worker no scheduler",
-                "Para o nó confirmar que está falando com o API server correto, validando o hash da CA"
+                "Para o API server confirmar que o nó novo pode entrar, validando o hash do token de bootstrap",
+                "Para o nó criptografar o tráfego com os outros pods, usando o hash como chave",
+                "Para o scheduler identificar o nó novo, usando o hash como nome no registro do cluster",
+                "Para o nó confirmar que fala com o API server certo, validando o hash da CA"
               ],
               "answer": 3,
               "explanation": "O token prova que o nó foi autorizado a entrar; o hash da CA impede que ele confie em um API server falso."
@@ -254,10 +254,10 @@
             {
               "question": "Qual afirmação sobre os certificados de um cluster `kubeadm` é correta?",
               "options": [
-                "Os certificados nunca vencem",
-                "Os certificados dos componentes valem 1 ano por padrão e precisam ser renovados, por exemplo em um upgrade",
-                "Os certificados são gerados pelo kubelet de cada worker",
-                "Só a CA vence, e os demais são renovados sozinhos"
+                "Os certificados dos componentes valem 10 anos por padrão e só precisam de renovação na troca de versão do cluster",
+                "Os certificados dos componentes valem 1 ano por padrão e precisam ser renovados, por exemplo no upgrade",
+                "Os certificados dos componentes são emitidos pelo kubelet de cada worker, que também os renova",
+                "Só a CA vence, e os certificados dos componentes duram enquanto o cluster existir"
               ],
               "answer": 1,
               "explanation": "Sem renovação, o control plane para quando o prazo acaba (só o certificado de cliente do kubelet se renova sozinho). `kubeadm certs check-expiration` mostra as datas."
@@ -282,8 +282,8 @@
               "options": [
                 "/api/v1/namespaces/time-b/deployments/web",
                 "/apis/apps/v1/namespaces/time-b/deployments/web",
-                "/apis/v1/deployments/time-b/web",
-                "/api/apps/v1/time-b/web"
+                "/apis/apps/v1/deployments/time-b/web",
+                "/api/apps/v1/namespaces/time-b/deployments/web/status"
               ],
               "answer": 1,
               "explanation": "Deployments pertencem ao grupo `apps`, então ficam sob `/apis/apps/v1`. Só o grupo núcleo (pods, services, namespaces) usa `/api/v1`."
@@ -292,8 +292,8 @@
               "question": "Uma chamada à API devolve `403 Forbidden` com a mensagem `cannot list resource \"secrets\"`. O que isso indica?",
               "options": [
                 "O token é inválido ou venceu, e o servidor não sabe quem você é",
-                "O recurso não existe no cluster",
-                "O certificado do servidor não é confiável",
+                "O recurso `secrets` não existe nesta versão do cluster, e o servidor recusa a chamada",
+                "O certificado do servidor não é confiável, e o cliente interrompe a conexão",
                 "O servidor identificou você, mas o RBAC não permite a ação"
               ],
               "answer": 3,
@@ -313,10 +313,10 @@
             {
               "question": "No cliente Java da aula, o que o `SSLContext` com a CA do cluster garante?",
               "options": [
-                "Que o token é válido",
-                "Que a requisição é um watch",
-                "Que o cliente confia só em servidores com certificado assinado pela CA do cluster, em vez de desligar a verificação TLS",
-                "Que o namespace é `default`"
+                "Que o token da requisição é válido e pertence a uma ServiceAccount do cluster",
+                "Que a requisição é feita como watch, mantendo a conexão aberta com o API server",
+                "Que o cliente só confia em servidores com certificado assinado pela CA do cluster, sem desligar a verificação TLS",
+                "Que o namespace usado pelo cliente é o `default`, lido do arquivo da CA"
               ],
               "answer": 2,
               "explanation": "É o equivalente ao `certificate-authority-data` do kubeconfig. Desligar a verificação (insecure-skip-tls-verify) permitiria a um intermediário se passar pelo API server."
@@ -350,10 +350,10 @@
             {
               "question": "Por que 4 membros de etcd não são melhores que 3?",
               "options": [
-                "Porque o etcd não aceita mais de 3 membros",
-                "Porque o quórum de 4 é 3, então a tolerância continua sendo 1, e há uma máquina a mais que pode falhar",
-                "Porque o Raft exige um número de membros que seja potência de 2",
-                "Porque o quórum de 4 é 2"
+                "Porque o etcd limita o cluster a 3 membros votantes",
+                "Porque o quórum de 4 é 3, então a tolerância continua sendo 1, com uma máquina a mais para manter",
+                "Porque o Raft exige número ímpar de membros e, com 4, o cluster recusa iniciar",
+                "Porque o quórum de 4 é 2, então a tolerância sobe para 2, com uma máquina a mais para manter"
               ],
               "answer": 1,
               "explanation": "O quórum de 4 é 3, e a tolerância é 1, a mesma de 3 membros. Um membro extra aumenta custo e latência sem aumentar a resiliência."
@@ -362,9 +362,9 @@
               "question": "Qual comando atual restaura um snapshot do etcd em um diretório de dados novo?",
               "options": [
                 "`etcdutl snapshot restore <arquivo> --data-dir <novo-diretório>`",
-                "`etcdctl snapshot save`",
-                "`kubectl restore etcd`",
-                "`etcdctl member restore`"
+                "`etcdctl snapshot save <arquivo> --data-dir <novo-diretório>`",
+                "`kubectl restore etcd <arquivo> --data-dir <novo-diretório>`",
+                "`etcdctl member restore <arquivo> --data-dir <novo-diretório> --force`"
               ],
               "answer": 0,
               "explanation": "O restore cria um novo data-dir e uma nova identidade de cluster. O `etcdctl snapshot restore` está depreciado em favor do `etcdutl`."
@@ -372,10 +372,10 @@
             {
               "question": "O que um restore do etcd NÃO recupera?",
               "options": [
-                "Os Deployments e Services existentes no momento do snapshot",
-                "Os Secrets e ConfigMaps do momento do snapshot",
-                "O conteúdo dos volumes persistentes (os dados dos discos)",
-                "Os objetos de RBAC"
+                "Os Deployments e Services declarados nos namespaces do cluster",
+                "Os Secrets e ConfigMaps guardados no cluster",
+                "Os dados gravados nos discos dos volumes persistentes",
+                "As Roles e RoleBindings do RBAC no cluster"
               ],
               "answer": 2,
               "explanation": "O etcd guarda os objetos (inclusive PV e PVC), mas não os dados dentro dos volumes. Esses precisam de snapshots de volume ou de ferramentas como o Velero."
@@ -407,10 +407,10 @@
             {
               "question": "Você aplica uma mudança e o `status` mostra todas as réplicas prontas. Por que isso pode enganar?",
               "options": [
-                "Porque o status só é atualizado a cada hora",
-                "Porque o status é escrito pelo usuário",
-                "Porque o `status.observedGeneration` pode ser menor que `metadata.generation`, e o status ainda descreve a versão anterior do spec",
-                "Porque o status não existe em Deployments"
+                "Porque o `status` só é recalculado quando alguém roda `kubectl rollout status`, e o valor fica parado",
+                "Porque o `status` é escrito pelo usuário no YAML, e nenhum controller o confere",
+                "Porque o `status.observedGeneration` pode estar atrás de `metadata.generation`, e o status ainda descreve o spec anterior",
+                "Porque o `status` de um Deployment informa só as réplicas do ReplicaSet antigo, nunca as do novo"
               ],
               "answer": 2,
               "explanation": "Enquanto o controller não processou o novo spec, o status é o da geração antiga. Scripts de deploy devem comparar as duas gerações (como o `kubectl rollout status` faz)."
@@ -418,10 +418,10 @@
             {
               "question": "O que significa a mensagem `the object has been modified; please apply your changes to the latest version`?",
               "options": [
-                "Seu update usou uma `resourceVersion` antiga: outra escrita aconteceu depois da sua leitura (409 Conflict)",
-                "O objeto foi apagado por outro usuário",
-                "O YAML tem um campo desconhecido",
-                "O RBAC negou a operação"
+                "O update usou uma `resourceVersion` antiga: outra escrita ocorreu depois da sua leitura (409 Conflict)",
+                "O objeto foi apagado por outra pessoa depois da sua leitura, e o update não encontrou o alvo para gravar (404)",
+                "O YAML enviado tem um campo desconhecido, e a validação do esquema recusou o update (400)",
+                "O RBAC negou o update porque a `resourceVersion` pertence a outro usuário (403)"
               ],
               "answer": 0,
               "explanation": "É o controle otimista de concorrência. O padrão correto é reler o objeto, reaplicar a alteração e tentar de novo."
@@ -429,10 +429,10 @@
             {
               "question": "Qual critério decide se um metadado vai em `labels` ou em `annotations`?",
               "options": [
-                "Labels são para valores longos, e annotations, para valores curtos",
-                "Annotations são lidas pelo scheduler, e labels, só pelo kubectl",
-                "Não há diferença prática",
-                "Labels servem para selecionar objetos (seletores); annotations guardam informação que nenhum seletor consulta"
+                "Labels guardam valores longos, como blocos de JSON; annotations guardam valores curtos usados em seletores",
+                "Annotations são lidas pelo scheduler para escolher o nó; labels são lidas só pelo kubectl",
+                "Labels valem só para Pods; annotations valem para os demais tipos de objeto",
+                "Labels servem para selecionar objetos; annotations guardam informação que nenhum seletor consulta"
               ],
               "answer": 3,
               "explanation": "Services, Deployments e `kubectl -l` selecionam por labels. Annotations são para ferramentas e pessoas, e comportam valores arbitrários e maiores."
@@ -440,10 +440,10 @@
             {
               "question": "Como saber, no seu cluster, quais campos existem em `deployment.spec.strategy`?",
               "options": [
-                "Consultando só a documentação online, porque o cluster não tem essa informação",
+                "Com `kubectl api-versions`, que lista os campos de cada recurso do cluster",
                 "Com `kubectl explain deployment.spec.strategy`, que lê o esquema OpenAPI do próprio API server",
-                "Com `kubectl describe strategy`",
-                "Com `kubectl get strategy -o yaml`"
+                "Com `kubectl describe strategy`, que lê o esquema do tipo no API server",
+                "Com `kubectl get strategy -o yaml`, que lê os campos do objeto no API server"
               ],
               "answer": 1,
               "explanation": "O `explain` usa o esquema do servidor, então mostra os campos e as versões que realmente existem, inclusive os de CRDs instalados."
@@ -466,10 +466,10 @@
             {
               "question": "Dois pods em namespaces diferentes, sem nenhuma NetworkPolicy no cluster. O que acontece com o tráfego entre eles?",
               "options": [
-                "É bloqueado, porque namespaces isolam a rede",
+                "É bloqueado, porque cada namespace tem uma rede virtual própria por padrão",
                 "É permitido, porque o namespace não isola a rede por padrão",
-                "Só funciona com um Service do tipo LoadBalancer",
-                "Só funciona dentro do mesmo node"
+                "É permitido só se os pods tiverem o mesmo label, porque o CNI filtra por label",
+                "É permitido só se os dois pods estiverem no mesmo node, porque o tráfego não atravessa o CNI"
               ],
               "answer": 1,
               "explanation": "A rede do cluster é plana: qualquer pod fala com qualquer pod. Para restringir, é preciso uma NetworkPolicy (aula 34)."
@@ -477,10 +477,10 @@
             {
               "question": "Um namespace tem ResourceQuota de `requests.cpu` e `requests.memory` e nenhum LimitRange. O que ocorre ao criar um pod sem `requests`?",
               "options": [
-                "O pod é criado com requests zero",
-                "O scheduler escolhe os valores automaticamente",
-                "O pod é criado e despejado depois",
-                "O API server recusa com `failed quota ... must specify requests.cpu ...`"
+                "O pod é criado com requests zero e conta como zero na quota",
+                "O scheduler define os requests pela média do namespace, e o pod é criado",
+                "O pod é criado e, ao exceder a quota, o kubelet o despeja depois",
+                "O API server recusa o pod, com a mensagem `must specify requests.cpu`"
               ],
               "answer": 3,
               "explanation": "Com quota de CPU ou memória, todo pod precisa declarar os valores. O LimitRange com `defaultRequest` e `default` preenche o que faltar antes da conferência da quota."
@@ -499,10 +499,10 @@
             {
               "question": "Você aplica um Deployment de 2 réplicas em um namespace com a quota de pods esgotada. O `kubectl apply` termina com sucesso, mas o Deployment mostra `0/2`. Onde está o erro?",
               "options": [
-                "Nos logs do container",
-                "No etcd",
-                "Nos eventos do ReplicaSet (`FailedCreate ... exceeded quota`)",
-                "Na saída do próprio `apply`, que mentiu"
+                "Nos logs do container do Deployment, que mostram a recusa pela quota",
+                "Nos logs do etcd, que registram a gravação recusada pela quota",
+                "Nos eventos do ReplicaSet, com `FailedCreate` e `exceeded quota`",
+                "Nos eventos do node, onde o kubelet registra `exceeded quota` ao recusar os pods"
               ],
               "answer": 2,
               "explanation": "O Deployment é aceito; é o ReplicaSet que não consegue criar os pods, e o erro de admission aparece nos eventos dele. `describe rs` e `describe quota` mostram a causa."
@@ -536,10 +536,10 @@
             {
               "question": "Dois containers do mesmo pod precisam se falar. Qual é a forma mais direta?",
               "options": [
-                "Por `localhost`, porque dividem o namespace de rede do pod",
-                "Pelo nome DNS do outro container, resolvido pelo CoreDNS",
-                "Por um Service ClusterIP criado só para o pod",
-                "Pelo IP do node, na porta publicada"
+                "Por `localhost`, porque os containers dividem o namespace de rede do pod",
+                "Pelo nome DNS do outro container, resolvido pelo CoreDNS dentro do pod",
+                "Por um Service ClusterIP criado só para esse pod, já que cada container tem IP próprio",
+                "Pelo IP do node, na porta publicada por cada container com `hostPort`"
               ],
               "answer": 0,
               "explanation": "Os containers entram no namespace de rede segurado pelo pause: têm o mesmo IP e o mesmo `localhost`. Não há Service nem DNS no caminho."
@@ -547,10 +547,10 @@
             {
               "question": "O sidecar tenta ler `/dados/arquivo`, que a aplicação gravou em seu próprio sistema de arquivos. O que acontece?",
               "options": [
-                "Funciona, porque o pod tem um disco único",
-                "Funciona só se os dois estiverem no mesmo node",
+                "Funciona: os containers do mesmo pod compartilham o sistema de arquivos da imagem da aplicação",
+                "Funciona se o sidecar usar o mesmo `workingDir` da aplicação",
                 "Falha: o diretório não existe, a menos que haja um volume montado nos dois containers",
-                "Falha só na primeira leitura e depois sincroniza"
+                "Falha só na primeira leitura; depois o kubelet sincroniza o diretório entre os containers"
               ],
               "answer": 2,
               "explanation": "Cada container tem o seu namespace `mnt` e a sua camada gravável. Para compartilhar arquivos, declare um volume (como o `emptyDir`) e monte-o nos dois."
@@ -558,10 +558,10 @@
             {
               "question": "`kubectl get pods` mostra `CrashLoopBackOff` na coluna STATUS. O que isso significa?",
               "options": [
-                "A fase do pod é CrashLoopBackOff",
-                "O pod foi removido pelo scheduler",
-                "Um container está em Waiting com esse motivo, esperando o backoff antes do próximo restart; a fase do pod continua Running",
-                "O node ficou sem memória"
+                "A fase do pod é CrashLoopBackOff, e o kubelet desistiu de reiniciar o container",
+                "O scheduler removeu o pod do node e vai agendá-lo de novo depois do backoff",
+                "Um container está em Waiting com esse motivo, aguardando o backoff para reiniciar; a fase do pod segue Running",
+                "O node ficou sem memória, e o kubelet despejou o pod, que será recriado após o backoff"
               ],
               "answer": 2,
               "explanation": "CrashLoopBackOff é o `reason` de um container em `Waiting`, não uma fase. O backoff começa em 10 s e dobra até 5 min, e zera depois que o container roda 10 minutos sem problemas."
@@ -569,10 +569,10 @@
             {
               "question": "Um container do pod é reiniciado pelo kubelet. O que acontece com o IP do pod e com um `emptyDir` do pod?",
               "options": [
-                "O IP muda e o emptyDir é apagado",
-                "O IP muda, mas o emptyDir permanece",
-                "O IP e o emptyDir permanecem, porque o pod e o sandbox não foram recriados",
-                "O IP permanece, mas o emptyDir é apagado"
+                "O IP muda e o `emptyDir` é apagado, porque o sandbox do pod é recriado junto com o container",
+                "O IP muda, mas o `emptyDir` permanece, porque o volume pertence ao pod e não ao sandbox",
+                "O IP e o `emptyDir` permanecem, porque o pod e o sandbox não foram recriados",
+                "O IP permanece, mas o `emptyDir` é apagado, porque o volume pertence ao container que reiniciou"
               ],
               "answer": 2,
               "explanation": "O pause segura a rede e o volume pertence ao pod. Só a recriação do pod (um pod novo) traz outro IP e um `emptyDir` vazio."
@@ -595,10 +595,10 @@
             {
               "question": "O pod tem dois init containers. O primeiro fica rodando em laço esperando o banco. O que o `kubectl get pod` mostra?",
               "options": [
-                "Running, com a aplicação já iniciada",
+                "Running, porque o primeiro init já está em execução e a aplicação inicia em paralelo",
                 "Init:0/2, e o segundo init e a aplicação ainda não começaram",
-                "Pending, porque o scheduler não o aceitou",
-                "CrashLoopBackOff"
+                "Pending, porque o scheduler ainda não aceitou o pod no nó",
+                "CrashLoopBackOff, porque o primeiro init não termina e o kubelet o reinicia em laço"
               ],
               "answer": 1,
               "explanation": "Os init containers rodam um por vez, e o próximo só começa quando o anterior termina com 0. Até lá, a aplicação nem existe e o STATUS é `Init:N/M`."
@@ -608,8 +608,8 @@
               "options": [
                 "Em `containers`, com o campo `sidecar: true`",
                 "Em `initContainers`, com `restartPolicy: Always`",
-                "Com a anotação `kubernetes.io/sidecar` no pod",
-                "Em um segundo pod com o mesmo `hostNetwork`"
+                "Com a anotação `kubernetes.io/sidecar` no pod, ao lado de `containers`",
+                "Em `containers`, com `lifecycle.type: Sidecar`"
               ],
               "answer": 1,
               "explanation": "O sidecar nativo é um init container com `restartPolicy: Always`: beta ligado por padrão na 1.29 e estável na 1.33."
@@ -617,9 +617,9 @@
             {
               "question": "Na terminação de um pod com uma aplicação e um sidecar nativo, qual é a ordem dos SIGTERM?",
               "options": [
-                "Os dois ao mesmo tempo",
-                "Sidecar primeiro, aplicação depois",
-                "Ordem arbitrária, como em containers comuns",
+                "Os dois ao mesmo tempo, como em containers comuns do pod",
+                "O sidecar primeiro, e a aplicação só depois que o sidecar sai",
+                "Em ordem alfabética pelo nome do container, como em containers comuns",
                 "A aplicação primeiro, e o sidecar só depois que a aplicação sai"
               ],
               "answer": 3,
@@ -628,10 +628,10 @@
             {
               "question": "Por que um init container de migração precisa ser idempotente?",
               "options": [
-                "Porque o init roda de novo a cada recriação do pod, e várias réplicas podem rodá-lo",
-                "Porque o Kubernetes proíbe init containers com escrita em disco",
-                "Porque ele roda uma única vez na vida do Deployment",
-                "Porque o kubelet o executa em paralelo com a aplicação"
+                "Porque o init roda de novo a cada recriação do pod, e várias réplicas o executam",
+                "Porque o Kubernetes proíbe que um init container grave em disco ou em volumes",
+                "Porque o init roda uma única vez na vida do Deployment, e uma falha o deixa pela metade",
+                "Porque o kubelet o executa em paralelo com a aplicação, e os dois disputam os mesmos dados"
               ],
               "answer": 0,
               "explanation": "Cada pod novo executa seus init containers de novo. Com várias réplicas subindo juntas, a migração precisa tolerar repetição e concorrência (um lock, como o do Flyway)."
@@ -654,10 +654,10 @@
             {
               "question": "Você roda `kubectl delete pod kube-apiserver-cp-1` e o pod volta em segundos. Por quê?",
               "options": [
-                "O ReplicaSet do control plane o recria",
-                "É um static pod: o kubelet recria o mirror enquanto o arquivo de manifesto existir no node",
-                "O scheduler agenda um pod novo no mesmo node",
-                "O etcd restaura o objeto apagado"
+                "O ReplicaSet do control plane o recria, como acontece com qualquer pod de Deployment",
+                "É um static pod: o kubelet recria o mirror enquanto o manifesto existir no node",
+                "O scheduler agenda um pod novo no mesmo node, porque o delete só remove o objeto",
+                "O etcd restaura o objeto apagado, porque o control plane tem proteção contra delete"
               ],
               "answer": 1,
               "explanation": "O objeto na API é só um espelho. O dono é o kubelet, que lê o arquivo em `staticPodPath`; para parar o pod, é preciso remover o arquivo."
@@ -665,10 +665,10 @@
             {
               "question": "A imagem do pod não tem shell. Qual comando permite investigar o pod em execução sem recriá-lo?",
               "options": [
-                "`kubectl exec -it pod -- bash`",
+                "`kubectl exec -it pod --image=busybox -- sh`",
                 "`kubectl debug -it pod --image=busybox --target=<container>`",
-                "`kubectl logs pod --previous`",
-                "`kubectl rollout restart`"
+                "`kubectl attach -it pod --image=busybox --target=<container>`",
+                "`kubectl logs pod --previous --image=busybox`"
               ],
               "answer": 1,
               "explanation": "O `kubectl debug` adiciona um container efêmero (GA na 1.25) com as ferramentas escolhidas. O `--target` o coloca no namespace de processos do container alvo."
@@ -676,10 +676,10 @@
             {
               "question": "O que o `--target` muda em um `kubectl debug`?",
               "options": [
-                "O container de debug passa a ver os processos do container alvo",
-                "O container de debug roda em outro node",
-                "O pod é recriado com a imagem de debug",
-                "O container de debug ganha as portas do alvo"
+                "O container de debug passa a enxergar os processos do container alvo",
+                "O container de debug roda em outro node, com acesso ao disco do container alvo",
+                "O pod é recriado com a imagem de debug no lugar da imagem do container alvo",
+                "O container de debug herda as portas e as probes do container alvo"
               ],
               "answer": 0,
               "explanation": "Com `--target`, o debugger entra no namespace de PID do alvo (se o runtime suportar): o `ps` lista os processos dele, e ferramentas como `jcmd` alcançam a JVM."
@@ -687,10 +687,10 @@
             {
               "question": "Qual afirmação sobre containers efêmeros está correta?",
               "options": [
-                "Podem ser removidos com `kubectl delete container`",
-                "Aceitam probes e portas, como qualquer container",
+                "Podem ser removidos do pod com `kubectl delete container`, sem recriá-lo nem reiniciá-lo",
+                "Aceitam probes e portas, como qualquer container de `spec.containers`",
                 "Não podem ser removidos nem reiniciados, e ficam em `spec.ephemeralContainers`",
-                "Só existem em static pods"
+                "Só existem em static pods, e ficam em `spec.initContainers`"
               ],
               "answer": 2,
               "explanation": "Eles servem só para depuração: sem portas, probes ou resources, e sem remoção nem restart. Ficam registrados no pod até ele terminar."
@@ -713,10 +713,10 @@
             {
               "question": "Um deploy produz uma rajada curta de `502`, embora a aplicação trate o SIGTERM. Qual é a causa mais provável?",
               "options": [
-                "O SIGTERM chega enquanto o kube-proxy ainda roteia requisições para o pod",
-                "O scheduler escolheu o node errado",
-                "A imagem é grande demais",
-                "O etcd está lento"
+                "O SIGTERM chega enquanto o kube-proxy ainda encaminha requisições ao pod",
+                "O scheduler escolheu um node sobrecarregado, e o pod novo recusa conexões na subida",
+                "A imagem é grande demais, e o pull demora mais que o prazo do rolling update",
+                "O etcd está lento, e a gravação do status do pod atrasa a próxima requisição"
               ],
               "answer": 0,
               "explanation": "A remoção do endpoint e o SIGTERM acontecem em paralelo. Um `preStop` com `sleep` mantém a aplicação servindo enquanto os proxies atualizam as regras."
@@ -724,10 +724,10 @@
             {
               "question": "`terminationGracePeriodSeconds` é 30, o `preStop` leva 10 s e a aplicação precisa de 25 s para drenar. O que acontece?",
               "options": [
-                "A aplicação ganha 25 s após o preStop, porque o prazo recomeça",
-                "O kubelet aumenta o prazo automaticamente",
-                "O preStop é ignorado",
-                "O SIGKILL chega 30 s após o início da terminação, cortando a drenagem, e o container sai com 137"
+                "A aplicação ganha 25 s depois do preStop, porque o prazo de 30 s recomeça ao fim do hook de parada",
+                "O kubelet estende o prazo sozinho até a aplicação terminar de drenar, sem SIGKILL",
+                "O preStop é ignorado quando a aplicação já trata o SIGTERM, e o prazo vale só para ela",
+                "O SIGKILL chega 30 s após o início da terminação e corta a drenagem; o container sai com 137"
               ],
               "answer": 3,
               "explanation": "O prazo é único e inclui o `preStop`: sobram 20 s para a aplicação. Passado o prazo, vem o SIGKILL (128 + 9 = 137)."
@@ -736,9 +736,9 @@
               "question": "O `kubectl delete pod` leva exatamente 30 s e o container sai com 137, embora a aplicação tenha um shutdown hook. O que verificar primeiro?",
               "options": [
                 "Se o PID 1 do container é um shell que não repassa o SIGTERM à JVM",
-                "Se o Service tem sessionAffinity",
-                "Se o node tem memória livre",
-                "Se a imagem usa Alpine"
+                "Se o Service tem `sessionAffinity: ClientIP`, que segura as conexões até o fim do prazo",
+                "Se o node tem memória livre, porque o OOM killer atrasa a entrega do SIGTERM",
+                "Se a imagem usa Alpine, porque o `musl` ignora sinais enviados ao PID 1"
               ],
               "answer": 0,
               "explanation": "Com `CMD java ...` em forma de shell, o `sh` é o PID 1 e ignora o SIGTERM. Use a forma exec ou `exec java`."
@@ -746,10 +746,10 @@
             {
               "question": "Qual é a vantagem da ação `sleep` nativa do `preStop` sobre `exec: [\"sleep\", \"10\"]`?",
               "options": [
-                "Ela termina mais rápido",
-                "Ela ignora o grace period",
-                "Não exige o binário `sleep` na imagem, o que serve a imagens distroless",
-                "Ela envia o SIGTERM antes"
+                "Ela não conta no `terminationGracePeriodSeconds`, então o prazo de drenagem não diminui",
+                "Ela envia o SIGTERM ao container antes de começar a esperar, o que acelera o desligamento",
+                "Dispensa o binário `sleep` na imagem, o que serve a imagens distroless",
+                "Ela aceita tempos fracionados e ignora o limite de `terminationGracePeriodSeconds`"
               ],
               "answer": 2,
               "explanation": "A ação é executada pelo próprio kubelet (alfa na 1.29, beta na 1.30, estável na 1.34), então a imagem não precisa de nenhum utilitário."
@@ -783,10 +783,10 @@
             {
               "question": "Você muda `spec.replicas` de 3 para 5 em um Deployment. O que acontece com os ReplicaSets?",
               "options": [
-                "Um ReplicaSet novo é criado, com 5 pods",
+                "Um ReplicaSet novo é criado com 5 pods, e o antigo é reduzido a 0",
                 "O ReplicaSet atual é escalado para 5, e nenhum ReplicaSet novo é criado",
-                "Todos os pods são recriados",
-                "O Deployment recusa a mudança"
+                "Todos os pods são recriados, porque a mudança de réplicas altera o template do Pod",
+                "O Deployment recusa a mudança, porque `spec.replicas` é imutável depois da criação"
               ],
               "answer": 1,
               "explanation": "Só mudanças em `spec.template` mudam o `pod-template-hash` e criam um ReplicaSet novo. Mudar `replicas` apenas escala o ReplicaSet atual."
@@ -794,10 +794,10 @@
             {
               "question": "Alguém roda `kubectl scale rs web-79ffc79c64 --replicas=5` em um ReplicaSet gerenciado por um Deployment de 3 réplicas. O que acontece?",
               "options": [
-                "O ReplicaSet fica com 5 pods",
-                "O Deployment cria um ReplicaSet extra",
-                "O comando falha com Forbidden",
-                "O deployment-controller reverte o ReplicaSet para 3"
+                "O ReplicaSet passa a ter 5 pods, e o Deployment atualiza `spec.replicas` para 5",
+                "O Deployment cria um segundo ReplicaSet com 2 pods para completar as 5 réplicas",
+                "O comando falha com Forbidden, porque ReplicaSets de um Deployment são somente leitura",
+                "O deployment-controller reverte o ReplicaSet para 3 réplicas, conforme o Deployment"
               ],
               "answer": 3,
               "explanation": "O Deployment zela pelo próprio ReplicaSet. Quem tem dono obedece ao dono: para mudar o número de pods, mude o Deployment."
@@ -806,9 +806,9 @@
               "question": "Depois de um `kubectl rollout undo`, por que o rollback é rápido?",
               "options": [
                 "Ele reaproveita o ReplicaSet antigo, que ficou guardado com 0 réplicas",
-                "Ele baixa a imagem antiga de novo, mas em paralelo",
-                "Ele restaura um backup do etcd",
-                "Ele reinicia todos os nodes"
+                "Ele reconstrói a imagem antiga a partir do histórico do `kubectl`, em paralelo nos nodes",
+                "Ele restaura o objeto do Deployment a partir do último backup do etcd",
+                "Ele recria o Deployment inteiro a partir da última revisão, sem aproveitar os pods atuais"
               ],
               "answer": 0,
               "explanation": "Os ReplicaSets antigos ficam com 0 réplicas (até `revisionHistoryLimit`, padrão 10). O undo os escala de volta, sem criar nada do zero, e a revisão ganha um número novo."
@@ -816,10 +816,10 @@
             {
               "question": "Você usa a tag `latest` e publica uma imagem nova com o mesmo nome. O que acontece com o Deployment?",
               "options": [
-                "Um rollout é disparado automaticamente",
-                "O Deployment reinicia os pods um a um",
+                "Um rollout dispara sozinho, porque o controller consulta o registry e compara os digests",
+                "Os pods são reiniciados um a um, porque o kubelet detecta a imagem nova no registry",
                 "Nada: o template não mudou, então o hash é o mesmo e não há rollout",
-                "O API server recusa a tag"
+                "O API server recusa a tag `latest` quando já existe uma imagem com esse nome"
               ],
               "answer": 2,
               "explanation": "A tag não muda o `spec.template`. Use tags imutáveis ou digests, para o template mudar e o rollout acontecer."
@@ -853,10 +853,10 @@
             {
               "question": "Por que `maxSurge: 0` e `maxUnavailable: 0` ao mesmo tempo é recusado?",
               "options": [
-                "Porque o rollout seria rápido demais",
-                "Porque o rollout nunca andaria: não pode criar nem apagar pods",
-                "Porque o Kubernetes exige pelo menos 25%",
-                "Porque dobraria o custo"
+                "Porque o rollout trocaria todos os pods de uma vez, e o Kubernetes exige troca gradual",
+                "Porque o rollout travaria: não poderia criar nem apagar pods",
+                "Porque o Kubernetes exige que ao menos um dos dois valores seja 25% ou mais",
+                "Porque o rollout dobraria o número de pods e estouraria a quota do namespace"
               ],
               "answer": 1,
               "explanation": "Sem surge, não se cria um pod novo antes de apagar um antigo; sem unavailable, não se apaga nenhum. A API recusa os dois em 0."
@@ -864,10 +864,10 @@
             {
               "question": "Uma versão nova usa uma imagem inexistente. O que acontece com o serviço durante o rollout?",
               "options": [
-                "Todos os pods são trocados e o serviço cai",
-                "O Kubernetes reverte para a versão anterior sozinho",
-                "O rollout trava na primeira onda: os pods antigos seguem atendendo, e depois do progressDeadlineSeconds o status marca ProgressDeadlineExceeded",
-                "O Deployment é apagado"
+                "Os pods antigos são trocados mesmo assim, e o serviço fica fora do ar até alguém corrigir a imagem",
+                "O Kubernetes reverte sozinho para a revisão anterior ao estourar `progressDeadlineSeconds`",
+                "O rollout trava na primeira onda: os pods antigos seguem atendendo, e após `progressDeadlineSeconds` aparece ProgressDeadlineExceeded",
+                "O Deployment é apagado ao estourar `progressDeadlineSeconds`, e os pods antigos ficam sem dono"
               ],
               "answer": 2,
               "explanation": "Os pods novos nunca ficam prontos, então o Deployment não avança. O Kubernetes só marca a falha (600 s por padrão); o `rollout undo` é uma ação sua."
@@ -875,10 +875,10 @@
             {
               "question": "Um Deployment de 3 réplicas com 25% e 25%. O que o rollout faz com a capacidade?",
               "options": [
-                "Cai a 67%, porque um pod sai antes",
-                "Sobe 1 pod novo e só apaga um antigo quando o novo fica pronto, sem reduzir a capacidade",
-                "Sobe os 3 pods novos de uma vez",
-                "Apaga os 3 pods antigos primeiro"
+                "Cai a 67%, porque um pod antigo sai antes de o novo ficar pronto",
+                "Sobe 1 pod novo e só apaga um antigo quando o novo fica pronto, sem perder capacidade",
+                "Sobe os 3 pods novos de uma vez e só então apaga os 3 antigos",
+                "Apaga os 3 pods antigos primeiro e depois sobe os 3 novos"
               ],
               "answer": 1,
               "explanation": "Com 3 réplicas, o surge é `ceil(0,75) = 1` e o unavailable é `floor(0,75) = 0`: nunca há menos de 3 pods prontos."
@@ -901,10 +901,10 @@
             {
               "question": "O container de uma JVM sai com código 137 e o `describe` mostra `OOMKilled`, sem nenhum `OutOfMemoryError` no log. O que aconteceu?",
               "options": [
-                "O heap chegou ao -Xmx",
-                "O kernel matou o processo ao passar do memory.max do cgroup",
-                "O scheduler despejou o pod por falta de CPU",
-                "A liveness probe falhou"
+                "O heap chegou ao -Xmx, e a JVM encerrou o processo sem escrever o erro no log",
+                "O kernel encerrou o processo ao ultrapassar o `memory.max` do cgroup",
+                "O scheduler despejou o pod porque o node ficou sem CPU livre",
+                "A liveness probe falhou, e o kubelet encerrou o container com SIGKILL"
               ],
               "answer": 1,
               "explanation": "O `OutOfMemoryError` é do heap, dentro da JVM. O `OOMKilled` é do kernel, quando o processo inteiro (heap, metaspace, pilhas, buffers diretos) passa do limite do container."
@@ -923,10 +923,10 @@
             {
               "question": "Com `limits.cpu: 200m`, a aplicação não passa de 20% de um núcleo, mas o node tem CPU livre. O que o kernel faz?",
               "options": [
-                "Nada: o limite só vale quando há disputa",
-                "Mata o container ao passar do limite",
-                "Aplica throttling: as threads param ao esgotar a cota de 20 ms por período de 100 ms",
-                "Move o pod para outro node"
+                "Nada: o limite só vale quando há disputa por CPU entre os pods do node",
+                "Mata o container com SIGKILL assim que a CPU passa do limite em um período",
+                "Faz throttling: as threads param ao esgotar a cota de 20 ms de cada período de 100 ms",
+                "Move o pod para outro node com mais CPU livre, e o container reinicia lá"
               ],
               "answer": 2,
               "explanation": "O `cpu.max` é uma cota por período. Esgotada, todas as threads esperam o próximo período, mesmo com CPU sobrando no node."
@@ -934,10 +934,10 @@
             {
               "question": "Um container Java com limite de 512 Mi roda sem flags de memória. Qual é o teto do heap, e o que isso sugere?",
               "options": [
-                "Cerca de 128 MiB (25%): muita memória do container fica sem uso, e o ajuste do MaxRAMPercentage é uma opção",
-                "512 MiB: o heap usa tudo",
-                "256 MiB, sempre",
-                "Ilimitado, porque a JVM ignora o cgroup"
+                "Cerca de 128 MiB (25%): sobra memória no container, e `MaxRAMPercentage` permite ajustar",
+                "512 MiB (100%): o heap usa todo o limite, e a JVM não reserva nada para metaspace",
+                "256 MiB (50%): metade do limite vai para o heap, e `MaxRAMPercentage` não tem efeito algum",
+                "Ilimitado: a JVM ignora o cgroup, e só o `-Xmx` impede que o container morra"
               ],
               "answer": 0,
               "explanation": "Em um teste, o padrão de 25% deu um heap máximo de 123 MiB. Subir para 50 a 75% aproveita melhor, desde que sobre espaço para metaspace, pilhas e buffers diretos."
@@ -960,10 +960,10 @@
             {
               "question": "A readiness probe de um pod falha. O que o kubelet faz?",
               "options": [
-                "Reinicia o container",
-                "Apaga o pod",
-                "Marca o pod como não pronto: ele sai dos endpoints do Service, sem reiniciar",
-                "Aumenta o limite de memória"
+                "Reinicia o container, e o pod volta aos endpoints quando a probe passar de novo",
+                "Apaga o pod, e o ReplicaSet cria um substituto no mesmo node",
+                "Marca o pod como não pronto: ele sai dos endpoints do Service, sem reinício",
+                "Marca o pod como não pronto e o reagenda em outro node, para repetir a probe lá"
               ],
               "answer": 2,
               "explanation": "A readiness só decide se o pod recebe tráfego. Quando passa de novo, o pod volta aos endpoints. Quem reinicia é a liveness (ou a startup, ao estourar o limite)."
@@ -971,10 +971,10 @@
             {
               "question": "Uma JVM leva 30 s para subir, e a `livenessProbe` (`periodSeconds: 5`, `failureThreshold: 3`) começa logo. Qual é o efeito mais provável, e o conserto?",
               "options": [
-                "Nenhum: a liveness espera a aplicação",
-                "O container é morto antes de ficar pronto, em ciclo; o conserto é uma startupProbe com orçamento maior que 30 s",
-                "O pod fica sempre Pending",
-                "O Service para de funcionar"
+                "Nenhum: a liveness só passa a valer depois que a aplicação responde pela primeira vez",
+                "O container é morto antes de ficar pronto, em ciclo; o conserto é uma startupProbe que cubra mais de 30 s",
+                "O pod fica sempre Pending; o conserto é aumentar `requests.memory` do container",
+                "O Service para de enviar tráfego, sem reiniciar o container; o conserto é uma readinessProbe com `periodSeconds` maior"
               ],
               "answer": 1,
               "explanation": "Em cerca de 15 s de falhas, o kubelet reinicia o container. Com `startupProbe`, a liveness e a readiness ficam desligadas até a startup passar."
@@ -982,10 +982,10 @@
             {
               "question": "Por que a liveness não deve consultar o banco de dados?",
               "options": [
-                "Porque o banco não aceita conexões do kubelet",
-                "Porque o Kubernetes proíbe consultas SQL",
-                "Porque o `timeoutSeconds` nunca pode ser maior que 1 s",
-                "Porque, se o banco ficar lento, todas as réplicas falham juntas e são reiniciadas em cascata, piorando o problema"
+                "Porque o kubelet não tem rota até o banco, e a probe falharia sempre por falta de rede",
+                "Porque o Kubernetes proíbe probes do tipo `exec`, e consultar o banco exige `exec`",
+                "Porque o `timeoutSeconds` da liveness nunca pode passar de 1 s, o que impede consultas lentas ao banco de dados",
+                "Porque, com o banco lento, todas as réplicas falham juntas e reiniciam em cascata, piorando o problema"
               ],
               "answer": 3,
               "explanation": "A liveness existe para o caso em que só reiniciar ajuda, e reiniciar a aplicação não conserta o banco. A dependência vai, no máximo, na readiness, com cautela."
@@ -1027,10 +1027,10 @@
             {
               "question": "Um cluster tem 3 workers e 1 node de control plane com o taint `node-role.kubernetes.io/control-plane:NoSchedule`. Quantos pods tem um DaemonSet sem nenhuma toleration?",
               "options": [
-                "4, um por node",
-                "3, só os workers",
-                "1, só o control plane",
-                "0, o DaemonSet espera os taints saírem"
+                "4, um por node, porque o DaemonSet ignora os taints por padrão",
+                "3, só nos workers, porque o taint do control plane barra o pod",
+                "1, só no control plane, porque os taints atraem os DaemonSets",
+                "0, porque o DaemonSet só cria pods quando nenhum node tem taint"
               ],
               "answer": 1,
               "explanation": "O taint `NoSchedule` impede o pod no control plane, e o DaemonSet comum não o tolera. O `DESIRED` conta só os nodes elegíveis. Com a toleration para `node-role.kubernetes.io/control-plane`, o quarto pod aparece."
@@ -1038,9 +1038,9 @@
             {
               "question": "Um node novo entra no cluster. O que acontece com um DaemonSet já existente que o abrange?",
               "options": [
-                "Nada: é preciso rodar `kubectl scale` para aumentar o número de pods",
-                "O DaemonSet precisa ser apagado e criado de novo",
-                "O `kube-proxy` cria o pod do agente",
+                "Nada, até alguém rodar `kubectl scale` para aumentar o número de pods do DaemonSet",
+                "Nada, até o DaemonSet ser apagado e criado de novo para enxergar o node",
+                "O `kube-proxy` do node novo cria o pod do agente, a partir do template do DaemonSet",
                 "O controller cria o pod no node novo sozinho, e o `DESIRED` sobe em um"
               ],
               "answer": 3,
@@ -1060,10 +1060,10 @@
             {
               "question": "Por que `kubectl drain node-4` falha em um node que roda pods de DaemonSet, se você não passa nenhuma opção a mais?",
               "options": [
-                "Porque o node ainda está `Ready`",
-                "Porque o DaemonSet recria o pod no mesmo node, em ciclo",
-                "Porque o drain recusa pods gerenciados por DaemonSet sem `--ignore-daemonsets`",
-                "Porque o PodDisruptionBudget do DaemonSet está em 0"
+                "Porque o node ainda está `Ready`, e o drain só funciona depois de um `cordon`",
+                "Porque o DaemonSet recria o pod no mesmo node em ciclo, e o drain nunca termina",
+                "Porque o drain recusa pods gerenciados por DaemonSet, a menos que se passe `--ignore-daemonsets`",
+                "Porque o PodDisruptionBudget do DaemonSet está em 0 e bloqueia a remoção dos pods"
               ],
               "answer": 2,
               "explanation": "O erro é `cannot delete DaemonSet-managed Pods (use --ignore-daemonsets to ignore)`. Com a opção, os pods ficam no node, o que é o comportamento certo: o controller os recriaria na hora."
@@ -1086,10 +1086,10 @@
             {
               "question": "Você roda `kubectl delete pod db-1` em um StatefulSet com `volumeClaimTemplates`. O que acontece?",
               "options": [
-                "O StatefulSet recria o pod com outro nome e um volume novo",
-                "O pod some e o StatefulSet reduz as réplicas para 2",
+                "O StatefulSet recria o pod com outro nome (`db-3`) e um volume novo",
+                "O pod some, e o StatefulSet reduz as réplicas para 2, mantendo o PVC `dados-db-1`",
                 "O StatefulSet recria o `db-1` com o mesmo nome, remontando o PVC `dados-db-1`",
-                "O PVC `dados-db-1` é apagado junto com o pod"
+                "O StatefulSet recria o `db-1` com o mesmo nome, mas apaga o PVC `dados-db-1` e cria outro"
               ],
               "answer": 2,
               "explanation": "A identidade (nome, DNS e volume) sobrevive. O PVC não é apagado com o pod; só `persistentVolumeClaimRetentionPolicy` mudaria isso, e apenas em escala para baixo ou na remoção do StatefulSet. O IP pode mudar."
@@ -1100,7 +1100,7 @@
                 "O node de `db-0` quebra (falha de hardware) e o pod some de uma vez",
                 "Um `kubectl drain` do node que roda `db-0` e `db-1`",
                 "O cluster autoscaler reduzindo o node de `db-2`",
-                "Um upgrade de node gerenciado que evacua os nodes um a um"
+                "Um upgrade de node gerenciado que evacua os nodes um de cada vez, por meio de `eviction`"
               ],
               "answer": 0,
               "explanation": "O PDB só vale para disrupções voluntárias que passam pela Eviction API (drain, autoscaler, upgrades). Falha de node, OOM e `kubectl delete pod` não passam por ele."
@@ -1108,10 +1108,10 @@
             {
               "question": "Um StatefulSet de 3 pods (`db-0` a `db-2`) tem `updateStrategy.rollingUpdate.partition: 2`. Você muda a imagem. Quais pods são atualizados?",
               "options": [
-                "Todos, em ordem de 0 a 2",
+                "Todos, em ordem de 2 até 0, porque a `partition` só define a ordem",
                 "Nenhum: a `partition` bloqueia toda atualização",
                 "`db-0` e `db-1`, que têm ordinal menor que 2",
-                "Só o `db-2`"
+                "Só o `db-2`, que tem ordinal 2 ou maior"
               ],
               "answer": 3,
               "explanation": "Pods com ordinal maior ou igual à `partition` são atualizados; os menores ficam na versão antiga. Baixar a partition para 0 libera `db-1` e depois `db-0`, nessa ordem, do maior ordinal ao menor."
@@ -1119,10 +1119,10 @@
             {
               "question": "Depois de um `kubectl drain` que passou pelo PDB, o pod `db-0` ficou `Pending` com `didn't match PersistentVolume's node affinity`. Qual é a causa?",
               "options": [
-                "O PDB ainda está bloqueando o pod",
+                "O PDB ainda está bloqueando o pod, e o StatefulSet espera a próxima janela de disrupção",
                 "O PV do tipo `local-path` está fisicamente no node drenado, e o pod só pode rodar lá",
-                "O StatefulSet em `OrderedReady` espera o `db-1`",
-                "O pod não tem `requests` de CPU"
+                "O StatefulSet em `OrderedReady` espera o `db-1` ficar pronto antes de recriar o `db-0`",
+                "O pod não tem `requests` de CPU, e o scheduler não consegue escolher outro node"
               ],
               "answer": 1,
               "explanation": "Volumes locais prendem o pod ao node. Com armazenamento de rede (EBS, Persistent Disk, Ceph), o pod migra para outro node da mesma zona. Aqui, o pod voltou depois do `kubectl uncordon`."
@@ -1145,10 +1145,10 @@
             {
               "question": "Um Job tem `backoffLimit: 3` e um comando que sempre falha, com `restartPolicy: Never`. Quantos pods ele cria no total?",
               "options": [
-                "3",
-                "4, a execução inicial e mais 3 novas tentativas",
-                "6, o padrão do Kubernetes",
-                "Um só, que é reiniciado 3 vezes"
+                "3, porque o `backoffLimit` conta também a execução inicial",
+                "4, a execução inicial mais 3 novas tentativas",
+                "6, porque o `backoffLimit` conta duas vezes cada falha",
+                "1, que o kubelet reinicia 3 vezes, como acontece com `restartPolicy: OnFailure`"
               ],
               "answer": 1,
               "explanation": "Com `Never`, cada falha vira um pod novo: 1 inicial mais 3 tentativas. O atraso entre elas foi de cerca de 10, 20 e 40 segundos. O Job termina com `BackoffLimitExceeded`."
@@ -1156,10 +1156,10 @@
             {
               "question": "Um Job `Indexed` com `completions: 6` roda seis pods. Como cada pod sabe qual fatia do trabalho é a dele?",
               "options": [
-                "Pela variável de ambiente `JOB_COMPLETION_INDEX`, de 0 a 5",
-                "Pelo hostname do node",
-                "Pelo `pod-template-hash`",
-                "O pod não sabe: todos fazem o mesmo trabalho"
+                "Pela variável de ambiente `JOB_COMPLETION_INDEX`, com valores de 0 a 5",
+                "Pelo `pod-template-hash`, que o controller numera de 0 a 5",
+                "Pelo nome do node em que o pod foi agendado, em ordem de 0 a 5",
+                "Por um arquivo `/etc/job/index` que o kubelet monta em cada pod, de 0 a 5"
               ],
               "answer": 0,
               "explanation": "No modo `Indexed`, cada pod recebe `JOB_COMPLETION_INDEX` (e a anotação `batch.kubernetes.io/job-completion-index`). O Job só termina quando todos os índices têm um sucesso. O total de índices não vem por variável: passe-o no manifesto."
@@ -1167,10 +1167,10 @@
             {
               "question": "Um CronJob com `concurrencyPolicy: Forbid` chega ao horário e a execução anterior ainda roda. O que acontece?",
               "options": [
-                "As duas rodam ao mesmo tempo",
-                "A execução antiga é apagada e a nova começa",
-                "O CronJob é suspenso",
-                "O horário é pulado, com o evento `JobAlreadyActive`, a menos que a anterior termine dentro do `startingDeadlineSeconds`"
+                "As duas rodam ao mesmo tempo, e o CronJob registra o evento `JobAlreadyActive`",
+                "A execução antiga é interrompida e apagada, e a nova começa no lugar dela",
+                "O CronJob é suspenso até alguém ajustar `spec.suspend` para `false`",
+                "A execução nova é pulada, e o evento `JobAlreadyActive` é registrado"
               ],
               "answer": 3,
               "explanation": "`Forbid` impede a sobreposição. `Allow` deixaria as duas rodarem e `Replace` apagaria a antiga. Na prática, o horário perdido ainda pode ser iniciado se a execução anterior terminar dentro do `startingDeadlineSeconds`."
@@ -1178,10 +1178,10 @@
             {
               "question": "Um pod do Job sai com o código 42, que casa com uma regra `FailJob` do `podFailurePolicy`. Qual é o efeito?",
               "options": [
-                "O pod é repetido, depois de 10 segundos",
-                "O `backoffLimit` é reduzido em 1",
-                "O Job falha imediatamente, sem consumir as tentativas e o atraso",
-                "O Job ignora a falha e continua"
+                "O pod é repetido depois de 10 segundos, e a tentativa conta no `backoffLimit` do próprio Job",
+                "O `backoffLimit` é reduzido em 1, e o pod é repetido com atraso maior",
+                "O Job falha na hora, sem gastar as tentativas do `backoffLimit` nem esperar o atraso",
+                "O Job ignora a falha, e o pod não conta nas tentativas"
               ],
               "answer": 2,
               "explanation": "A ação `FailJob` derruba o Job na hora, útil para erros de configuração que repetir não resolve. `Ignore` é a ação que não conta a falha. Exige `restartPolicy: Never`."
@@ -1213,10 +1213,10 @@
             {
               "question": "Um pod do Service `api` está `Running`, mas a readiness probe falha. O que acontece com o tráfego do Service?",
               "options": [
-                "O pod é reiniciado pelo Service",
-                "O pod é apagado e recriado",
+                "O Service reinicia o pod, e o endpoint volta quando a probe passar de novo",
+                "O Service remove o pod, e o ReplicaSet cria um substituto que recebe o tráfego",
                 "O endpoint fica com `ready=false` e deixa de receber conexões novas, com o pod continuando vivo",
-                "Nada: o Service ignora a readiness"
+                "Nada: o Service usa só o estado `Running` do pod e ignora a readiness"
               ],
               "answer": 2,
               "explanation": "A readiness manda na lista de endpoints. O pod fica fora da distribuição e volta sozinho quando a probe passa; quem reinicia containers é a liveness."
@@ -1224,10 +1224,10 @@
             {
               "question": "Qual é a relação correta entre os tipos de Service?",
               "options": [
-                "`LoadBalancer` = `NodePort` + um balanceador externo, e `NodePort` = `ClusterIP` + uma porta em cada node",
-                "`NodePort` = `LoadBalancer` + um IP interno",
-                "`ClusterIP` = `NodePort` + um CNAME",
-                "Os três são independentes e não se combinam"
+                "`LoadBalancer` inclui um `NodePort` e um balanceador externo; `NodePort` inclui um `ClusterIP` e uma porta em cada node",
+                "`NodePort` inclui um `LoadBalancer` e um IP interno; `ClusterIP` inclui um `NodePort` sem a porta do node",
+                "`ClusterIP` inclui um `NodePort` e um CNAME; `LoadBalancer` inclui um `ClusterIP` e um registro DNS",
+                "Os três tipos são independentes: cada Service tem um tipo só, sem incluir os outros"
               ],
               "answer": 0,
               "explanation": "Cada tipo estende o anterior: o NodePort cria também um ClusterIP, e o LoadBalancer cria também um NodePort. O ExternalName é a exceção, só um CNAME."
@@ -1235,10 +1235,10 @@
             {
               "question": "Em um Service `api` de porta 80, um `curl 10.43.12.235:81` fica pendurado, enquanto o `:80` responde. Por quê?",
               "options": [
-                "O kube-proxy está desligado",
-                "O DNS não resolve a porta 81",
-                "O pod escuta só na 80",
-                "O ClusterIP é virtual: só as portas declaradas no Service têm regra, e nada responde nas outras"
+                "O kube-proxy só instala regras para a porta 80 por padrão, e a 81 exigiria `--ports`",
+                "O CoreDNS só resolve a porta 80, e a 81 exige um registro SRV criado à mão",
+                "O ClusterIP responde em qualquer porta, mas o pod só escuta na 80 e descarta em silêncio os pacotes da 81",
+                "O ClusterIP é virtual: só as portas declaradas no Service têm regra, e as outras não respondem"
               ],
               "answer": 3,
               "explanation": "Não há processo no ClusterIP. A regra do kube-proxy casa destino e porta do Service; qualquer outra porta não é reescrita. Por isso o teste correto é na porta do Service, não um `ping`."
@@ -1246,10 +1246,10 @@
             {
               "question": "No laboratório com k3s, um Service `LoadBalancer` ficou com `EXTERNAL-IP` igual à lista de IPs dos nodes. O que explica isso?",
               "options": [
-                "É assim que toda nuvem funciona",
-                "O ServiceLB do k3s cria um DaemonSet `svclb-*` e usa os IPs dos nodes; na nuvem, o IP vem do provedor",
-                "O Traefik aloca os IPs",
-                "O NodePort sempre preenche o EXTERNAL-IP"
+                "O cloud-controller-manager do k3s pede um IP ao provedor, que devolve os IPs dos nodes",
+                "O ServiceLB do k3s cria um DaemonSet `svclb-*` com os IPs dos nodes; na nuvem, o IP vem do provedor",
+                "O kube-proxy do k3s preenche o EXTERNAL-IP com os IPs dos nodes quando não há provedor",
+                "O NodePort sempre preenche o `EXTERNAL-IP` com os IPs dos nodes, em qualquer cluster"
               ],
               "answer": 1,
               "explanation": "O ServiceLB (klipper) é específico do k3s. Em um cluster na nuvem, o cloud-controller-manager cria um balanceador e grava um único IP ou DNS, normalmente cobrado por Service."
@@ -1284,9 +1284,9 @@
               "question": "Um cliente gRPC abre uma conexão com o ClusterIP e faz milhares de chamadas. Como elas se distribuem entre os 3 pods?",
               "options": [
                 "Todas vão para o mesmo pod, porque o sorteio acontece por conexão",
-                "Divididas igualmente, por requisição",
-                "Em round robin entre os pods",
-                "Divididas pela carga de CPU de cada pod"
+                "Divididas igualmente, porque o kube-proxy sorteia um pod a cada requisição",
+                "Em round robin entre os pods, porque o ClusterIP alterna o destino a cada chamada",
+                "Divididas conforme a carga de CPU de cada pod, que o kube-proxy mede"
               ],
               "answer": 0,
               "explanation": "O DNAT e o conntrack fixam a conexão no pod sorteado na abertura. HTTP/2 multiplexa tudo em uma conexão: o balanceamento por requisição exige cliente com balanceamento próprio, limite de vida da conexão ou um proxy L7."
@@ -1294,10 +1294,10 @@
             {
               "question": "No laboratório, 30 conexões novas a um Service de 3 pods deram 13, 4 e 13. O que isso indica?",
               "options": [
-                "Um defeito do kube-proxy",
-                "O sorteio é estatístico por conexão e só se aproxima de um terço para cada pod com muitas conexões",
-                "O Service favorece os pods mais novos",
-                "O conntrack reaproveitou conexões antigas"
+                "Um defeito do kube-proxy, que sorteia com pesos errados entre os pods",
+                "O sorteio é estatístico por conexão e só se aproxima de um terço com muitas conexões",
+                "O Service favorece os pods mais novos, que recebem mais conexões que os antigos do mesmo Deployment",
+                "O conntrack reaproveitou conexões antigas, o que distorceu a contagem das novas"
               ],
               "answer": 1,
               "explanation": "Cada conexão sorteia de forma independente. Com amostras pequenas, a variação é normal; com milhares de conexões, a distribuição fica perto do uniforme."
@@ -1305,10 +1305,10 @@
             {
               "question": "Qual é o estado do modo IPVS do kube-proxy nas versões atuais?",
               "options": [
-                "É o padrão desde a 1.20",
-                "É o único modo com suporte a Windows",
-                "Foi substituído pelo iptables, que usa tabelas de hash",
-                "Está descontinuado desde a 1.35; o nftables (estável na 1.33) é o substituto recomendado"
+                "É o padrão desde a 1.20, e o iptables passou a ser tratado como legado",
+                "É o único modo com suporte a Windows, e por isso continua recomendado",
+                "Foi substituído pelo iptables, que passou a usar tabelas de hash a partir da 1.35",
+                "Foi descontinuado na 1.35, e o modo nftables (estável na 1.33) é o substituto"
               ],
               "answer": 3,
               "explanation": "O IPVS tinha tabelas de hash e vários algoritmos (`rr`, `lc`, `sh`...), mas foi descontinuado. O nftables, que exige kernel 5.13 ou mais, entrega o desempenho com a API moderna do netfilter."
@@ -1331,10 +1331,10 @@
             {
               "question": "O que o DNS do cluster devolve para o nome de um Service headless (`clusterIP: None`) com três pods prontos?",
               "options": [
-                "Um único IP virtual, o ClusterIP",
-                "Um CNAME para o primeiro pod",
-                "Nada: o headless não tem registro DNS",
-                "Um registro A para cada pod pronto, e o cliente escolhe a qual conectar"
+                "Um único registro A com o ClusterIP, e o kube-proxy escolhe o pod",
+                "Um CNAME para o primeiro pod pronto, que atende todas as conexões do cliente",
+                "Nada: o headless não tem registro DNS, e o cliente lista os pods pela API",
+                "Um registro A para cada pod pronto, e o cliente escolhe a qual se conectar"
               ],
               "answer": 3,
               "explanation": "No headless não existe IP virtual nem regra do kube-proxy. O DNS devolve os IPs dos pods, e a escolha (e a renovação da lista) fica com o cliente: é o `dnsrr` do Swarm."
@@ -1342,10 +1342,10 @@
             {
               "question": "Um Service `ExternalName` aponta para `example.com`. Um `curl http://ext/` de dentro do cluster responde 403, e com `-H 'Host: example.com'` responde 200. Qual é a causa?",
               "options": [
-                "O kube-proxy bloqueia o ExternalName",
-                "O ExternalName é só um CNAME, sem proxy: a requisição sai com `Host: ext`, que o destino recusa",
-                "O Service precisa de `targetPort`",
-                "O CoreDNS devolveu o IP errado"
+                "O kube-proxy encaminha o tráfego do ExternalName por um proxy que remove o cabeçalho `Host` original",
+                "O ExternalName é só um CNAME, sem proxy: a requisição sai com `Host: ext`, e o destino a recusa",
+                "O Service ExternalName precisa de `targetPort` para repassar o cabeçalho `Host` ao destino",
+                "O CoreDNS devolveu o IP de outro host, e o destino recusa a requisição por IP errado"
               ],
               "answer": 1,
               "explanation": "Sem proxy, o cabeçalho Host (e o SNI, no HTTPS) continua sendo o nome interno. Por isso o ExternalName costuma exigir o nome real na URL."
@@ -1353,10 +1353,10 @@
             {
               "question": "Com `externalTrafficPolicy: Local` em um NodePort, um node **sem** pod do Service recebe uma conexão. O que acontece?",
               "options": [
-                "Ela é encaminhada para um pod de outro node, com SNAT",
-                "O kube-proxy cria um pod no node",
-                "A conexão é descartada, e por isso o balanceador usa o `healthCheckNodePort` para só enviar tráfego aos nodes com pod",
-                "O Service muda para `Cluster` automaticamente"
+                "Ela é encaminhada a um pod de outro node, com SNAT, e o IP do cliente se perde",
+                "O kube-proxy cria um pod do Service no node, e a conexão é atendida por ele",
+                "A conexão é descartada; por isso o balanceador usa o `healthCheckNodePort` para enviar tráfego só aos nodes com pod",
+                "O Service muda sozinho para `Cluster`, e o balanceador passa a enviar a todos os nodes"
               ],
               "answer": 2,
               "explanation": "O `Local` só envia ao que é local, sem segundo salto e preservando o IP de origem. Nodes sem pod não respondem; em um LoadBalancer, o health check mantém esses nodes fora do balanceador."
@@ -1364,10 +1364,10 @@
             {
               "question": "Qual é a principal diferença entre `internalTrafficPolicy: Local` e `trafficDistribution`?",
               "options": [
-                "`Local` é uma regra rígida (sem endpoint local, a conexão é descartada); `trafficDistribution` é uma preferência que usa os distantes na falta de próximos",
-                "São o mesmo campo com nomes diferentes",
-                "`trafficDistribution` só vale para tráfego externo",
-                "`Local` é uma preferência e `trafficDistribution` é uma regra rígida"
+                "`Local` é regra rígida (sem endpoint local, descarta a conexão); `trafficDistribution` é preferência que usa os distantes na falta de próximos",
+                "São o mesmo campo com nomes diferentes: os dois descartam a conexão quando não há endpoint local",
+                "`trafficDistribution` só vale para tráfego externo, e `Local` só vale para tráfego interno",
+                "`Local` é uma preferência, que recorre aos endpoints distantes, e `trafficDistribution` é uma regra rígida"
               ],
               "answer": 0,
               "explanation": "O `Local` garante o endpoint do mesmo node ou nada. O `trafficDistribution` (`PreferSameZone`, `PreferSameNode`) só sugere a proximidade e continua funcionando se não houver endpoint próximo."
@@ -1391,9 +1391,9 @@
               "question": "Um Service seleciona `app=web`. Há 9 pods `web-v1` e 1 pod `web-v2`, todos com `app=web`. Qual fatia das conexões **novas** vai para a `v2`?",
               "options": [
                 "Cerca de 10%, por sorteio entre os 10 endpoints",
-                "Exatamente 10%, por requisição",
-                "0%: o Service só envia para a primeira versão",
-                "50%: cada Deployment recebe metade"
+                "Exatamente 10%, porque o Service divide as requisições na proporção das réplicas",
+                "0%: o Service só envia tráfego aos pods da primeira versão criada",
+                "50%: o Service divide o tráfego igualmente entre os dois Deployments"
               ],
               "answer": 0,
               "explanation": "Todos os pods são endpoints, e cada conexão nova sorteia um dos dez. A fatia é `novos / (antigos + novos)`, estatística, e por conexão (no laboratório: 22 de 300)."
@@ -1401,10 +1401,10 @@
             {
               "question": "Por que um canário de 10% por réplicas pode, na prática, mandar 0% ou 100% das requisições de um cliente HTTP/2 para a `v2`?",
               "options": [
-                "Porque o Service usa hash do IP do cliente",
-                "Porque o HTTP/2 desativa o kube-proxy",
+                "Porque o Service usa hash do IP do cliente, e cada cliente cai sempre no mesmo pod",
+                "Porque o HTTP/2 desativa as regras do kube-proxy, e o cliente fala direto com um pod",
                 "Porque o sorteio é por conexão: uma conexão longa cai inteira em um pod",
-                "Porque o `v2` tem prioridade"
+                "Porque o sorteio favorece o pod mais novo, que recebe as conexões de clientes HTTP/2"
               ],
               "answer": 2,
               "explanation": "O DNAT e o conntrack fixam a conexão no pod sorteado na abertura. Com multiplexação, todas as requisições seguem o mesmo caminho."
@@ -1412,10 +1412,10 @@
             {
               "question": "Em um blue-green com `selector: {app: web, versao: v1}`, como se vira o tráfego para a `v2`?",
               "options": [
-                "Escalando o Deployment da `v2` a zero",
-                "Apagando o Service e recriando",
-                "Trocando o `selector` para `versao: v2`: o EndpointSlice passa a ter só os pods da `v2`",
-                "Mudando a `port` do Service"
+                "Escalando o Deployment da `v1` a zero: o Service passa a enviar tudo para a `v2`",
+                "Apagando o Service e recriando com o mesmo nome, para o kube-proxy recarregar a lista de pods",
+                "Trocando o `selector` para `versao: v2`: o EndpointSlice passa a listar só pods da `v2`",
+                "Mudando a `port` do Service para a porta em que a `v2` escuta"
               ],
               "answer": 2,
               "explanation": "A troca de selector é a chave: o tráfego novo passa à `v2` de uma vez, e o rollback é o mesmo patch ao contrário. As conexões abertas continuam na `v1` até fechar."
@@ -1423,9 +1423,9 @@
             {
               "question": "Quantos pods são necessários, no mínimo, para um canário que receba 5% das conexões novas só com réplicas, com um pod na versão nova?",
               "options": [
-                "5",
-                "10",
-                "100",
+                "5 (4 da versão antiga e 1 da nova)",
+                "10 (9 da versão antiga e 1 da nova)",
+                "100 (99 da versão antiga e 1 da nova)",
                 "20 (19 da versão antiga e 1 da nova)"
               ],
               "answer": 3,
@@ -1463,10 +1463,10 @@
             {
               "question": "Você aplica um Ingress em um cluster sem nenhum controller instalado. O que `kubectl get ingress` mostra, e o que acontece com as requisições?",
               "options": [
-                "O Ingress é recusado pelo API server por falta de controller",
+                "O API server recusa o Ingress, porque não há nenhum controller instalado para validá-lo",
                 "O objeto existe, o `ADDRESS` fica vazio e ninguém atende as requisições",
-                "O kube-proxy passa a rotear por host e caminho",
-                "O Service mais antigo do namespace assume as regras"
+                "O objeto existe, e o kube-proxy passa a rotear as requisições por host e caminho",
+                "O objeto existe, e o Service mais antigo do namespace assume as regras de roteamento"
               ],
               "answer": 1,
               "explanation": "O Ingress é só a API: o Kubernetes guarda o objeto, mas quem lê e executa as regras é o controller. Sem ele, o `ADDRESS` fica vazio e nada responde."
@@ -1474,9 +1474,9 @@
             {
               "question": "Pela especificação, o que acontece com a requisição `GET /apix` quando só existem os caminhos `Prefix /` (Service `web`) e `Prefix /api` (Service `api`)?",
               "options": [
-                "Vai para o `api`, porque `/apix` começa com `/api`",
-                "Dá 404, porque nenhum prefixo é igual ao caminho",
-                "Vai para os dois Services em paralelo",
+                "Vai para o `api`, porque `/apix` começa com o texto `/api`",
+                "Dá 404, porque nenhum prefixo é igual ao caminho da requisição",
+                "Vai para os dois Services em paralelo, e o controller devolve a resposta mais rápida",
                 "Vai para o `web`: o `Prefix` casa por segmento, e `/apix` só casa com `/`"
               ],
               "answer": 3,
@@ -1486,8 +1486,8 @@
               "question": "`*.exemplo.com` é o host de uma regra. Qual host NÃO casa com ela?",
               "options": [
                 "`a.b.exemplo.com`, porque o curinga cobre um nível só",
-                "`api.exemplo.com`",
-                "`LOJA.exemplo.com`",
+                "`api.exemplo.com`, porque o curinga substitui um nome sem pontos",
+                "`LOJA.exemplo.com`, porque a comparação ignora maiúsculas",
                 "`loja.exemplo.com:8443`, porque a porta é descartada antes de comparar"
               ],
               "answer": 0,
@@ -1496,10 +1496,10 @@
             {
               "question": "Qual é a regra de precedência entre caminhos do mesmo Ingress que casam com a requisição?",
               "options": [
-                "Vence o primeiro declarado no YAML",
+                "Vence o primeiro declarado no YAML, e os demais são ignorados",
                 "Vence o caminho mais longo, e em empate o Exact vence o Prefix",
-                "Vence sempre o Prefix, por ser mais genérico",
-                "Vence o caminho com mais barras, mesmo que seja Prefix"
+                "Vence o Prefix, porque ele cobre todos os subcaminhos do Exact",
+                "Vence o caminho com mais barras, mesmo que seja Prefix, e em empate o primeiro declarado"
               ],
               "answer": 1,
               "explanation": "O contrato é o caminho mais longo primeiro, e o `Exact` na frente do `Prefix` em empate. A ordem do YAML não conta. O controller real pode divergir, então teste com `curl -H \"Host: ...\"`."
@@ -1522,10 +1522,10 @@
             {
               "question": "O navegador mostra o certificado de fábrica do controller em vez do seu. Qual das causas abaixo é plausível?",
               "options": [
-                "O Pod do aplicativo não tem readiness probe",
-                "O Service é do tipo ClusterIP",
+                "O Pod do aplicativo ainda não passou na readiness probe, e o controller usa o certificado de fábrica",
+                "O Service é do tipo ClusterIP, e o controller só serve TLS para Services NodePort",
                 "O Secret TLS está em outro namespace, ou o certificado não cobre o host",
-                "O Ingress usa `pathType: Prefix`"
+                "O Ingress usa `pathType: Prefix`, e o TLS só vale para caminhos `Exact`"
               ],
               "answer": 2,
               "explanation": "O Secret precisa estar no mesmo namespace do Ingress e o certificado precisa cobrir o host. Se algo falha, o controller não dá erro: serve o certificado padrão dele."
@@ -1534,9 +1534,9 @@
               "question": "O `describe ingress` mostra `vazio:80 ()` e o `curl` devolve 503. Qual é o diagnóstico mais provável?",
               "options": [
                 "O Service não tem endpoints prontos (selector errado ou readiness falhando)",
-                "O certificado expirou",
-                "O `targetPort` aponta para uma porta fechada",
-                "Não existe regra para o host"
+                "O certificado do host expirou, e o controller devolve 503 em vez de recusar o handshake",
+                "O `targetPort` aponta para uma porta fechada, e o endpoint some da lista do Service",
+                "Não existe regra para o host, e o controller devolve 503 para o backend `vazio:80`"
               ],
               "answer": 0,
               "explanation": "Os parênteses vazios são a lista de IPs de pod do Service. Sem endpoints, o controller não tem para quem enviar e devolve 503. Um `targetPort` errado dá 502, e host sem regra dá 404."
@@ -1544,10 +1544,10 @@
             {
               "question": "Um Service tem endpoints (`10.42.0.14:9999`), mas o container escuta na 8080. Qual resposta o cliente recebe?",
               "options": [
-                "404 do controller",
-                "503, porque a lista está vazia",
-                "200, porque o Service redireciona sozinho",
-                "502 Bad Gateway: o controller abre a conexão e o pod a recusa"
+                "404 do controller, porque a porta do endpoint não existe no Ingress",
+                "503, porque o controller não encontra endpoints válidos para a porta",
+                "200, porque o Service redireciona sozinho a conexão para a porta 8080",
+                "502 Bad Gateway: o controller abre a conexão, e o pod a recusa"
               ],
               "answer": 3,
               "explanation": "Há endereços, mas nenhum aceita a conexão: é o 502. O 503 é a lista vazia. O ajuste é o `targetPort` do Service."
@@ -1555,10 +1555,10 @@
             {
               "question": "Qual é a forma portável de tirar o prefixo `/api` antes de chegar ao Service usando apenas a API Ingress?",
               "options": [
-                "O campo `rewrite` do `spec.rules`",
-                "O `pathType: Rewrite`",
+                "O campo `rewrite` de cada regra em `spec.rules`, aceito por todos os controllers do mercado",
+                "O campo `pathType: Rewrite`, que remove o prefixo do caminho do Ingress",
                 "Não existe: a reescrita é uma anotação ou um objeto específico de cada controller",
-                "A IngressClass com o parâmetro `prefix`"
+                "A IngressClass, com o parâmetro `prefix` que remove o caminho antes do Service"
               ],
               "answer": 2,
               "explanation": "A API Ingress não tem reescrita. No ingress-nginx é a anotação `rewrite-target`; no Traefik, um Middleware `stripPrefix`. Trocar de controller exige reescrever. Na Gateway API, `URLRewrite` é um filtro do HTTPRoute."
@@ -1581,10 +1581,10 @@
             {
               "question": "Quem normalmente cria e mantém o objeto `Gateway`?",
               "options": [
-                "O time de cada aplicação, no namespace dela",
-                "O provedor da nuvem, automaticamente",
-                "O Kubernetes, ao criar o primeiro HTTPRoute",
-                "O operador da plataforma, que define portas, hosts, TLS e quem pode anexar rotas"
+                "O time de cada aplicação, que declara portas, hosts e TLS no namespace dela",
+                "O provedor da nuvem, automaticamente, a partir das portas dos Services existentes no cluster",
+                "O Kubernetes, ao criar o primeiro HTTPRoute, com portas e hosts copiados da rota",
+                "O operador da plataforma, que define portas, hosts e TLS e controla quem anexa rotas"
               ],
               "answer": 3,
               "explanation": "O Gateway é do operador da plataforma; o HTTPRoute é do time; a GatewayClass é do provedor. Essa separação de papéis é o que o Ingress não tinha."
@@ -1603,10 +1603,10 @@
             {
               "question": "Uma rota do namespace `loja` referencia um Service do namespace `catalogo`, e a condição `ResolvedRefs` aparece como `False`. O que falta?",
               "options": [
-                "Um `allowedRoutes` no HTTPRoute",
-                "Um segundo Gateway no namespace `catalogo`",
+                "Um `allowedRoutes` no HTTPRoute, autorizando a referência",
+                "Um segundo Gateway no namespace `catalogo`, para receber a referência",
                 "Um ReferenceGrant no namespace `catalogo`, autorizando a referência",
-                "Um Service do tipo ExternalName"
+                "Uma NetworkPolicy no namespace `catalogo`, liberando a entrada vinda de `loja`"
               ],
               "answer": 2,
               "explanation": "Referências entre namespaces não são permitidas por padrão. Quem recebe a referência concede com um ReferenceGrant, criado no namespace de destino."
@@ -1614,10 +1614,10 @@
             {
               "question": "Qual afirmação sobre a Gateway API e o Ingress está correta?",
               "options": [
-                "Os CRDs da Gateway API fazem parte do Kubernetes e já vêm instalados",
+                "Os CRDs da Gateway API fazem parte do Kubernetes e já vêm instalados em qualquer cluster",
                 "O Ingress foi removido do Kubernetes quando a Gateway API chegou a GA",
-                "A Gateway API não tem como dividir tráfego por peso sem anotações",
-                "O Ingress está congelado, e a Gateway API (GA na v1.0, de outubro de 2023) recebe as funcionalidades novas"
+                "A Gateway API não divide tráfego por peso sem recorrer a anotações de cada controller",
+                "O Ingress está congelado, e a Gateway API (GA na v1.0, em outubro de 2023) recebe as funcionalidades novas"
               ],
               "answer": 3,
               "explanation": "O Ingress segue funcionando, mas sem funcionalidades novas. A Gateway API tem os CRDs instalados à parte, e traz peso, cabeçalho, filtros e ReferenceGrant no contrato."
@@ -1649,10 +1649,10 @@
             {
               "question": "Você muda um ConfigMap que um pod consome como variável de ambiente e como volume (sem subPath). Passado cerca de um minuto, o que o pod enxerga?",
               "options": [
-                "As duas formas atualizadas",
-                "A variável antiga e o arquivo do volume novo",
-                "Nada mudou em nenhuma delas, porque o pod precisa ser recriado",
-                "A variável nova e o arquivo antigo"
+                "A variável nova e o arquivo novo, porque o kubelet atualiza as duas formas",
+                "A variável antiga e o arquivo novo, porque a variável só é lida na criação do container",
+                "A variável antiga e o arquivo antigo, porque o pod precisa ser recriado para ver a mudança",
+                "A variável nova e o arquivo antigo, porque o volume só é atualizado na recriação do pod"
               ],
               "answer": 1,
               "explanation": "A variável é copiada na criação do container e não muda; o volume é atualizado pelo kubelet, com atraso de até cerca de um minuto (72 s no laboratório). A aplicação precisa reler o arquivo."
@@ -1660,10 +1660,10 @@
             {
               "question": "Por que um `WatchService` do Java registrado no arquivo montado de um ConfigMap não dispara quando o ConfigMap muda?",
               "options": [
-                "Porque o kubelet não atualiza arquivos em volumes de ConfigMap",
-                "Porque o ConfigMap é imutável por padrão",
-                "Porque o Java não suporta links simbólicos",
-                "Porque o kubelet troca o link simbólico ..data para uma pasta nova, e o arquivo em si nunca é modificado"
+                "Porque o kubelet só atualiza o conteúdo do volume quando o pod é reiniciado",
+                "Porque o ConfigMap é imutável por padrão, e o kubelet ignora as mudanças",
+                "Porque a JVM não segue links simbólicos, e o `WatchService` só observa arquivos reais",
+                "Porque o kubelet troca o link simbólico `..data` por uma pasta nova, e o arquivo em si nunca é modificado"
               ],
               "answer": 3,
               "explanation": "A atualização é um rename atômico do link `..data`. É preciso observar o diretório e reagir à criação do `..data`."
@@ -1671,10 +1671,10 @@
             {
               "question": "Qual é a afirmação correta sobre um Secret do tipo Opaque?",
               "options": [
-                "O valor é criptografado com a chave do cluster assim que é criado",
-                "O valor fica em base64, que qualquer pessoa com `get secrets` decodifica; a proteção vem de RBAC, criptografia em repouso e cofre externo",
+                "O valor é criptografado com a chave do cluster assim que o Secret é criado, e só o pod o descriptografa",
+                "O valor fica em base64, que qualquer pessoa com `get secrets` decodifica; a proteção vem do RBAC e da criptografia em repouso",
                 "O `stringData` é gravado em texto claro no etcd, e o `data`, em base64 criptografado",
-                "Montar o Secret como volume o grava em disco no node, em texto claro"
+                "Montar o Secret como volume o grava no disco do node em texto claro, e ele persiste após o pod morrer"
               ],
               "answer": 1,
               "explanation": "Base64 é codificação. A criptografia em repouso é uma configuração do API server, e o volume de Secret usa tmpfs (memória)."
@@ -1682,10 +1682,10 @@
             {
               "question": "Um ConfigMap com `immutable: true` precisa de um valor novo. Qual é o caminho?",
               "options": [
-                "Fazer `kubectl patch` do `immutable` para `false` e alterar",
-                "Esperar o kubelet liberar o objeto após 24 horas",
-                "Criar um ConfigMap com outro nome, apontar o Deployment para ele e deixar o rollout trocar os pods",
-                "Usar `subPath` para sobrescrever o arquivo"
+                "Fazer `kubectl patch` de `immutable` para `false` e então alterar o valor",
+                "Esperar o kubelet liberar o objeto para edição depois de 24 horas",
+                "Criar um ConfigMap com outro nome e apontar o Deployment para ele, deixando o rollout trocar os pods",
+                "Usar `subPath` para sobrescrever o arquivo montado, sem alterar o objeto"
               ],
               "answer": 2,
               "explanation": "Não dá nem para voltar `immutable` para `false`. O padrão é versionar o nome (`app-config-v2`) e deixar o rollout aplicar a mudança."
@@ -1708,10 +1708,10 @@
             {
               "question": "O PVC `dados` está `Pending` há dois minutos, e o `describe` mostra `waiting for first consumer to be created before binding`. Nenhum pod usa o PVC. O que fazer?",
               "options": [
-                "Recriar o PVC com `volumeBindingMode: Immediate`",
-                "Reiniciar o provisionador do cluster",
+                "Aumentar o `storage` pedido no PVC, porque o provisionador não achou espaço",
+                "Reiniciar o provisionador do cluster, porque ele perdeu o evento do PVC",
                 "Nada: com `WaitForFirstConsumer`, o volume só é criado depois que um pod que o usa for agendado",
-                "Apagar a StorageClass padrão"
+                "Apagar a StorageClass padrão, porque ela bloqueia a ligação do PVC"
               ],
               "answer": 2,
               "explanation": "É o comportamento esperado: o volume nasce no node e na zona escolhidos para o pod, e só depois o PVC fica Bound. Só investigue se existe um pod usando o PVC e ele continua Pending."
@@ -1719,10 +1719,10 @@
             {
               "question": "Um PVC pede 4 GiB. Há PVs livres, da mesma classe e com os modos certos, de 3, 5 e 10 GiB. A qual o PVC é ligado?",
               "options": [
-                "Ao de 10 GiB, o maior, para dar folga",
-                "Ao de 5 GiB, o menor que atende",
-                "Aos de 5 e 10 GiB, repartindo o uso",
-                "Ao de 3 GiB, e a aplicação precisa se virar"
+                "Ao de 10 GiB, o maior disponível, para dar folga ao PVC",
+                "Ao de 5 GiB, o menor que atende ao pedido",
+                "Aos de 5 e 10 GiB juntos, repartindo o uso entre os dois",
+                "Ao de 3 GiB, o primeiro da lista, e o PVC fica com menos do que pediu"
               ],
               "answer": 1,
               "explanation": "O controller escolhe o menor PV com capacidade igual ou maior ao pedido. O binding é 1:1: o 1 GiB que sobra do PV de 5 GiB não serve a mais ninguém."
@@ -1730,9 +1730,9 @@
             {
               "question": "Qual afirmação sobre a StorageClass `local-path` do k3s está correta?",
               "options": [
-                "Cria discos replicados entre os nodes",
-                "Permite que um PVC cresça com `allowVolumeExpansion`",
-                "Cria o volume antes de existir um pod, com `Immediate`",
+                "Cria discos replicados entre os nodes, e o volume sobrevive à perda de um deles",
+                "Cria pastas no disco do node e permite que o PVC cresça com `allowVolumeExpansion`",
+                "Cria o volume antes de existir um pod, com `volumeBindingMode: Immediate`",
                 "Cria uma pasta no disco do node, com nodeAffinity para ele, e não permite expansão"
               ],
               "answer": 3,
@@ -1742,9 +1742,9 @@
               "question": "Por que um Deployment com três réplicas compartilhando um PVC `ReadWriteOnce` costuma dar problema?",
               "options": [
                 "Porque réplicas em nodes diferentes não conseguem montar um volume RWO já anexado a outro node",
-                "Porque o PVC só aceita um pod por vez, mesmo no mesmo node",
-                "Porque o Deployment recusa volumes persistentes",
-                "Porque o RWO só funciona com StatefulSet em qualquer cenário"
+                "Porque o PVC RWO só aceita um pod por vez, mesmo que as réplicas estejam no mesmo node",
+                "Porque o Deployment recusa volumes persistentes, que só podem ser usados em StatefulSets ou Jobs",
+                "Porque o RWO limita o volume a leitura, e as réplicas precisam gravar nele"
               ],
               "answer": 0,
               "explanation": "O RWO vale por node: pods no mesmo node compartilham, mas pods em outros nodes ficam em ContainerCreating. Use StatefulSet com `volumeClaimTemplates`, um PVC por réplica."
@@ -1767,10 +1767,10 @@
             {
               "question": "Qual é a diferença prática entre `ReadWriteOnce` e `ReadWriteOncePod`?",
               "options": [
-                "Nenhuma: os dois limitam a um pod",
-                "O RWOP permite vários nodes; o RWO, só um",
-                "O RWO só aceita leitura; o RWOP aceita leitura e escrita",
-                "O RWO limita a um node (vários pods do mesmo node montam); o RWOP limita a um único pod no cluster todo"
+                "Nenhuma: os dois limitam o volume a um único pod no cluster todo",
+                "O RWOP permite vários nodes, enquanto o RWO limita o volume a um node só",
+                "O RWO só aceita leitura, e o RWOP aceita leitura e escrita",
+                "O RWO limita a um node (vários pods dele montam); o RWOP limita a um único pod no cluster"
               ],
               "answer": 3,
               "explanation": "O RWO é por node. O RWOP, estável desde o 1.29 e só com CSI, impede um segundo pod mesmo que seja no mesmo node: ele fica Pending com o evento do scheduler."
@@ -1778,10 +1778,10 @@
             {
               "question": "Você apaga um PVC cujo PV tem `persistentVolumeReclaimPolicy: Retain`. Qual é o resultado?",
               "options": [
-                "O PV é removido, e o disco apagado",
-                "O PV volta a Available e liga ao próximo PVC",
-                "O PV fica Released, com os dados, e só será reaproveitado depois que o claimRef for limpo",
-                "O PV é convertido em Delete"
+                "O PV é removido, e o disco por trás dele é apagado junto",
+                "O PV volta a Available, com os dados, e se liga ao próximo PVC compatível",
+                "O PV fica Released, com os dados, e só é reaproveitado depois que o `claimRef` for limpo",
+                "O PV é convertido em Delete, e o disco é apagado quando o PVC sumir de vez"
               ],
               "answer": 2,
               "explanation": "O Released guarda os dados e o `claimRef` antigo. Um PVC novo não o reaproveita; é uma decisão manual (limpar o claimRef, e em geral o conteúdo)."
@@ -1789,10 +1789,10 @@
             {
               "question": "Um volume dinâmico foi criado sem nenhuma configuração extra de política. O que acontece ao apagar o PVC?",
               "options": [
-                "O PV é apagado, e o disco por trás também (a reclaimPolicy padrão dos volumes dinâmicos é Delete)",
-                "O PV fica Released",
-                "O PV passa a Retain automaticamente",
-                "Nada: o PVC não pode ser apagado enquanto existir o PV"
+                "O PV e o disco por trás são apagados, porque a `reclaimPolicy` padrão dos volumes dinâmicos é Delete",
+                "O PV fica Released, com o disco intacto, porque a `reclaimPolicy` padrão é Retain",
+                "O PV é apagado, mas o disco por trás fica intacto, porque o provisionador só remove o objeto do cluster",
+                "Nada: o PVC não pode ser apagado enquanto o PV existir, por proteção do Kubernetes"
               ],
               "answer": 0,
               "explanation": "Volumes provisionados dinamicamente herdam `Delete` da StorageClass. Antes de apagar um PVC, confira a coluna RECLAIM POLICY."
@@ -1802,7 +1802,7 @@
               "options": [
                 "`persistentVolumeClaim` com PV de nuvem",
                 "PVC `ReadWriteMany` em NFS",
-                "`emptyDir`",
+                "`emptyDir` no disco do node",
                 "PVC com `Retain`"
               ],
               "answer": 2,
@@ -1848,10 +1848,10 @@
             {
               "question": "O `kubectl get hpa` mostra `cpu: <unknown>/70%` e o serviço está a 90% de CPU. Qual é a causa mais provável?",
               "options": [
-                "O `maxReplicas` está baixo demais",
-                "O tipo Utilization exige requests, e o Deployment não declara `requests.cpu` (ou o metrics-server está fora do ar)",
-                "O HPA só funciona com memória",
-                "O pod precisa de uma liveness probe"
+                "O `maxReplicas` está baixo demais, e o HPA não consegue calcular a utilização",
+                "O tipo Utilization exige requests, e o Deployment não declara `requests.cpu` (ou o metrics-server caiu)",
+                "O HPA só funciona com memória, e a métrica de CPU exige o VPA",
+                "O pod não tem liveness probe, e o HPA só mede pods que passam por ela"
               ],
               "answer": 1,
               "explanation": "A utilização é consumo ÷ request. Sem request não há denominador, e o evento é `missing request for cpu`. Se os requests existem, confira o metrics-server."
@@ -1859,10 +1859,10 @@
             {
               "question": "4 réplicas estão a 54% de utilização, com alvo de 50%. O que o HPA faz?",
               "options": [
-                "Sobe para 5, porque está acima do alvo",
-                "Desce para 3",
+                "Sobe para 5, porque a utilização passou do alvo",
+                "Desce para 3, porque a razão 1,08 arredonda para baixo",
                 "Nada: a razão 1,08 está dentro da tolerância de 10%",
-                "Reinicia o metrics-server"
+                "Reinicia o metrics-server para reconferir a leitura antes de escalar"
               ],
               "answer": 2,
               "explanation": "A tolerância (`--horizontal-pod-autoscaler-tolerance`, padrão 0,1) ignora diferenças de até 10% em relação ao alvo, para não mexer nas réplicas por ruído. A 56% (razão 1,12) o resultado seria ceil(4 × 1,12) = 5."
@@ -1870,10 +1870,10 @@
             {
               "question": "Por que a subida de 1 para 6 réplicas, no laboratório, aconteceu em degraus (1 → 4 → 5 → 6) e não de uma vez?",
               "options": [
-                "Porque o HPA só pode criar 1 pod por vez",
-                "Porque o metrics-server envia as métricas de um pod por rodada",
-                "Porque o Deployment recusa mais de 4 pods",
-                "Porque pods novos ainda sem métrica são tratados como 0% do alvo na subida, o que amortece a decisão"
+                "Porque o HPA só pode criar um pod novo por ciclo de reconciliação",
+                "Porque o metrics-server entrega as métricas de um pod por rodada",
+                "Porque o Deployment recusa mais de 4 pods criados de uma vez",
+                "Porque pods novos ainda sem métrica contam como 0% na subida, o que amortece a decisão"
               ],
               "answer": 3,
               "explanation": "Na subida, pods sem métrica ou ainda não prontos entram na conta como se consumissem 0% do alvo (na descida, 100%). Isso evita superdimensionar com dados incompletos."
@@ -1896,10 +1896,10 @@
             {
               "question": "A demanda alterna entre pico e vale a cada 30 s. Com `stabilizationWindowSeconds: 300` na descida, o que acontece com as réplicas?",
               "options": [
-                "Sobem e descem a cada 30 s, acompanhando a demanda",
-                "Sobem na hora no pico, mas só descem até a maior recomendação dos últimos 300 s",
-                "Ficam fixas no mínimo",
-                "Sobem só depois de 300 s"
+                "Sobem e descem a cada 30 s, acompanhando cada pico e cada vale da demanda de tráfego",
+                "Sobem na hora no pico, mas só descem para a maior recomendação dos últimos 300 s",
+                "Ficam fixas no mínimo, porque a janela de 300 s bloqueia qualquer subida",
+                "Sobem só depois de 300 s, e descem na hora quando a demanda cai"
               ],
               "answer": 1,
               "explanation": "A janela vale para a descida: o HPA só reduz até a maior recomendação recente, então um pico que se repete segura as réplicas. A subida usa janela 0 s e é imediata."
@@ -1907,9 +1907,9 @@
             {
               "question": "Depois de uma subida do HPA, três pods ficam `Pending` com `0/2 nodes are available: 2 Insufficient cpu`. Qual peça resolve o problema de fundo?",
               "options": [
-                "Um segundo HPA",
-                "O VPA em modo Auto",
-                "O kube-proxy",
+                "Um segundo HPA, que cria nodes novos quando os pods ficam Pending",
+                "O VPA em modo Auto, que reduz os requests dos pods Pending até caberem",
+                "O kube-proxy, que redistribui os pods Pending entre os nodes com CPU livre",
                 "O Cluster Autoscaler (ou o Karpenter), que cria um node quando há pods Pending por falta de recursos"
               ],
               "answer": 3,
@@ -1918,10 +1918,10 @@
             {
               "question": "Qual é o uso mais seguro do VPA ao lado de um HPA que escala por CPU?",
               "options": [
-                "VPA em modo Auto para CPU e memória, com o HPA também em CPU",
-                "O VPA no lugar do HPA, em modo Off",
+                "VPA em modo Auto para CPU e memória, com o HPA também escalando por CPU",
+                "VPA em modo Off, para que ele ajuste as réplicas no lugar do HPA",
                 "VPA em modo Off, só para recomendar requests, enquanto o HPA cuida das réplicas",
-                "Os dois no mesmo recurso, para dobrar a velocidade"
+                "Os dois em modo Auto no mesmo recurso, para dobrar a velocidade de ajuste dos requests"
               ],
               "answer": 2,
               "explanation": "VPA e HPA não devem controlar a mesma métrica de CPU ou memória, porque um muda o denominador do outro. O modo Off só recomenda, e serve para ajustar os requests."
@@ -1930,9 +1930,9 @@
               "question": "O que o `behavior.scaleDown.policies` com `{type: Pods, value: 1, periodSeconds: 30}` limita?",
               "options": [
                 "A velocidade da descida: no máximo 1 pod removido a cada 30 s",
-                "O número máximo de réplicas",
-                "A janela de estabilização da subida",
-                "O intervalo entre as leituras do metrics-server"
+                "O número mínimo de réplicas, que sobe 1 pod a cada 30 s",
+                "A janela de estabilização da subida, que passa a ser de 30 s",
+                "O intervalo entre as leituras do metrics-server, que passa a ser de 30 s"
               ],
               "answer": 0,
               "explanation": "As policies limitam o ritmo de mudança (Pods ou Percent por periodSeconds), e o selectPolicy escolhe entre elas (Max por padrão). A janela é um campo à parte."
@@ -1967,8 +1967,8 @@
               "question": "Qual é a garantia central do modelo de rede do Kubernetes?",
               "options": [
                 "Pods só falam diretamente com pods do mesmo node; para os demais é preciso publicar uma porta",
-                "O kube-proxy cria um túnel entre cada par de pods",
-                "Todo pod alcança todo pod pelo IP dele, em qualquer node e sem NAT, e o IP que o pod vê como seu é o mesmo que os outros veem",
+                "O kube-proxy cria um túnel entre cada par de pods, e o tráfego entre nodes passa por ele",
+                "Todo pod alcança qualquer outro pelo IP, em qualquer node e sem NAT; o IP que o pod vê como seu é o que os outros veem",
                 "Cada namespace recebe uma rede isolada, e a comunicação entre namespaces passa por NAT"
               ],
               "answer": 2,
@@ -1988,10 +1988,10 @@
             {
               "question": "Um cluster recém-criado, sem plugin de rede, tem nodes NotReady e o CoreDNS em Pending. Por quê?",
               "options": [
-                "O etcd ainda não elegeu um líder",
-                "O kube-proxy não foi instalado",
-                "O scheduler não enxerga os nodes",
-                "O Kubernetes não implementa a rede de pods: sem um plugin CNI instalado, o node não fica pronto e os pods não recebem IP"
+                "O etcd ainda não elegeu um líder, e o API server não consegue marcar os nodes como prontos",
+                "O kube-proxy não foi instalado, e sem ele os nodes não ficam prontos nem os pods recebem IP",
+                "O scheduler não enxerga os nodes, e o CoreDNS espera até que algum node apareça",
+                "O Kubernetes não traz rede de pods: sem plugin CNI, o node não fica pronto e os pods não recebem IP"
               ],
               "answer": 3,
               "explanation": "O kubelet delega a rede de cada pod ao plugin CNI (chamado pelo runtime com ADD). Sem o plugin, o runtime não consegue criar o sandbox com rede, o node reporta NetworkNotReady e os pods ficam parados."
@@ -1999,10 +1999,10 @@
             {
               "question": "Os pods de um cluster com Flannel VXLAN têm MTU 1450, e o enlace entre os nodes tem 1500. Qual é a explicação?",
               "options": [
-                "O Flannel reserva 50 bytes para criptografar o tráfego",
-                "O cabeçalho do encapsulamento (VXLAN, UDP, IP e Ethernet externos) soma 50 bytes, então o pod precisa de MTU menor para o pacote encapsulado caber no enlace",
-                "O Linux limita o MTU de interfaces virtuais a 1450",
-                "Para sobrar espaço aos cabeçalhos TCP e IP do pacote do pod"
+                "O Flannel reserva 50 bytes de cada pacote para a criptografia do tráfego entre os nodes",
+                "O encapsulamento VXLAN acrescenta 50 bytes de cabeçalhos, então o pod precisa de MTU menor para o pacote caber no enlace",
+                "O Linux limita o MTU de interfaces virtuais a 1450, independentemente do enlace",
+                "O Flannel reduz o MTU para sobrar espaço aos cabeçalhos TCP e IP do pacote do pod"
               ],
               "answer": 1,
               "explanation": "O overlay envolve o pacote do pod em outro, e os 50 bytes extras precisam caber nos 1500 do enlace. Com um MTU de 1500 no pod, respostas grandes ficam presas (o handshake TLS trava no certificado)."
@@ -2025,10 +2025,10 @@
             {
               "question": "Com o resolv.conf padrão de um pod (três domínios de busca e ndots:5), quantas consultas ao CoreDNS gera a resolução de example.com, sem ponto final, quando nenhum sufixo existe?",
               "options": [
-                "2, porque o resolvedor consulta A e AAAA uma vez",
-                "8: três sufixos de search e o nome puro, cada tentativa com uma consulta A e outra AAAA",
-                "4, porque só o A é consultado",
-                "1, porque o CoreDNS guarda a resposta em cache"
+                "2, porque o resolvedor consulta A e AAAA uma vez e para ao primeiro NXDOMAIN recebido",
+                "8: três sufixos de `search` e o nome puro, cada um com uma consulta A e outra AAAA",
+                "4, porque cada tentativa consulta só o tipo A",
+                "1, porque o CoreDNS guarda a resposta em cache e dispensa as demais tentativas"
               ],
               "answer": 1,
               "explanation": "example.com tem 1 ponto, menos que ndots:5, então os três sufixos vêm primeiro (e terminam em NXDOMAIN) e só depois o nome puro. São 4 tentativas, e cada uma é um A e um AAAA."
@@ -2036,10 +2036,10 @@
             {
               "question": "Uma API chama pagamentos.exemplo.com milhares de vezes por segundo e satura o CoreDNS com NXDOMAIN. Qual é a correção mais direta?",
               "options": [
-                "Aumentar o cache do CoreDNS para 300 segundos",
-                "Usar dnsPolicy: Default para o pod resolver também os Services",
-                "Remover svc.cluster.local do search do node",
-                "Usar o nome com ponto final (FQDN) ou reduzir o ndots do pod com dnsConfig"
+                "Aumentar o cache do CoreDNS para 300 segundos e manter o ndots em 5",
+                "Usar `dnsPolicy: Default` para o pod resolver também os nomes de Services do cluster",
+                "Remover os domínios de busca do node, mantendo o ndots em 5 no pod",
+                "Usar o nome com ponto final (FQDN) ou reduzir o ndots do pod com `dnsConfig`"
               ],
               "answer": 3,
               "explanation": "O desperdício vem das tentativas com sufixos antes do nome real. O FQDN (ponto final) as evita, e um ndots menor faz nomes com pontos suficientes serem tentados como estão primeiro."
@@ -2048,9 +2048,9 @@
               "question": "O que muda em um pod com dnsPolicy: Default?",
               "options": [
                 "Ele usa o resolv.conf do node, e por isso não resolve os nomes de Services do cluster",
-                "Ele usa o CoreDNS com ndots:5",
-                "Ele usa o CoreDNS, mas sem os domínios de busca",
-                "O pod não inicia sem um CoreDNS saudável"
+                "Ele usa o CoreDNS com ndots:5, mas sem consultar os nomes do próprio namespace",
+                "Ele usa o CoreDNS, mas sem os domínios de busca, e só resolve nomes completos",
+                "O pod não inicia enquanto não houver um CoreDNS saudável no cluster"
               ],
               "answer": 0,
               "explanation": "O nome engana: Default significa herdar a configuração de DNS do node, não o padrão. O padrão real é ClusterFirst. No laboratório o pod com Default ficou com nameserver 8.8.8.8 e sem os sufixos do cluster."
@@ -2058,10 +2058,10 @@
             {
               "question": "Em nodes muito carregados, algumas resoluções de DNS ficam presas por exatamente 5 segundos. Qual é a causa clássica e uma mitigação?",
               "options": [
-                "O cache da JVM expirou; aumentar networkaddress.cache.ttl",
-                "O NXDOMAIN ficou em cache; reduzir o cache do CoreDNS",
-                "Uma corrida do conntrack, com as consultas A e AAAA saindo pelo mesmo socket UDP; o NodeLocal DNSCache ajuda",
-                "Falta de réplicas do CoreDNS; aumentar o maxSurge do Deployment"
+                "O cache da JVM expirou; aumentar `networkaddress.cache.ttl` resolve",
+                "O NXDOMAIN ficou em cache; reduzir o cache do CoreDNS resolve",
+                "Uma corrida do conntrack, com as consultas A e AAAA no mesmo socket UDP; o NodeLocal DNSCache ajuda",
+                "Faltam réplicas do CoreDNS; aumentar o `maxSurge` do Deployment resolve"
               ],
               "answer": 2,
               "explanation": "Duas consultas simultâneas do mesmo socket para o ClusterIP (DNAT) podem criar entradas de conntrack concorrentes, e uma resposta se perde até o timeout de 5 s. O NodeLocal DNSCache atende no node e fala com o CoreDNS por TCP."
@@ -2084,10 +2084,10 @@
             {
               "question": "Uma NetworkPolicy com podSelector: {} e policyTypes: [Ingress], sem nenhuma regra de ingress, é aplicada ao namespace loja. Qual é o efeito?",
               "options": [
-                "Nenhum: sem regras, a política é ignorada",
-                "Bloqueia a entrada e a saída de todos os pods do cluster",
-                "Libera a entrada de todos os pods",
-                "Isola na entrada todos os pods de loja: nenhuma conexão de entrada é aceita até que outra política as libere"
+                "Nenhum: sem regras de ingress, a política é ignorada e o tráfego segue liberado",
+                "Bloqueia a entrada e a saída de todos os pods do cluster, e não só de `loja`",
+                "Libera a entrada de todos os pods de `loja`, porque a lista de regras está vazia",
+                "Isola na entrada todos os pods de `loja`: nenhuma conexão de entrada é aceita até outra política liberá-la"
               ],
               "answer": 3,
               "explanation": "O seletor vazio escolhe todos os pods do namespace da política, e escolher um pod em uma direção o isola nela. Sem regras, nada é liberado. A saída e os outros namespaces não são afetados."
@@ -2095,10 +2095,10 @@
             {
               "question": "Uma regra tem no from dois itens: `- namespaceSelector: {matchLabels: {env: dev}}` e `- podSelector: {matchLabels: {app: web}}`. Quem passa?",
               "options": [
-                "Todos os pods dos namespaces com env=dev, e também os pods app=web do namespace da própria política (OU)",
-                "Só os pods app=web dos namespaces com env=dev (E)",
-                "Só os pods app=web de qualquer namespace",
-                "Ninguém: a regra é inválida"
+                "Todos os pods dos namespaces com `env=dev`, e os pods `app=web` do namespace da própria política (OU)",
+                "Só os pods `app=web` dos namespaces com `env=dev` (E)",
+                "Só os pods `app=web` de qualquer namespace, porque o `namespaceSelector` é ignorado",
+                "Ninguém: a regra é inválida, porque mistura dois seletores em itens diferentes"
               ],
               "answer": 0,
               "explanation": "Itens separados da lista são combinados com OU. Para o E, os dois seletores precisam estar no mesmo item (sob o mesmo traço). Essa diferença de um traço abre todos os pods de env=dev."
@@ -2106,10 +2106,10 @@
             {
               "question": "Depois de uma política de egress que libera só o db:5432 para o api, a aplicação não resolve mais nomes. O que falta?",
               "options": [
-                "Liberar a entrada da porta 53 no api",
-                "Reiniciar o CoreDNS",
-                "Liberar saída UDP e TCP 53 para os pods do kube-dns, no namespace kube-system",
-                "Remover a política de entrada do namespace"
+                "Liberar entrada na porta 53 nos pods do `api`, para receber as respostas do DNS",
+                "Reiniciar o CoreDNS, para ele aceitar consultas de pods sob NetworkPolicy",
+                "Liberar saída UDP e TCP 53 para os pods do kube-dns, no namespace `kube-system`",
+                "Remover a política de entrada do namespace, que bloqueia as respostas do DNS"
               ],
               "answer": 2,
               "explanation": "Um pod com egress isolado só alcança o que foi liberado, e o CoreDNS é um destino como outro qualquer. No laboratório, o wget por nome deu bad address e o nslookup expirou. UDP e TCP 53 porque respostas grandes usam TCP."
@@ -2117,10 +2117,10 @@
             {
               "question": "O que acontece ao aplicar uma NetworkPolicy em um cluster cujo CNI não a implementa (Flannel sem nenhum controller extra)?",
               "options": [
-                "O API server recusa o objeto",
+                "O API server recusa o objeto, porque nenhum controller de NetworkPolicy está ativo",
                 "O objeto é aceito e gravado, mas não tem efeito algum sobre o tráfego",
-                "Os pods passam a negar todo o tráfego",
-                "Só a parte de egress é aplicada"
+                "Os pods passam a negar todo o tráfego, porque o CNI trata a política como inválida",
+                "Só a parte de egress é aplicada, porque o Flannel já filtra a saída"
               ],
               "answer": 1,
               "explanation": "A API aceita o objeto, mas quem aplica as regras é o plugin de rede (Calico, Cilium) ou um controller (o kube-router embutido no k3s). Sem eles, a política é gravada e ignorada: confirme sempre com um teste de negação."
@@ -2154,9 +2154,9 @@
             {
               "question": "Um RoleBinding no namespace loja aponta para o ClusterRole view. Onde o sujeito consegue ler?",
               "options": [
-                "Em todos os namespaces",
-                "Somente no namespace loja, o do binding",
-                "Somente em recursos de cluster, como nodes",
+                "Em todos os namespaces, porque o ClusterRole vale no cluster inteiro",
+                "Somente no namespace `loja`, o do binding",
+                "Somente em recursos de cluster, como nodes, porque é um ClusterRole",
                 "Em lugar nenhum: um RoleBinding não pode apontar para um ClusterRole"
               ],
               "answer": 1,
@@ -2165,10 +2165,10 @@
             {
               "question": "Um usuário tem um Role que concede get em pods. O que acontece com kubectl logs?",
               "options": [
-                "Funciona, porque logs é uma ação sobre pods",
-                "Funciona se ele também tiver list",
-                "Funciona apenas no namespace default",
-                "É negado: pods/log é um subrecurso separado, que precisa ser concedido"
+                "Funciona, porque logs é uma ação sobre pods, coberta pelo `get`",
+                "Funciona se ele também tiver `list` em pods, porque o kubectl lista antes de ler",
+                "Funciona apenas no namespace `default`, porque os demais exigem um ClusterRole",
+                "É negado: `pods/log` é um subrecurso separado, e precisa ser concedido"
               ],
               "answer": 3,
               "explanation": "Subrecursos (pods/log, pods/exec, pods/portforward) são recursos distintos no RBAC. No laboratório, um papel só com get em pods respondeu no para pods/log."
@@ -2177,9 +2177,9 @@
               "question": "Dois bindings se aplicam ao mesmo usuário: um concede get em pods e o outro aponta para um Role sem regras. O que o RBAC decide para get em pods?",
               "options": [
                 "Permite: o RBAC só soma permissões, e não existe regra de negação",
-                "Nega, porque o Role vazio prevalece",
-                "Nega, porque o primeiro binding avaliado decide",
-                "Depende da ordem alfabética dos nomes dos bindings"
+                "Nega, porque o Role vazio prevalece e zera as permissões do outro binding",
+                "Nega, porque o primeiro binding avaliado decide e os demais são ignorados",
+                "Depende da ordem alfabética dos nomes dos bindings, e o último decide"
               ],
               "answer": 0,
               "explanation": "O RBAC é aditivo: a permissão final é a união das regras de todos os bindings aplicáveis. Para negar algo, deixe de conceder; não há como subtrair."
@@ -2213,10 +2213,10 @@
             {
               "question": "Qual é a diferença central entre o token do Secret antigo e o token projetado atual?",
               "options": [
-                "O projetado é criptografado, e o antigo é texto puro",
-                "O projetado vale em qualquer namespace",
-                "O projetado é temporário, tem audiência e fica vinculado ao pod (deixa de valer quando o pod é apagado); o antigo não expirava",
-                "Não há diferença: só o nome do volume mudou"
+                "O projetado é criptografado no disco do node, e o antigo ficava em texto puro",
+                "O projetado vale em qualquer namespace do cluster, e o antigo só valia no próprio",
+                "O projetado é temporário, tem audiência e fica ligado ao pod (deixa de valer quando ele é apagado); o antigo não expirava",
+                "Não há diferença: só o nome do volume mudou, e o conteúdo é o mesmo"
               ],
               "answer": 2,
               "explanation": "Os tokens projetados (TokenRequest API) têm prazo, audiência e vínculo com o pod; o Secret de token legado era um JWT eterno, sem audiência. Desde a 1.24 o Secret não é mais criado automaticamente."
@@ -2225,9 +2225,9 @@
               "question": "Uma aplicação Java lê o arquivo do token na inicialização e o guarda em uma variável. Algumas horas depois, as chamadas à API passam a retornar 401. Qual é a correção?",
               "options": [
                 "Reler o arquivo do token a cada chamada (ou periodicamente), porque o kubelet o renova",
-                "Aumentar o maxReplicas do Deployment",
-                "Trocar o token por um Secret de token antigo",
-                "Desligar o RBAC no namespace"
+                "Aumentar o `maxReplicas` do Deployment, para outras réplicas renovarem o token",
+                "Pedir um token novo com `kubectl create token` na inicialização e guardá-lo em variável",
+                "Desligar o RBAC no namespace, porque o 401 vem da falta de permissões"
               ],
               "answer": 0,
               "explanation": "O kubelet renova o token antes de vencer e troca o arquivo montado. Quem guarda o valor da inicialização envia um token expirado. O cliente oficial já relê o arquivo."
@@ -2235,10 +2235,10 @@
             {
               "question": "A Maria precisa acessar o cluster. Qual afirmação está correta?",
               "options": [
-                "O administrador cria um objeto User com kubectl create user maria",
-                "É preciso cadastrar a Maria em um ConfigMap do kube-system",
-                "O RBAC concede permissões a pessoas pelo número do crachá",
-                "O cluster não guarda usuários: a identidade vem da credencial (CN e O do certificado, ou os claims do OIDC), e o RBAC concede permissões ao nome ou, melhor, ao grupo"
+                "O administrador cria um objeto User com `kubectl create user maria`, e o RBAC o referencia",
+                "É preciso cadastrar a Maria em um ConfigMap do `kube-system`, que o API server consulta",
+                "O RBAC concede permissões às pessoas pelo e-mail do cadastro, guardado no etcd",
+                "O cluster não guarda usuários: a identidade vem da credencial (CN e O do certificado, ou claims do OIDC), e o RBAC concede ao nome ou, melhor, ao grupo"
               ],
               "answer": 3,
               "explanation": "kubectl get users responde que o recurso não existe. No laboratório, o certificado com CN=maria e O=devs foi aceito e o whoami mostrou Username maria e Groups [devs system:authenticated]."
@@ -2246,10 +2246,10 @@
             {
               "question": "Qual é a principal limitação dos certificados de cliente como forma de acesso humano?",
               "options": [
-                "Só funcionam em clusters de um node",
+                "Só funcionam em clusters de um node, porque o certificado é amarrado ao nome do node",
                 "O API server não consulta lista de revogação, então um certificado vazado vale até expirar",
-                "Não aceitam grupos",
-                "Precisam ser renovados a cada 5 minutos"
+                "Não aceitam grupos, porque o certificado identifica só o usuário",
+                "Precisam ser renovados a cada 5 minutos, porque o API server recusa certificados mais longos"
               ],
               "answer": 1,
               "explanation": "Sem revogação, o prazo curto é a única defesa (a CSR aceita expirationSeconds). Para pessoas, a prática é o OIDC, em que o acesso acaba quando o provedor desativa a conta."
@@ -2272,10 +2272,10 @@
             {
               "question": "Um pod define runAsNonRoot: true, mas a imagem declara USER appuser (um nome, e não um UID). O que acontece?",
               "options": [
-                "O kubelet não consegue verificar que é não-root e recusa o container; é preciso um runAsUser numérico",
-                "Roda normalmente como appuser",
-                "O admission recusa o pod ao criá-lo",
-                "O kubelet reconstrói a imagem com um UID numérico"
+                "O kubelet não consegue verificar que é não-root e recusa o container; é preciso um `runAsUser` numérico",
+                "Roda normalmente como `appuser`, porque o kubelet resolve o nome no `/etc/passwd` da imagem",
+                "O admission recusa o pod ao criá-lo, com 403, porque o nome de usuário não é um UID",
+                "O kubelet reconstrói a imagem com um UID numérico para `appuser` e inicia o container"
               ],
               "answer": 0,
               "explanation": "O kubelet só consegue provar que o usuário não é root quando o UID é numérico. Com USER por nome, o container fica em CreateContainerConfigError. A solução é declarar runAsUser com o UID."
@@ -2283,10 +2283,10 @@
             {
               "question": "Um Deployment que viola o nível restricted é aplicado em um namespace com enforce=restricted. O que se observa?",
               "options": [
-                "O kubectl apply recusa o Deployment com 403",
-                "O pod roda, mas sem privilégios",
+                "O `kubectl apply` recusa o Deployment com 403, citando a violação do PodSecurity",
+                "O pod roda normalmente, mas o kubelet remove as permissões que violam o nível",
                 "O Deployment é aceito e fica em 0/1; o ReplicaSet registra FailedCreate com a violação do PodSecurity",
-                "O namespace é removido automaticamente"
+                "O namespace é marcado como `Terminating`, e o Deployment é removido junto"
               ],
               "answer": 2,
               "explanation": "O enforce atua sobre pods. O Deployment em si é aceito (com um aviso se o warn estiver ligado), e o erro surge quando o ReplicaSet tenta criar o pod: veja o describe do ReplicaSet."
@@ -2294,10 +2294,10 @@
             {
               "question": "Qual é a sequência mais segura para adotar o nível restricted em um namespace que já tem cargas rodando?",
               "options": [
-                "Ligar o enforce direto e corrigir o que quebrar",
-                "Ligar warn e audit, simular o enforce com --dry-run=server, corrigir os manifestos e só então ligar o enforce",
-                "Aplicar uma PodSecurityPolicy",
-                "Dar o nível privileged a quem reclamar"
+                "Ligar o enforce direto e corrigir os pods que quebrarem, um a um",
+                "Ligar warn e audit, simular o enforce com `--dry-run=server`, corrigir os manifestos e só então ligar o enforce",
+                "Aplicar uma PodSecurityPolicy do nível restricted e depois ligar o enforce",
+                "Ligar o enforce só nos namespaces novos e deixar os antigos sem rótulo para sempre"
               ],
               "answer": 1,
               "explanation": "O enforce não derruba pods existentes, mas qualquer reinício ou deploy novo falharia. O dry-run (que lista os pods que violariam) e os modos warn e audit permitem corrigir antes. A PodSecurityPolicy foi removida na 1.25."
@@ -2342,9 +2342,9 @@
             {
               "question": "Um pod fica Pending com `0/3 nodes are available: 1 Insufficient cpu, 2 node(s) had untolerated taint {dedicated: gpu}`. O que a mensagem diz?",
               "options": [
-                "O scheduler não conseguiu ler o pod",
-                "Os três nodes estão sem rede",
-                "O pod precisa ser reiniciado para ser agendado",
+                "Nenhum node passou no filtro: um está sem rede e dois estão com o disco cheio",
+                "Nenhum node passou no filtro: um tem CPU de sobra, mas dois estão sob pressão de memória",
+                "O scheduler agendou o pod em um node, mas o kubelet o recusou, e dois nodes estão sem CPU",
                 "Nenhum node passou no filtro: um não tem CPU livre (pelos requests) e dois repelem o pod por um taint que ele não tolera"
               ],
               "answer": 3,
@@ -2353,10 +2353,10 @@
             {
               "question": "Qual é a diferença entre tolerar um taint e usar node affinity?",
               "options": [
-                "Nenhuma: tolerar um taint atrai o pod ao node",
+                "Nenhuma: tolerar um taint atrai o pod para o node, como a node affinity faz",
                 "A toleration só permite o pod ir ao node com o taint; é a affinity (ou o nodeSelector) que o atrai",
-                "A affinity repele pods e o taint os atrai",
-                "A toleration só vale para DaemonSets"
+                "A affinity repele pods dos nodes, e o taint os atrai para eles",
+                "A toleration só vale para DaemonSets, e a affinity vale para os demais"
               ],
               "answer": 1,
               "explanation": "Taint repele, toleration libera, affinity atrai. Para dedicar nodes (GPU, spot) use taint mais affinity: o taint afasta os outros workloads e a affinity leva os seus."
@@ -2365,9 +2365,9 @@
               "question": "Três zonas têm 2, 1 e 1 pods de uma aplicação, e o Deployment tem topologySpreadConstraints com maxSkew: 1 e DoNotSchedule por zona. Onde o próximo pod pode ser colocado?",
               "options": [
                 "Em qualquer uma das duas zonas com 1 pod; na primeira o skew seria 2",
-                "Somente na primeira zona, que já tem 2",
-                "Em qualquer zona, porque o skew só vale para ScheduleAnyway",
-                "Em nenhuma: o pod fica Pending"
+                "Somente na primeira zona, que já tem 2, porque o skew mede a zona mais cheia",
+                "Em qualquer zona, porque o skew só vale para `ScheduleAnyway`",
+                "Em nenhuma: com `DoNotSchedule` o pod fica Pending até uma zona ter 0 pods"
               ],
               "answer": 0,
               "explanation": "O skew é o número de pods no domínio menos o menor entre os domínios. Colocar na zona com 2 daria 3 - 1 = 2, acima do maxSkew; nas zonas com 1 dá 2 - 1 = 1, dentro do limite."
@@ -2375,10 +2375,10 @@
             {
               "question": "O que o scheduler usa para decidir se um pod cabe em um node?",
               "options": [
-                "O uso real de CPU e memória medido pelo metrics-server",
-                "Apenas o número de pods do node",
-                "Os requests: o allocatable do node menos os requests dos pods que já estão nele, comparados aos requests do novo pod",
-                "Os limits dos containers"
+                "O uso real de CPU e memória do node, medido pelo metrics-server no momento do agendamento",
+                "Apenas o número de pods já agendados no node, comparado ao `maxPods` do kubelet",
+                "Os requests: o allocatable do node menos os requests dos pods nele, comparado aos requests do pod novo",
+                "Os limits dos containers, somados aos limits dos pods que já estão no node"
               ],
               "answer": 2,
               "explanation": "O filtro NodeResourcesFit trabalha com requests, e não com o uso real nem com os limits. Por isso um pod sem requests parece caber em qualquer lugar e acaba saturando o node."
@@ -2401,10 +2401,10 @@
             {
               "question": "O API server está na 1.34. Qual versão de kubelet é permitida pela política de version skew?",
               "options": [
-                "1.35, porque o kubelet pode ser mais novo que o API server",
-                "1.31, no limite de três minors atrás",
-                "1.29, porque só o control plane importa",
-                "Somente 1.34, a mesma versão"
+                "1.35, porque o kubelet pode ser até um minor mais novo que o API server",
+                "1.31, no limite de três minors atrás do API server",
+                "1.29, porque a política só limita a versão do control plane",
+                "Somente 1.34, porque o kubelet deve ter exatamente a versão do API server"
               ],
               "answer": 1,
               "explanation": "Desde a 1.28, o kubelet pode ficar até três minors atrás do API server e nunca à frente. É isso que permite atualizar o control plane primeiro e os nodes depois."
@@ -2412,10 +2412,10 @@
             {
               "question": "O kubectl drain de um node repete `Cannot evict pod as it would violate the pod's disruption budget` sem terminar. Qual é a causa mais provável e a correção certa?",
               "options": [
-                "O kubelet está desatualizado; atualizar o kubelet resolve",
-                "Falta --force; ele deve ser usado em todo drain",
-                "O node não está em cordon; basta rodar kubectl cordon",
-                "Um PDB exige mais pods disponíveis do que a aplicação pode perder (por exemplo, uma réplica com minAvailable: 1); ajustar réplicas e o PDB"
+                "O kubelet do node está desatualizado em relação ao control plane; atualizar o kubelet resolve",
+                "Falta `--force`, que o drain exige sempre que há pods com PodDisruptionBudget; usá-lo resolve",
+                "O node não está em cordon, e o drain só evicta pods de nodes isolados; rodar `kubectl cordon` resolve",
+                "Um PDB exige mais pods disponíveis do que a aplicação pode perder (uma réplica com `minAvailable: 1`); ajustar réplicas e PDB"
               ],
               "answer": 3,
               "explanation": "O PDB protege a disponibilidade, e uma réplica única com minAvailable: 1 nunca pode ser evictada. A correção é na aplicação (mais réplicas, maxUnavailable: 1), e não --disable-eviction, que ignora a proteção."
@@ -2424,9 +2424,9 @@
               "question": "Por que um control plane na 1.31 não deve ir direto para a 1.34?",
               "options": [
                 "O control plane sobe um minor por vez (1.32, 1.33, 1.34), e as ferramentas recusam o salto",
-                "Porque o kubelet não aceita o salto",
-                "Porque a versão 1.34 só existe em serviços gerenciados",
-                "Porque o etcd não suporta mais de um upgrade por mês"
+                "Porque o kubelet precisa ser atualizado antes do control plane, e o salto deixaria os nodes inválidos",
+                "Porque o kubeadm só baixa a imagem do API server da versão seguinte, e as outras não existem no registry",
+                "Porque o etcd não suporta mais de um upgrade por mês, e o salto direto estoura esse limite"
               ],
               "answer": 0,
               "explanation": "A política exige um minor por vez para o control plane, porque as migrações e remoções são testadas de uma versão para a seguinte. Os patches dentro de um minor podem ser saltados."
@@ -2434,10 +2434,10 @@
             {
               "question": "Qual é a melhor forma de achar APIs removidas antes do upgrade?",
               "options": [
-                "Aplicar o upgrade e ver o que quebra",
-                "Ler só o changelog do kubectl",
-                "Varrer o cluster (a métrica apiserver_requested_deprecated_apis e os avisos), os manifestos e charts (pluto, kubent) e os operadores",
-                "Remover todos os Ingress e recriá-los depois"
+                "Aplicar o upgrade em um node de teste e ver o que quebra nos pods",
+                "Ler só o changelog do kubectl da versão nova, porque ele lista todas as APIs removidas",
+                "Varrer o cluster (métrica `apiserver_requested_deprecated_apis`), os manifestos e charts (pluto, kubent) e os operadores",
+                "Remover todos os Ingress e recriá-los depois, porque são eles que usam as APIs removidas"
               ],
               "answer": 2,
               "explanation": "As APIs removidas aparecem em três lugares: no uso real do cluster, nos manifestos e charts guardados no Git e nos operadores e CRDs. As remoções são anunciadas por versão, então há tempo de corrigir antes."
@@ -2460,10 +2460,10 @@
             {
               "question": "Um pod está em CrashLoopBackOff. Qual par de comandos revela a causa mais depressa?",
               "options": [
-                "kubectl delete pod e kubectl get pods",
-                "kubectl scale e kubectl rollout restart",
-                "kubectl describe pod (Last State e exit code) e kubectl logs --previous",
-                "kubectl top node e kubectl cordon"
+                "`kubectl get pods -o wide` (coluna NODE) e `kubectl delete pod`",
+                "`kubectl scale` (réplicas desejadas) e `kubectl rollout restart` (novo ReplicaSet)",
+                "`kubectl describe pod` (Last State e exit code) e `kubectl logs --previous`",
+                "`kubectl top node` (CPU e memória) e `kubectl cordon`"
               ],
               "answer": 2,
               "explanation": "CrashLoopBackOff é o estado de espera entre reinícios, e não a causa. O Last State traz o motivo e o exit code, e --previous mostra o que o container anterior escreveu antes de morrer."
@@ -2471,10 +2471,10 @@
             {
               "question": "Um container mostra `Reason: OOMKilled` e `Exit Code: 137`. O que isso indica?",
               "options": [
-                "O processo foi morto com SIGKILL por passar do limits.memory",
-                "A aplicação terminou normalmente",
-                "A imagem não foi encontrada no registry",
-                "O pod foi removido pelo scheduler"
+                "O processo foi morto com SIGKILL por ultrapassar `limits.memory`",
+                "A aplicação terminou normalmente, e o kubelet registrou o código 137 por convenção",
+                "A imagem não foi encontrada no registry, e o container nunca chegou a iniciar",
+                "O pod foi removido pelo scheduler, que enviou SIGKILL ao container para liberar o node"
               ],
               "answer": 0,
               "explanation": "137 é 128 mais o sinal 9 (SIGKILL), e o motivo OOMKilled confirma que foi o limite de memória. Em Java, confira o MaxRAMPercentage; um 137 sem OOMKilled pode ser a liveness probe."
@@ -2482,10 +2482,10 @@
             {
               "question": "Os pods da api estão Running e 0/1, e kubectl get endpoints api mostra <none>. Qual conjunto de causas corresponde?",
               "options": [
-                "Pod sem node e quota esgotada",
-                "Falta de imagePullSecret",
-                "Exit code 137 e OOMKilled",
-                "A readiness probe falhando (pods fora dos endpoints) ou um selector do Service que não casa com os labels dos pods"
+                "Pods sem node por falta de recursos, ou quota do namespace esgotada",
+                "Falta de `imagePullSecret` no pod, ou registry inalcançável pelo node",
+                "Exit code 137 com OOMKilled, ou liveness probe falhando em ciclo",
+                "A readiness probe falhando, ou um selector do Service que não casa com os labels dos pods"
               ],
               "answer": 3,
               "explanation": "Um pod não pronto fica fora dos endpoints, e um selector errado não casa com nenhum pod. Os endpoints existindo, mas com conexão recusada, apontariam para o targetPort."
@@ -2493,10 +2493,10 @@
             {
               "question": "O que diferencia, no evento, uma tag de imagem inexistente de um registry inalcançável em um pod em ImagePullBackOff?",
               "options": [
-                "O evento Scheduled, que cita o node",
-                "A mensagem do evento Failed: `not found` indica a tag, e `no such host` indica o registry",
-                "O evento Killing, que cita o container",
-                "Nada: as duas causas dão a mesma mensagem"
+                "O evento Scheduled, que cita o node e a tag da imagem que será baixada",
+                "A mensagem do evento Failed: `not found` indica a tag, e `no such host`, o registry",
+                "O evento Killing, que cita o container e o motivo do pull que não ocorreu no node",
+                "Nada: as duas causas dão a mesma mensagem no evento Failed"
               ],
               "answer": 1,
               "explanation": "O evento Failed traz o erro do runtime: not found (a tag não existe), no such host (o nome do registry não resolve), unauthorized (faltam credenciais) ou 429 (limite de pulls)."
@@ -2520,9 +2520,9 @@
               "question": "A release loja está na revisão 3 (failed) e você roda `helm rollback loja 2`. O que acontece com o histórico?",
               "options": [
                 "É criada a revisão 4, com a descrição Rollback to 2; as anteriores continuam no histórico",
-                "As revisões 3 e posteriores são apagadas, e a atual volta a ser a 2",
-                "Nada: o rollback só funciona com --force",
-                "A release é desinstalada"
+                "As revisões 3 e posteriores são apagadas, e a release volta a ser a revisão 2",
+                "Nada: o rollback só funciona com `--force` quando a revisão atual está `failed`",
+                "A release é desinstalada e reinstalada com os valores da revisão 2, com o histórico zerado"
               ],
               "answer": 0,
               "explanation": "O rollback reaplica o estado da revisão 2 e registra uma revisão nova (a 4, Rollback to 2). O histórico só cresce, o que permite auditar e até voltar atrás do rollback."
@@ -2530,10 +2530,10 @@
             {
               "question": "Qual é a principal vantagem de segurança do modelo pull (Argo CD, Flux) sobre um pipeline que roda helm upgrade?",
               "options": [
-                "O Helm deixa de ser necessário",
-                "O Git passa a criptografar os segredos",
+                "O agente do cluster não precisa de credenciais do Git, porque o CI envia os manifestos a ele diretamente",
+                "O Git passa a criptografar os segredos dos manifestos, porque o agente gerencia as chaves",
                 "O CI não precisa de credenciais do cluster, porque o agente dentro do cluster é quem lê o Git",
-                "O cluster não precisa mais de RBAC"
+                "O cluster dispensa o RBAC, porque o agente aplica as mudanças com a identidade do Git"
               ],
               "answer": 2,
               "explanation": "No pull, o agente roda dentro do cluster e busca o estado no repositório. O CI só constrói a imagem e atualiza o Git: nenhuma credencial de cluster fica fora dele."
@@ -2541,10 +2541,10 @@
             {
               "question": "Com selfHeal: true, alguém faz kubectl edit e muda replicas de 2 para 7 em um recurso gerenciado pelo Argo CD. O que acontece?",
               "options": [
-                "O Argo CD envia um commit ao Git com o valor 7",
+                "O Argo CD envia um commit ao Git com o valor 7, para que os dois voltem a coincidir",
                 "O Argo CD detecta o drift (OutOfSync) e reverte o recurso para o valor do Git",
-                "Nada: o Argo CD só avisa, e o valor 7 vale",
-                "O Argo CD apaga o Deployment"
+                "Nada: o Argo CD só avisa que está OutOfSync, e o valor 7 continua valendo",
+                "O Argo CD apaga o Deployment e o recria pelo Git, descartando os pods antigos"
               ],
               "answer": 1,
               "explanation": "O self-heal compara o estado vivo com o Git e desfaz as mudanças manuais. É o que elimina o drift, e também o que bloqueia a correção de emergência feita direto com o kubectl."
@@ -2552,10 +2552,10 @@
             {
               "question": "Um Deployment com HPA é gerenciado pelo Argo CD, e as réplicas voltam, a cada sincronização, ao valor do manifesto. Qual é a correção?",
               "options": [
-                "Desligar o HPA",
-                "Aumentar o maxReplicas do HPA",
-                "Usar prune: false",
-                "Deixar o campo replicas fora do manifesto ou configurar ignoreDifferences para ele"
+                "Trocar o HPA por um PodDisruptionBudget, que escala sem alterar o manifesto",
+                "Aumentar o `maxReplicas` do HPA para acima do valor do manifesto",
+                "Usar `prune: false` na Application, para o Argo CD parar de reverter campos",
+                "Deixar o campo `replicas` fora do manifesto ou configurar `ignoreDifferences` para ele"
               ],
               "answer": 3,
               "explanation": "O HPA e o GitOps brigam pelo mesmo campo: o autoscaler muda o replicas, e o sync o devolve ao valor do Git. Ignorar a diferença nesse campo (ou não declará-lo) deixa o HPA como dono dele."
