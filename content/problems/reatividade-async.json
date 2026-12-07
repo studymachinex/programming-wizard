@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Reactive Streams",
     "moduleSlug": "reactive-streams",
+    "lessonSlug": "contrato-reactive-streams",
     "description": "Leia o contrato e implemente um Publisher/Subscriber mínimo com demanda. Depois quebre uma regra de propósito (emitir sem request) e explique por que a spec proíbe."
   },
   {
@@ -19,6 +20,7 @@
     "level": 2,
     "topic": "Reactor",
     "moduleSlug": "reactive-streams",
+    "lessonSlug": "operadores-schedulers",
     "description": "Percorra os capítulos de composição, schedulers e backpressure. Implemente o mesmo fluxo com flatMap e concatMap, meça a ordem dos resultados e explique o trade-off."
   },
   {
@@ -30,6 +32,7 @@
     "level": 3,
     "topic": "Mutiny",
     "moduleSlug": "mutiny-quarkus",
+    "lessonSlug": "recuperacao-mutiny",
     "description": "Estude Uni, Multi, composição e recuperação. Converta três chamadas sequenciais em um pipeline com Uni, adicione timeout e fallback, e escreva testes com UniAsserter."
   },
   {
@@ -41,6 +44,7 @@
     "level": 2,
     "topic": "Quarkus reativo",
     "moduleSlug": "mutiny-quarkus",
+    "lessonSlug": "rest-reativo-quarkus",
     "description": "Suba um serviço reativo e evolua para um endpoint que retorna Uni e outro que retorna Multi. Explique em que thread cada um executa e o que acontece se você chamar JDBC no meio do fluxo."
   },
   {
@@ -52,6 +56,7 @@
     "level": 2,
     "topic": "CompletableFuture",
     "moduleSlug": "fundamentos-async",
+    "lessonSlug": "timeouts-erros-cancelamento",
     "description": "Implemente um fan-out com thenCompose e allOf, adicione orTimeout e fallback parcial. Depois responda por que cancel(true) não garante que a chamada HTTP subjacente pare."
   },
   {
@@ -63,6 +68,7 @@
     "level": 3,
     "topic": "Virtual threads",
     "moduleSlug": "fundamentos-async",
+    "lessonSlug": "virtual-threads",
     "description": "Leia o JEP e escreva um servidor que atende N chamadas bloqueantes com virtual threads. Depois reproduza um caso de pinning com synchronized e explique o impacto no carrier thread."
   },
   {
@@ -74,6 +80,7 @@
     "level": 4,
     "topic": "Structured concurrency",
     "moduleSlug": "fundamentos-async",
+    "lessonSlug": "virtual-threads",
     "description": "Implemente um fan-out com StructuredTaskScope, trate falha de uma subtarefa e cancele as demais. Compare com CompletableFuture em legibilidade e propagação de cancelamento."
   },
   {
@@ -85,6 +92,7 @@
     "level": 4,
     "topic": "Mensageria",
     "moduleSlug": "mutiny-quarkus",
+    "lessonSlug": "mensageria-eventos",
     "description": "Implemente um consumidor com @Incoming e ack após o commit, um produtor com Emitter e uma chave de partição. Teste duplicata, falha e retry sem perder a ordem por pedido."
   },
   {
@@ -96,6 +104,7 @@
     "level": 4,
     "topic": "Resiliência",
     "moduleSlug": "resiliencia-padroes",
+    "lessonSlug": "retry-timeout-circuit-breaker",
     "description": "Combine @Timeout, @Retry, @CircuitBreaker e @Bulkhead em uma chamada remota. Simule latência e falha, meça o estado do circuito e explique por que retry em erro 400 é um bug."
   },
   {
@@ -107,6 +116,7 @@
     "level": 3,
     "topic": "Testes",
     "moduleSlug": "testes-armadilhas",
+    "lessonSlug": "testando-async",
     "description": "Escreva testes com StepVerifier para sucesso, erro, cancelamento e demanda. Troque um Thread.sleep por espera determinística e explique por que o teste antigo era flaky."
   },
   {
@@ -118,6 +128,7 @@
     "level": 2,
     "topic": "Testes assíncronos",
     "moduleSlug": "testes-armadilhas",
+    "lessonSlug": "testando-async",
     "description": "Substitua sleeps por await().atMost() em um teste de processamento em background. Defina timeout, intervalo e uma condição observável; depois prove que o teste falha rápido quando o efeito não acontece."
   }
 ]

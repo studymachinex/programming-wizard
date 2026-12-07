@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Modelagem",
     "moduleSlug": "modelagem-mongodb",
+    "lessonSlug": "transacoes-padroes-modelagem",
     "description": "Leia sobre embed vs reference e os padrões de modelagem. Depois modele um catálogo de produtos com variantes, avaliações e histórico de preços. Justifique cada embed/reference com padrão de acesso e cardinalidade."
   },
   {
@@ -19,6 +20,7 @@
     "level": 3,
     "topic": "Índices",
     "moduleSlug": "modelagem-mongodb",
+    "lessonSlug": "indices-explain",
     "description": "Estude tipos de índice, ESR e covered queries. Crie uma coleção com 100 mil documentos, meça uma query sem índice e depois com um índice composto. Registre docsExamined e executionTimeMillis."
   },
   {
@@ -30,6 +32,7 @@
     "level": 3,
     "topic": "Agregação",
     "moduleSlug": "agregacoes-e-producao",
+    "lessonSlug": "aggregation-pipeline",
     "description": "Implemente um relatório de vendas por categoria e mês com $match, $group, $sort e $facet. Depois refaça com $lookup e compare o custo com uma denormalização deliberada. Explique quando cada um vence."
   },
   {
@@ -41,6 +44,7 @@
     "level": 4,
     "topic": "Réplica set",
     "moduleSlug": "agregacoes-e-producao",
+    "lessonSlug": "replica-set-sharding",
     "description": "Suba um replica set local de três nós com Docker, derrube o primary e observe a eleição. Teste writeConcern majority e readPreference secondary. Documente latência, failover e o que acontece com leituras stale."
   },
   {
@@ -52,6 +56,7 @@
     "level": 5,
     "topic": "Sharding",
     "moduleSlug": "agregacoes-e-producao",
+    "lessonSlug": "replica-set-sharding",
     "description": "Compare shard keys range, hash e composta para um feed de pedidos. Simule a distribuição de 10 milhões de documentos e mostre onde ficam os hotspots. Explique o custo de uma query que não inclui a shard key."
   },
   {
@@ -63,6 +68,7 @@
     "level": 2,
     "topic": "Estruturas",
     "moduleSlug": "redis-fundamentos",
+    "lessonSlug": "estruturas-redis",
     "description": "Percorra strings, hashes, lists, sets, sorted sets, HyperLogLog e streams. Para cada um, escreva um caso de uso real e a complexidade do comando principal. Implemente três deles com Lettuce em Java."
   },
   {
@@ -74,6 +80,7 @@
     "level": 4,
     "topic": "Locks",
     "moduleSlug": "redis-fundamentos",
+    "lessonSlug": "atomicidade-lua-locks",
     "description": "Implemente um lock com SET NX PX e liberação atômica via Lua. Depois leia a crítica ao Redlock e escreva quando um fencing token ou idempotência é obrigatório. Teste com expiração e concorrência real."
   },
   {
@@ -85,6 +92,7 @@
     "level": 3,
     "topic": "Persistência",
     "moduleSlug": "redis-producao",
+    "lessonSlug": "persistencia-alta-disponibilidade",
     "description": "Configure RDB, AOF e híbrido em três containers. Faça crash simulado com kill -9 e compare quantos dados sobrevivem e quanto tempo o restart leva. Defina RPO/RTO para um cache e para uma fila."
   },
   {
@@ -96,6 +104,7 @@
     "level": 3,
     "topic": "Design / Série temporal",
     "moduleSlug": "redis-fundamentos",
+    "lessonSlug": "estruturas-redis",
     "description": "Implemente get/set com timestamps e busca do valor mais recente <= t. Resolva com TreeMap e depois com binary search em listas. Compare com sorted sets do Redis e discuta relógio e ordenação."
   },
   {
@@ -107,6 +116,7 @@
     "level": 3,
     "topic": "Design / TTL",
     "moduleSlug": "redis-producao",
+    "lessonSlug": "cache-aside-ttl",
     "description": "Implemente tokens com expiração e renovação. Depois desenhe a versão distribuída com Redis: hash de token, TTL, revogação e o custo de limpeza. Explique o que acontece se o relógio dos nós divergir."
   }
 ]

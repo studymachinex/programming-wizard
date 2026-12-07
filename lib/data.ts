@@ -704,6 +704,7 @@ export async function getLessonProblems(trackSlug: string, lessonSlug: string) {
       url: true,
       difficulty: true,
       topic: true,
+      description: true,
       progress: { where: { profileId: PROFILE_ID }, select: { status: true } },
     },
   });

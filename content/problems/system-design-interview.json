@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Fundamentos de design",
     "moduleSlug": "metodo",
+    "lessonSlug": "escala-de-banco",
     "description": "Leia as seções de performance vs scalability, latência vs throughput, CAP e consistência. Depois escreva, sem consultar, um resumo de uma página com os trade-offs. O objetivo é ter vocabulário preciso antes de desenhar."
   },
   {
@@ -19,6 +20,7 @@
     "level": 3,
     "topic": "Building blocks",
     "moduleSlug": "building-blocks",
+    "lessonSlug": "rate-limiting-e-consistent-hashing",
     "description": "Percorra os diagramas de cache, CDN, filas, banco e consistência. Para cada um, escreva um parágrafo de 'quando eu usaria' e outro de 'como isso me quebra'. Diagrama sem trade-off é decoração."
   },
   {
@@ -30,6 +32,7 @@
     "level": 4,
     "topic": "Operação em escala",
     "moduleSlug": "designs-em-escala",
+    "lessonSlug": "pagamentos-e-idempotencia",
     "description": "Escolha três artigos (retries, timeouts, idempotência ou cache) e conecte cada lição com um incidente real ou hipotético do seu contexto. Anote as decisões que você mudaria no seu projeto atual."
   },
   {
@@ -41,6 +44,8 @@
     "level": 3,
     "topic": "Arquitetura",
     "moduleSlug": "designs-classicos",
+    "lessonSlug": "monolito-microservices",
+    "lessonTrack": "sistemas-distribuidos",
     "description": "Leia o artigo seminal e liste os benefícios e os custos que ele explicitamente reconhece. Depois desenhe um monolito modular que poderia evoluir para serviços — e explique o gatilho de extração."
   },
   {
@@ -52,6 +57,7 @@
     "level": 3,
     "topic": "Feed",
     "moduleSlug": "designs-classicos",
+    "lessonSlug": "news-feed",
     "description": "Implemente a versão de entrevista em Java e depois escale no papel: fan-out no write vs read, cache de feed, paginação e celebridades com milhões de seguidores. Conecte o código com o desenho."
   },
   {
@@ -63,6 +69,8 @@
     "level": 4,
     "topic": "SRE",
     "moduleSlug": "designs-em-escala",
+    "lessonSlug": "slo-sli-error-budget",
+    "lessonTrack": "sistemas-distribuidos",
     "description": "Leia os capítulos de SLIs/SLOs e error budgets. Defina SLI, SLO e orçamento para um serviço fictício com dependências, e escreva o que o time faz quando o orçamento estoura. Números concretos, não intenções."
   },
   {
@@ -74,6 +82,7 @@
     "level": 4,
     "topic": "Operação",
     "moduleSlug": "carreira-e-comportamental",
+    "lessonSlug": "quatro-perguntas-comportamentais",
     "description": "Leia sobre postmortems sem culpa e gestão de incidentes. Escreva um postmortem completo de um incidente imaginário, com timeline, impacto, causa raiz, ações e donos. É material direto para entrevistas behavioral."
   },
   {
@@ -85,6 +94,7 @@
     "level": 3,
     "topic": "Estudos de caso",
     "moduleSlug": "designs-em-escala",
+    "lessonSlug": "tradeoffs-e-quando-travar",
     "description": "Escolha três arquiteturas publicadas e resuma cada uma em uma página: requisitos, componentes, gargalos e o que você faria diferente. O exercício treina leitura crítica de arquitetura, não admiração."
   },
   {

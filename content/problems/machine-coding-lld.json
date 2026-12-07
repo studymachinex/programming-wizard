@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Método",
     "moduleSlug": "metodo-machine-coding",
+    "lessonSlug": "roteiro-machine-coding",
     "description": "Catálogo de LLDs com requisitos e soluções em Java. Escolha um problema por semana, resolva em 75 minutos cronometrados e só depois compare com a referência."
   },
   {
@@ -19,6 +20,7 @@
     "level": 2,
     "topic": "Key-value versionado",
     "moduleSlug": "metodo-machine-coding",
+    "lessonSlug": "kv-store-com-ttl",
     "description": "Um KV com versões: guarde só as mudanças por índice e use busca binária na leitura. É o mesmo raciocínio de não copiar tudo a cada snapshot."
   },
   {
@@ -30,6 +32,7 @@
     "level": 4,
     "topic": "Cache",
     "moduleSlug": "estruturas-em-memoria",
+    "lessonSlug": "cache-lru-com-eviction",
     "description": "O follow-up \"e se trocássemos LRU por LFU?\" resolvido em O(1): mapa de frequência para lista e ponteiro para a menor frequência."
   },
   {
@@ -41,6 +44,7 @@
     "level": 4,
     "topic": "Cache",
     "moduleSlug": "estruturas-em-memoria",
+    "lessonSlug": "cache-lru-com-eviction",
     "description": "Contadores com máximo e mínimo em O(1): lista duplamente ligada de baldes por contagem. Treina a mesma mecânica de nós do LRU e do LFU."
   },
   {
@@ -52,6 +56,7 @@
     "level": 3,
     "topic": "Heap com lazy deletion",
     "moduleSlug": "estruturas-em-memoria",
+    "lessonSlug": "kv-store-com-ttl",
     "description": "Correções de preço deixam entradas obsoletas no heap, exatamente como no KV com TTL. Descarte-as ao chegar no topo."
   },
   {
@@ -63,6 +68,7 @@
     "level": 2,
     "topic": "Reservas",
     "moduleSlug": "modelagem-de-dominio",
+    "lessonSlug": "estacionamento",
     "description": "Reserva sem sobreposição com TreeMap (floorKey/ceilingKey). É o núcleo do \"zero double booking\" do Airbnb."
   },
   {
@@ -74,6 +80,7 @@
     "level": 2,
     "topic": "Alocação de recursos",
     "moduleSlug": "modelagem-de-dominio",
+    "lessonSlug": "estacionamento",
     "description": "Sempre o menor assento livre: a mesma ideia da vaga de menor andar e índice no estacionamento, com min-heap."
   },
   {
@@ -85,6 +92,7 @@
     "level": 2,
     "topic": "Dinheiro e validação",
     "moduleSlug": "modelagem-de-dominio",
+    "lessonSlug": "splitwise",
     "description": "Transferências que validam tudo antes de mutar. Treine a disciplina do Splitwise: nenhuma operação aplicada pela metade."
   },
   {
@@ -96,6 +104,7 @@
     "level": 3,
     "topic": "Dinheiro e validação",
     "moduleSlug": "modelagem-de-dominio",
+    "lessonSlug": "splitwise",
     "description": "Saque guloso por cédula, com rollback se não fechar o valor. Clássico de LLD com uma regra de negócio que parece simples e não é."
   },
   {
@@ -107,6 +116,7 @@
     "level": 3,
     "topic": "Índices múltiplos",
     "moduleSlug": "modelagem-de-dominio",
+    "lessonSlug": "estacionamento",
     "description": "Vários índices sobre os mesmos dados (por culinária, por nota) mantidos consistentes a cada atualização. É o problema do estacionamento com placa e vaga."
   },
   {
@@ -118,6 +128,7 @@
     "level": 4,
     "topic": "Índices múltiplos",
     "moduleSlug": "modelagem-de-dominio",
+    "lessonSlug": "splitwise",
     "description": "Alugar e devolver movendo itens entre conjuntos ordenados, com desempates exigidos pelo enunciado. Treina contrato determinístico."
   },
   {
@@ -129,6 +140,7 @@
     "level": 3,
     "topic": "Alocação de recursos",
     "moduleSlug": "modelagem-de-dominio",
+    "lessonSlug": "estacionamento",
     "description": "Alocação first-fit de blocos contíguos e liberação por id. Bom para discutir fragmentação e a troca entre simplicidade e eficiência."
   },
   {
@@ -140,6 +152,7 @@
     "level": 3,
     "topic": "Heap com lazy deletion",
     "moduleSlug": "frameworks-e-concorrencia",
+    "lessonSlug": "kv-store-com-ttl",
     "description": "Sobrescritas invalidam entradas de heap. Mais uma vez, lazy deletion: confira se a entrada do topo ainda vale antes de responder."
   },
   {
@@ -151,6 +164,7 @@
     "level": 3,
     "topic": "Filas de prioridade",
     "moduleSlug": "frameworks-e-concorrencia",
+    "lessonSlug": "kv-store-com-ttl",
     "description": "Fila de tarefas com prioridade editável e execução da mais prioritária. É o mesmo agendador que aparece no escalonamento de jobs."
   },
   {
@@ -162,6 +176,7 @@
     "level": 3,
     "topic": "Parsing e modelagem",
     "moduleSlug": "frameworks-e-concorrencia",
+    "lessonSlug": "concorrencia-e-follow-ups",
     "description": "Células, referências e fórmulas simples. Pergunta de follow-up: como você recalcularia dependências sem varrer a planilha inteira?"
   }
 ]

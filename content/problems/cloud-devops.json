@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "CI/CD",
     "moduleSlug": "cicd",
+    "lessonSlug": "github-actions-matriz-cache",
     "description": "Crie um pipeline com matriz Java 21, cache de Maven/Gradle, testes, análise estática e build de imagem. Faça o deploy depender de todos os jobs e use concurrency para cancelar execuções antigas. Meça o tempo com e sem cache."
   },
   {
@@ -19,6 +20,7 @@
     "level": 4,
     "topic": "IaC",
     "moduleSlug": "cicd",
+    "lessonSlug": "blue-green-canary-terraform",
     "description": "Provisione VPC, subnets, security group e uma instância com Terraform. Separe state remoto, módulos e variáveis por ambiente. Depois faça uma mudança destrutiva, leia o plan e explique como o `terraform plan` teria evitado o incidente."
   },
   {
@@ -30,6 +32,7 @@
     "level": 3,
     "topic": "IAM",
     "moduleSlug": "cloud",
+    "lessonSlug": "aws-core-iam-vpc",
     "description": "Audite um usuário/role com permissões amplas e reduza para least privilege usando Access Analyzer. Explique role vs user, trust policy vs permission policy e o risco de credenciais de longo prazo. Implemente credenciais temporárias no código Java."
   },
   {
@@ -41,6 +44,7 @@
     "level": 4,
     "topic": "Rede",
     "moduleSlug": "cloud",
+    "lessonSlug": "aws-core-iam-vpc",
     "description": "Desenhe uma VPC com subnets públicas e privadas, NAT gateway, route tables e security groups. Explique por que o banco não fica na subnet pública e como uma aplicação em subnet privada alcança a internet sem receber conexões. Estime o custo mensal do desenho."
   },
   {
@@ -52,6 +56,7 @@
     "level": 4,
     "topic": "Kafka gerenciado",
     "moduleSlug": "cloud",
+    "lessonSlug": "dados-gerenciados-msk-sqs",
     "description": "Compare MSK provisionado e Serverless para uma carga de 50 MB/s. Dimensione brokers, armazenamento e replication factor, e configure IAM auth em um produtor Java. Documente o que você ainda precisa operar mesmo sendo gerenciado."
   },
   {
@@ -63,6 +68,7 @@
     "level": 3,
     "topic": "Filas",
     "moduleSlug": "cloud",
+    "lessonSlug": "dados-gerenciados-msk-sqs",
     "description": "Implemente produtor e consumidor SQS em Java com long polling, visibility timeout, DLQ e idempotência. Compare standard e FIFO com números de throughput e ordem. Simule mensagem envenenada e explique maxReceiveCount."
   },
   {
@@ -74,6 +80,7 @@
     "level": 3,
     "topic": "Observabilidade",
     "moduleSlug": "sre",
+    "lessonSlug": "observabilidade-prometheus-otel",
     "description": "Instrumente um serviço Quarkus com OpenTelemetry, exporte traces para um collector local e conecte logs por trace_id. Crie um span manual para uma operação de negócio e explique a diferença entre auto-instrumentação e contexto propagado."
   }
 ]

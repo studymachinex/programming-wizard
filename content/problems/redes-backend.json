@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Endereços IP",
     "moduleSlug": "ip",
+    "lessonSlug": "subredes-e-cidr",
     "description": "Valide IPv4 e IPv6 com as regras de octetos, zeros à esquerda e grupos hexadecimais: o mesmo rigor de parse do exercício da calculadora CIDR."
   },
   {
@@ -19,6 +20,7 @@
     "level": 2,
     "topic": "Endereços IP",
     "moduleSlug": "ip",
+    "lessonSlug": "subredes-e-cidr",
     "description": "Gere todos os endereços IPv4 válidos a partir de uma sequência de dígitos com backtracking, respeitando a faixa de 0 a 255 e a regra de zeros à esquerda."
   },
   {
@@ -30,6 +32,7 @@
     "level": 2,
     "topic": "Trie",
     "moduleSlug": "ip",
+    "lessonSlug": "roteamento-e-gateway",
     "description": "A trie é a estrutura por trás do longest prefix match das tabelas de rotas: implemente inserção e busca por prefixo e compare com a trie binária da aula de roteamento."
   },
   {
@@ -41,6 +44,7 @@
     "level": 1,
     "topic": "Janela de tempo",
     "moduleSlug": "udp",
+    "lessonSlug": "servidor-udp-em-java",
     "description": "Conte as requisições dos últimos 3000 ms com uma fila de instantes: a mesma janela deslizante de um rate limiter ou de uma métrica de pacotes por segundo, e um aquecimento para o relógio injetado do buffer de jitter."
   },
   {
@@ -52,6 +56,7 @@
     "level": 2,
     "topic": "Buffer circular",
     "moduleSlug": "udp",
+    "lessonSlug": "servidor-udp-em-java",
     "description": "Implemente uma fila circular de capacidade fixa com índices de cabeça e cauda. É a estrutura dos anéis de recepção das placas de rede e dos buffers de áudio, em que, ao encher, o que chega precisa ser recusado ou sobrescrito."
   },
   {
@@ -63,6 +68,7 @@
     "level": 4,
     "topic": "Intervalos",
     "moduleSlug": "udp",
+    "lessonSlug": "tcp-segmento-e-handshake",
     "description": "Números chegam fora de ordem e o resumo precisa ser uma lista de intervalos disjuntos. É o raciocínio por trás de acks seletivos e de buffers de reordenação: o que já chegou é uma união de faixas, e o que falta são as lacunas entre elas."
   },
   {
@@ -74,6 +80,7 @@
     "level": 2,
     "topic": "Grafos",
     "moduleSlug": "tcp",
+    "lessonSlug": "arp-icmp-ping-traceroute",
     "description": "Calcule o tempo para um sinal alcançar todos os nós de uma rede com Dijkstra: a mesma ideia do RTT acumulado salto a salto que o traceroute revela e que o handshake paga uma vez por ida e volta."
   },
   {
@@ -85,6 +92,7 @@
     "level": 2,
     "topic": "Intervalos",
     "moduleSlug": "tcp",
+    "lessonSlug": "tcp-segmento-e-handshake",
     "description": "Una intervalos sobrepostos depois de ordená-los. É o raciocínio do SACK: o receptor informa os blocos de bytes que já chegaram, o remetente calcula as lacunas e retransmite só o que falta."
   },
   {
@@ -96,6 +104,7 @@
     "level": 4,
     "topic": "Janela deslizante",
     "moduleSlug": "tcp",
+    "lessonSlug": "controle-de-fluxo",
     "description": "Encontre o máximo de cada janela deslizante em O(n) com uma deque monotônica. A janela que avança e recua com os ACKs do TCP é o mesmo modelo, e a estrutura serve para medir picos de vazão ou de RTT por janela."
   },
   {
@@ -107,6 +116,7 @@
     "level": 2,
     "topic": "Cache com tempo",
     "moduleSlug": "protocolos",
+    "lessonSlug": "dns-resolucao-e-cache",
     "description": "Guarde valores por chave e instante e recupere o mais recente até um dado timestamp, com busca binária. É o raciocínio de um cache que precisa saber o que valia em cada momento, como o TTL do resolvedor DNS do exercício."
   },
   {
@@ -118,6 +128,7 @@
     "level": 2,
     "topic": "Domínios",
     "moduleSlug": "protocolos",
+    "lessonSlug": "dns-resolucao-e-cache",
     "description": "Conte visitas por domínio e por todos os seus sufixos (loja.com.br, com.br, br). Treina a hierarquia de nomes do DNS (raiz, TLD, domínio) e o parse de nomes, como a normalização do resolvedor."
   },
   {
@@ -129,6 +140,7 @@
     "level": 1,
     "topic": "Detecção de ciclos",
     "moduleSlug": "protocolos",
+    "lessonSlug": "dns-resolucao-e-cache",
     "description": "Detecte um ciclo numa lista encadeada com um conjunto de visitados ou com dois ponteiros. É a mesma ideia da detecção de laços em cadeias de CNAME (a CNAME b, b CNAME a) do exercício do módulo."
   },
   {
@@ -140,6 +152,7 @@
     "level": 3,
     "topic": "Cache",
     "moduleSlug": "protocolos",
+    "lessonSlug": "dns-resolucao-e-cache",
     "description": "Implemente um cache de capacidade fixa com get e put em O(1), usando mapa e lista duplamente encadeada. Caches de DNS, de sessões TLS e de respostas HTTP precisam de um limite, e despejar o menos usado é a política mais comum."
   },
   {
@@ -151,6 +164,7 @@
     "level": 2,
     "topic": "Expiração por tempo",
     "moduleSlug": "performance",
+    "lessonSlug": "custo-de-conexao-e-pooling",
     "description": "Tokens com prazo de validade que podem ser renovados: o mesmo raciocínio do maxLifetime e do idleTimeout de um pool, em que a expiração se verifica na leitura contra o relógio."
   },
   {
@@ -162,6 +176,7 @@
     "level": 3,
     "topic": "Pool e heap",
     "moduleSlug": "performance",
+    "lessonSlug": "custo-de-conexao-e-pooling",
     "description": "Tarefas chegam, servidores ficam ocupados por um tempo e voltam a ficar livres: empréstimo e devolução de recursos limitados com duas filas de prioridade, a espinha de um pool."
   },
   {
@@ -173,6 +188,7 @@
     "level": 2,
     "topic": "Pool e heap",
     "moduleSlug": "performance",
+    "lessonSlug": "portas-efemeras-e-time-wait",
     "description": "Reserve sempre o menor assento livre e devolva assentos ao conjunto: a mesma ideia de alocar a menor porta efêmera disponível e liberá-la ao fim do TIME_WAIT."
   },
   {
@@ -184,6 +200,7 @@
     "level": 4,
     "topic": "Balanceamento de carga",
     "moduleSlug": "proxies",
+    "lessonSlug": "load-balancer-l4-vs-l7",
     "description": "Distribua requisições entre servidores que ficam ocupados por um tempo, pulando os indisponíveis a partir de uma posição de rodízio: um balanceador round robin com saúde, escrito com TreeSet."
   },
   {
@@ -195,6 +212,7 @@
     "level": 2,
     "topic": "Balanceamento ponderado",
     "moduleSlug": "proxies",
+    "lessonSlug": "load-balancer-l4-vs-l7",
     "description": "Escolha um índice com probabilidade proporcional ao peso, com soma de prefixos e busca binária: é a seleção ponderada de backends de um balanceador."
   },
   {
@@ -206,6 +224,7 @@
     "level": 2,
     "topic": "Conjunto com sorteio",
     "moduleSlug": "proxies",
+    "lessonSlug": "load-balancer-l4-vs-l7",
     "description": "Um conjunto onde entrar, sair e sortear um elemento custam O(1): a estrutura de um balanceador que adiciona e remove backends da rotação e sorteia um entre os saudáveis."
   },
   {
@@ -217,6 +236,7 @@
     "level": 2,
     "topic": "Análise de logs",
     "moduleSlug": "diagnostico",
+    "lessonSlug": "tcpdump-e-wireshark",
     "description": "Leia um log de eventos com horário (início e fim de funções) e calcule o tempo exclusivo de cada uma com uma pilha: o mesmo raciocínio de ler uma captura e separar o tempo da rede do tempo da aplicação."
   },
   {
@@ -228,6 +248,7 @@
     "level": 3,
     "topic": "Janelas de tempo",
     "moduleSlug": "diagnostico",
+    "lessonSlug": "incidentes-de-rede-reais",
     "description": "Agrupe eventos com horário em intervalos de minuto, hora ou dia: a agregação por janela que se faz ao contar pacotes, erros ou conexões por intervalo numa investigação de incidente."
   },
   {

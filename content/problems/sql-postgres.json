@@ -8,6 +8,7 @@
     "level": 1,
     "topic": "LEFT JOIN",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "O primeiro LEFT JOIN: mantenha pessoas mesmo sem endereço. Compare com INNER JOIN e explique por que a diferença aparece nos dados, não na sintaxe. Treine também NULL versus string vazia."
   },
   {
@@ -19,6 +20,7 @@
     "level": 1,
     "topic": "GROUP BY / HAVING",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Agrupe por email e filtre contagens maiores que 1. Treine a ordem lógica do SQL (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY) e explique por que WHERE não vê o COUNT."
   },
   {
@@ -30,6 +32,7 @@
     "level": 1,
     "topic": "Anti-join",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Encontre visitas que não geraram nenhuma transação e conte quantas vezes cada cliente fez isso. A ideia é um anti-join (LEFT JOIN com IS NULL ou NOT EXISTS) seguido de agregação. Cuidado para não contar o cliente que também tem visitas com compra."
   },
   {
@@ -41,6 +44,7 @@
     "level": 1,
     "topic": "LEFT JOIN / NULL",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "tipos-null-armadilhas",
     "description": "Liste quem tem bônus baixo ou nenhum bônus. Como quem não tem registro de bônus vira NULL no LEFT JOIN, a condição precisa tratar NULL explicitamente: comparação com NULL nunca é verdadeira."
   },
   {
@@ -52,6 +56,7 @@
     "level": 2,
     "topic": "Anti-join",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "tipos-null-armadilhas",
     "description": "Resolva com LEFT JOIN + IS NULL, NOT IN e NOT EXISTS. Compare os três planos e discuta o comportamento de NOT IN com NULL — uma das armadilhas mais caras de produção."
   },
   {
@@ -63,6 +68,7 @@
     "level": 2,
     "topic": "Self JOIN",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Faça self join entre funcionário e gerente. Treine aliases, cardinalidade e índices na coluna de gerente. É a base para hierarquias e consultas recursivas."
   },
   {
@@ -74,6 +80,7 @@
     "level": 2,
     "topic": "CROSS JOIN",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Conte quantas provas cada aluno fez em cada disciplina, inclusive zero. Gere todas as combinações aluno x disciplina com CROSS JOIN e só depois conte as provas com LEFT JOIN. Contar com COUNT(*) em vez de COUNT(coluna) conta linhas fantasmas."
   },
   {
@@ -85,6 +92,7 @@
     "level": 2,
     "topic": "JOIN por intervalo",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Calcule o preço médio ponderado por unidades vendidas, casando cada venda com o preço vigente na data. O join usa BETWEEN em vez de igualdade. Produtos sem vendas devem aparecer com média zero, não sumir."
   },
   {
@@ -96,6 +104,7 @@
     "level": 2,
     "topic": "Anti-join",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Ache funcionários de salário baixo cujo gerente não existe mais na tabela. É um anti-join sobre a própria tabela de funcionários. Atenção a quem não tem gerente (NULL): ele não é órfão."
   },
   {
@@ -107,6 +116,7 @@
     "level": 2,
     "topic": "Self-join",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Para cada gerente, conte subordinados diretos e a média de idade arredondada. Junte a tabela com ela mesma pela coluna do gerente e agrupe. Cuidado com o arredondamento da média e com a ordenação pedida."
   },
   {
@@ -118,6 +128,7 @@
     "level": 2,
     "topic": "Agregação com subquery",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "subqueries-ctes",
     "description": "Calcule o percentual de usuários inscritos em cada competição. O denominador é o total de usuários, vindo de uma subquery escalar. Divisão de inteiros trunca: force numeric antes de arredondar."
   },
   {
@@ -129,6 +140,7 @@
     "level": 2,
     "topic": "GROUP BY duplo",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Some o tempo entrada/saída por funcionário e por dia. Agrupe por duas colunas e some a diferença entre as horas de cada registro. Um mesmo funcionário pode ter vários registros no dia, então não subtraia depois de agrupar."
   },
   {
@@ -140,6 +152,7 @@
     "level": 2,
     "topic": "Pivot com CASE",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Transforme linhas (departamento, mês, receita) em uma coluna por mês. O truque clássico é SUM(CASE WHEN mes = ... THEN receita END) agrupado por departamento. Meses sem dado devem ficar NULL, não zero."
   },
   {
@@ -151,6 +164,7 @@
     "level": 2,
     "topic": "Subquery / NULL",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "subqueries-ctes",
     "description": "Encontre o segundo maior salário e retorne NULL quando não existir. Resolva com subquery, OFFSET e DENSE_RANK; compare legibilidade e desempenho. É a introdução perfeita ao problema de 'top N com empates'."
   },
   {
@@ -162,6 +176,7 @@
     "level": 3,
     "topic": "Top-N com empates",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "window-functions",
     "description": "Generalize o segundo maior salário para o N-ésimo, retornando NULL se não existir. Compare DENSE_RANK, OFFSET sobre valores distintos e subquery correlacionada. A armadilha é tratar empates: o terceiro maior valor não é a terceira linha."
   },
   {
@@ -173,6 +188,7 @@
     "level": 3,
     "topic": "UNION ALL + agregação",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Responda duas perguntas em um só resultado: quem avaliou mais filmes e qual filme teve a melhor nota média em um mês. Resolva cada parte em uma subquery com LIMIT e junte com UNION ALL. Empate se resolve com ordem alfabética, então defina o desempate."
   },
   {
@@ -184,6 +200,7 @@
     "level": 3,
     "topic": "CASE + UNION",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Conte contas por faixa de renda e devolva todas as faixas, mesmo as vazias. Se a faixa não tem contas, um GROUP BY simples não devolve a linha: construa as categorias à mão e faça LEFT JOIN ou UNION ALL."
   },
   {
@@ -195,6 +212,7 @@
     "level": 3,
     "topic": "CASE hierárquico",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "tipos-null-armadilhas",
     "description": "Classifique cada nó de uma árvore como raiz, folha ou nó interno olhando só a coluna do pai. Use CASE com EXISTS/IN sobre os pais. Cuidado com NOT IN quando a coluna tem NULL: ele elimina tudo."
   },
   {
@@ -206,6 +224,7 @@
     "level": 3,
     "topic": "Agregação condicional",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Calcule o lucro ou prejuízo por ação a partir de operações de compra e venda. Some com sinal usando CASE dentro do SUM, sem precisar de joins. Pense em quais operações entram positivas e quais negativas."
   },
   {
@@ -217,6 +236,7 @@
     "level": 3,
     "topic": "UNION ALL + contagem",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Descubra quem tem mais amigos quando a amizade é guardada em uma só direção. Empilhe as duas colunas com UNION ALL antes de contar para tratar a relação como simétrica. Esquecer um dos lados subconta todo mundo."
   },
   {
@@ -228,6 +248,7 @@
     "level": 3,
     "topic": "LEFT JOIN + filtro no ON",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Para cada usuário, conte pedidos feitos em um ano específico, mesmo que sejam zero. A armadilha é colocar o filtro de ano no WHERE, o que transforma o LEFT JOIN em INNER JOIN; ele pertence à cláusula ON."
   },
   {
@@ -239,6 +260,7 @@
     "level": 4,
     "topic": "LEFT JOIN + AVG condicional",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Calcule a taxa de confirmação por usuário, incluindo quem nunca pediu confirmação. A média de um CASE 1/0 dá a taxa direto. Usuários sem registros precisam resultar em zero, não em NULL."
   },
   {
@@ -250,6 +272,7 @@
     "level": 4,
     "topic": "Primeiro pedido por cliente",
     "moduleSlug": "fundamentos-sql",
+    "lessonSlug": "subqueries-ctes",
     "description": "Dentre os primeiros pedidos de cada cliente, calcule o percentual de entregas imediatas. Isole o primeiro pedido com subquery de MIN(data) ou window function e só então agregue. Filtrar antes de isolar o primeiro pedido dá o resultado errado."
   },
   {
@@ -261,6 +284,7 @@
     "level": 1,
     "topic": "NULL",
     "moduleSlug": "modelagem",
+    "lessonSlug": "tipos-null-armadilhas",
     "description": "Liste clientes que não foram indicados pelo cliente 2, incluindo os sem indicação. Como NULL <> 2 não é verdadeiro, um simples <> perde essas linhas. É a lição prática de lógica de três valores no SQL."
   },
   {
@@ -272,6 +296,7 @@
     "level": 2,
     "topic": "Agregação sobre agregação",
     "moduleSlug": "modelagem",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Encontre o maior número que aparece uma única vez, devolvendo NULL se não houver. Agrupe, filtre com HAVING e tire o MAX por cima. Envolver em uma subquery garante a linha NULL quando o conjunto fica vazio."
   },
   {
@@ -283,6 +308,7 @@
     "level": 2,
     "topic": "FULL OUTER JOIN",
     "moduleSlug": "modelagem",
+    "lessonSlug": "chaves-constraints-integridade",
     "description": "Encontre IDs que aparecem em uma tabela mas não na outra, um sintoma de dado sem integridade referencial. Use FULL OUTER JOIN ou UNION de dois anti-joins. Pense em como constraints evitariam essa inconsistência."
   },
   {
@@ -294,6 +320,7 @@
     "level": 3,
     "topic": "GROUP BY / JOIN",
     "moduleSlug": "modelagem",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Conte subordinados por gerente e filtre >= 5. Discuta o índice necessário, a diferença entre COUNT(*) e COUNT(coluna) e por que a chave estrangeira auto-referente precisa de cuidado em deleções."
   },
   {
@@ -305,6 +332,7 @@
     "level": 3,
     "topic": "CASE sobre id",
     "moduleSlug": "modelagem",
+    "lessonSlug": "window-functions",
     "description": "Troque o assento de alunos de ids vizinhos, deixando o último como está se o total for ímpar. Resolva com CASE sobre o resto da divisão do id ou com LEAD/LAG. O caso do último id ímpar é o que quebra soluções ingênuas."
   },
   {
@@ -316,6 +344,7 @@
     "level": 3,
     "topic": "Divisão relacional",
     "moduleSlug": "modelagem",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Encontre clientes que compraram todos os produtos do catálogo, a clássica divisão relacional. Agrupe por cliente e compare a contagem de produtos distintos com o total do catálogo. Compras repetidas inflam a contagem se você esquecer DISTINCT."
   },
   {
@@ -327,6 +356,7 @@
     "level": 3,
     "topic": "Window Functions",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Encontre o maior salário por departamento, incluindo empates. Resolva com subquery correlacionada e com RANK/DENSE_RANK. Explique por que a window function costuma ser mais legível e como o plano muda."
   },
   {
@@ -338,6 +368,7 @@
     "level": 3,
     "topic": "Self JOIN / Window",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Encontre números que aparecem pelo menos três vezes seguidas. Resolva com três self joins, com LAG/LEAD e com row_number - id. Compare clareza, custo e generalização para k ocorrências."
   },
   {
@@ -349,6 +380,7 @@
     "level": 3,
     "topic": "Agregação por período",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Agrupe transações por mês e país, contando aprovadas e somando valores. Treine DATE_TRUNC/date_format, CASE dentro de SUM e arredondamento. Cuidado com meses sem transações e com fuso horário."
   },
   {
@@ -360,6 +392,7 @@
     "level": 3,
     "topic": "Window: DENSE_RANK",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Atribua posição a cada nota sem pular números após empates. É o caso de uso exato de DENSE_RANK; compare com RANK e ROW_NUMBER e explique o que cada um faz com empates."
   },
   {
@@ -371,6 +404,7 @@
     "level": 3,
     "topic": "Agregação condicional por dia",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "group-by-having-agregacoes",
     "description": "Para cada dia, some separadamente os valores ímpares e pares. Use SUM com FILTER ou CASE e o operador de módulo. Dias em que só existe um tipo devem aparecer com zero no outro."
   },
   {
@@ -382,6 +416,7 @@
     "level": 3,
     "topic": "Primeiro ano por grupo",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Traga as vendas do primeiro ano de cada produto. Compare o ano de cada linha com o mínimo do produto usando subquery com tupla ou RANK por partição. Se houver várias vendas no primeiro ano, todas entram."
   },
   {
@@ -393,6 +428,7 @@
     "level": 3,
     "topic": "Duplicata por tupla",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Some os valores de apólices cujo valor de 2015 se repete em outra e cuja localização é única. Duas contagens por janela resolvem sem self-join. A armadilha é comparar as colunas de localização como par, não separadamente."
   },
   {
@@ -404,6 +440,7 @@
     "level": 4,
     "topic": "Retenção do dia seguinte",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Calcule a fração de jogadores que voltaram no dia seguinte ao primeiro login. Ache a primeira data por jogador com MIN ou window function e faça um join com a data mais um dia. O denominador é todos os jogadores, não só os que voltaram."
   },
   {
@@ -415,6 +452,7 @@
     "level": 4,
     "topic": "Primeiro vs último por grupo",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Compare a primeira e a última nota de cada aluno por disciplina para ver quem melhorou. Use ROW_NUMBER ascendente e descendente por partição, ou FIRST_VALUE/LAST_VALUE. Sem ajustar a moldura da janela, LAST_VALUE devolve o valor errado."
   },
   {
@@ -426,6 +464,7 @@
     "level": 4,
     "topic": "Running sum + top por grupo",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Dada uma sequência de passos que adicionam ou removem unidades de um id, descubra qual id é o mais frequente após cada passo. Faça soma acumulada por id e, por passo, escolha o máximo com RANK. Empates devolvem todos os ids empatados."
   },
   {
@@ -437,6 +476,7 @@
     "level": 4,
     "topic": "Window Functions",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Top 3 salários por departamento com DENSE_RANK. Cuidado com a diferença entre RANK, DENSE_RANK e ROW_NUMBER quando há empates. Compare com a solução de subquery e meça com EXPLAIN."
   },
   {
@@ -448,6 +488,7 @@
     "level": 4,
     "topic": "Gaps and Islands",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "window-functions",
     "description": "Encontre sequências de três ou mais dias com lotação alta. É o padrão gaps-and-islands com row_number e diferença de IDs. Resolva sem variáveis de sessão e explique a ordenação final."
   },
   {
@@ -459,6 +500,7 @@
     "level": 5,
     "topic": "Self-join de pares",
     "moduleSlug": "consultas-avancadas",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Descubra pares de categorias compradas pelos mesmos usuários e quantos usuários compartilham cada par. Faça self-join evitando pares repetidos ou espelhados e conte usuários distintos. O volume cresce quadraticamente, então filtre antes de juntar."
   },
   {
@@ -470,6 +512,7 @@
     "level": 2,
     "topic": "Self JOIN / Datas",
     "moduleSlug": "performance",
+    "lessonSlug": "window-functions",
     "description": "Encontre dias com temperatura maior que a do dia anterior. Compare self join com DATEDIFF e LAG. Discuta índices em colunas de data e o custo de funções sobre a coluna no WHERE."
   },
   {
@@ -481,6 +524,7 @@
     "level": 3,
     "topic": "Último valor até a data",
     "moduleSlug": "performance",
+    "lessonSlug": "window-functions",
     "description": "Descubra o preço de cada produto em uma data fixa, considerando a última mudança anterior a ela e um preço padrão se não houver. Compare window function, DISTINCT ON e subquery correlacionada, e pense no índice (produto, data) que acelera a busca."
   },
   {
@@ -492,6 +536,7 @@
     "level": 3,
     "topic": "Soma acumulada",
     "moduleSlug": "performance",
+    "lessonSlug": "window-functions",
     "description": "Encontre a última pessoa que cabe no ônibus respeitando o limite de peso, na ordem de chegada. Use SUM() OVER ordenado e filtre pelo limite. Observe o custo de ordenar e a moldura padrão da janela quando há empates."
   },
   {
@@ -503,6 +548,7 @@
     "level": 3,
     "topic": "Média de percentuais diários",
     "moduleSlug": "performance",
+    "lessonSlug": "subqueries-ctes",
     "description": "Calcule a média diária do percentual de posts denunciados que foram removidos. Dois níveis de agregação: primeiro por dia, depois a média. Decida como tratar dias sem remoções e pense no que o plano faz com a tabela de ações grande."
   },
   {
@@ -514,6 +560,7 @@
     "level": 4,
     "topic": "Window / Rolling",
     "moduleSlug": "performance",
+    "lessonSlug": "window-functions",
     "description": "Calcule receita e média móvel de 7 dias. Resolva com window frame e compare com self join por intervalo. Meça o custo de varrer a tabela várias vezes e discuta materialized views."
   },
   {
@@ -525,6 +572,7 @@
     "level": 4,
     "topic": "Self-join de pares",
     "moduleSlug": "performance",
+    "lessonSlug": "explain-analyze-planos",
     "description": "Encontre pares de produtos comprados pelos mesmos clientes e conte os clientes em comum. Um self-join explode em volume: filtre e use p1 < p2 para evitar pares duplicados e inversos. Compare o plano com EXPLAIN antes e depois de indexar."
   },
   {
@@ -536,6 +584,7 @@
     "level": 4,
     "topic": "JOIN / Filtros",
     "moduleSlug": "performance",
+    "lessonSlug": "joins-e-armadilhas",
     "description": "Calcule taxa de cancelamento por dia excluindo usuários banidos. O desafio é aplicar o filtro no lugar certo sem perder dias sem viagens. Treine EXISTS, JOIN e agregação condicional."
   },
   {
@@ -547,6 +596,7 @@
     "level": 2,
     "topic": "DELETE sem duplicatas",
     "moduleSlug": "postgres-producao",
+    "lessonSlug": "transacoes-acid-isolation",
     "description": "Apague linhas duplicadas mantendo a de menor id. Resolva com DELETE usando self-join ou subquery. Em produção, rode primeiro como SELECT, dentro de transação, e confira a contagem antes do COMMIT."
   },
   {

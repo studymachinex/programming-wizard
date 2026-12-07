@@ -201,8 +201,8 @@ export default async function LessonPage({
                 <div className="min-w-0 flex-1">
                   <h2 className="text-[14px] font-semibold text-white">Pratique agora</h2>
                   <p className="mt-0.5 text-[11.5px] leading-relaxed text-zinc-500">
-                    Problemas que usam o que esta aula ensinou, do mais fácil ao mais difícil. Tente sem olhar a solução e com o
-                    cronômetro; se travar, volte a ele em alguns dias.
+                    Prática fora da plataforma que usa o que esta aula ensinou, da mais fácil à mais difícil. Nos problemas de
+                    código, tente sem olhar a solução e com o cronômetro; se travar, volte a ele em alguns dias.
                   </p>
                 </div>
                 <span className="shrink-0 font-mono text-[10px] text-zinc-500">
@@ -218,6 +218,7 @@ export default async function LessonPage({
                     timerTargets={timerTargets}
                     href={`/trilhas/${trackSlug}/aulas/${lessonSlug}#pratique-agora`}
                     detail={`${problem.platform} · ${difficultyLabel(problem.difficulty)} · ${problem.topic}`}
+                    showDescription
                   />
                 ))}
               </div>

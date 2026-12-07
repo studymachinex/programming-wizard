@@ -8,6 +8,7 @@
     "level": 1,
     "topic": "Diferença entre conjuntos",
     "moduleSlug": "arquitetura",
+    "lessonSlug": "por-que-kubernetes",
     "description": "Dadas duas listas, devolva o que existe só na primeira e o que existe só na segunda: é o coração do laço de reconciliação, que compara o estado desejado com o atual para decidir o que criar e o que apagar."
   },
   {
@@ -19,6 +20,7 @@
     "level": 2,
     "topic": "Revisões e busca binária",
     "moduleSlug": "arquitetura",
+    "lessonSlug": "etcd-backup-e-restore",
     "description": "Guarde vários valores por chave, cada um com um instante, e consulte o valor vigente em um momento qualquer com busca binária: o mesmo desenho do etcd, que mantém um histórico de revisões por chave."
   },
   {
@@ -30,6 +32,7 @@
     "level": 2,
     "topic": "Snapshots e versões",
     "moduleSlug": "arquitetura",
+    "lessonSlug": "etcd-backup-e-restore",
     "description": "Implemente um array com snapshots e leitura de qualquer versão antiga sem copiar tudo: pratique a ideia de guardar só as mudanças por revisão, como o snapshot e o histórico do etcd."
   },
   {
@@ -41,6 +44,7 @@
     "level": 2,
     "topic": "Parsing de estruturas aninhadas",
     "moduleSlug": "objetos",
+    "lessonSlug": "yaml-spec-e-status",
     "description": "Interprete uma expressão com repetições aninhadas usando uma pilha: o mesmo raciocínio de ler um YAML com blocos dentro de blocos, em que o contexto da indentação decide o significado de cada linha."
   },
   {
@@ -52,6 +56,7 @@
     "level": 2,
     "topic": "Capacidade mínima e limites",
     "moduleSlug": "objetos",
+    "lessonSlug": "namespaces-quotas-e-limits",
     "description": "Encontre a menor capacidade que permite entregar todos os pacotes em D dias, com busca binária sobre a resposta: um exercício de dimensionar limites, como escolher a quota de um namespace que comporte a carga sem desperdiçar o cluster."
   },
   {
@@ -63,6 +68,7 @@
     "level": 2,
     "topic": "Heap de lugares livres e de saídas",
     "moduleSlug": "pods",
+    "lessonSlug": "scheduling-affinity-e-taints",
     "description": "Cada pessoa chega, ocupa a menor cadeira livre e sai em um horário: use dois heaps (cadeiras livres e ocupações por horário de saída) para sempre devolver o menor número disponível, como um pod que ocupa e libera os slots de um node."
   },
   {
@@ -74,6 +80,7 @@
     "level": 2,
     "topic": "Prazos e heap de menor deadline",
     "moduleSlug": "pods",
+    "lessonSlug": "terminacao-de-pods",
     "description": "Cada evento tem um intervalo de dias e você assiste a no máximo um por dia: a cada dia, escolha o que vence primeiro com um heap de fins de prazo, a mesma lógica de priorizar quem tem o grace period mais curto antes do SIGKILL."
   },
   {
@@ -85,6 +92,7 @@
     "level": 2,
     "topic": "Busca binária na resposta",
     "moduleSlug": "deployments",
+    "lessonSlug": "deployment-replicaset-pod",
     "description": "Vários ônibus fazem viagens em tempos diferentes e você precisa do menor tempo para completar um total de viagens: busca binária sobre o tempo, como estimar quanto tempo um conjunto de réplicas de ritmos distintos leva para absorver uma carga."
   },
   {
@@ -96,6 +104,7 @@
     "level": 2,
     "topic": "Janela deslizante com tolerância",
     "moduleSlug": "deployments",
+    "lessonSlug": "probes-readiness-liveness-startup",
     "description": "Encontre a maior sequência de uns permitindo virar até k zeros, com uma janela deslizante: o mesmo raciocínio de uma probe que tolera falhas consecutivas até o failureThreshold antes de reiniciar o container."
   },
   {
@@ -107,6 +116,7 @@
     "level": 2,
     "topic": "Menor capacidade que cumpre o prazo",
     "moduleSlug": "deployments",
+    "lessonSlug": "requests-limits-e-oom",
     "description": "Ache a menor velocidade k que termina todas as pilhas em H horas, com busca binária sobre k: dimensionar um limite (de CPU, por exemplo) para que a carga caiba no prazo sem desperdiçar recursos."
   },
   {
@@ -116,6 +126,7 @@
     "level": 2,
     "topic": "Intervalos e escolha gulosa",
     "moduleSlug": "workloads",
+    "lessonSlug": "jobs-e-cronjobs",
     "description": "Dados intervalos, remova o mínimo para que nenhum se sobreponha: ordenar pelo fim e escolher gulosamente é o raciocínio de um CronJob com concurrencyPolicy Forbid, que pula a execução que se sobreporia à anterior.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/non-overlapping-intervals/"
@@ -127,6 +138,7 @@
     "level": 4,
     "topic": "Prazos e heap de duração",
     "moduleSlug": "workloads",
+    "lessonSlug": "jobs-e-cronjobs",
     "description": "Cursos com duração e prazo final, e o objetivo é fazer o máximo deles: ordenar por prazo e descartar o mais longo com um heap, como decidir quais Jobs cabem antes do activeDeadlineSeconds sem estourar o tempo total.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/course-schedule-iii/"
@@ -138,6 +150,7 @@
     "level": 4,
     "topic": "Dois heaps: salas livres e ocupadas",
     "moduleSlug": "workloads",
+    "lessonSlug": "jobs-e-cronjobs",
     "description": "Reuniões disputam salas numeradas, e a menor sala livre fica com a próxima: dois heaps (livres e ocupadas por horário de término), como o paralelismo de um Job que reaproveita o menor índice de worker liberado.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/meeting-rooms-iii/"
@@ -149,6 +162,7 @@
     "level": 3,
     "topic": "Reservoir sampling",
     "moduleSlug": "services",
+    "lessonSlug": "como-a-requisicao-chega-ao-pod",
     "description": "Sorteie, com probabilidade igual, um dos índices de um valor sem guardar todos eles: o reservoir sampling usa a mesma cascata 1/n, 1/(n-1)... das regras KUBE-SEP, em que cada endpoint acaba com a mesma fatia.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/random-pick-index/"
@@ -160,6 +174,7 @@
     "level": 4,
     "topic": "Sorteio uniforme com valores proibidos",
     "moduleSlug": "services",
+    "lessonSlug": "como-a-requisicao-chega-ao-pod",
     "description": "Sorteie um inteiro de 0 a n-1 que não esteja em uma lista proibida, em tempo constante, remapeando as posições: é escolher entre os endpoints prontos sem sortear os que estão fora da lista, como um Service que ignora pods NotReady.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/random-pick-with-blacklist/"
@@ -171,6 +186,7 @@
     "level": 3,
     "topic": "Amostragem por rejeição",
     "moduleSlug": "services",
+    "lessonSlug": "como-a-requisicao-chega-ao-pod",
     "description": "Construa um sorteio uniforme de 1 a 10 a partir de um de 1 a 7, descartando as amostras que enviesariam o resultado: uma boa conversa sobre por que um balanceamento aleatório só é uniforme se cada sorteio for independente e imparcial.",
     "platform": "LeetCode",
     "url": "https://leetcode.com/problems/implement-rand10-using-rand7/"
@@ -184,6 +200,7 @@
     "level": 2,
     "topic": "Trie e prefixos",
     "moduleSlug": "ingress",
+    "lessonSlug": "ingress-controller-e-regras",
     "description": "Substitua cada palavra pela menor raiz do dicionário que for prefixo dela, com um trie. É o raciocínio do roteador de Ingress: achar, entre vários prefixos declarados, o que casa com a requisição (aqui, o mais curto; no Ingress, o mais longo)."
   },
   {
@@ -195,6 +212,7 @@
     "level": 3,
     "topic": "Trie e busca binária",
     "moduleSlug": "ingress",
+    "lessonSlug": "ingress-controller-e-regras",
     "description": "A cada letra digitada, liste até três produtos que começam pelo prefixo atual, em ordem lexicográfica. Treina o casamento por prefixo com ordenação e busca binária, a base de uma tabela de rotas com milhares de caminhos."
   },
   {
@@ -206,6 +224,7 @@
     "level": 2,
     "topic": "Trie com valores",
     "moduleSlug": "ingress",
+    "lessonSlug": "ingress-controller-e-regras",
     "description": "Guarde pares chave-valor e some os valores de todas as chaves que começam por um prefixo. É um trie com um dado em cada nó, uma estrutura comum em roteadores para guardar o destino de cada caminho."
   },
   {
@@ -217,6 +236,7 @@
     "level": 1,
     "topic": "Guloso e ordenação",
     "moduleSlug": "config-e-storage",
+    "lessonSlug": "pv-pvc-e-storageclass",
     "description": "Dê a cada criança o menor biscoito que a satisfaz, ordenando os dois lados. É o raciocínio do binding de um PVC: entre os PVs livres, o controller escolhe o menor com capacidade suficiente, para não desperdiçar um volume grande em um pedido pequeno."
   },
   {
@@ -228,6 +248,7 @@
     "level": 3,
     "topic": "Iterador e pilha",
     "moduleSlug": "config-e-storage",
+    "lessonSlug": "access-modes-e-reclaim-policy",
     "description": "Percorra uma lista aninhada de inteiros como se fosse uma lista simples, com uma pilha. É a ideia de um volume projetado, que junta ConfigMap, Secret, downwardAPI e token (cada um com suas pastas) em um diretório único que a aplicação lê em sequência."
   },
   {
@@ -239,6 +260,7 @@
     "level": 3,
     "topic": "Busca binária sobre a resposta",
     "moduleSlug": "autoscaling",
+    "lessonSlug": "hpa-e-o-algoritmo",
     "description": "Ache o menor divisor para o qual a soma dos tetos de cada elemento fica abaixo de um limite. Usa o mesmo teto (ceil) da fórmula do HPA e uma busca binária sobre a resposta: o mesmo raciocínio acha o menor número de réplicas que mantém a utilização abaixo de um limite."
   },
   {
@@ -250,6 +272,7 @@
     "level": 4,
     "topic": "Janela deslizante com deques",
     "moduleSlug": "autoscaling",
+    "lessonSlug": "stabilization-vpa-e-cluster-autoscaler",
     "description": "Mantenha o máximo e o mínimo de uma janela deslizante com duas deques monotônicas. É a estrutura por trás da janela de estabilização do HPA, que guarda as recomendações dos últimos 300 s e usa o maior valor como piso da descida."
   },
   {
@@ -261,6 +284,7 @@
     "level": 3,
     "topic": "Pilha monotônica",
     "moduleSlug": "autoscaling",
+    "lessonSlug": "hpa-e-o-algoritmo",
     "description": "A cada novo preço, conte quantos dias seguidos (incluindo hoje) ele foi o maior. Treina a pilha monotônica para processar um fluxo de métricas em tempo constante amortizado, como um autoscaler que decide a cada 15 s olhando o histórico recente."
   },
   {
@@ -272,6 +296,7 @@
     "level": 3,
     "topic": "Union-Find e componentes conexos",
     "moduleSlug": "rede-do-cluster",
+    "lessonSlug": "network-policies",
     "description": "Conte os grupos de nós ligados, direta ou indiretamente, em uma matriz de adjacência. É a pergunta que uma rede de pods responde: quais pods se alcançam, e quantas ilhas isoladas sobram quando só as ligações liberadas pelas NetworkPolicies existem."
   },
   {
@@ -283,6 +308,7 @@
     "level": 3,
     "topic": "Grafos e componentes conexos",
     "moduleSlug": "rede-do-cluster",
+    "lessonSlug": "cni-e-rede-de-pods",
     "description": "Para ligar n computadores são necessários pelo menos n-1 cabos: conte os componentes e os cabos redundantes e diga quantos movimentos religam tudo. É o raciocínio de quantas ligações faltam para a rede plana de pods ficar totalmente conectada."
   },
   {
@@ -294,6 +320,7 @@
     "level": 3,
     "topic": "DFS em árvore com arestas direcionadas",
     "moduleSlug": "rede-do-cluster",
+    "lessonSlug": "network-policies",
     "description": "Inverta o menor número de estradas de mão única para que todo caminho leve à cidade 0. A direção importa, como entrada e saída em uma NetworkPolicy: uma conexão só passa se a origem pode sair e o destino pode receber."
   },
   {
@@ -305,6 +332,7 @@
     "level": 4,
     "topic": "Programação dinâmica com curingas",
     "moduleSlug": "seguranca",
+    "lessonSlug": "rbac-roles-e-bindings",
     "description": "Decida se uma string casa com um padrão que usa `?` e `*`. É a lógica de curingas das regras do RBAC: o `*` em `verbs`, `resources` e `apiGroups`, e os padrões `pods/*` e `*/scale`, que casam subrecursos."
   },
   {
@@ -316,6 +344,7 @@
     "level": 4,
     "topic": "Union-Find e agrupamento",
     "moduleSlug": "seguranca",
+    "lessonSlug": "service-accounts-e-usuarios",
     "description": "Una contas que compartilham ao menos um e-mail e liste os e-mails de cada grupo. É o raciocínio de descobrir todas as permissões de uma identidade quando usuários, grupos e ServiceAccounts aparecem em vários bindings que se sobrepõem."
   },
   {
@@ -327,6 +356,7 @@
     "level": 4,
     "topic": "Ordenação topológica",
     "moduleSlug": "seguranca",
+    "lessonSlug": "rbac-roles-e-bindings",
     "description": "Uma receita só é possível se todos os ingredientes existem ou são receitas possíveis. Treina a ordenação topológica de dependências, a estrutura de uma ClusterRole agregada, que junta as regras de outros papéis, e de um papel que só vale se o que ele referencia existe."
   },
   {
@@ -338,6 +368,7 @@
     "level": 4,
     "topic": "Backtracking e empacotamento (bin packing)",
     "moduleSlug": "operacao",
+    "lessonSlug": "scheduling-affinity-e-taints",
     "description": "Divida os números em k grupos de mesma soma. É o empacotamento que o scheduler enfrenta ao encaixar pods (requests) em nodes (allocatable): o problema exato é caro, e por isso o scheduler decide pod a pod, com filtro e pontuação, em vez de buscar o ótimo global."
   },
   {
@@ -349,6 +380,7 @@
     "level": 4,
     "topic": "Backtracking com poda e busca binária",
     "moduleSlug": "operacao",
+    "lessonSlug": "scheduling-affinity-e-taints",
     "description": "Atribua tarefas a trabalhadores minimizando a maior carga. É o balanceamento de pods entre nodes (a pontuação LeastAllocated tenta deixar os nodes parecidos), na versão exata, com poda para o backtracking não explodir."
   },
   {
@@ -360,6 +392,7 @@
     "level": 4,
     "topic": "Busca binária na resposta com deque",
     "moduleSlug": "operacao",
+    "lessonSlug": "scheduling-affinity-e-taints",
     "description": "Cada tarefa exige uma força mínima, e algumas pílulas aumentam a força de um trabalhador: pareie tarefas e trabalhadores para maximizar as concluídas. Lembra o casamento entre requisitos do pod (requests, nodeSelector, tolerations) e as capacidades dos nodes, com um recurso que amplia o que cabe."
   },
   {
@@ -371,6 +404,7 @@
     "level": 2,
     "topic": "Kubernetes",
     "moduleSlug": "deployments",
+    "lessonSlug": "probes-readiness-liveness-startup",
     "description": "Configure os três probes em um Deployment Java com startup lento. Simule dependência indisponível e prove que readiness remove o pod do tráfego sem reiniciá-lo, enquanto liveness só reinicia em processo travado. Ajuste initialDelay, period e failureThreshold."
   },
   {
@@ -382,6 +416,7 @@
     "level": 2,
     "topic": "Configuração",
     "moduleSlug": "config-e-storage",
+    "lessonSlug": "configmaps-e-secrets",
     "description": "Externalize application.yml em ConfigMap e segredos em Secret. Monte como volume e como variáveis de ambiente e explique por que a segunda opção não atualiza o processo sem restart. Implemente um endpoint que prove qual configuração está ativa."
   }
 ]

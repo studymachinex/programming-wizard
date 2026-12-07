@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Fundamentos",
     "moduleSlug": "fundamentos",
+    "lessonSlug": "modelos-de-consistencia",
     "description": "Leia as seções de CAP, consistência, disponibilidade e partição. Escreva um resumo de duas páginas com exemplos próprios para cada combinação CP/AP. O objetivo é parar de repetir 'escolhe dois' sem explicar o que acontece durante uma partição real."
   },
   {
@@ -19,6 +20,7 @@
     "level": 4,
     "topic": "Consenso",
     "moduleSlug": "fundamentos",
+    "lessonSlug": "consensus-e-raft",
     "description": "Use a visualização para acompanhar eleição, replicação de log e recuperação de partição. Depois implemente um mini-Raft em Java com três nós em memória: RequestVote, AppendEntries e commit index. Teste com mensagens atrasadas e nó que volta com log desatualizado."
   },
   {
@@ -30,6 +32,7 @@
     "level": 3,
     "topic": "Resiliência",
     "moduleSlug": "comunicacao",
+    "lessonSlug": "circuit-breaker-bulkhead-timeout",
     "description": "Leia o artigo e implemente um cliente HTTP com timeout de conexão, timeout total, retry apenas para erros retryable e backoff exponencial com jitter. Simule 30% de falhas e compare a carga gerada com e sem jitter. Meça o tail latency."
   },
   {
@@ -41,6 +44,7 @@
     "level": 3,
     "topic": "Health checks",
     "moduleSlug": "comunicacao",
+    "lessonSlug": "circuit-breaker-bulkhead-timeout",
     "description": "Diferencie liveness, readiness e deep health check. Implemente endpoints em Quarkus com SmallRye Health que não derrubem o pod por dependência lenta e explique o risco de um health check que consulta o banco em cascata. Defina timeouts e thresholds."
   },
   {
@@ -52,6 +56,7 @@
     "level": 3,
     "topic": "Idempotência",
     "moduleSlug": "comunicacao",
+    "lessonSlug": "idempotencia-retries-backoff",
     "description": "Implemente um consumidor idempotente com tabela de mensagens processadas na mesma transação do efeito de negócio. Teste entrega duplicada, concorrência entre duas instâncias e falha após o commit. Explique por que uma chave de idempotência sem constraint única não basta."
   },
   {
@@ -63,6 +68,7 @@
     "level": 4,
     "topic": "Transações distribuídas",
     "moduleSlug": "dados-distribuidos",
+    "lessonSlug": "transacoes-saga-outbox",
     "description": "Modele uma compra com estoque, pagamento e envio usando saga orquestrada. Implemente compensações idempotentes e trate o caso em que a compensação também falha. Compare coreografia e orquestração com números de acoplamento e observabilidade."
   },
   {
@@ -74,6 +80,7 @@
     "level": 4,
     "topic": "Isolamento",
     "moduleSlug": "dados-distribuidos",
+    "lessonSlug": "modelos-de-consistencia",
     "description": "Reproduza read committed, repeatable read e serializable no PostgreSQL com duas sessões. Prove lost update, non-repeatable read e serialization failure. Reescreva a operação com SELECT FOR UPDATE ou retry serializable e explique o custo de cada abordagem."
   },
   {
@@ -85,6 +92,7 @@
     "level": 3,
     "topic": "Arquitetura",
     "moduleSlug": "arquitetura",
+    "lessonSlug": "monolito-microservices",
     "description": "Leia o artigo e liste os custos que ele reconhece explicitamente: operação, latência, consistência eventual, versionamento e testes. Desenhe um monolito modular com fronteiras claras e defina o gatilho mensurável para extrair o primeiro serviço."
   },
   {
@@ -96,6 +104,7 @@
     "level": 4,
     "topic": "Padrões distribuídos",
     "moduleSlug": "arquitetura",
+    "lessonSlug": "replicacao-quorum-failover",
     "description": "Escolha quatro padrões (lease, quorum, replicated log, consistent core) e implemente uma versão mínima em Java para cada um. Documente a garantia que o padrão oferece e o que ele não resolve. Sem isso, 'usar consenso' vira palavra mágica."
   },
   {
@@ -107,6 +116,7 @@
     "level": 4,
     "topic": "SRE",
     "moduleSlug": "resiliencia-e-operacao",
+    "lessonSlug": "slo-sli-error-budget",
     "description": "Leia os capítulos de SLIs/SLOs e error budgets. Defina SLI, SLO e orçamento para um serviço com duas dependências e escreva a política de congelamento de deploys quando o orçamento estoura. Use números reais e uma janela de 28 dias."
   }
 ]

@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Design / Hashing",
     "moduleSlug": "solid-na-pratica",
+    "lessonSlug": "lsp-isp-contratos",
     "description": "Implemente put/get/remove sem usar HashMap. Escolha a função de hash, trate colisões e decida quando redimensionar. É o exercício perfeito para separar contrato de implementação e justificar encapsulamento."
   },
   {
@@ -19,6 +20,7 @@
     "level": 1,
     "topic": "Design / Estado",
     "moduleSlug": "solid-na-pratica",
+    "lessonSlug": "srp-ocp-refatoracao",
     "description": "Modele um estacionamento com três tamanhos e capacidade. Comece com três contadores e depois refatore para uma abstração extensível. O objetivo é sentir quando um design simples basta e quando polimorfismo passa a pagar."
   },
   {
@@ -41,6 +43,7 @@
     "level": 3,
     "topic": "Design / Feed",
     "moduleSlug": "padroes-comportamentais",
+    "lessonSlug": "observer-event-driven",
     "description": "Implemente post, follow, unfollow e feed com os 10 tweets mais recentes. Escolha entre merge de listas e heap, discuta fan-out e relacione com o design de feed que você verá em system design."
   },
   {
@@ -52,6 +55,7 @@
     "level": 3,
     "topic": "Design / Trie",
     "moduleSlug": "padroes-estruturais",
+    "lessonSlug": "facade-composite",
     "description": "Trie com busca que aceita '.' como curinga. Treine composição, recursão e poda. O design precisa equilibrar memória e tempo de busca, exatamente como autocomplete e busca de rotas."
   },
   {
@@ -74,6 +78,7 @@
     "level": 2,
     "topic": "Design / Navegação",
     "moduleSlug": "padroes-comportamentais",
+    "lessonSlug": "command-undo-queues",
     "description": "Histórico com visit, back e forward. Modele com duas pilhas ou lista + índice. Compare clareza, custo de memória e o que acontece ao visitar uma página depois de voltar."
   },
   {
@@ -107,6 +112,7 @@
     "level": 3,
     "topic": "Design Patterns",
     "moduleSlug": "padroes-comportamentais",
+    "lessonSlug": "template-method-state-chain",
     "description": "Escolha três padrões que você ainda não usou em produção, leia o problema, a solução e os trade-offs, e implemente cada um em Java com um teste que prove o benefício. Não copie o exemplo: adapte para um domínio seu."
   }
 ]

@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Escalonamento e cotas",
     "moduleSlug": "por-dentro",
+    "lessonSlug": "namespaces-cgroups-chroot",
     "description": "Escalone tarefas com um intervalo mínimo entre as repetidas e calcule o tempo total, incluindo os períodos ociosos: o mesmo raciocínio de um grupo estrangulado pela quota do cgroup, que espera o fim do período."
   },
   {
@@ -19,6 +20,7 @@
     "level": 2,
     "topic": "Escalonamento e cotas",
     "moduleSlug": "por-dentro",
+    "lessonSlug": "namespaces-cgroups-chroot",
     "description": "Execute tarefas na ordem dada, respeitando um intervalo de espera entre tarefas do mesmo tipo, e some os dias gastos: pratique a contabilidade de tempo com um relógio avançando, como no exercício da cota de CPU."
   },
   {
@@ -30,6 +32,7 @@
     "level": 2,
     "topic": "Caminhos de arquivos",
     "moduleSlug": "imagens",
+    "lessonSlug": "camadas-e-overlayfs",
     "description": "Normalize um caminho Unix tratando ., .. e barras repetidas com uma pilha: a mesma validação de caminhos que o exercício do OverlayFS exige antes de procurar um arquivo nas camadas."
   },
   {
@@ -41,6 +44,7 @@
     "level": 2,
     "topic": "Hash de conteúdo",
     "moduleSlug": "imagens",
+    "lessonSlug": "camadas-e-overlayfs",
     "description": "Agrupe arquivos por conteúdo idêntico usando um mapa: a ideia do endereçamento por conteúdo (digest) que permite às camadas de imagem serem compartilhadas entre imagens e containers."
   },
   {
@@ -52,6 +56,7 @@
     "level": 1,
     "topic": "Fluxos de dados",
     "moduleSlug": "imagens",
+    "lessonSlug": "logs-em-containers",
     "description": "Receba pedaços de um fluxo fora de ordem e libere-os na sequência certa: um exercício de reordenação que ajuda a pensar em fluxos de saída e de logs lidos em blocos."
   },
   {
@@ -63,6 +68,7 @@
     "level": 2,
     "topic": "Alocação do menor livre",
     "moduleSlug": "redes",
+    "lessonSlug": "redes-definidas-pelo-usuario-e-dns",
     "description": "Reserve sempre o menor assento livre e permita liberar um assento já reservado, com uma fila de prioridade: é o alocador de IPs de uma rede Docker, que entrega o menor endereço livre e reaproveita os liberados."
   },
   {
@@ -74,6 +80,7 @@
     "level": 2,
     "topic": "Alocação do menor livre",
     "moduleSlug": "redes",
+    "lessonSlug": "redes-definidas-pelo-usuario-e-dns",
     "description": "Mantenha um conjunto infinito de inteiros com remoção do menor e devolução de valores: o mesmo desenho do ponteiro mais o conjunto de liberados que evita pré-alocar uma sub-rede /8 inteira."
   },
   {
@@ -85,6 +92,7 @@
     "level": 2,
     "topic": "Caminhos de arquivos",
     "moduleSlug": "storage",
+    "lessonSlug": "volumes-bind-mounts-tmpfs",
     "description": "Percorra uma árvore de diretórios serializada, com níveis de indentação, e ache o maior caminho absoluto até um arquivo: o raciocínio de pilha de quem monta caminhos de montagem dentro de um container."
   },
   {
@@ -96,6 +104,7 @@
     "level": 2,
     "topic": "Caminhos de arquivos",
     "moduleSlug": "storage",
+    "lessonSlug": "volumes-bind-mounts-tmpfs",
     "description": "Remova de uma lista de pastas as que estão dentro de outra da lista: o mesmo cuidado com prefixos de caminho que decide qual montagem cobre qual diretório."
   },
   {
@@ -107,6 +116,7 @@
     "level": 2,
     "topic": "Snapshots",
     "moduleSlug": "storage",
+    "lessonSlug": "persistencia-permissoes-e-backup",
     "description": "Implemente um vetor que tira snapshots e consulta valores de versões antigas com busca binária: a ideia por trás do snapshot de um volume, que guarda só o que mudou em cada versão."
   },
   {
@@ -118,6 +128,7 @@
     "level": 2,
     "topic": "Caches",
     "moduleSlug": "dockerfile",
+    "lessonSlug": "build-contexto-e-cache",
     "description": "Projete um cache com capacidade limitada que descarta o menos recentemente usado, com get e put em O(1): o mesmo desenho de um cache de camadas que precisa decidir o que apagar quando o disco enche."
   },
   {
@@ -129,6 +140,7 @@
     "level": 1,
     "topic": "Prefixos e cascata",
     "moduleSlug": "dockerfile",
+    "lessonSlug": "build-contexto-e-cache",
     "description": "Ache o maior prefixo comum entre várias strings: é a pergunta que o BuildKit responde sem saber, o prefixo de passos idênticos entre dois builds, que é o que vem do cache antes da primeira diferença."
   },
   {
@@ -140,6 +152,7 @@
     "level": 1,
     "topic": "Chaves de cache",
     "moduleSlug": "dockerfile",
+    "lessonSlug": "build-contexto-e-cache",
     "description": "Implemente um mapa de chaves para valores sem usar a biblioteca pronta: a estrutura por trás de um cache de build, que associa a chave de cada instrução ao resultado já calculado."
   },
   {
@@ -151,6 +164,7 @@
     "level": 2,
     "topic": "Eventos e estatísticas",
     "moduleSlug": "operacao",
+    "lessonSlug": "docker-api-com-java",
     "description": "Registre eventos de entrada e saída de passageiros e calcule o tempo médio por trajeto: o mesmo processamento de um fluxo de eventos de início e fim, como os start e die do docker events que alimentam uma duração média."
   },
   {
@@ -162,6 +176,7 @@
     "level": 2,
     "topic": "Eventos e estatísticas",
     "moduleSlug": "operacao",
+    "lessonSlug": "docker-api-com-java",
     "description": "Dado um log de eventos de início e fim de funções, calcule o tempo exclusivo de cada uma com uma pilha: é o mesmo raciocínio de medir quanto cada execução de um container durou entre um start e um die."
   },
   {
@@ -173,6 +188,7 @@
     "level": 2,
     "topic": "Simulação",
     "moduleSlug": "operacao",
+    "lessonSlug": "restart-policies-e-eventos",
     "description": "Simule rodadas de uma votação com duas filas ordenadas por índice, em que cada membro bane um adversário: um problema de simulação com filas, parente da fila de reinícios que o daemon administra por container."
   },
   {
@@ -184,6 +200,7 @@
     "level": 2,
     "topic": "Grafos e ordenação topológica",
     "moduleSlug": "compose",
+    "lessonSlug": "compose-multi-container",
     "description": "Diga se é possível concluir todos os cursos dadas as dependências entre eles: detectar um ciclo no grafo, exatamente o que o Compose faz ao recusar um depends_on circular."
   },
   {
@@ -195,6 +212,7 @@
     "level": 2,
     "topic": "Grafos e ordenação topológica",
     "moduleSlug": "compose",
+    "lessonSlug": "compose-multi-container",
     "description": "Devolva uma ordem válida para fazer os cursos respeitando os pré-requisitos: a ordenação topológica que decide qual serviço do compose.yaml sobe primeiro."
   },
   {
@@ -206,6 +224,7 @@
     "level": 4,
     "topic": "Grafos e ordenação topológica",
     "moduleSlug": "compose",
+    "lessonSlug": "ordem-de-subida-e-healthchecks",
     "description": "Calcule o tempo mínimo para concluir cursos em paralelo, com a duração de cada um: o mesmo cálculo do instante de início de cada serviço, que espera o healthcheck ou o job da dependência mais lenta."
   },
   {
@@ -217,6 +236,7 @@
     "level": 2,
     "topic": "Balanceamento ponderado",
     "moduleSlug": "swarm",
+    "lessonSlug": "overlay-vip-e-dnsrr",
     "description": "Sorteie um índice com probabilidade proporcional ao peso usando somas prefixadas e busca binária: o mesmo mecanismo de um balanceador ponderado que escolhe backends de pesos diferentes."
   },
   {
@@ -228,6 +248,7 @@
     "level": 2,
     "topic": "Round robin circular",
     "moduleSlug": "swarm",
+    "lessonSlug": "overlay-vip-e-dnsrr",
     "description": "Percorra um círculo de participantes eliminando um a cada k passos: pratique o índice circular com módulo, a base do round robin que alterna entre as tasks de um serviço."
   },
   {
@@ -239,6 +260,7 @@
     "level": 2,
     "topic": "Round robin circular",
     "moduleSlug": "swarm",
+    "lessonSlug": "overlay-vip-e-dnsrr",
     "description": "Implemente uma fila circular de capacidade fixa com ponteiros de início e fim: a estrutura por trás de um round robin sobre uma lista de backends que entram e saem."
   },
   {
@@ -250,6 +272,7 @@
     "level": 2,
     "topic": "Tokens com expiração",
     "moduleSlug": "seguranca",
+    "lessonSlug": "assinatura-sbom-secrets-e-contexto",
     "description": "Gerencie tokens que expiram depois de um tempo e podem ser renovados: o mesmo controle de validade que vale para um certificado de vida curta, como o que a Fulcio emite para uma assinatura keyless."
   },
   {
@@ -261,6 +284,7 @@
     "level": 2,
     "topic": "Validação e parsing",
     "moduleSlug": "seguranca",
+    "lessonSlug": "assinatura-sbom-secrets-e-contexto",
     "description": "Valide se uma string é um IPv4 ou IPv6 bem formado: a disciplina de validar entrada antes de confiar nela, a mesma de checar o formato de um digest, de um caminho de segredo ou de uma regra de rede."
   },
   {
@@ -272,6 +296,7 @@
     "level": 2,
     "topic": "Hash e mapeamento",
     "moduleSlug": "seguranca",
+    "lessonSlug": "tags-digests-e-registry",
     "description": "Projete a codificação de URLs longas em códigos curtos e a decodificação inversa: o mapeamento de um identificador estável para um conteúdo, a ideia por trás de um digest que identifica uma imagem."
   },
   {
@@ -283,6 +308,7 @@
     "level": 1,
     "topic": "Imagens",
     "moduleSlug": "dockerfile",
+    "lessonSlug": "multi-stage-para-java",
     "description": "Converta um Dockerfile de uma API Quarkus em multi-stage com imagem final JRE slim, usuário non-root e healthcheck em /q/health/ready. Compare tamanho, tempo de build e superfície de ataque antes e depois. Rode um scan de vulnerabilidades e explique cada CVE relevante."
   }
 ]

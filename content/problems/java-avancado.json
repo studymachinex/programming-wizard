@@ -8,6 +8,7 @@
     "level": 2,
     "topic": "Concorrência",
     "moduleSlug": "concorrencia",
+    "lessonSlug": "locks-atomics-contention",
     "description": "Três threads precisam imprimir first, second e third nessa ordem, independentemente de quando startarem. É o exercício mínimo de happens-before: resolva com CountDownLatch, Semaphore ou um monitor e explique por que busy-wait é inaceitável."
   },
   {
@@ -19,6 +20,7 @@
     "level": 2,
     "topic": "Concorrência",
     "moduleSlug": "concorrencia",
+    "lessonSlug": "locks-atomics-contention",
     "description": "Duas threads devem alternar foo e bar por n rodadas, sem perder nem duplicar turnos. Compare Semaphore, Condition e BlockingQueue; meça a diferença entre sinalização e polling e discuta o custo de acordar uma thread por rodada."
   },
   {
@@ -30,6 +32,7 @@
     "level": 3,
     "topic": "Concorrência",
     "moduleSlug": "concorrencia",
+    "lessonSlug": "locks-atomics-contention",
     "description": "Oxigênio e hidrogênio chegam em threads separadas e precisam formar H2O em grupos de três, com barreira por molécula. O desafio é evitar starvation e garantir que nenhum átomo fique preso quando o outro grupo acaba."
   },
   {
@@ -41,6 +44,7 @@
     "level": 4,
     "topic": "Concorrência",
     "moduleSlug": "concorrencia",
+    "lessonSlug": "locks-atomics-contention",
     "description": "Cinco filósofos, cinco garfos e a possibilidade clássica de deadlock. Implemente uma solução que funcione sob execução longa, prove ausência de deadlock por ordenação global ou limite de concorrência e discuta fairness versus throughput."
   },
   {
@@ -52,6 +56,7 @@
     "level": 1,
     "topic": "Java avançado",
     "moduleSlug": "jvm-por-dentro",
+    "lessonSlug": "class-loading-e-bytecode",
     "description": "Aquecimento de linguagem e bytecode: varargs viram arrays em tempo de compilação. Resolva a soma e inspecione com javap a assinatura gerada, incluindo o bridge method e o custo de alocar o array em cada chamada."
   },
   {
@@ -63,6 +68,7 @@
     "level": 3,
     "topic": "Collections",
     "moduleSlug": "collections-e-streams",
+    "lessonSlug": "arraylist-hashmap-por-dentro",
     "description": "Use PriorityQueue com Comparator para atender estudantes por CGPA e nome. A prática conecta heap, ordem total e desempate determinístico — o mesmo cuidado necessário ao usar filas de prioridade em schedulers reais."
   },
   {
@@ -74,6 +80,7 @@
     "level": 4,
     "topic": "JVM",
     "moduleSlug": "jvm-por-dentro",
+    "lessonSlug": "class-loading-e-bytecode",
     "description": "Leitura de referência para class loading, formato do .class, verificação e execução. Leia os capítulos 4 e 5 junto com javap -c -v de uma classe sua; o objetivo é ligar cada seção da especificação ao bytecode que você vê."
   },
   {
@@ -85,6 +92,7 @@
     "level": 3,
     "topic": "Virtual threads",
     "moduleSlug": "concorrencia",
+    "lessonSlug": "virtual-threads-structured-concurrency",
     "description": "A especificação que finalizou virtual threads no Java 21. Leia as seções de motivação, pinning e scheduling e conecte com o experimento de 100 mil threads do módulo. Observe o que o JEP promete e o que deliberadamente deixa fora."
   }
 ]
