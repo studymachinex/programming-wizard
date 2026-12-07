@@ -232,6 +232,13 @@ function achar(cmd) {
       }
     }
   }
+  // O winget (e outros apps da Microsoft Store) fica no PATH como "alias de execução" em WindowsApps: o
+  // Node não consegue dar stat nesse tipo de arquivo, mas o `where` acha e o comando roda normalmente.
+  if (WIN) {
+    const r = spawnSync("where.exe", [cmd], { encoding: "utf8", windowsHide: true, timeout: 5000 });
+    const f = r.status === 0 ? r.stdout.split(/\r?\n/).find((l) => l.trim()) : null;
+    if (f) return f.trim();
+  }
   return null;
 }
 

@@ -99,7 +99,9 @@ curl -X POST http://127.0.0.1:8000/perguntar -H "Content-Type: application/json"
 docker compose stop                  # o tempo até parar mostra se o SIGTERM chegou ao Python
 ```
 
-O que observar: o container fica `healthy` mesmo com o Ollama parado (o healthcheck da API é `/vivo`) e `/pronto` mostra `503`; `docker compose exec api id` mostra um usuário sem privilégio; o trace fica no volume `traces`; `docker compose stop` termina em segundos e não em 30 (se demorar o prazo todo, o seu `CMD` está engolindo o sinal). Com o Ollama dentro do compose: `OLLAMA_URL=http://ollama:11434 docker compose --profile ollama up --build` (os modelos precisam ser baixados no volume do serviço).
+No Windows, use `curl.exe` (no PowerShell, `curl` é outro comando) e mande o corpo por arquivo: um acento passado direto no `-d` chega à API em outra codificação e volta como `json_invalido`. Grave o JSON num arquivo UTF-8 e troque o `-d '...'` por `--data-binary @pergunta.json`.
+
+O que observar: o container fica `healthy` mesmo com o Ollama parado (o healthcheck da API é `/vivo`) e `/pronto` mostra `503`; `docker compose exec api id` mostra um usuário sem privilégio; o trace fica no volume `traces`; `docker compose stop` termina em segundos e não em 30 (se demorar o prazo todo, o seu `CMD` está engolindo o sinal). Com o Ollama dentro do compose: `OLLAMA_URL=http://ollama:11434 docker compose --profile ollama up --build`. O volume do serviço começa vazio, então `/pronto` responde `503` dizendo que o modelo não está baixado até você rodar `docker compose exec ollama ollama pull qwen3.5:4b-q4_K_M`. Sem GPU configurada no Docker ele roda na CPU: a primeira pergunta demora mais, enquanto o modelo carrega. A imagem `ollama/ollama` ocupa cerca de 8,5 GB, além dos modelos.
 
 **Se `/pronto` disser que o servidor de modelos não responde** com o Ollama ligado no host, o container não está chegando até ele:
 
