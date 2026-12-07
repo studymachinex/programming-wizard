@@ -55,7 +55,7 @@ aplicação não envia seus dados para nenhum serviço externo.
 |---|---:|
 | Trilhas | 18 |
 | Módulos | 119 |
-| Aulas em markdown | 430 |
+| Aulas em markdown | 433 |
 | Exercícios corrigidos por testes | 446 (224 em Python, 142 em Java, 80 em SQL) |
 | Atividades de código dentro das aulas | 191 |
 | Laboratórios de IA com modelo local | 9 |

@@ -608,6 +608,7 @@
     "level": 2,
     "topic": "Regex",
     "moduleSlug": "postgres-producao",
+    "lessonSlug": "texto-regex-e-validacao",
     "description": "Valide e-mails por padrão: prefixo com caracteres permitidos e domínio fixo. Use o operador ~ do Postgres com âncoras. Escape o ponto e o underscore, e lembre que a regex não substitui constraint na tabela."
   },
   {
@@ -619,6 +620,7 @@
     "level": 5,
     "topic": "Regex + string_to_array",
     "moduleSlug": "postgres-producao",
+    "lessonSlug": "texto-regex-e-validacao",
     "description": "Liste endereços IP inválidos e quantas vezes cada um aparece. Quebre a string em octetos com string_to_array ou regexp e valide número de partes, faixa 0-255 e zeros à esquerda. Teste os casos de borda um por um."
   }
 ]

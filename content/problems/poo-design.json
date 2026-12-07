@@ -32,6 +32,7 @@
     "level": 3,
     "topic": "Design / Buffer",
     "moduleSlug": "padroes-estruturais",
+    "lessonSlug": "encapsulamento-e-invariantes",
     "description": "Buffer circular com head, tail e capacity. Implemente com array e sentinelas, trate cheio/vazio sem confundir estados e compare com ArrayDeque. É a base de ring buffers e filas de alta throughput."
   },
   {
@@ -67,6 +68,7 @@
     "level": 3,
     "topic": "Design / TTL",
     "moduleSlug": "padroes-comportamentais",
+    "lessonSlug": "encapsulamento-e-invariantes",
     "description": "Tokens com expiração, renovação e revogação. Implemente com mapa e timestamps, discuta limpeza preguiçosa versus ativa e conecte com sessões, Redis e segurança. Cuidado com relógio e concorrência."
   },
   {
@@ -90,6 +92,7 @@
     "level": 3,
     "topic": "Design / Agregação",
     "moduleSlug": "arquitetura-e-refatoracao",
+    "lessonSlug": "encapsulamento-e-invariantes",
     "description": "Registre check-ins e calcule a média de viagens por par de estações. O desafio é escolher as chaves e manter agregados em vez de recalcular. Conecte com métricas e event sourcing."
   },
   {
@@ -101,6 +104,7 @@
     "level": 2,
     "topic": "Design / Lazy",
     "moduleSlug": "padroes-estruturais",
+    "lessonSlug": "encapsulamento-e-invariantes",
     "description": "Pilha com incremento dos k primeiros elementos. A solução O(1) usa um array de lazy increments aplicado no pop. É um exemplo perfeito de trocar trabalho imediato por trabalho adiado."
   },
   {

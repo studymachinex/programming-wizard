@@ -213,6 +213,54 @@
               "explanation": "A interface é uma costura de substituição. O teste da regra passa a rodar em milissegundos com um fake, enquanto o adapter real ganha um teste de integração separado."
             }
           ]
+        },
+        {
+          "slug": "encapsulamento-e-invariantes",
+          "title": "Encapsulamento e invariantes: projetando uma classe com estado",
+          "summary": "Projete uma classe como numa rodada de machine coding: API mínima, representação escolhida pelo custo das operações e invariantes que nenhum método quebra.",
+          "minutes": 40,
+          "file": "lessons/encapsulamento-e-invariantes.md",
+          "takeaways": [
+            "Enunciar o invariante de uma classe antes de escrever os métodos",
+            "Distinguir fila cheia de vazia num buffer circular com head e size",
+            "Injetar o relógio para testar expiração sem sleep e comparar limpeza preguiçosa com ativa",
+            "Manter soma e contagem por chave de record e adiar trabalho até a leitura"
+          ],
+          "quiz": [
+            {
+              "question": "Num buffer circular com head e tail e sem contador, por que head == tail é ambíguo?",
+              "options": [
+                "Os índices só avançam até o fim do array e depois travam nele",
+                "O módulo da capacidade devolve zero sempre que os índices coincidem",
+                "Fila cheia e fila vazia deixam os dois índices nas mesmas posições",
+                "O tail precisa apontar para o último evento que já foi inserido"
+              ],
+              "answer": 2,
+              "explanation": "O par (head, tail) tem o mesmo valor nos dois estados. Um contador size, ou um slot sacrificado, quebra o empate e torna o invariante simples de verificar."
+            },
+            {
+              "question": "Por que a classe de sessões recebe um LongSupplier ou Clock em vez de chamar o relógio do sistema?",
+              "options": [
+                "O teste avança o tempo por atribuição e cobre a fronteira exata do TTL",
+                "A sessão passa a expirar sozinha, sem depender de nenhuma chamada de método",
+                "O relógio do servidor fica sincronizado com a rede por meio do protocolo NTP",
+                "O HashMap de sessões passa a ordenar as chaves pelo instante de vencimento"
+              ],
+              "answer": 0,
+              "explanation": "O relógio é uma dependência como qualquer outra. Injetá-lo permite simular o tempo sem sleep e testar o instante exato em que a sessão vence."
+            },
+            {
+              "question": "Qual a vantagem de guardar soma e contagem por rota em vez de todas as medições?",
+              "options": [
+                "A média fica exata, enquanto a lista de medições acumula erro de arredondamento",
+                "A memória fica constante, qualquer que seja o número de rotas observadas no tempo",
+                "A soma identifica a rota, então a estrutura deixa de precisar de qualquer chave",
+                "Registrar e consultar custam O(1), e a memória cresce com as rotas, não com as medições"
+              ],
+              "answer": 3,
+              "explanation": "O agregado troca o histórico por dois números por chave. A consulta deixa de percorrer medições e a memória fica proporcional ao número de rotas distintas."
+            }
+          ]
         }
       ],
       "exercises": []

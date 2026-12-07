@@ -451,6 +451,53 @@
           ]
         },
         {
+          "slug": "texto-regex-e-validacao",
+          "title": "Texto no Postgres: LIKE, regex e validação",
+          "summary": "LIKE, ILIKE e regex POSIX para validar e-mails, quebra de texto em partes para validar IPs, cast seguro e o custo de tudo isso sem índice.",
+          "minutes": 30,
+          "file": "lessons/texto-regex-e-validacao.md",
+          "takeaways": [
+            "Quando usar LIKE, ~ ou split_part, e como escapar _ e . sem erro",
+            "Cast só depois de provar o formato, com CASE, e zeros à esquerda",
+            "Por que a regex não substitui um CHECK e qual índice atende cada busca"
+          ],
+          "quiz": [
+            {
+              "question": "Por que `email LIKE 'ana_silva@%'` também casa com `anaXsilva@empresa.com.br`?",
+              "options": [
+                "O sublinhado é curinga de um caractere; para valer literal, é preciso escapá-lo",
+                "O LIKE ignora maiúsculas e minúsculas, então o X vale como o sublinhado do padrão",
+                "O percentual final transforma o padrão em regex, e o sublinhado vira um metacaractere",
+                "O LIKE compara só o prefixo da coluna e descarta o que vem depois do arroba"
+              ],
+              "answer": 0,
+              "explanation": "No LIKE, `_` casa exatamente um caractere qualquer e `%` casa qualquer sequência. Para tratá-los como texto, use `\\_` ou a cláusula ESCAPE."
+            },
+            {
+              "question": "Qual forma valida um octeto de IP sem risco de erro de cast?",
+              "options": [
+                "octeto ~ '^[0-9]+$' AND octeto::int <= 255, pois o AND avalia da esquerda para a direita",
+                "octeto::int BETWEEN 0 AND 255, pois um cast inválido vira NULL e o filtro descarta a linha",
+                "CASE WHEN octeto ~ '^(0|[1-9][0-9]{0,2})$' THEN octeto::int <= 255 ELSE false END",
+                "Fazer o cast numa CTE e filtrar na consulta de fora, pois a CTE sempre materializa antes"
+              ],
+              "answer": 2,
+              "explanation": "A ordem de avaliação de um AND não é garantida, e um cast inválido lança erro em vez de virar NULL. Só o CASE força a ordem: a regex roda primeiro e o cast só vê o que ela aprovou."
+            },
+            {
+              "question": "Qual índice ajuda uma busca `WHERE email ~* 'silva'` em uma tabela grande?",
+              "options": [
+                "B-tree comum em email, que atende qualquer operador de texto, inclusive ~ e ILIKE",
+                "B-tree em lower(email), que cobre trechos em qualquer posição do texto da coluna",
+                "Nenhum índice ajuda regex; o jeito é trocar a busca por um CHECK que filtre as linhas",
+                "GIN com gin_trgm_ops, da extensão pg_trgm, que aceita ~, ~*, LIKE e ILIKE"
+              ],
+              "answer": 3,
+              "explanation": "O pg_trgm indexa trigramas e suporta LIKE, ILIKE, ~, ~* e =. Um B-tree em lower(email) só atende igualdade sobre essa mesma expressão, e o CHECK valida dados, não acelera consultas."
+            }
+          ]
+        },
+        {
           "slug": "window-functions",
           "title": "Window functions: ROW_NUMBER, LAG e running totals",
           "summary": "Rankings, comparações com a linha anterior e acumulados sem perder o grão da tabela. Inclui frames e armadilhas de empate.",

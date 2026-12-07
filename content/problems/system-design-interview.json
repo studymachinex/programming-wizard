@@ -106,6 +106,8 @@
     "level": 2,
     "topic": "Operação",
     "moduleSlug": "metodo",
+    "lessonSlug": "doze-fatores",
+    "lessonTrack": "cloud-devops",
     "description": "Leia os doze fatores e audite um projeto seu: config no ambiente, logs como stream, processos stateless, paridade dev/prod. Anote três dívidas concretas e corrija uma delas nesta semana."
   }
 ]

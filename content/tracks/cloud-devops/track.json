@@ -23,6 +23,53 @@
       "estimatedHours": 7,
       "lessons": [
         {
+          "slug": "doze-fatores",
+          "title": "Os doze fatores aplicados a um serviço Java",
+          "summary": "Config no ambiente, processos stateless, SIGTERM tratado e logs em stdout: os doze fatores como roteiro de auditoria para Spring Boot ou Quarkus.",
+          "minutes": 30,
+          "file": "lessons/doze-fatores.md",
+          "takeaways": [
+            "Sintoma e correção em Java/container para cada um dos doze fatores",
+            "Config e segredos fora do código, com falha cedo quando falta valor",
+            "Roteiro de auditoria: três dívidas anotadas, uma corrigida"
+          ],
+          "quiz": [
+            {
+              "question": "Um pod recebe SIGTERM durante um deploy e as requisições em andamento são cortadas. Qual fator falha e qual o ajuste?",
+              "options": [
+                "Concorrência: aumentar as threads do servidor para que a fila de requisições seja absorvida",
+                "Port binding: mudar a porta do container para que o balanceador reencaminhe o tráfego",
+                "Build, release, run: gerar uma imagem nova a cada tentativa de reinício do pod em curso",
+                "Descartabilidade: shutdown graceful no SIGTERM, com prazo menor que o do orquestrador"
+              ],
+              "answer": 3,
+              "explanation": "Descartabilidade pede parar de aceitar trabalho novo, terminar o atual e sair antes do SIGKILL. O prazo do serviço deve ser menor que o terminationGracePeriodSeconds, que por padrão é de 30 segundos."
+            },
+            {
+              "question": "Onde a sessão do usuário deve ficar para o serviço escalar por réplicas e sobreviver à troca de pods?",
+              "options": [
+                "Em um store externo, como Redis ou o banco, que todas as réplicas acessam juntas",
+                "Na memória do processo, porque a sessão só precisa durar enquanto a réplica estiver de pé",
+                "Em um arquivo no disco do container, que o orquestrador copia para as outras réplicas",
+                "Em um campo estático da classe de sessão, que a JVM compartilha entre as réplicas"
+              ],
+              "answer": 0,
+              "explanation": "Processos stateless guardam estado em backing services. Memória e disco do container somem com o pod, e um campo estático existe só dentro de cada JVM."
+            },
+            {
+              "question": "O que a lista dos doze fatores manda fazer com os logs da aplicação?",
+              "options": [
+                "Gravar em arquivo rotacionado dentro do container, para o agente de coleta ler depois",
+                "Gravar em um banco de logs pela própria aplicação, para consultar depois por SQL",
+                "Escrever em stdout como fluxo de eventos, deixando coleta e destino com a plataforma",
+                "Escrever só em stderr, reservando o stdout para a resposta HTTP devolvida ao cliente"
+              ],
+              "answer": 2,
+              "explanation": "A aplicação não gerencia arquivos de log nem o destino: escreve o fluxo em stdout e o ambiente de execução coleta, agrega e roteia."
+            }
+          ]
+        },
+        {
           "slug": "pipeline-build-test-scan-deploy",
           "title": "Pipeline: build, teste, scan e deploy",
           "summary": "As etapas que realmente protegem produção, artefato imutável, quality gates e por que buildar uma vez muda tudo.",

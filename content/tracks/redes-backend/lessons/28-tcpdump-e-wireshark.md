@@ -122,6 +122,44 @@ A saída é `RTT do handshake : 12,309 ms`, `pedido -> resposta : 30,222 ms`, `t
 
 Um fluxo de trabalho que funciona: reproduzir o problema, capturar **dos dois lados** com o mesmo filtro, gravar em `.pcap`, abrir no Wireshark, seguir o stream do cliente problemático e procurar, em ordem, o handshake, o primeiro dado, a primeira retransmissão e o fechamento.
 
+### Ler e alinhar os horários
+
+Num diagnóstico, cada fonte escreve o tempo de um jeito: o `tcpdump -tttt` imprime data e hora locais (`2026-12-08 11:02:11.143012`), o `-tt` imprime segundos desde a época Unix, o `-ttt` imprime só o **delta** entre um pacote e o anterior (não serve para comparar com outra fonte), o log da aplicação traz ISO 8601 (`2026-12-08T11:02:11.143-03:00`) e o cabeçalho HTTP `Date:` vem em RFC 1123, sempre em GMT e com resolução de um segundo. Compare tudo em **UTC**: horas locais mudam com o fuso e com o horário de verão, e uma hora que se repete ou some na virada engana qualquer subtração. Converta para `Instant` na borda e só então calcule.
+
+Mesmo em UTC, relógios de máquinas diferentes divergem. Sem sincronização (NTP), a diferença entre cliente e servidor pode passar de centenas de milissegundos, e um "tempo de rede" negativo entre dois hosts costuma ser relógio, não física. Por isso o RTT e o tempo do servidor acima saem de uma captura **no mesmo relógio**.
+
+```java
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+
+public class AlinhaHorarios {
+    public static void main(String[] args) {
+        // Date: do HTTP (RFC 1123, GMT)
+        Instant http = OffsetDateTime
+                .parse("Tue, 08 Dec 2026 14:02:11 GMT", DateTimeFormatter.RFC_1123_DATE_TIME)
+                .toInstant();
+        // log da aplicação (ISO 8601 com deslocamento)
+        Instant log = OffsetDateTime.parse("2026-12-08T11:02:11.143-03:00").toInstant();
+        // tcpdump -tttt: hora local sem fuso; o fuso da máquina precisa ser informado
+        var fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
+        Instant pacote = LocalDateTime.parse("2026-12-08 11:02:11.143012", fmt)
+                .atZone(ZoneId.of("America/Sao_Paulo")).toInstant();
+        // tcpdump -tt: segundos desde a época Unix, com microssegundos
+        Instant epoch = Instant.ofEpochSecond(1796738531L, 143_012_000);
+
+        System.out.println(Duration.between(http, log));     // PT0.143S
+        System.out.println(Duration.between(log, pacote));   // PT0.000012S
+        System.out.println(pacote.equals(epoch));            // true
+    }
+}
+```
+
+Um `LocalDateTime` não tem fuso: só vira `Instant` quando você diz qual era o fuso da máquina que gravou, e essa informação precisa ser anotada junto da captura.
+
 ## Armadilhas comuns
 
 - **Capturar sem `-nn`.** As resoluções de DNS atrasam a saída e adicionam pacotes à captura.

@@ -260,6 +260,7 @@
     "level": 1,
     "topic": "Parsing de texto",
     "moduleSlug": "diagnostico",
+    "lessonSlug": "tcpdump-e-wireshark",
     "description": "Converta datas de um formato textual para outro: o parsing de campos de data e hora que qualquer script de análise de logs e de capturas precisa fazer."
   }
 ]
