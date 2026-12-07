@@ -39,8 +39,8 @@
             {
               "question": "O que o ArC faz em tempo de build que muda a forma como os beans são criados?",
               "options": [
-                "Lê o beans.xml e cria proxies dinâmicos para cada requisição que chega",
                 "Gera bytecode de injeção e interceptação, sem reflection em runtime",
+                "Lê o beans.xml e cria proxies dinâmicos para cada requisição que chega",
                 "Gera as classes dos beans em runtime a partir do beans.xml, via reflection",
                 "Adia a resolução das dependências para a primeira requisição de cada bean"
               ],
