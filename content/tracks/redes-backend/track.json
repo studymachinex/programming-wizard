@@ -41,10 +41,10 @@
             {
               "question": "O servidor processa uma requisição em 26 ms, mas o usuário espera 146 ms. Qual é a explicação mais provável?",
               "options": [
-                "O banco de dados está sem índice",
+                "Cerca de 120 ms são de consulta ao banco, por falta de índice na tabela principal",
                 "Cerca de 120 ms são de rede (RTT), por causa da distância até o servidor",
-                "O JSON da resposta está mal formatado",
-                "O navegador do usuário está desatualizado"
+                "Cerca de 120 ms são de serialização do JSON, porque a resposta é grande demais",
+                "Cerca de 120 ms são de coleta de lixo no servidor, que não entra nos 26 ms medidos"
               ],
               "answer": 1,
               "explanation": "26 ms de aplicação mais um RTT de ~120 ms dá os 146 ms. Distância é física: nenhum índice ou otimização de código reduz a ida e volta de um sinal por milhares de quilômetros."
@@ -52,10 +52,10 @@
             {
               "question": "Qual é a diferença entre latência e banda?",
               "options": [
-                "Latência é quantos bits por segundo cabem no enlace; banda é o tempo de um bit",
-                "Latência é o tempo que um bit leva para atravessar o caminho; banda é quantos bits por segundo cabem no enlace",
-                "São o mesmo conceito com nomes diferentes",
-                "Banda só importa em Wi-Fi e latência só em fibra"
+                "Latência é quantos bits por segundo cabem no enlace; banda é o tempo de um bit atravessar o caminho",
+                "Latência é o tempo de um bit atravessar o caminho; banda é quantos bits por segundo cabem no enlace",
+                "Latência é o tempo de ida e volta no enlace; banda é o tamanho máximo do pacote no enlace",
+                "Latência só importa em Wi-Fi, onde há interferência; banda só importa em fibra, onde há folga"
               ],
               "answer": 1,
               "explanation": "Latência é tempo (ms); banda é taxa (bit/s). Uma resposta pequena não fica mais rápida com um link maior, porque quase todo o tempo é propagação e espera, não transmissão."
@@ -63,10 +63,10 @@
             {
               "question": "Quantos RTTs, no mínimo, uma requisição HTTPS com TLS 1.3 em conexão nova gasta até receber a resposta (sem contar o DNS)?",
               "options": [
-                "1: o HTTPS manda tudo junto",
-                "2: TLS e HTTP",
-                "3: handshake TCP, handshake TLS 1.3 e a requisição HTTP",
-                "5: um para cada camada do OSI"
+                "1: o HTTPS manda o SYN, o ClientHello e a requisição no mesmo pacote",
+                "2: um RTT para o TLS e outro para a requisição HTTP, porque o TCP reaproveita o SYN do TLS",
+                "3: handshake TCP, handshake TLS 1.3 e requisição HTTP",
+                "5: um RTT para cada camada do modelo OSI que participa da conexão"
               ],
               "answer": 2,
               "explanation": "TCP usa 1 RTT, TLS 1.3 usa mais 1 e a requisição com a resposta usa o terceiro. Com TLS 1.2 seriam 4. É por isso que reaproveitar conexões é tão valioso."
@@ -74,10 +74,10 @@
             {
               "question": "Por que um ping de 34 ms ao servidor não garante que a API responderá em 34 ms?",
               "options": [
-                "Porque o ping usa uma rede diferente da API",
-                "Porque o ping mede só a rede (ICMP), sem o handshake TCP/TLS nem o tempo de processamento da aplicação",
-                "Porque o ping sempre mede o dobro do valor real",
-                "Porque a API só responde em horário comercial"
+                "Porque o ping mede só o tempo de ida, sem contar a volta da resposta da API até o cliente",
+                "Porque o ping mede só a rede (ICMP), sem handshake TCP/TLS nem processamento da aplicação",
+                "Porque o ping informa o dobro do valor real, já que soma a ida e a volta do pacote",
+                "Porque a API só responde depois de o ping terminar, e os dois disputam a mesma conexão TCP"
               ],
               "answer": 1,
               "explanation": "O ping isola o RTT de rede. A requisição real soma handshakes e o trabalho do servidor. Por isso se mede cada fase (DNS, TCP, TLS, primeiro byte) separadamente."
@@ -100,10 +100,10 @@
             {
               "question": "O que um roteador faz com o quadro Ethernet ao encaminhar um pacote?",
               "options": [
-                "Repassa o mesmo quadro, sem mudar nada",
-                "Descarta o cabeçalho Ethernet recebido, decrementa o TTL e cria um Ethernet novo para o próximo salto",
-                "Troca os endereços IP de origem e destino",
-                "Remove o TCP e recalcula as portas"
+                "Repassa o mesmo quadro Ethernet, apenas decrementando o TTL do pacote IP",
+                "Descarta o cabeçalho Ethernet, decrementa o TTL e monta um Ethernet novo para o próximo salto",
+                "Troca os endereços IP de origem e destino pelos do roteador e monta um quadro Ethernet novo para a rede seguinte",
+                "Remove o cabeçalho TCP, recalcula as portas e cria um quadro Ethernet novo"
               ],
               "answer": 1,
               "explanation": "O MAC só vale dentro de um enlace. O roteador recebe o quadro, descarta o Ethernet, olha o IP, baixa o TTL e monta outro quadro com os MACs do próximo enlace. IP e TCP seguem intactos (salvo NAT)."
@@ -111,10 +111,10 @@
             {
               "question": "Em que camada decide um balanceador L4?",
               "options": [
-                "Aplicação: lê o caminho e os cabeçalhos HTTP",
+                "Aplicação: lê o caminho e os cabeçalhos HTTP da requisição",
                 "Transporte: usa IP e porta (e protocolo) sem ler o conteúdo",
-                "Enlace: usa o endereço MAC",
-                "Física: usa o sinal elétrico"
+                "Enlace: usa o endereço MAC de origem e de destino do quadro Ethernet",
+                "Rede: usa só o endereço IP e ignora a porta"
               ],
               "answer": 1,
               "explanation": "L4 é a camada de transporte: decide por IP, porta e protocolo. O balanceador L7 abre a mensagem HTTP e pode rotear por path, host ou cabeçalho."
@@ -133,10 +133,10 @@
             {
               "question": "Que campo diz à Ethernet que o conteúdo do quadro é um pacote IPv4?",
               "options": [
-                "O campo Protocolo do IP",
+                "O campo Protocolo do cabeçalho IP, com o valor 0x04",
                 "O EtherType, com o valor 0x0800",
-                "A porta de destino do TCP",
-                "O TTL"
+                "A porta de destino do TCP, com o valor 80",
+                "O TTL do cabeçalho IP, com o valor 0x40"
               ],
               "answer": 1,
               "explanation": "O EtherType identifica o protocolo da camada acima (0x0800 IPv4, 0x86DD IPv6, 0x0806 ARP). O campo Protocolo do IP faz o mesmo papel um nível acima (6 TCP, 17 UDP, 1 ICMP)."
@@ -159,10 +159,10 @@
             {
               "question": "Um switch recebe pela porta 1 um quadro de A para B, e B ainda não está na tabela. O que ele faz?",
               "options": [
-                "Descarta o quadro",
+                "Descarta o quadro até B aparecer na tabela, e avisa A por ICMP",
                 "Aprende que A está na porta 1 e envia o quadro por todas as outras portas",
-                "Envia só para a porta 1",
-                "Pergunta a B por ARP"
+                "Envia o quadro só pela porta 1, onde A foi aprendido, para que A o reenvie ao destino certo",
+                "Pergunta por ARP em nome de A e guarda o quadro até B responder"
               ],
               "answer": 1,
               "explanation": "A origem prova onde A está, então ela é aprendida. Como o destino é desconhecido, o switch faz flooding por todas as portas, exceto a de entrada. Só B aceita o quadro."
@@ -170,10 +170,10 @@
             {
               "question": "Ao falar com 203.0.113.10, que está fora da rede local, qual MAC o host usa como destino do quadro?",
               "options": [
-                "O MAC do servidor 203.0.113.10",
-                "ff:ff:ff:ff:ff:ff",
-                "O MAC do gateway padrão",
-                "O MAC do switch"
+                "O MAC do servidor 203.0.113.10, obtido por ARP",
+                "O MAC de broadcast, ff:ff:ff:ff:ff:ff",
+                "O MAC do gateway padrão da rede local",
+                "O MAC do switch a que o host está ligado"
               ],
               "answer": 2,
               "explanation": "O quadro só alcança o próximo salto. O IP de destino continua o do servidor, dentro do pacote, e o MAC de destino é o do gateway, que reencaminha."
@@ -181,10 +181,10 @@
             {
               "question": "Por que dois switches ligados em anel, sem STP, derrubam a rede?",
               "options": [
-                "Porque o Ethernet não tem TTL: broadcasts circulam para sempre e crescem até saturar os enlaces",
-                "Porque a tabela MAC não aceita dois switches",
-                "Porque o IP muda de endereço",
-                "Porque o switch reinicia a cada broadcast"
+                "Porque o Ethernet não tem TTL: os broadcasts circulam para sempre e saturam os enlaces",
+                "Porque a tabela MAC de cada switch não aceita o mesmo endereço em duas portas, e ambos travam",
+                "Porque o IP dos hosts muda quando o quadro passa duas vezes pelo mesmo switch",
+                "Porque o switch reinicia ao receber um broadcast duplicado, e a tabela MAC é perdida"
               ],
               "answer": 0,
               "explanation": "Na camada 2 não existe contador de saltos. Um broadcast em laço é copiado a cada volta. O STP bloqueia portas redundantes para quebrar o laço."
@@ -192,10 +192,10 @@
             {
               "question": "Quais máquinas recebem um quadro com destino ff:ff:ff:ff:ff:ff?",
               "options": [
-                "Apenas o gateway",
-                "Apenas a máquina que enviou",
+                "Apenas o gateway padrão, que repassa o quadro às demais máquinas da rede",
+                "Apenas a máquina que enviou, que o recebe de volta como confirmação",
                 "Todas as máquinas do mesmo domínio de broadcast, menos a que enviou",
-                "Todas as máquinas da internet"
+                "Todas as máquinas da internet, porque o roteador repassa o broadcast adiante"
               ],
               "answer": 2,
               "explanation": "O switch repete o broadcast por todas as portas. O roteador é a fronteira do domínio, então ele não atravessa para outras redes."
@@ -227,10 +227,10 @@
             {
               "question": "Um roteador recebe um pacote com TTL 1. O que acontece?",
               "options": [
-                "Encaminha normalmente e zera o TTL no destino",
+                "Encaminha o pacote ao próximo salto com TTL 0, e o destino o descarta",
                 "Subtrai 1, chega a 0, descarta o pacote e envia ICMP Time Exceeded à origem",
-                "Devolve o pacote ao remetente sem avisar",
-                "Espera o TTL ser renovado"
+                "Devolve o pacote à origem, sem avisar, com o TTL restaurado ao valor inicial",
+                "Retém o pacote até o TTL ser renovado e envia ICMP Source Quench à origem"
               ],
               "answer": 1,
               "explanation": "Cada roteador subtrai 1. Se o resultado for 0, o pacote é descartado e o roteador avisa com ICMP tipo 11. É isso que impede laços infinitos e que o traceroute explora."
@@ -249,10 +249,10 @@
             {
               "question": "Com DF=1, um pacote não cabe no MTU de um enlace do caminho. O que o roteador faz?",
               "options": [
-                "Fragmenta mesmo assim",
+                "Fragmenta o pacote mesmo assim e marca os fragmentos com o bit DF zerado",
                 "Descarta e devolve ICMP tipo 3 código 4 (fragmentation needed) com o MTU",
-                "Reduz o pacote cortando os dados",
-                "Encaminha por outra rota sem avisar"
+                "Reduz o pacote, cortando os dados que passam do MTU, e envia ICMP Time Exceeded",
+                "Encaminha por outra rota de MTU maior, sem avisar a origem do pacote"
               ],
               "answer": 1,
               "explanation": "DF proíbe fragmentar. O roteador descarta e informa o MTU, e a origem reduz o tamanho (Path MTU Discovery). Se um firewall bloqueia esse ICMP, a conexão trava com pacotes grandes."
@@ -260,10 +260,10 @@
             {
               "question": "Por que cada roteador recalcula o checksum do cabeçalho IP ao encaminhar?",
               "options": [
-                "Porque o checksum cobre os dados do TCP",
+                "Porque o checksum do IP cobre os dados do TCP, que o roteador reescreve a cada salto",
                 "Porque o TTL muda a cada salto, e o checksum cobre o cabeçalho",
-                "Porque os endereços IP mudam a cada salto",
-                "Porque o MTU muda a cada salto"
+                "Porque os endereços IP de origem e destino mudam a cada salto, e o checksum os cobre",
+                "Porque o MTU muda a cada salto, e o checksum cobre o tamanho do pacote"
               ],
               "answer": 1,
               "explanation": "O checksum do IPv4 protege só o cabeçalho. Ao baixar o TTL, o cabeçalho muda e o valor antigo ficaria inválido. Os endereços não mudam (exceto com NAT)."
@@ -319,10 +319,10 @@
             {
               "question": "Por que um /31 se comporta diferente de um /30?",
               "options": [
-                "Porque /31 tem 4 hosts úteis",
-                "Porque em enlaces ponto a ponto (RFC 3021) os dois endereços são usáveis, sem rede nem broadcast reservados",
-                "Porque /31 não existe",
-                "Porque /31 só funciona em IPv6"
+                "Porque /31 tem 4 endereços, e 2 deles ficam reservados para rede e broadcast, como no /30",
+                "Porque, em enlaces ponto a ponto (RFC 3021), os dois endereços servem a hosts",
+                "Porque o /31 não existe em IPv4: só máscaras até /30 são aceitas pelo padrão",
+                "Porque o /31 é usado só em IPv6, onde o broadcast não existe e os dois endereços são hosts"
               ],
               "answer": 1,
               "explanation": "A regra de reservar rede e broadcast desperdiçaria metade de um enlace de 2 pontas. O RFC 3021 permite usar os 2 endereços de um /31."
@@ -345,10 +345,10 @@
             {
               "question": "Como funciona a troca do ARP?",
               "options": [
-                "Request em unicast e reply em broadcast",
+                "Request em unicast ao suposto dono do IP e reply em broadcast para a rede toda",
                 "Request em broadcast (ff:ff:ff:ff:ff:ff) e reply em unicast ao solicitante",
-                "Os dois em broadcast",
-                "Os dois em unicast"
+                "Request e reply em broadcast, para todos da rede atualizarem o cache ARP",
+                "Request e reply em unicast, porque o solicitante já conhece o MAC do dono do IP"
               ],
               "answer": 1,
               "explanation": "Quem pergunta não sabe o MAC do destino, então usa broadcast. O dono do IP responde direto ao MAC de quem perguntou."
@@ -356,10 +356,10 @@
             {
               "question": "O traceroute mostra * * * no salto 5, mas o salto 6 responde normalmente. O que isso indica?",
               "options": [
-                "O caminho está cortado no salto 5",
+                "O caminho está cortado no salto 5, e o salto 6 responde por uma rota alternativa",
                 "O roteador do salto 5 não responde (ou limita) ICMP, mas encaminha o tráfego normalmente",
-                "O destino está fora do ar",
-                "O traceroute está com erro"
+                "O destino está fora do ar, e o salto 6 é um roteador que responde no lugar dele",
+                "O traceroute atingiu o limite de TTL no salto 5, e o salto 6 reinicia a contagem do TTL"
               ],
               "answer": 1,
               "explanation": "Se o salto seguinte responde, as sondas passaram pelo salto 5. Ele só não gerou o ICMP Time Exceeded, por política ou limite de taxa."
@@ -367,10 +367,10 @@
             {
               "question": "Um ping mostra ttl=57. Assumindo TTL inicial 64 no servidor, o que isso sugere?",
               "options": [
-                "O servidor está a 57 km de distância",
+                "O servidor está a cerca de 57 km de distância, medidos pelo TTL da resposta",
                 "A resposta atravessou cerca de 7 roteadores no caminho de volta",
-                "O pacote levou 57 ms",
-                "O servidor reiniciou 57 vezes"
+                "A resposta atravessou cerca de 57 roteadores no caminho de volta",
+                "O servidor tem 57 conexões abertas, e o TTL da resposta mostra essa carga"
               ],
               "answer": 1,
               "explanation": "O ttl exibido é o do echo reply: 64 menos um por roteador atravessado. 64 - 57 = 7 roteadores no caminho de volta."
@@ -378,10 +378,10 @@
             {
               "question": "No traceroute padrão do Linux (sondas UDP), o que sinaliza que a sonda chegou ao destino?",
               "options": [
-                "ICMP Time Exceeded vindo do destino",
-                "ICMP Port Unreachable vindo do destino",
-                "Um TCP SYN-ACK",
-                "Um ARP reply"
+                "ICMP Time Exceeded vindo do destino, com TTL 0",
+                "ICMP Port Unreachable vindo do próprio destino",
+                "Um TCP SYN-ACK vindo do destino, na porta da sonda",
+                "Um ARP reply vindo do destino, com o MAC da interface"
               ],
               "answer": 1,
               "explanation": "As sondas usam portas UDP altas que ninguém escuta. O destino responde ICMP tipo 3 código 3 (port unreachable), e o traceroute encerra."
@@ -404,10 +404,10 @@
             {
               "question": "A tabela tem 0.0.0.0/0, 10.0.0.0/16 e 10.0.5.0/24. Para o destino 10.0.5.20, qual rota é escolhida?",
               "options": [
-                "0.0.0.0/0, por ser a primeira da lista",
-                "10.0.0.0/16, por ser mais antiga",
+                "0.0.0.0/0, por ser a primeira rota da tabela",
+                "10.0.0.0/16, por ser a rota mais antiga entre as que casam",
                 "10.0.5.0/24, por ter o maior prefixo (mais específica)",
-                "Nenhuma: o conflito derruba o pacote"
+                "Nenhuma: o conflito entre as três rotas faz o pacote ser descartado"
               ],
               "answer": 2,
               "explanation": "As três casam. O longest prefix match escolhe o /24, que descreve o destino com mais precisão. A ordem da tabela não importa."
@@ -415,10 +415,10 @@
             {
               "question": "O que o roteador faz quando nenhuma rota casa e não existe rota padrão?",
               "options": [
-                "Encaminha para o gateway mais próximo",
-                "Descarta o pacote e responde ICMP Destination Unreachable (net unreachable) à origem",
-                "Segura o pacote até aparecer uma rota",
-                "Fragmenta o pacote"
+                "Encaminha o pacote ao gateway mais próximo, que decide o destino no lugar dele",
+                "Descarta o pacote e responde à origem com ICMP Destination Unreachable (net unreachable)",
+                "Retém o pacote em uma fila até aparecer uma rota que case com o destino",
+                "Fragmenta o pacote e o envia por todas as interfaces, até que alguma rota responda ao roteador"
               ],
               "answer": 1,
               "explanation": "Sem rota, o pacote é descartado e o roteador avisa a origem com ICMP tipo 3, código 0."
@@ -426,10 +426,10 @@
             {
               "question": "O que significa a rota 0.0.0.0/0?",
               "options": [
-                "Bloqueia todo o tráfego",
-                "É a rota padrão: tem prefixo zero, casa com qualquer destino e só vence se nenhuma outra casar",
-                "Aponta para o próprio host",
-                "Representa a rede de broadcast"
+                "É uma rota de bloqueio: descarta todo o tráfego que não tenha outra rota mais específica na tabela",
+                "É a rota padrão: tem prefixo zero, casa com qualquer destino e só vale se nenhuma outra casar",
+                "Aponta para o próprio host: o pacote é entregue na interface de loopback",
+                "Representa a rede de broadcast: os pacotes vão a todos os hosts da rede local"
               ],
               "answer": 1,
               "explanation": "Com zero bits fixos, 0.0.0.0/0 casa com qualquer endereço, mas é a menos específica, então perde para qualquer outra rota que também case."
@@ -463,10 +463,10 @@
             {
               "question": "O que o NAT (NAPT) reescreve num pacote que sai da rede privada?",
               "options": [
-                "Só o IP de destino",
-                "O IP e a porta de origem",
-                "O MAC de origem apenas",
-                "O protocolo da camada de transporte"
+                "Só o IP de destino, e a porta de destino do pacote",
+                "O IP e a porta de origem do pacote",
+                "O MAC de origem e o IP de destino do pacote",
+                "O protocolo da camada de transporte e a porta de destino"
               ],
               "answer": 1,
               "explanation": "O roteador troca a origem privada por seu IP público e por uma porta própria, e guarda isso na tabela para desfazer a troca na resposta."
@@ -474,10 +474,10 @@
             {
               "question": "Dois aparelhos da mesma casa usam a mesma porta de origem (51514) para o mesmo servidor. Como o NAT diferencia as conexões?",
               "options": [
-                "Bloqueia o segundo aparelho",
-                "Atribui a cada conversa uma porta externa distinta (por exemplo 40001 e 40002) e registra na tabela",
-                "Usa o MAC dos aparelhos no pacote IP",
-                "Pede ao servidor que troque de porta"
+                "Bloqueia o segundo aparelho até a primeira conversa terminar, para evitar conflito de portas",
+                "Dá a cada conversa uma porta externa distinta (como 40001 e 40002) e a registra na tabela",
+                "Usa o MAC de cada aparelho, copiado para o cabeçalho IP, para separar as conversas",
+                "Pede ao servidor que troque a porta de destino de uma das conversas"
               ],
               "answer": 1,
               "explanation": "É a porta externa que identifica a conversa lá fora. Na volta, o roteador consulta a tabela e reescreve o destino para o aparelho certo."
@@ -485,10 +485,10 @@
             {
               "question": "Um pacote de fora chega a 203.0.113.45:8080, sem nenhuma entrada correspondente na tabela do NAT. O que acontece?",
               "options": [
-                "É entregue ao primeiro aparelho da rede",
-                "É descartado, porque ninguém iniciou aquela conversa de dentro (mas isso não faz do NAT um firewall)",
-                "O roteador cria uma entrada nova automaticamente",
-                "É devolvido ao remetente com TTL 0"
+                "É entregue ao primeiro aparelho da rede interna que tenha uma conexão aberta",
+                "É descartado, porque ninguém iniciou aquela conversa de dentro (o que não faz do NAT um firewall)",
+                "O roteador cria uma entrada nova na tabela e o entrega ao aparelho que usa a porta 8080 na rede interna",
+                "É devolvido ao remetente com TTL 0, porque a tabela não tem entrada para ele"
               ],
               "answer": 1,
               "explanation": "Sem entrada, o roteador não sabe a quem entregar. É um efeito colateral protetor, mas NAT não filtra o tráfego de saída nem substitui regras de firewall."
@@ -496,10 +496,10 @@
             {
               "question": "Um serviço Java abre uma conexão nova para a mesma API a cada chamada e, em carga, começa a ter timeouts intermitentes atrás de um NAT gateway. Qual a causa mais provável e a melhor correção?",
               "options": [
-                "Falta de memória no gateway; aumentar o heap",
-                "Esgotamento de portas do NAT; reaproveitar conexões com keep-alive e pool",
-                "O DNS está lento; trocar o resolver",
-                "O TTL está baixo; aumentar o TTL"
+                "Falta de memória na JVM do serviço; aumentar o heap e o tamanho do pool de threads",
+                "Esgotamento de portas no NAT; reaproveitar conexões com keep-alive e um pool",
+                "DNS lento a cada chamada; trocar o resolver do serviço",
+                "TTL dos pacotes baixo; aumentar o TTL no sistema operacional do serviço"
               ],
               "answer": 1,
               "explanation": "Cada conexão consome uma porta externa para aquele destino, e o espaço é finito (cerca de 55 mil na AWS por destino). Reusar conexões reduz o consumo drasticamente."
@@ -547,10 +547,10 @@
             {
               "question": "Um cliente UDP chama send() e não recebe nenhuma exceção. O que isso garante?",
               "options": [
-                "Que o servidor recebeu o datagrama",
-                "Que o datagrama chegou íntegro e em ordem",
+                "Que o servidor recebeu o datagrama e o colocou no buffer do socket",
+                "Que o datagrama chegou íntegro e na ordem em que foi enviado",
                 "Apenas que o datagrama foi entregue à pilha de rede local",
-                "Que o servidor vai responder"
+                "Que o servidor vai responder, porque o UDP confirma a entrega ao remetente"
               ],
               "answer": 2,
               "explanation": "Em UDP não há confirmação. O sucesso de send() só diz que o datagrama saiu do processo; o destino pode nunca recebê-lo, e ninguém será avisado."
@@ -558,10 +558,10 @@
             {
               "question": "O cliente faz três send() de 100, 200 e 50 bytes para o mesmo servidor UDP. Quantos receive() o servidor faz para ler tudo?",
               "options": [
-                "1, os bytes são concatenados",
-                "Depende do buffer, como no TCP",
-                "3, um por datagrama",
-                "2, porque o IP agrupa os menores"
+                "1, porque o UDP concatena os bytes dos três datagramas em um só fluxo",
+                "Depende do tamanho do buffer de leitura, como acontece com o TCP",
+                "3, um receive() por datagrama, com os limites preservados",
+                "2, porque o IP agrupa os dois datagramas menores em um só"
               ],
               "answer": 2,
               "explanation": "UDP preserva as fronteiras de mensagem: cada send() vira um datagrama e cada receive() devolve exatamente um. No TCP, que é um fluxo de bytes, a divisão dependeria da rede e dos buffers."
@@ -569,10 +569,10 @@
             {
               "question": "Um receptor lê com buffer de 16 bytes um datagrama de 42 bytes. O que acontece?",
               "options": [
-                "receive() lança exceção",
+                "receive() lança uma exceção, e o datagrama fica na fila do socket",
                 "Os 16 primeiros bytes são lidos e o resto é descartado sem erro",
-                "Os 26 bytes restantes ficam para o próximo receive()",
-                "O kernel fragmenta o datagrama em três"
+                "Os 26 bytes restantes ficam no socket para o próximo receive()",
+                "O kernel fragmenta o datagrama em três e entrega um pedaço por receive()"
               ],
               "answer": 1,
               "explanation": "O excedente é perdido em silêncio: o datagrama é uma unidade e não pode ser lido em partes. Use um buffer do tamanho do maior datagrama esperado e confira getLength()."
@@ -595,10 +595,10 @@
             {
               "question": "Por que todo receive() de um cliente UDP precisa de timeout?",
               "options": [
-                "Porque o UDP fecha a conexão após alguns segundos",
+                "Porque o UDP fecha a conexão sozinho depois de alguns segundos sem resposta",
                 "Porque, se a resposta se perder, o receive() bloqueia para sempre e prende a thread",
-                "Porque o kernel exige um timeout para liberar a porta",
-                "Porque sem timeout o datagrama chega duplicado"
+                "Porque o kernel exige um timeout para liberar a porta local do cliente",
+                "Porque, sem timeout, a resposta chega duplicada e o cliente acaba a processando duas vezes"
               ],
               "answer": 1,
               "explanation": "Em UDP ninguém avisa que um datagrama se perdeu. Sem timeout, a espera é infinita. Com setSoTimeout, o receive() lança SocketTimeoutException e o cliente decide: tentar de novo ou desistir."
@@ -606,10 +606,10 @@
             {
               "question": "A resposta de uma requisição 'debitar 10' se perde e o cliente reenvia. O que evita o débito em dobro?",
               "options": [
-                "Um timeout maior no cliente",
-                "Aumentar o buffer de recepção do servidor",
-                "Um id por requisição e um cache (remetente, id) → resposta que o servidor reenvia sem executar de novo",
-                "Trocar DatagramChannel por DatagramSocket"
+                "Um timeout maior no cliente, para a resposta original ter tempo de chegar",
+                "Um buffer de recepção maior no servidor, para a resposta não se perder",
+                "Um id por requisição e um cache (remetente, id) → resposta, que o servidor reenvia sem reexecutar",
+                "Um checksum no payload, para o servidor descartar as requisições repetidas"
               ],
               "answer": 2,
               "explanation": "A requisição original já foi executada; só a resposta se perdeu. O servidor precisa reconhecer a repetição pelo id e reenviar a resposta guardada. Operações idempotentes também resolveriam."
@@ -617,10 +617,10 @@
             {
               "question": "Para que serve o jitter no backoff exponencial?",
               "options": [
-                "Para reduzir o tamanho dos datagramas",
+                "Para reduzir o tamanho dos datagramas enviados a cada retentativa do cliente ao servidor",
                 "Para espalhar as retentativas e evitar que muitos clientes tentem ao mesmo tempo",
-                "Para criptografar o id da requisição",
-                "Para evitar que o timeout seja maior que 1 s"
+                "Para criptografar o id da requisição, e o servidor não reconhecer repetições",
+                "Para impedir que o intervalo de espera passe de 1 s entre as retentativas"
               ],
               "answer": 1,
               "explanation": "Sem aleatoriedade, clientes que falharam juntos repetem juntos e sobrecarregam o servidor no pior momento. Somar uma fração aleatória à espera desfaz o sincronismo."
@@ -628,10 +628,10 @@
             {
               "question": "O contador UdpRcvbufErrors do nstat cresce durante um pico. O que isso indica?",
               "options": [
-                "Datagramas corrompidos descartados por checksum inválido",
+                "Datagramas corrompidos foram descartados por checksum inválido na camada UDP",
                 "O buffer de recepção do socket encheu e o kernel descartou datagramas novos",
-                "O cliente está usando portas efêmeras demais",
-                "O MTU do caminho é menor que o esperado"
+                "O cliente está usando portas efêmeras demais e esgotou a faixa do kernel",
+                "Os datagramas chegaram fragmentados e o kernel não conseguiu remontá-los"
               ],
               "answer": 1,
               "explanation": "O servidor não chama receive() rápido o bastante e o SO_RCVBUF transborda. Receba depressa, processe em outras threads (virtuais, por exemplo) e, se necessário, aumente o buffer, respeitando net.core.rmem_max."
@@ -677,10 +677,10 @@
             {
               "question": "Por que o número de sequência inicial (ISN) é aleatório?",
               "options": [
-                "Para o servidor distinguir clientes pelo ISN",
-                "Para reduzir o tamanho do cabeçalho",
-                "Para segmentos antigos não serem confundidos com os de uma conexão nova e dificultar a forja de segmentos",
-                "Porque o TCP usa o ISN como porta de origem"
+                "Para o servidor distinguir os clientes pelo ISN, que identifica cada máquina",
+                "Para reduzir o tamanho do cabeçalho, já que um número aleatório ocupa menos bits",
+                "Para segmentos antigos não serem confundidos com os de uma conexão nova e para dificultar a forja",
+                "Porque o TCP usa o ISN como porta de origem, e a porta tem de ser aleatória"
               ],
               "answer": 2,
               "explanation": "Um ISN previsível permitiria a um atacante forjar segmentos aceitáveis e faria segmentos atrasados de uma conexão antiga parecerem válidos numa nova com a mesma quádrupla."
@@ -689,7 +689,7 @@
               "question": "Um host não responde ao SYN. Com tcp_syn_retries=6 no Linux, depois de aproximadamente quanto tempo o connect() desiste?",
               "options": [
                 "3 segundos",
-                "21 segundos",
+                "255 segundos",
                 "127 segundos",
                 "10 minutos"
               ],
@@ -699,7 +699,7 @@
             {
               "question": "Qual opção do SYN só pode ser combinada durante o handshake e multiplica o campo de janela de 16 bits?",
               "options": [
-                "MSS",
+                "MSS (tamanho máximo do segmento)",
                 "SACK permitido",
                 "Escala de janela",
                 "Timestamps"
@@ -725,10 +725,10 @@
             {
               "question": "Qual lado fica em TIME_WAIT depois do fechamento?",
               "options": [
-                "O que fechou por último",
-                "O que fechou primeiro (fechamento ativo)",
-                "Sempre o servidor",
-                "Os dois lados"
+                "O que fechou por último, depois de receber o FIN do outro lado",
+                "O que fechou primeiro, ou seja, o lado do fechamento ativo",
+                "Sempre o servidor, porque é ele que mantém a porta de escuta aberta",
+                "Os dois lados, pelo mesmo tempo, até trocarem os últimos ACKs"
               ],
               "answer": 1,
               "explanation": "Quem envia o primeiro FIN espera 2×MSL ao final, para reenviar o ACK final se preciso e deixar morrerem segmentos atrasados. Se o servidor fecha primeiro, é ele quem acumula TIME_WAIT."
@@ -736,10 +736,10 @@
             {
               "question": "O servidor tem 4.000 conexões em CLOSE_WAIT e crescendo. Qual é a causa mais provável?",
               "options": [
-                "A rede está perdendo o ACK final",
-                "O backlog do listen é pequeno demais",
+                "A rede está perdendo o ACK final do fechamento, e os clientes retransmitem o FIN",
+                "O backlog do listen é pequeno demais, e as conexões novas ficam presas no kernel",
                 "A aplicação recebeu o FIN dos clientes e não chama close() nos sockets",
-                "O tcp_fin_timeout está alto demais"
+                "O `tcp_fin_timeout` está alto demais, e o kernel demora a liberar os sockets"
               ],
               "answer": 2,
               "explanation": "O kernel já confirmou o FIN e espera a aplicação fechar o seu lado. CLOSE_WAIT não expira: só some com close(). O conserto está no código (finally, try-with-resources)."
@@ -747,10 +747,10 @@
             {
               "question": "O que significa read() devolver -1 em um Socket Java?",
               "options": [
-                "Houve um timeout",
-                "O par enviou RST",
-                "O par terminou o seu envio (FIN): fim do fluxo",
-                "O buffer está vazio por enquanto"
+                "Houve um timeout de leitura, e a conexão continua aberta",
+                "O par enviou RST, e a conexão foi derrubada",
+                "O par terminou o seu envio (FIN): o fluxo acabou",
+                "O buffer de recepção está vazio por enquanto, e há mais dados a caminho"
               ],
               "answer": 2,
               "explanation": "É o EOF: o outro lado fechou o seu sentido de envio. A aplicação deve terminar o que faz e chamar close(), caso contrário a conexão fica em CLOSE_WAIT."
@@ -758,10 +758,10 @@
             {
               "question": "Quanto dura o TIME_WAIT no Linux?",
               "options": [
-                "Configurável por tcp_fin_timeout",
-                "60 segundos, valor fixo",
-                "2 segundos",
-                "Até o cliente reconectar"
+                "Configurável por `tcp_fin_timeout`, que por padrão vale 60 segundos",
+                "60 segundos, valor fixo no kernel",
+                "2 minutos, valor fixo, o dobro do MSL",
+                "Até o cliente reconectar à mesma porta, quando o kernel libera o socket"
               ],
               "answer": 1,
               "explanation": "É 2×MSL com um valor fixo de 60 s no kernel; o tcp_fin_timeout controla outro estado (FIN_WAIT_2 de sockets órfãos). Para quem abre muitas conexões, a solução é reaproveitá-las."
@@ -784,7 +784,7 @@
             {
               "question": "Qual é o envio efetivo de uma conexão TCP?",
               "options": [
-                "Sempre a cwnd",
+                "Sempre a cwnd, o limite da rede",
                 "Sempre a rwnd",
                 "min(rwnd, cwnd)",
                 "rwnd + cwnd"
@@ -795,10 +795,10 @@
             {
               "question": "Uma conexão está ESTABLISHED, sem perdas, mas parada: Send-Q alto no remetente e Recv-Q alto no receptor. Qual é a causa mais provável?",
               "options": [
-                "Congestionamento na rede",
+                "Há congestionamento na rede, e o remetente reduziu a cwnd a um segmento",
                 "A aplicação do receptor parou de ler o socket e a janela chegou a zero",
-                "O MSS é grande demais",
-                "O firewall removeu o SYN"
+                "O MSS é grande demais, e os segmentos são descartados sem retransmissão",
+                "Um firewall removeu o SYN, e a conexão ficou meio aberta"
               ],
               "answer": 1,
               "explanation": "O buffer de recepção encheu, o receptor anunciou win=0 e o remetente parou. A investigação deve ir à thread que deixou de ler, e não à rede."
@@ -806,10 +806,10 @@
             {
               "question": "Para que serve a sonda de janela zero?",
               "options": [
-                "Medir o RTT da conexão",
+                "Medir o RTT da conexão com um segmento de dados vazio",
                 "Descobrir que a janela reabriu caso o aviso de atualização se perca",
-                "Testar o MTU do caminho",
-                "Reiniciar a conexão"
+                "Testar o MTU do caminho enviando um segmento sem dados",
+                "Reiniciar a conexão quando a janela do receptor fica em zero por muito tempo"
               ],
               "answer": 1,
               "explanation": "Sem a sonda, um aviso de janela perdido deixaria os dois lados esperando para sempre. O temporizador de persistência a envia em intervalos crescentes até a janela reabrir."
@@ -865,10 +865,10 @@
             {
               "question": "Um timeout de retransmissão expira com cwnd = 26. O que o Reno faz?",
               "options": [
-                "cwnd = 13 e continua em congestion avoidance",
+                "cwnd = 13 e continua em congestion avoidance, sem voltar ao slow start",
                 "cwnd = 1 MSS, ssthresh = 13 e recomeça o slow start",
-                "cwnd = 26, mas dobra o RTO",
-                "cwnd = 0 até o receptor responder"
+                "cwnd = 26, mas dobra o RTO e retransmite só o segmento perdido",
+                "cwnd = 0 e a conexão espera o receptor responder para reabrir a janela"
               ],
               "answer": 1,
               "explanation": "Sem nenhum ACK, o TCP não tem informação sobre a rede: assume o pior, volta a 1 MSS e recomeça o slow start até o novo ssthresh (13). É por isso que o timeout custa muito mais que 3 ACKs duplicados."
@@ -876,10 +876,10 @@
             {
               "question": "Qual afirmação sobre algoritmos de congestionamento no Linux é correta?",
               "options": [
-                "O Reno é o padrão e o CUBIC é experimental",
-                "O CUBIC é o padrão; o BBR é uma alternativa que estima a banda do gargalo e o RTT mínimo em vez de reagir a perdas",
-                "O BBR é o padrão e não pode ser desligado",
-                "Todos têm o mesmo gráfico de cwnd"
+                "O Reno é o padrão e o CUBIC é uma alternativa experimental, que reage a perdas",
+                "O CUBIC é o padrão; o BBR é uma alternativa que estima banda e RTT mínimo em vez de reagir a perdas",
+                "O BBR é o padrão e não pode ser desativado, porque o kernel depende da sua estimativa de banda",
+                "Todos reagem apenas a perdas e produzem o mesmo gráfico de cwnd, mudando só o nome"
               ],
               "answer": 1,
               "explanation": "O Linux usa CUBIC por padrão. O BBR é um modelo diferente: regula o ritmo pela banda e pelo RTT estimados, o que ajuda em caminhos com perdas que não são congestionamento."
@@ -902,10 +902,10 @@
             {
               "question": "No ss -ltn, o que significam Recv-Q e Send-Q para um socket em LISTEN?",
               "options": [
-                "Bytes recebidos e enviados na última hora",
+                "Recv-Q são os bytes recebidos na última hora; Send-Q são os bytes enviados no mesmo período",
                 "Recv-Q é o número de conexões na accept queue agora; Send-Q é o backlog máximo",
-                "Recv-Q é o tamanho da SYN queue; Send-Q é o MSS",
-                "Os buffers de recepção e envio do socket"
+                "Recv-Q é o tamanho da SYN queue agora; Send-Q é o MSS anunciado aos clientes",
+                "Recv-Q e Send-Q são os buffers de recepção e de envio do socket, em bytes"
               ],
               "answer": 1,
               "explanation": "Para sockets em LISTEN, o ss mostra a ocupação atual da accept queue em Recv-Q e o seu limite em Send-Q. Recv-Q perto de Send-Q significa que a aplicação não está aceitando a tempo."
@@ -913,10 +913,10 @@
             {
               "question": "Clientes relatam conexões que demoram 1 s, 3 s ou 7 s, e o contador ListenOverflows sobe. Qual é a causa mais provável?",
               "options": [
-                "O DNS está lento",
+                "O DNS está lento, e o cliente espera a resposta de cada consulta antes de conseguir abrir a conexão",
                 "A accept queue está cheia e o kernel descarta SYNs, que o cliente retransmite em 1 s, 2 s, 4 s",
-                "O TLS está falhando",
-                "O MTU do caminho é menor que o esperado"
+                "O TLS está falhando, e o cliente repete o handshake a cada 1 s, 2 s, 4 s",
+                "O MTU do caminho é menor que o esperado, e o cliente reenvia o SYN fragmentado"
               ],
               "answer": 1,
               "explanation": "Com a accept queue cheia, o Linux ignora SYNs novos. O cliente retransmite após 1 s, mais 2 s (3 s acumulados), mais 4 s (7 s). A aplicação não está chamando accept() rápido o bastante."
@@ -935,10 +935,10 @@
             {
               "question": "Para que servem os SYN cookies?",
               "options": [
-                "Para criptografar o handshake",
-                "Para o servidor não guardar estado na SYN queue durante um SYN flood, codificando-o no número de sequência",
-                "Para acelerar conexões repetidas do mesmo cliente",
-                "Para aumentar o backlog automaticamente"
+                "Para criptografar o handshake, e o cliente prova quem é por um cookie assinado",
+                "Para o servidor não guardar estado durante um SYN flood, codificando-o no número de sequência",
+                "Para acelerar conexões repetidas do mesmo cliente, que reaproveita o cookie da primeira conexão",
+                "Para aumentar o backlog automaticamente quando a accept queue enche"
               ],
               "answer": 1,
               "explanation": "Com a SYN queue cheia, o kernel responde SYN-ACK sem guardar a entrada: o estado vai embutido no ISN. Só quem devolve o ACK correto vira conexão, e atacantes que forjam IPs não ocupam memória."
@@ -961,10 +961,10 @@
             {
               "question": "Como uma thread virtual escala melhor que uma thread de plataforma por conexão?",
               "options": [
-                "Ela roda em outro processador dedicado",
-                "Num read() que bloqueia, é desmontada do carrier, que fica livre para outras threads virtuais; a pilha é pequena",
-                "Ela usa I/O não bloqueante no código da aplicação",
-                "Ela ignora o escalonador do kernel e nunca é interrompida"
+                "Ela roda em um processador dedicado, fora do escalonador de threads da JVM",
+                "Num read() que bloqueia, ela sai do carrier, que fica livre para outras threads virtuais",
+                "Ela usa I/O não bloqueante no código da aplicação, com callbacks e Selectors",
+                "Ela ignora o escalonador do kernel e nunca é interrompida enquanto estiver executando código"
               ],
               "answer": 1,
               "explanation": "O código continua bloqueante, mas a JVM estaciona a thread virtual e reutiliza o carrier (uma thread do SO) para outra. Milhares de conexões ociosas custam pouca memória e poucas threads do SO."
@@ -972,10 +972,10 @@
             {
               "question": "Há 10.000 threads virtuais disputando um pool de 20 conexões de banco. Como limitar a concorrência corretamente?",
               "options": [
-                "Criar um pool de 20 threads virtuais",
-                "Aumentar o número de carriers para 10.000",
-                "Usar um Semaphore de 20 permissões em volta do acesso ao banco, ou o próprio limite do pool de conexões",
-                "Não é preciso: a JVM limita sozinha"
+                "Limitar os carriers a 20 com `-Djdk.virtualThreadScheduler.parallelism=20`",
+                "Aumentar o número de carriers para 10.000, para cada thread virtual ter o seu",
+                "Usar um Semaphore de 20 permissões em volta do acesso ao banco, ou o limite do próprio pool",
+                "Não é preciso: a JVM limita sozinha as threads virtuais ao tamanho do pool de conexões"
               ],
               "answer": 2,
               "explanation": "Threads virtuais são baratas e devem ser criadas uma por tarefa, e nunca colocadas em pool. O limite de concorrência de um recurso escasso se impõe nele, com um Semaphore ou o pool de conexões."
@@ -983,10 +983,10 @@
             {
               "question": "Qual é o risco de aceitar um Socket e nunca definir setSoTimeout?",
               "options": [
-                "O socket usa mais memória",
+                "O socket passa a usar mais memória de kernel, e o backlog do servidor cresce sem limite",
                 "Um cliente que conecta e não envia nada segura a conexão e a tarefa para sempre (slowloris)",
-                "O backlog diminui",
-                "O TCP deixa de usar o handshake"
+                "O backlog do listen diminui a cada conexão aceita, até o servidor recusar clientes novos de vez",
+                "O TCP deixa de fazer o handshake com clientes lentos, e a conexão é recusada"
               ],
               "answer": 1,
               "explanation": "Sem timeout, um read() sem dados espera indefinidamente. Mesmo com thread virtual, isso acumula descritores, memória e tarefas. Defina um timeout por conexão e limite as conexões por cliente."
@@ -994,10 +994,10 @@
             {
               "question": "O que muda no código ao trocar o modelo bloqueante por um Selector (NIO)?",
               "options": [
-                "Nada: a API é idêntica",
-                "O código passa a ser uma máquina de estados: o estado de cada conexão fica guardado fora da pilha (por exemplo, anexado à SelectionKey)",
-                "Precisa-se de uma thread por conexão",
-                "O accept() deixa de existir no TCP"
+                "Nada muda: a API do Selector é idêntica à do Socket, e o código bloqueante funciona igual",
+                "O código vira uma máquina de estados: o estado de cada conexão fica guardado fora da pilha",
+                "Passa a ser preciso uma thread por conexão, para o Selector monitorar cada uma",
+                "O accept() deixa de existir no TCP, e as conexões chegam já prontas no Selector"
               ],
               "answer": 1,
               "explanation": "Num canal não bloqueante nada espera dentro de um método: lê-se o que houver e volta-se ao select(). Por isso cada conexão precisa de estado próprio (buffers, posição no protocolo)."
@@ -1053,10 +1053,10 @@
             {
               "question": "Alguém consulta api.loja.com.br antes de o registro existir (NXDOMAIN, TTL negativo de 300 s). Dois minutos depois o time o cria. O que o resolver responde ao próximo cliente?",
               "options": [
-                "O IP novo, porque o autoritativo mudou",
-                "NXDOMAIN, até o TTL negativo acabar",
-                "Um erro de timeout",
-                "O IP de outro registro do mesmo domínio"
+                "O IP novo, porque o resolver confere o autoritativo a cada resposta",
+                "NXDOMAIN, até o TTL negativo de 300 s acabar",
+                "Um erro de timeout, porque o resolver tenta o autoritativo e não obtém resposta",
+                "O IP de outro registro do mesmo domínio, escolhido pelo resolver como substituto"
               ],
               "answer": 1,
               "explanation": "O resolver guardou a ausência do nome (RFC 2308) e responde NXDOMAIN do cache por até 300 s. Crie o registro antes de qualquer consulta ou espere o TTL negativo."
@@ -1064,10 +1064,10 @@
             {
               "question": "Uma aplicação Java usa DNS para failover, com TTL de 30 s na zona. Qual configuração da JVM pode invalidar esse plano?",
               "options": [
-                "-Xmx muito alto",
-                "networkaddress.cache.ttl, que define o cache próprio da JVM e não lê o TTL do DNS",
-                "java.net.preferIPv4Stack",
-                "O número de threads do executor"
+                "`-Xmx` muito alto, que atrasa a coleta de lixo e a renovação dos nomes",
+                "`networkaddress.cache.ttl`, que define o cache próprio da JVM e ignora o TTL do DNS",
+                "`java.net.preferIPv4Stack`, que faz a JVM guardar os nomes resolvidos até o processo reiniciar",
+                "O número de threads do executor, que limita quantas consultas DNS rodam por vez"
               ],
               "answer": 1,
               "explanation": "A JVM guarda os endereços resolvidos com a sua própria regra (30 s por padrão quando não definido; -1 é para sempre), ignorando o TTL do DNS. Em ambientes de failover por DNS, ajuste esse valor."
@@ -1101,10 +1101,10 @@
             {
               "question": "Como o TLS 1.3 consegue terminar o handshake em 1 RTT?",
               "options": [
-                "Elimina a autenticação do servidor",
-                "O cliente adivinha o grupo de chaves e já envia a sua key_share no ClientHello, e o servidor responde com o resto do handshake já criptografado",
-                "Usa UDP em vez de TCP",
-                "Reaproveita sempre a chave da conexão anterior"
+                "O servidor deixa de se autenticar com certificado, e o handshake termina com a troca das chaves",
+                "O cliente envia a key_share no ClientHello, adivinhando o grupo, e o servidor responde com o resto do handshake já cifrado",
+                "O handshake passa a usar UDP em vez de TCP, e a troca de chaves vai junto do primeiro datagrama",
+                "O cliente reaproveita sempre a chave da conexão anterior, e o servidor só confirma que a conhece"
               ],
               "answer": 1,
               "explanation": "A aposta no grupo (x25519, quase universal) permite combinar a chave na primeira resposta do servidor. O certificado e o Finished já vêm criptografados nessa mesma volta."
@@ -1112,10 +1112,10 @@
             {
               "question": "Por que o 0-RTT só deve ser usado com requisições idempotentes?",
               "options": [
-                "Porque o 0-RTT não é criptografado",
-                "Porque os dados do primeiro voo não têm proteção contra repetição: um atacante pode reenviá-los e a operação roda duas vezes",
-                "Porque só funciona com o método GET",
-                "Porque desabilita o certificado do servidor"
+                "Porque o 0-RTT não é criptografado, e qualquer observador lê os dados enviados no primeiro voo",
+                "Porque os dados do primeiro voo podem ser repetidos por um atacante, e a operação rodaria duas vezes",
+                "Porque o 0-RTT só funciona com o método GET, e os demais métodos recebem erro do servidor",
+                "Porque o 0-RTT desabilita a verificação do certificado do servidor, e o cliente pode ser enganado por um servidor falso"
               ],
               "answer": 1,
               "explanation": "O early data é criptografado, mas pode ser repetido por quem capturar o pacote. Em operações sem efeito colateral (um GET de leitura) isso é inofensivo; em um POST de pagamento, não."
@@ -1123,10 +1123,10 @@
             {
               "question": "O que o forward secrecy do TLS 1.3 garante?",
               "options": [
-                "Que o certificado nunca expira",
-                "Que a chave privada do certificado, se vazar no futuro, não decifra o tráfego já gravado, pois as chaves da sessão eram efêmeras",
-                "Que o SNI fica criptografado",
-                "Que o servidor não precisa de certificado"
+                "Que o certificado do servidor nunca expira enquanto a sessão estiver aberta e ativa",
+                "Que, se a chave privada do certificado vazar, o tráfego já gravado continua protegido, pois as chaves eram efêmeras",
+                "Que o SNI e o nome do servidor ficam criptografados para quem observa o tráfego da rede",
+                "Que o servidor não precisa de certificado, porque a chave efêmera já o autentica"
               ],
               "answer": 1,
               "explanation": "O segredo da sessão vem de chaves efêmeras (ECDHE) descartadas ao fim. O certificado só assina o handshake; roubá-lo depois não permite reconstruir o segredo de conexões antigas."
@@ -1149,10 +1149,10 @@
             {
               "question": "Por que o servidor precisa do SNI para servir vários domínios HTTPS num mesmo IP?",
               "options": [
-                "Porque o TCP não permite várias portas",
-                "Porque o cabeçalho Host só chega depois do handshake TLS, quando o servidor já precisa escolher o certificado",
-                "Porque o certificado é escolhido pelo endereço MAC",
-                "Porque o DNS só devolve um nome por IP"
+                "Porque o TCP não permite que mais de um domínio compartilhe a porta 443 de um IP",
+                "Porque o Host só chega depois do handshake TLS, mas o certificado já precisa ser escolhido antes",
+                "Porque o certificado é escolhido pelo endereço MAC da interface que recebeu a conexão TCP",
+                "Porque o DNS devolve só um nome por IP, e o servidor precisa saber qual foi pedido"
               ],
               "answer": 1,
               "explanation": "O TLS acontece antes do HTTP. O SNI coloca o nome do domínio no ClientHello para o servidor escolher o certificado certo antes de qualquer cabeçalho HTTP existir."
@@ -1161,9 +1161,9 @@
               "question": "Um cliente Java falha com PKIX path building failed, mas o navegador abre o site. Qual é a causa mais provável?",
               "options": [
                 "O servidor não enviou a CA intermediária, e o navegador a obteve por cache ou AIA",
-                "O site usa HTTP/3",
-                "A porta 443 está fechada",
-                "O certificado foi emitido com SAN em vez de CN"
+                "O site usa HTTP/3, e o cliente Java só valida a cadeia de certificados em HTTP/1.1",
+                "A porta 443 está fechada, e só o navegador tenta outras portas do servidor",
+                "O certificado foi emitido com SAN em vez de CN, e o cliente Java só confere o CN"
               ],
               "answer": 0,
               "explanation": "O cliente tem a raiz e recebeu a folha, mas falta o elo intermediário. Navegadores costumam preencher a lacuna sozinhos. A correção é o servidor enviar o bundle completo."
@@ -1171,10 +1171,10 @@
             {
               "question": "Que informação o SNI revela a quem observa o tráfego de rede?",
               "options": [
-                "O conteúdo da requisição",
-                "O caminho e os cabeçalhos HTTP",
-                "O domínio que está sendo acessado",
-                "A senha do usuário"
+                "O conteúdo da requisição, mas não os cabeçalhos HTTP",
+                "O caminho e os cabeçalhos HTTP, mas não o corpo da requisição",
+                "O domínio que está sendo acessado, em texto claro",
+                "A senha do usuário, quando ela vai no corpo da requisição"
               ],
               "answer": 2,
               "explanation": "O SNI vai em claro no ClientHello, antes de existirem chaves. Quem observa a rede lê o domínio (mas não o caminho nem o conteúdo). O ECH propõe cifrar o ClientHello para esconder isso."
@@ -1182,10 +1182,10 @@
             {
               "question": "Qual campo do certificado os clientes modernos usam para conferir o nome do site acessado?",
               "options": [
-                "O CN do subject",
-                "O Subject Alternative Name (SAN)",
-                "O emissor (Issuer)",
-                "O número de série"
+                "O Common Name (CN) do subject, com o nome principal do site",
+                "O Subject Alternative Name (SAN), com a lista de nomes",
+                "O campo Issuer, com o nome da CA que assinou o certificado",
+                "O número de série do certificado, único dentro da CA emissora"
               ],
               "answer": 1,
               "explanation": "O SAN lista os nomes válidos (inclusive curingas). O CN é ignorado para esse fim em clientes modernos: um certificado sem o nome no SAN falha mesmo com o CN correto."
@@ -1208,10 +1208,10 @@
             {
               "question": "Numa conexão HTTP/2, um segmento TCP com dados do stream 3 se perde. O que acontece com os streams 1 e 5, cujos dados já chegaram?",
               "options": [
-                "Seguem normalmente: streams são independentes",
+                "Seguem normalmente, porque os streams do HTTP/2 são independentes entre si",
                 "Ficam retidos no kernel até a retransmissão, porque o TCP entrega os bytes em ordem",
-                "São cancelados com erro",
-                "São reenviados por QUIC"
+                "São cancelados com erro, e o cliente precisa reenviar as requisições deles",
+                "São reenviados pelo servidor em outra conexão, aberta só para esses streams perdidos"
               ],
               "answer": 1,
               "explanation": "É o head-of-line blocking do TCP: ele não conhece streams e só entrega bytes em ordem. Por isso a perda de um pacote atrasa a conexão HTTP/2 inteira."
@@ -1219,10 +1219,10 @@
             {
               "question": "Por que o HTTP/3 evita esse bloqueio?",
               "options": [
-                "Porque usa mais conexões TCP",
+                "Porque usa várias conexões TCP em paralelo, uma para cada stream da página",
                 "Porque o QUIC, sobre UDP, conhece os streams: cada um é recuperado de forma independente",
-                "Porque desativa a retransmissão",
-                "Porque envia cada requisição em um datagrama único"
+                "Porque desativa a retransmissão, e os dados perdidos são simplesmente ignorados pelo cliente",
+                "Porque envia cada requisição em um datagrama único, sem depender de outros"
               ],
               "answer": 1,
               "explanation": "No QUIC a ordem e a retransmissão são por stream. A perda de um pacote do stream 4 atrasa só o stream 4; os demais são entregues na hora."
@@ -1230,10 +1230,10 @@
             {
               "question": "Dois servidores atrás de um balanceador L4 recebem gRPC (HTTP/2) de poucos clientes, e um deles fica quase ocioso. Por quê?",
               "options": [
-                "O gRPC não funciona com mais de um servidor",
+                "O gRPC não funciona com mais de um servidor, e o balanceador envia tudo ao primeiro que encontra",
                 "O L4 distribui conexões, e uma conexão HTTP/2 longa leva todos os seus streams ao mesmo servidor",
-                "O servidor ocioso está com a porta fechada",
-                "O gRPC usa UDP"
+                "O servidor ocioso está com a porta fechada, e o L4 o removeu da rotação",
+                "O gRPC usa UDP, e o L4 só balanceia conexões TCP entre os servidores"
               ],
               "answer": 1,
               "explanation": "Poucas conexões longas, cada uma com muitos streams, viram poucas decisões do balanceador. A saída é L7, balanceamento no cliente ou renovar as conexões periodicamente."
@@ -1241,10 +1241,10 @@
             {
               "question": "Como um navegador descobre que um servidor oferece HTTP/3?",
               "options": [
-                "Tentando QUIC em todos os servidores na primeira visita",
-                "Pelo cabeçalho Alt-Svc (ou um registro DNS HTTPS) recebido numa conexão anterior, com fallback para TCP se o UDP falhar",
-                "O DNS devolve sempre um IP exclusivo do HTTP/3",
-                "Pelo número da porta 8443"
+                "Tentando QUIC em todos os servidores na primeira visita, e caindo para TCP em seguida se falhar",
+                "Pelo Alt-Svc (ou um registro DNS HTTPS) de uma conexão anterior, com fallback para TCP",
+                "O DNS devolve sempre um IP exclusivo do HTTP/3, diferente do IP do HTTP/2",
+                "Pelo número da porta: o HTTP/3 usa só a 8443, e o navegador a testa"
               ],
               "answer": 1,
               "explanation": "A primeira visita costuma usar TCP com ALPN h2; a resposta anuncia h3 por Alt-Svc. Nas seguintes, o navegador tenta QUIC e volta ao TCP se o UDP estiver bloqueado."
@@ -1289,10 +1289,10 @@
             {
               "question": "Depois de ligar uma VPN, o login funciona e as páginas pequenas carregam, mas o download de um relatório grande trava sem erro. O ping responde normalmente. Qual é a hipótese mais forte?",
               "options": [
-                "O DNS está resolvendo para o IP errado",
+                "O DNS está resolvendo para o IP errado depois da VPN, e só o download usa esse nome",
                 "Um buraco negro de PMTUD: o túnel tem MTU menor e o ICMP 3/4 é bloqueado",
-                "O servidor está sem memória",
-                "O TTL dos pacotes é baixo demais"
+                "O servidor está sem memória, e só consegue atender respostas pequenas",
+                "O TTL dos pacotes é baixo demais, e os pacotes grandes expiram antes de chegar"
               ],
               "answer": 1,
               "explanation": "O handshake e as respostas curtas cabem em pacotes pequenos. Os segmentos cheios de 1500 bytes são descartados pelo túnel, e o ICMP que avisaria o remetente não volta. O ping padrão é pequeno demais para revelar isso."
@@ -1311,10 +1311,10 @@
             {
               "question": "O que faz o MSS clamping em um gateway de túnel?",
               "options": [
-                "Fragmenta os pacotes grandes no gateway",
-                "Reescreve a opção MSS dos SYNs que passam, para as pontas montarem segmentos que cabem no túnel",
-                "Aumenta o MTU do túnel",
-                "Desliga o bit DF dos pacotes"
+                "Fragmenta os pacotes grandes no gateway, antes de entrarem no túnel",
+                "Reescreve a opção MSS dos SYNs que passam, para os segmentos caberem no túnel",
+                "Aumenta o MTU do túnel, para os segmentos de 1460 bytes caberem inteiros",
+                "Desliga o bit DF dos pacotes que passam, para o túnel poder fragmentá-los"
               ],
               "answer": 1,
               "explanation": "Com o MSS reduzido no SYN (por exemplo, 1360), nenhuma ponta monta segmentos maiores que o túnel suporta, e a conexão deixa de depender do ICMP do PMTUD."
@@ -1337,10 +1337,10 @@
             {
               "question": "Um cliente faz dois write() seguidos e depois read(). Toda chamada leva 40 ms, mesmo com RTT de 0,5 ms. O que explica o número?",
               "options": [
-                "O handshake TCP",
+                "O handshake TCP, repetido a cada chamada porque a conexão é nova",
                 "O Nagle segura o 2º write até o ACK do 1º, e o ACK do servidor é atrasado pelo delayed ACK",
-                "A janela de congestionamento está em 1 MSS",
-                "O servidor demora 40 ms para processar"
+                "A janela de congestionamento está em 1 MSS, e o segundo write espera a janela crescer um pouco",
+                "O servidor demora 40 ms para processar a requisição antes de responder"
               ],
               "answer": 1,
               "explanation": "Cada lado espera pelo outro: o cliente espera o ACK para enviar o resto, e o servidor espera o resto (ou o timer) para confirmar. A pausa é o atraso do ACK, não a rede."
@@ -1348,10 +1348,10 @@
             {
               "question": "Qual é a melhor cura quando você controla o código do cliente?",
               "options": [
-                "Aumentar o RTT",
-                "Montar a mensagem inteira e fazer uma única escrita, ligando TCP_NODELAY por segurança",
-                "Reduzir o MSS",
-                "Fazer mais write() menores"
+                "Aumentar o RTT da conexão, para o ACK do servidor chegar antes do segundo write do cliente",
+                "Montar a mensagem inteira e fazer uma única escrita, com TCP_NODELAY por segurança",
+                "Reduzir o MSS da conexão, para a mensagem caber em um segmento só",
+                "Fazer mais write() menores, para o Nagle os juntar em um pacote só"
               ],
               "answer": 1,
               "explanation": "Uma escrita só envia um segmento sem esperar ACK e sem desperdiçar cabeçalhos. TCP_NODELAY garante que o que sobrar de pequeno saia na hora."
@@ -1359,10 +1359,10 @@
             {
               "question": "Qual é o risco de ligar TCP_NODELAY e continuar escrevendo 1 byte por write()?",
               "options": [
-                "A conexão cai",
-                "Cada byte vira um pacote com cerca de 40 bytes de cabeçalho: os tinygrams que o Nagle evitava",
-                "O delayed ACK passa a valer 200 ms",
-                "O cliente perde a ordem dos bytes"
+                "A conexão cai, porque o kernel recusa pacotes de 1 byte com TCP_NODELAY",
+                "Cada byte vira um pacote com 40 bytes de cabeçalho: os tinygrams que o Nagle evitava",
+                "O delayed ACK passa a valer 200 ms, e a latência de cada write() aumenta",
+                "O cliente perde a ordem dos bytes, porque cada pacote segue uma rota diferente"
               ],
               "answer": 1,
               "explanation": "Sem o Nagle, nada agrupa as escritas minúsculas. Agrupar antes de enviar resolve a pausa e evita o overhead."
@@ -1396,10 +1396,10 @@
             {
               "question": "Por que o maxLifetime de um pool de conexões deve ser menor que o timeout de conexões do firewall ou do banco?",
               "options": [
-                "Para economizar memória no pool",
+                "Para economizar memória no pool, que descarta as conexões mais antigas primeiro",
                 "Para o pool renovar a conexão antes de a infraestrutura matá-la, e não entregar conexões já mortas",
-                "Porque o Hikari exige",
-                "Para reduzir o número de threads"
+                "Para o pool devolver ao banco as conexões que passaram do número máximo de consultas",
+                "Para reduzir o número de threads do pool e o custo de troca de contexto"
               ],
               "answer": 1,
               "explanation": "Se a conexão vive mais que o limite da infraestrutura, ela pode já ter sido descartada sem o pool saber, e o erro só aparece na próxima query."
@@ -1407,10 +1407,10 @@
             {
               "question": "Um serviço tem 40 threads e um banco com 8 núcleos. Qual abordagem para o pool tende a funcionar melhor?",
               "options": [
-                "Um pool de 40 conexões, uma por thread",
-                "Um pool pequeno (algumas dezenas no máximo), dimensionado por teste de carga, deixando o excesso esperar",
-                "Uma conexão nova por consulta",
-                "Um pool de 500 conexões"
+                "Um pool de 40 conexões, uma por thread, para nenhuma requisição esperar por uma conexão livre",
+                "Um pool pequeno, dimensionado por teste de carga, deixando o excesso de requisições esperar",
+                "Uma conexão nova por consulta, para evitar conexões ociosas no banco",
+                "Um pool de 500 conexões, para absorver picos sem esperar na fila"
               ],
               "answer": 1,
               "explanation": "O banco só executa em paralelo o que os núcleos e discos permitem. Conexões demais criam contenção. Pools pequenos e medidos costumam vencer."
@@ -1418,10 +1418,10 @@
             {
               "question": "Um serviço com HttpClient novo criado a cada requisição observa 20 conexões distintas no servidor para 20 requisições. Qual é o erro?",
               "options": [
-                "O servidor não suporta keep-alive",
+                "O servidor não suporta keep-alive e fecha a conexão ao fim de cada resposta",
                 "Cada HttpClient tem o seu pool; criá-lo por requisição descarta a conexão e repete o handshake",
-                "O HTTP/1.1 não permite reaproveitar conexões",
-                "O timeout de leitura está curto"
+                "O HTTP/1.1 não permite reaproveitar conexões, e só o HTTP/2 o faz",
+                "O timeout de leitura está curto, e as conexões são fechadas antes da resposta"
               ],
               "answer": 1,
               "explanation": "O pool vive dentro do HttpClient. Crie um único cliente e o compartilhe, e as requisições seguintes reaproveitam a conexão."
@@ -1455,10 +1455,10 @@
             {
               "question": "Um serviço fala com 10 APIs distintas, cada uma em seu IP. O limite de 28 mil portas efêmeras vale...",
               "options": [
-                "No total: 28 mil conexões somadas",
-                "Por destino (IP e porta): cerca de 28 mil para cada um, pois a quádrupla é que identifica a conexão",
-                "Só para conexões de entrada",
-                "Por processo"
+                "No total: 28 mil conexões somadas, não importa para quantos destinos o serviço fale",
+                "Por destino (IP e porta): cerca de 28 mil para cada um, pois a quádrupla identifica a conexão",
+                "Só para conexões de entrada, porque as de saída usam portas fora da faixa efêmera",
+                "Por processo: cada processo do serviço tem a sua faixa, sem relação com o destino"
               ],
               "answer": 1,
               "explanation": "A mesma porta local pode servir a conexões com destinos diferentes, pois a quádrupla (IP e porta de origem e de destino) continua única."
@@ -1466,10 +1466,10 @@
             {
               "question": "Qual é a cura que ataca a causa do esgotamento de portas?",
               "options": [
-                "Ativar net.ipv4.tcp_tw_recycle",
-                "Reaproveitar conexões com pool e keep-alive",
-                "Usar SO_REUSEADDR nos clientes",
-                "Reduzir o tcp_fin_timeout"
+                "Ativar `net.ipv4.tcp_tw_recycle`, que reduz o tempo em TIME_WAIT",
+                "Reaproveitar as conexões, com pool e keep-alive",
+                "Usar `SO_REUSEADDR` nos sockets dos clientes, que libera as portas em TIME_WAIT",
+                "Reduzir o `tcp_fin_timeout`, que encurta o tempo em TIME_WAIT"
               ],
               "answer": 1,
               "explanation": "A causa é abrir uma conexão por chamada. tcp_tw_recycle foi removido no Linux 4.12 e quebrava clientes atrás de NAT; SO_REUSEADDR é do bind de servidores; tcp_fin_timeout não encurta o TIME_WAIT."
@@ -1503,10 +1503,10 @@
             {
               "question": "Atrás de um reverse proxy, todos os acessos aparecem nos logs do backend com o mesmo IP. Qual é a causa?",
               "options": [
-                "O DNS está errado",
-                "A conexão que chega ao backend vem do proxy; o IP do cliente precisa viajar em X-Forwarded-For ou Forwarded",
-                "O backend usa IPv6",
-                "O TLS está desligado"
+                "O DNS devolve sempre o mesmo IP, e o backend registra o endereço resolvido",
+                "A conexão que chega ao backend vem do proxy; o IP do cliente viaja em `X-Forwarded-For`",
+                "O backend usa IPv6, e o proxy converte todos os endereços para o mesmo valor interno",
+                "O TLS está desligado no backend, e sem ele o IP do cliente não é gravado"
               ],
               "answer": 1,
               "explanation": "O IP de origem da conexão TCP é o do proxy. O IP original só chega por cabeçalho (ou pelo PROXY protocol em L4), e a aplicação precisa lê-lo."
@@ -1514,10 +1514,10 @@
             {
               "question": "A lista X-Forwarded-For chegou como '203.0.113.99, 198.51.100.7' e o seu proxy acrescentou o último item. Qual é o IP do cliente em que você pode confiar?",
               "options": [
-                "203.0.113.99, o primeiro",
-                "198.51.100.7, o que o seu proxy acrescentou",
-                "Nenhum dos dois",
-                "O IP do proxy"
+                "203.0.113.99, o primeiro, porque o cliente original é sempre o primeiro da lista",
+                "198.51.100.7, o que o seu proxy acrescentou ao cabeçalho",
+                "Nenhum dos dois: o cabeçalho é inválido quando tem mais de um IP",
+                "O IP do próprio proxy, que aparece na conexão TCP e não no cabeçalho"
               ],
               "answer": 1,
               "explanation": "Qualquer cliente pode escrever o cabeçalho. O primeiro item pode ser forjado; confie no que foi acrescentado pelos seus proxies, contando a partir da direita."
@@ -1525,10 +1525,10 @@
             {
               "question": "O que o método CONNECT faz num forward proxy?",
               "options": [
-                "Descriptografa o HTTPS para inspecionar",
+                "Pede ao proxy que descriptografe o HTTPS para inspecionar o conteúdo da requisição",
                 "Pede ao proxy um túnel TCP até o destino, por onde o TLS passa de ponta a ponta",
-                "Troca o IP do cliente",
-                "Cria uma conexão UDP"
+                "Troca o IP do cliente pelo IP do proxy nas requisições que passam por ele",
+                "Cria uma conexão UDP até o destino, para o proxy repassar os datagramas"
               ],
               "answer": 1,
               "explanation": "O proxy responde 200 e copia bytes nos dois sentidos, vendo só o destino e o volume. Inspecionar o conteúdo exige interceptação deliberada de TLS."
@@ -1551,10 +1551,10 @@
             {
               "question": "Clientes gRPC mantêm uma conexão longa cada. Atrás de um balanceador L4, uma réplica está a 90% de CPU e a outra a 10%. Qual é a causa e uma saída?",
               "options": [
-                "O L4 balanceou conexões, e cada conexão leva muitas requisições; use L7, balanceamento no cliente ou rotação de conexões",
-                "Falta CPU nas réplicas; escale verticalmente",
-                "O algoritmo é round robin; troque por random",
-                "O TLS está lento"
+                "O L4 balanceou conexões, e cada uma leva muitas requisições; use L7 ou balanceamento no cliente",
+                "Falta CPU nas réplicas, e o L4 distribuiu certo; escale verticalmente a réplica sobrecarregada",
+                "O algoritmo é round robin e favorece a primeira réplica; troque por random",
+                "O TLS está lento na réplica sobrecarregada; aumente o cache de sessões TLS"
               ],
               "answer": 0,
               "explanation": "O L4 distribui conexões, não vê as requisições dentro delas. Um L7 reparte as requisições; o balanceamento no cliente ou o MAX_CONNECTION_AGE também redistribuem."
@@ -1562,10 +1562,10 @@
             {
               "question": "Qual recurso só um balanceador L7 oferece?",
               "options": [
-                "Rotear /api e /static para grupos diferentes",
-                "Encaminhar pacotes TCP",
-                "Escolher backend por IP de origem",
-                "Passar TLS sem terminar"
+                "Rotear `/api` e `/static` para grupos de backends diferentes",
+                "Encaminhar pacotes TCP a um grupo de backends, por IP e porta",
+                "Escolher o backend pelo IP de origem, com hash do endereço do cliente",
+                "Repassar o TLS ao backend sem terminar a conexão no balanceador"
               ],
               "answer": 0,
               "explanation": "Rotear por caminho, host ou cabeçalho exige ler a requisição HTTP, o que o L4 não faz."
@@ -1573,10 +1573,10 @@
             {
               "question": "Um backend tem a porta aberta, mas a aplicação responde 500 em /healthz. Qual tipo de health check o tira da rotação?",
               "options": [
-                "Health check de TCP",
-                "Health check de HTTP esperando 200",
-                "Nenhum, ele continua saudável",
-                "Ping ICMP"
+                "Health check de TCP, que só abre a porta",
+                "Health check de HTTP, esperando status 200 em `/healthz`",
+                "Nenhum: com a porta aberta, ele continua saudável para o balanceador",
+                "Health check por ping ICMP ao IP do backend"
               ],
               "answer": 1,
               "explanation": "O check TCP só confirma que a porta aceita conexões. O HTTP exercita a aplicação e vê o 500."
@@ -1584,10 +1584,10 @@
             {
               "question": "Por que o hash consistente é usado para afinidade?",
               "options": [
-                "Distribui sempre de forma perfeitamente igual",
-                "A mesma chave vai ao mesmo backend e, ao entrar ou sair um nó, só uma fração das chaves muda de lugar",
-                "Dispensa health check",
-                "Funciona só em L4"
+                "Distribui as chaves sempre de forma perfeitamente igual entre todos os backends",
+                "A mesma chave vai ao mesmo backend e, ao entrar ou sair um nó, só parte das chaves muda de lugar",
+                "Dispensa o health check, porque o anel de hash detecta sozinho os backends caídos",
+                "Funciona só em balanceadores L4, porque exige o IP de origem como chave"
               ],
               "answer": 1,
               "explanation": "Com hash simples módulo N, quase todas as chaves mudam quando N muda. O anel de hash consistente limita o movimento às chaves do nó afetado."
@@ -1610,10 +1610,10 @@
             {
               "question": "Qual é a regra de entrada mais segura para o security group de um Postgres?",
               "options": [
-                "TCP 5432 de 0.0.0.0/0",
+                "TCP 5432 de 0.0.0.0/0, com autenticação por senha no Postgres",
                 "TCP 5432 com origem no security group da aplicação",
-                "Todo o tráfego da VPC",
-                "TCP 22 de qualquer origem"
+                "Todo o tráfego da VPC, em qualquer porta e protocolo",
+                "TCP 22 de qualquer origem, para administrar o servidor de banco"
               ],
               "answer": 1,
               "explanation": "Referenciar o security group de origem acompanha as instâncias da aplicação e nega todo o resto, sem expor a porta."
@@ -1621,10 +1621,10 @@
             {
               "question": "A NACL libera a entrada na 5432, mas as conexões não completam. O que provavelmente falta?",
               "options": [
-                "Uma regra de saída para as portas efêmeras (1024 a 65535), pois a NACL é stateless",
-                "Um IP público",
-                "Um NAT Gateway",
-                "Aumentar o MTU"
+                "Uma regra de saída para as portas efêmeras (1024–65535), pois a NACL é stateless",
+                "Um IP público na instância do banco, para as respostas voltarem ao cliente",
+                "Um NAT Gateway na sub-rede da aplicação, para as respostas chegarem de volta",
+                "Um MTU maior nas interfaces, porque a NACL descarta os pacotes grandes"
               ],
               "answer": 0,
               "explanation": "A NACL não lembra de conexões: a resposta precisa de regra própria nas portas efêmeras do cliente. O security group, por ser stateful, não exige isso."
@@ -1632,10 +1632,10 @@
             {
               "question": "A aplicação recebe 'connect timed out' ao falar com o banco. O que isso sugere?",
               "options": [
-                "O banco recusou a conexão",
+                "O banco recusou a conexão ativamente, enviando um RST ao cliente",
                 "Um firewall, security group ou rota está descartando os pacotes em silêncio",
-                "A senha está errada",
-                "O banco está com o disco cheio"
+                "A senha do usuário está errada, e o banco demora a responder o erro",
+                "O banco está com o disco cheio e não consegue aceitar novas conexões de clientes"
               ],
               "answer": 1,
               "explanation": "Recusa (connection refused) é uma resposta RST: a rede está livre. Timeout é a ausência de resposta, típica de filtro de rede ou rota ausente."
@@ -1678,10 +1678,10 @@
             {
               "question": "Numa captura, o [S] sai às 14:02:11.100001 e o [S.] chega às 14:02:11.112310. O que isso mede?",
               "options": [
-                "O tempo de processamento do servidor",
-                "Cerca de 1 RTT: 12,3 ms",
-                "O TTL do pacote",
-                "O tempo de TLS"
+                "O tempo de processamento do servidor, de 12,3 ms, até gerar o SYN-ACK",
+                "Cerca de 1 RTT, ou seja, 12,3 ms",
+                "O tempo de ida apenas, de 12,3 ms, sem contar a volta do SYN-ACK",
+                "O tempo do handshake TLS, de 12,3 ms, até a sessão ficar criptografada"
               ],
               "answer": 1,
               "explanation": "O SYN-ACK responde ao SYN sem passar pela aplicação, então o intervalo entre eles é uma ida e volta de rede, medido no ponto de captura."
@@ -1689,10 +1689,10 @@
             {
               "question": "O que significa a linha 'Flags [P.], seq 1:84, ack 1, length 83'?",
               "options": [
-                "Um RST de 83 bytes",
-                "Dados (PUSH + ACK) dos bytes 1 a 83, confirmando o que chegou até o byte 0 do outro lado",
-                "Um SYN com 83 bytes",
-                "Um fechamento de conexão"
+                "Um RST de 83 bytes, que derruba a conexão depois de enviar dados",
+                "Dados (PUSH + ACK) dos bytes 1 a 83, confirmando o que chegou do outro lado até o byte 0",
+                "Um SYN com 83 bytes de dados, enviado na abertura da conexão",
+                "Um fechamento de conexão, com 83 bytes finais e o bit FIN ligado"
               ],
               "answer": 1,
               "explanation": "[P.] é PUSH com ACK: o segmento leva dados. seq 1:84 cobre os bytes de 1 a 83, e ack 1 indica o próximo byte esperado do outro lado."
@@ -1700,10 +1700,10 @@
             {
               "question": "Um SYN com o mesmo seq aparece de novo 1 s e depois 3 s após o primeiro, sem nenhum SYN-ACK. Qual é a leitura?",
               "options": [
-                "A porta está fechada: alguém respondeu com RST",
+                "A porta está fechada: o servidor respondeu com RST, e o cliente retransmitiu",
                 "Ninguém respondeu: algo descartou o SYN (firewall, rota ou fila cheia)",
-                "O servidor está lento na aplicação",
-                "A conexão foi fechada normalmente"
+                "O servidor está lento na aplicação, e só responde ao SYN depois de processar",
+                "A conexão foi fechada normalmente, e o cliente tentou abrir outra em seguida"
               ],
               "answer": 1,
               "explanation": "A retransmissão do mesmo SYN sem resposta indica descarte. Porta fechada geraria um [R.] imediato."
@@ -1711,10 +1711,10 @@
             {
               "question": "Você captura uma sessão HTTPS e quer ver o conteúdo das requisições na sua máquina de teste. O que ajuda?",
               "options": [
-                "Usar -nn",
-                "Exportar os segredos da sessão com SSLKEYLOGFILE e apontar o Wireshark para o arquivo",
-                "Aumentar o snaplen",
-                "Capturar em outra interface"
+                "Usar `-nn` no tcpdump, para não resolver nomes e mostrar o payload",
+                "Exportar os segredos da sessão em `SSLKEYLOGFILE` e apontar o Wireshark para o arquivo",
+                "Aumentar o `snaplen` da captura, para guardar os pacotes inteiros e ver o conteúdo das requisições",
+                "Capturar em outra interface, que recebe o tráfego já descriptografado"
               ],
               "answer": 1,
               "explanation": "O conteúdo está cifrado; sem as chaves, só aparecem os metadados (endereços, tempos, tamanhos e o SNI). O SSLKEYLOGFILE é uma técnica de depuração local."
@@ -1748,10 +1748,10 @@
             {
               "question": "No curl -w, qual é a leitura correta de time_appconnect?",
               "options": [
-                "Só o tempo do handshake TLS",
+                "Só a duração do handshake TLS, sem contar o DNS nem o TCP",
                 "O tempo acumulado desde o início até o fim do handshake TLS, incluindo DNS e TCP",
-                "O tempo do servidor",
-                "O tempo de download"
+                "O tempo de processamento do servidor, até o primeiro byte da resposta chegar ao cliente",
+                "O tempo de download do corpo da resposta, depois do primeiro byte"
               ],
               "answer": 1,
               "explanation": "Os campos do curl são acumulados. Subtraindo time_connect de time_appconnect obtém-se a duração do handshake TLS."
@@ -1759,10 +1759,10 @@
             {
               "question": "Qual mudança elimina três fases da conta no segundo clique no mesmo site?",
               "options": [
-                "Trocar o algoritmo de congestionamento",
-                "DNS em cache e conexão HTTP aberta e reaproveitada",
-                "Aumentar o MTU",
-                "Desligar o TLS"
+                "Trocar o algoritmo de congestionamento, de CUBIC para BBR, em cada conexão",
+                "DNS em cache e conexão HTTPS já aberta e reaproveitada",
+                "Aumentar o MTU da interface, para os pacotes caberem em menos segmentos",
+                "Desligar o TLS no servidor, para dispensar o handshake do segundo clique"
               ],
               "answer": 1,
               "explanation": "Com o IP em cache e a conexão aberta, não há DNS, SYN nem handshake TLS: sobram a requisição e a resposta."
@@ -1785,10 +1785,10 @@
             {
               "question": "Toda manhã a primeira query de cada serviço falha com Connection reset, e as seguintes funcionam. O pool tem conexões e o banco está saudável. Qual é a causa mais provável?",
               "options": [
-                "O banco reinicia à noite",
+                "O banco limita o número de conexões por hora, e a primeira query da manhã estoura o limite",
                 "Um firewall ou NAT esqueceu as conexões ociosas, e o pool entregou uma morta",
-                "O DNS expirou",
-                "O MTU está errado"
+                "O cache DNS do serviço expirou durante a noite, e a primeira query resolve o IP de novo",
+                "O MTU do caminho mudou durante a noite, e a primeira query grande é descartada"
               ],
               "answer": 1,
               "explanation": "Sem tráfego por mais que o idle timeout (350 s no NAT Gateway), a entrada some sem aviso. O erro aparece só quando a conexão é usada, e o pool depois a substitui."
@@ -1796,10 +1796,10 @@
             {
               "question": "O NAT tem idle timeout de 350 s. Qual configuração do pool é coerente?",
               "options": [
-                "keepaliveTime de 10 minutos",
-                "keepaliveTime de 2 minutos",
-                "keepaliveTime desligado e timeout de leitura maior",
-                "maxLifetime de 2 horas e nada mais"
+                "`keepaliveTime` de 10 minutos, acima do idle timeout do NAT",
+                "`keepaliveTime` de 2 minutos, abaixo do idle timeout do NAT",
+                "`keepaliveTime` desligado, com `socketTimeout` de leitura maior",
+                "`maxLifetime` de 2 horas, sem nenhum keepalive"
               ],
               "answer": 1,
               "explanation": "O intervalo de keepalive precisa ser menor que o idle timeout, para o tráfego renovar a entrada antes que ela seja esquecida."
@@ -1807,10 +1807,10 @@
             {
               "question": "Por que o TCP keepalive padrão do Linux não resolve o problema do NAT sozinho?",
               "options": [
-                "Porque o keepalive não existe no Linux",
-                "O padrão de tcp_keepalive_time é 7200 s, muito acima de 350 s, e o SO_KEEPALIVE precisa estar ligado no socket",
-                "Porque o NAT bloqueia o keepalive",
-                "Porque o TCP keepalive só vale para UDP"
+                "Porque o keepalive não existe no Linux, e só o pool de conexões pode enviar sondas",
+                "Porque o `tcp_keepalive_time` padrão é 7200 s, muito acima de 350 s, e o `SO_KEEPALIVE` precisa estar ligado",
+                "Porque o NAT bloqueia os pacotes de keepalive, tratando-os como tráfego inválido",
+                "Porque o keepalive do TCP só vale para conexões em TIME_WAIT, e não para as ociosas"
               ],
               "answer": 1,
               "explanation": "A primeira sonda só sai após 7200 s ociosos, tarde demais. É preciso ligar SO_KEEPALIVE e reduzir o tempo abaixo do idle timeout, ou usar o keepaliveTime do pool."
