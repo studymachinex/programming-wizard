@@ -16,6 +16,7 @@ import {
 import { getProjectCatalog } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { EmptyState, PageHeader, ProgressBar, accentOf } from "@/components/ui";
+import { DesafioIcone } from "@/components/desafio-icone";
 import {
   getDesafiosOverview,
   progressPercent,
@@ -140,41 +141,27 @@ export default async function ProjectsPage() {
             const content = (
               <>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <DesafioIcone slug={card.slug} apagado={!card.available} />
+                  <div className="flex flex-col items-end gap-1.5">
                     <span
                       className={cn(
-                        "grid h-7 w-7 place-items-center rounded-lg border",
-                        card.status === "done"
-                          ? "border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300"
-                          : card.status === "in_progress"
-                            ? "border-arcane-400/20 bg-arcane-500/[0.08] text-arcane-300"
-                            : card.available
-                              ? "border-cyan-400/20 bg-cyan-400/[0.06] text-cyan-300"
-                              : "border-white/[0.06] bg-white/[0.02] text-zinc-600"
-                      )}
-                    >
-                      {card.status === "done" ? (
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                      ) : card.status === "in_progress" ? (
-                        <Play className="h-3 w-3" />
-                      ) : card.available ? (
-                        <Terminal className="h-3.5 w-3.5" />
-                      ) : (
-                        <Lock className="h-3 w-3" />
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 font-mono text-[8px] uppercase tracking-wider",
+                        "flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[8px] uppercase tracking-wider",
                         challengeStyles[card.status]
                       )}
                     >
+                      {card.status === "done" ? (
+                        <CheckCircle2 className="h-2.5 w-2.5" />
+                      ) : card.status === "in_progress" ? (
+                        <Play className="h-2.5 w-2.5" />
+                      ) : card.available ? null : (
+                        <Lock className="h-2.5 w-2.5" />
+                      )}
                       {challengeStatusLabel(card.status)}
                     </span>
+                    <span className="font-mono text-[8.5px] uppercase tracking-wider text-zinc-700">
+                      {card.stageCount} stages
+                    </span>
                   </div>
-                  <span className="font-mono text-[8.5px] uppercase tracking-wider text-zinc-700">
-                    {card.stageCount} stages
-                  </span>
                 </div>
 
                 <h3

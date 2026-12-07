@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { ChallengeRunner } from "@/components/challenge-runner";
+import { DesafioIcone } from "@/components/desafio-icone";
 import { Breadcrumb, ProgressBar } from "@/components/ui";
 import {
   getChallengeMeta,
@@ -161,9 +162,7 @@ export default async function CodeChallengePage({
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-arcane-500/[0.08] via-transparent to-mana/[0.03]" />
           <div className="relative">
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-500">
-                <Lock className="h-4 w-4" />
-              </span>
+              <DesafioIcone slug={challenge.slug} apagado />
               <span className="chip">Construa do zero</span>
               <span className="chip text-zinc-500">em breve na plataforma</span>
             </div>
@@ -268,9 +267,7 @@ export default async function CodeChallengePage({
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="grid h-9 w-9 place-items-center rounded-xl border border-arcane-400/20 bg-arcane-500/10 text-arcane-300">
-                <Terminal className="h-4 w-4" />
-              </span>
+              <DesafioIcone slug={course.slug} />
               <span className="chip border-arcane-400/20 bg-arcane-500/[0.08] text-arcane-200">
                 Construa do zero
               </span>
