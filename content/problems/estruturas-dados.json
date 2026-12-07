@@ -8,6 +8,7 @@
     "level": 1,
     "topic": "Hash Map",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "O primeiro contato com a ideia central de DSA: trocar busca O(n) por lookup O(1). Resolva em uma passada, guardando o complemento no mapa, e explique por que ordenar + two pointers também funciona mas perde o índice original."
   },
@@ -20,6 +21,7 @@
     "level": 1,
     "topic": "Hash Set",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Aquecimento de HashSet e da pergunta 'qual é o custo de espaço que você aceita?'. Compare três soluções: ordenar O(n log n), HashSet O(n) e Bloom filter aproximado para volumes que não cabem em memória."
   },
@@ -32,6 +34,7 @@
     "level": 1,
     "topic": "Frequency Map",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Contagem de frequência com array de 26 posições versus HashMap. Meça a diferença de alocação e explique quando o array fixo é a escolha de produção — e quando Unicode quebra a premissa."
   },
@@ -44,6 +47,7 @@
     "level": 1,
     "topic": "Contagem / Boyer-Moore",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Aqui o hashing é só o ponto de partida: conte as frequências e depois descubra que dá para dispensar o mapa. A ideia-chave do voto de Boyer-Moore é que pares de elementos diferentes se cancelam, sobrando o candidato majoritário. Meta: O(n) tempo e O(1) espaço."
   },
@@ -56,6 +60,7 @@
     "level": 2,
     "topic": "Prefix Products",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "sliding-window-e-prefix-sums",
     "pattern": "arrays-hashing",
     "description": "Prefixos e sufixos sem divisão, em O(n) e O(1) extra. O exercício força você a pensar em duas passadas e no estado que precisa sobreviver entre elas — base de prefix sums e diferenças de arrays."
   },
@@ -68,6 +73,7 @@
     "level": 2,
     "topic": "Hash Map / Chave canônica",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Treina a escolha de uma chave canônica para agrupar objetos equivalentes. Ordenar as letras da palavra serve, mas uma assinatura com 26 contagens evita o custo do sort. Meta: O(n·k) tempo, sendo k o tamanho médio da palavra."
   },
@@ -80,6 +86,7 @@
     "level": 2,
     "topic": "Hash Set / Matriz",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Modele as regras de unicidade com um conjunto por linha, por coluna e por bloco. A ideia-chave é calcular o índice do bloco 3x3 com divisão inteira e validar tudo em uma única passada pelo tabuleiro. Meta: O(1) em tempo e espaço, já que o tabuleiro tem tamanho fixo."
   },
@@ -92,6 +99,7 @@
     "level": 3,
     "topic": "Frequency Map / Heap / Bucket Sort",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Conte com HashMap e resolva de dois jeitos: min-heap de tamanho k em O(n log k) e bucket sort por frequência em O(n). Na entrevista, comece pelo heap e ofereça o bucket como otimização."
   },
@@ -104,6 +112,7 @@
     "level": 3,
     "topic": "Hash Set",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Parece pedir ordenação, mas exige O(n). Coloque tudo em um set e só comece a contar nos elementos sem antecessor, assim cada sequência é percorrida uma única vez. Meta: O(n) tempo e O(n) espaço."
   },
@@ -116,6 +125,7 @@
     "level": 3,
     "topic": "Prefix Sum + Hash Map",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "O encontro entre soma de prefixos e mapa de frequências. Se a soma acumulada menos k já apareceu antes, cada ocorrência anterior é um subarray válido; explique por que a janela deslizante falha com números negativos. Meta: O(n) tempo e O(n) espaço."
   },
@@ -128,6 +138,7 @@
     "level": 3,
     "topic": "Meet in the middle / Hash Map",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Divida as quatro listas em dois pares e use um mapa para casar as somas das duas metades. Mostra como derrubar O(n⁴) para O(n²) trocando tempo por memória. Meta: O(n²) tempo e O(n²) espaço."
   },
@@ -140,6 +151,7 @@
     "level": 3,
     "topic": "Matriz in-place",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "arrays-e-dynamic-array",
     "pattern": "arrays-hashing",
     "description": "Treina a guardar estado dentro da própria estrutura para não gastar memória extra. Use a primeira linha e a primeira coluna como marcadores, lembrando de registrar à parte se elas mesmas precisam ser zeradas. Meta: O(m·n) tempo e O(1) espaço extra."
   },
@@ -152,6 +164,7 @@
     "level": 3,
     "topic": "Prefix Sum + Hash Map",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Troque os zeros por -1 e o problema vira o maior subarray de soma zero. Guarde no mapa o primeiro índice de cada soma acumulada: quando uma soma se repete, tudo entre os dois índices está equilibrado. Meta: O(n) tempo e O(n) espaço."
   },
@@ -164,6 +177,7 @@
     "level": 3,
     "topic": "Detecção de ciclo / Índices como ponteiros",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "linked-list-simples",
     "pattern": "arrays-hashing",
     "description": "As restrições proíbem alterar o array e usar espaço extra, o que derruba o hash set. Veja os valores como ponteiros de uma lista ligada: o duplicado é a entrada do ciclo, encontrada com lebre e tartaruga. Meta: O(n) tempo e O(1) espaço."
   },
@@ -176,6 +190,7 @@
     "level": 4,
     "topic": "Índices como hash",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "arrays-e-dynamic-array",
     "pattern": "arrays-hashing",
     "description": "Use o próprio array como tabela hash: o valor v pertence à posição v-1. Troque cada elemento para o seu lugar e, depois, o primeiro índice fora do lugar revela o menor positivo ausente. Meta: O(n) tempo e O(1) espaço extra."
   },
@@ -188,6 +203,7 @@
     "level": 5,
     "topic": "Hash Map de inclinações",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "frequency-maps-e-sets",
     "pattern": "arrays-hashing",
     "description": "Fixe um ponto, agrupe os demais pela inclinação em um mapa e fique com o maior grupo. O cuidado está em representar a inclinação sem ponto flutuante, reduzindo a fração pelo MDC. Meta: O(n²) tempo e O(n) espaço."
   },
@@ -200,6 +216,7 @@
     "level": 1,
     "topic": "Stack",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "O problema canônico de pilha: o último aberto precisa ser o primeiro fechado. Implemente com ArrayDeque, trate fechamento sem abertura e string ímpar. Depois conecte com parsing de expressões e validação de JSON."
   },
@@ -212,6 +229,7 @@
     "level": 1,
     "topic": "Pilha como histórico",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "Uma pilha que guarda o histórico de resultados e permite desfazer o último. Treina a leitura de operações em tokens e o cuidado de olhar os dois topos sem estourar a pilha. Meta: O(n) tempo e O(n) espaço."
   },
@@ -224,6 +242,7 @@
     "level": 1,
     "topic": "Pilha de caracteres",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "O padrão 'cancelar com o topo': se o caractere atual é igual ao topo, desempilhe; senão, empilhe. A própria pilha vira o resultado e cobre as remoções em cascata. Meta: O(n) tempo e O(n) espaço."
   },
@@ -236,6 +255,7 @@
     "level": 2,
     "topic": "Pilha monotônica + mapa",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "monotonic-stack",
     "pattern": "stack",
     "description": "A porta de entrada da pilha monotônica: ao ver um valor maior, ele resolve todos os menores que estão no topo. Guarde o resultado em um mapa e consulte pelos elementos do outro array. Meta: O(n + m) tempo."
   },
@@ -248,6 +268,7 @@
     "level": 2,
     "topic": "Design / pilha auxiliar",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "Uma pilha com mínimo em O(1) exige guardar, junto de cada valor, o menor até aquele ponto. Compare a pilha paralela com o par (valor, mínimo) e discuta o custo de memória de cada uma. Meta: O(1) por operação."
   },
@@ -260,6 +281,7 @@
     "level": 2,
     "topic": "Pilha de operandos",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "A notação polonesa reversa é a avaliação de expressões na forma mais simples: operandos são empilhados e cada operador consome os dois do topo. Atenção à ordem dos operandos na subtração e na divisão e ao truncamento inteiro. Meta: O(n) tempo e O(n) espaço."
   },
@@ -272,6 +294,7 @@
     "level": 3,
     "topic": "Pilha monotônica decrescente",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "monotonic-stack",
     "pattern": "stack",
     "description": "O exemplar clássico do 'próximo maior': mantenha os índices ainda sem resposta em ordem decrescente de temperatura. Cada dia mais quente resolve vários pendentes de uma vez, e cada índice entra e sai uma só vez. Meta: O(n) tempo e O(n) espaço."
   },
@@ -284,6 +307,7 @@
     "level": 3,
     "topic": "Pilha monotônica circular",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "monotonic-stack",
     "pattern": "stack",
     "description": "A versão circular do próximo maior: percorra o array duas vezes (índice módulo n) para enxergar os elementos à esquerda. Empilhe índices apenas na primeira volta. Meta: O(n) tempo e O(n) espaço."
   },
@@ -296,6 +320,7 @@
     "level": 3,
     "topic": "Ordenação + pilha",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "monotonic-stack",
     "pattern": "stack",
     "description": "Ordene por posição e calcule o tempo que cada carro leva até o destino; quem chegaria antes do carro da frente fica preso a ele. A pilha (ou um contador) guarda os tempos dos grupos formados. Meta: O(n log n) tempo."
   },
@@ -308,6 +333,7 @@
     "level": 3,
     "topic": "Pilha de simulação",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "Simulação em que o topo da pilha decide o destino do elemento novo: só há colisão entre um que vai para a direita e outro para a esquerda. Pratique o laço que repete a comparação enquanto o novo asteroide sobrevive. Meta: O(n) tempo e O(n) espaço."
   },
@@ -320,6 +346,7 @@
     "level": 3,
     "topic": "Pilha monotônica crescente + guloso",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "monotonic-stack",
     "pattern": "stack",
     "description": "Para formar o menor número, remova um dígito sempre que o topo for maior que o dígito atual. Cuide dos k restantes ao final, dos zeros à esquerda e do resultado vazio. Meta: O(n) tempo e O(n) espaço."
   },
@@ -332,6 +359,7 @@
     "level": 3,
     "topic": "Pilha + precedência",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "Avalie + − × ÷ sem parênteses empilhando termos: multiplicação e divisão resolvem na hora com o topo, soma e subtração apenas guardam o sinal. No fim, some a pilha. Meta: O(n) tempo e O(n) espaço, com versão O(1) como bônus."
   },
@@ -344,6 +372,7 @@
     "level": 4,
     "topic": "Pilha monotônica crescente",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "monotonic-stack",
     "pattern": "stack",
     "description": "O problema que consolida a pilha monotônica: para cada barra, ache o limite menor à esquerda e à direita. Empilhe índices crescentes; ao desempilhar uma barra, a largura vem do novo topo e do índice atual. Meta: O(n) tempo e O(n) espaço."
   },
@@ -356,6 +385,7 @@
     "level": 4,
     "topic": "Pilha + parênteses",
     "moduleSlug": "pilhas-e-filas",
+    "lessonSlug": "stack-e-aplicacoes",
     "pattern": "stack",
     "description": "Expressões com parênteses e sinal unário: ao abrir parêntese, empilhe o resultado parcial e o sinal; ao fechar, retome. A ideia-chave é manter um sinal corrente em vez de montar uma árvore de expressão. Meta: O(n) tempo e O(n) espaço."
   },
@@ -368,6 +398,7 @@
     "level": 1,
     "topic": "Busca binária clássica",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "O molde de toda busca binária: invariante do intervalo [lo, hi], cálculo do meio sem overflow e condição de parada. Escreva uma vez com cuidado e use como base para as variações; O(log n) tempo, O(1) espaço."
   },
@@ -380,6 +411,7 @@
     "level": 1,
     "topic": "Limite inferior",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Introduz o limite inferior (lower bound): o primeiro índice cujo valor é maior ou igual ao alvo. Quando o loop termina, lo já é a posição de inserção, sem caso especial para elemento ausente; O(log n)."
   },
@@ -392,6 +424,7 @@
     "level": 1,
     "topic": "Busca em predicado monotônico",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Aqui não há array: há um predicado monótono (falso...falso, verdadeiro...verdadeiro) e você procura a fronteira. Minimize as chamadas à API e mantenha hi como candidato válido; O(log n) chamadas."
   },
@@ -404,6 +437,7 @@
     "level": 2,
     "topic": "Busca na resposta",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Procure a maior raiz inteira r tal que r*r <= x, buscando sobre o espaço de respostas em vez de um array. Compare com mid <= x / mid para evitar overflow de inteiro; O(log x)."
   },
@@ -416,6 +450,7 @@
     "level": 3,
     "topic": "Matriz como array achatado",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Uma matriz com linhas ordenadas e cada linha começando após a anterior se comporta como um array único ordenado. Mapeie o índice linear para (linha, coluna) com divisão e módulo e faça uma única busca binária; O(log(m*n))."
   },
@@ -428,6 +463,7 @@
     "level": 3,
     "topic": "Array rotacionado",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Em todo passo, ao menos uma das duas metades está ordenada: descubra qual e decida se o alvo cai dentro dela. É a pergunta de busca binária mais cobrada em entrevistas; discuta o que muda quando há duplicatas. O(log n)."
   },
@@ -440,6 +476,7 @@
     "level": 3,
     "topic": "Ponto de rotação",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Compare o meio com o último elemento para decidir em qual lado está o ponto de rotação, sem nunca olhar para o alvo. Treina a variante em que hi = mid em vez de mid - 1 e o critério de parada lo < hi; O(log n)."
   },
@@ -452,6 +489,7 @@
     "level": 3,
     "topic": "Limites inferior e superior",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Duas buscas binárias com o mesmo molde, uma que cola à esquerda e outra à direita, dão o intervalo de ocorrências. Fatore o limite inferior em uma função e reutilize com alvo e alvo + 1; O(log n)."
   },
@@ -464,6 +502,7 @@
     "level": 3,
     "topic": "Busca por inclinação",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Mesmo sem o array ordenado, comparar nums[mid] com o vizinho diz para que lado a subida continua, e um pico existe nesse lado. Treina a busca binária guiada por inclinação, não por valor alvo; O(log n)."
   },
@@ -476,6 +515,7 @@
     "level": 3,
     "topic": "Busca por paridade de índice",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Antes do elemento solitário os pares começam em índices pares; depois, em ímpares. Use a paridade do meio para saber de que lado está o intruso, ajustando mid para ser sempre par; O(log n) tempo, O(1) espaço."
   },
@@ -488,6 +528,7 @@
     "level": 4,
     "topic": "Busca na resposta",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Se com d dias dá para fazer m buquês, com d + 1 também dá: o predicado é monótono e você busca o menor d válido. O trabalho está em escrever a verificação em O(n) com uma varredura; total O(n log(max))."
   },
@@ -500,6 +541,7 @@
     "level": 4,
     "topic": "Maximizar o mínimo",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Padrão 'maximizar o mínimo': ordene as posições e busque a maior distância mínima para a qual um posicionamento guloso ainda acomoda todas as bolas. Mostra a inversão de direção da busca em relação a 'minimizar o máximo'; O(n log n + n log(max))."
   },
@@ -512,6 +554,7 @@
     "level": 5,
     "topic": "Minimizar o máximo",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Em vez da DP O(k·n²), busque a menor soma máxima por subarray: dado um limite, um guloso conta quantos pedaços são necessários. O espaço de busca vai de max(nums) até sum(nums); O(n log(soma)). É o mesmo molde de capacidade de entrega."
   },
@@ -524,6 +567,7 @@
     "level": 5,
     "topic": "Partição em dois arrays",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "binary-search-e-variantes",
     "pattern": "binary-search",
     "description": "Em vez de mesclar, busque binariamente a partição do array menor tal que tudo à esquerda seja menor ou igual a tudo à direita. Exige cuidado com bordas vazias e com tamanhos pares e ímpares; O(log(min(m, n)))."
   },
@@ -536,6 +580,7 @@
     "level": 1,
     "topic": "Reversão in-place",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "A operação básica de toda lista ligada: inverter os ponteiros com prev, curr e next, sem alocar nós. Resolva de forma iterativa em O(n) tempo e O(1) espaço e depois explique a versão recursiva e seu custo de pilha."
   },
@@ -548,6 +593,7 @@
     "level": 1,
     "topic": "Fusão com nó sentinela",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Fusão de duas listas ordenadas reaproveitando os nós existentes. Um nó sentinela (dummy) elimina o caso especial da cabeça e deixa o código curto; O(m + n) tempo, O(1) espaço. É a base de merge sort em listas."
   },
@@ -560,6 +606,7 @@
     "level": 2,
     "topic": "Lento/rápido + reversão",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Combina três técnicas: achar o meio com ponteiros lento e rápido, reverter a segunda metade in-place e comparar as duas. Fica O(n) tempo e O(1) espaço; discuta se vale restaurar a lista depois."
   },
@@ -572,6 +619,7 @@
     "level": 3,
     "topic": "Detecção de ciclo de Floyd",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Além de detectar o ciclo, é preciso achar o nó onde ele começa. Depois do encontro dos ponteiros, reinicie um deles na cabeça e avance os dois um passo por vez: a igualdade aparece na entrada do ciclo. O(n) tempo, O(1) espaço."
   },
@@ -584,6 +632,7 @@
     "level": 3,
     "topic": "Ponteiros com distância fixa",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Mantenha dois ponteiros separados por n nós e avance juntos até o rápido chegar ao fim: o lento fica exatamente antes do nó a remover. Um sentinela trata a remoção da cabeça; uma passada, O(n)."
   },
@@ -596,6 +645,7 @@
     "level": 3,
     "topic": "Dividir, reverter e intercalar",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Receita em três passos que aparece muito em entrevistas: achar o meio, reverter a segunda metade e intercalar as duas. Treina manipulação de ponteiros sem estruturas auxiliares; O(n) tempo, O(1) espaço."
   },
@@ -608,6 +658,7 @@
     "level": 3,
     "topic": "Aritmética em lista",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Some dois números armazenados dígito a dígito em ordem inversa, propagando o vai-um (carry) enquanto houver nó ou carry restante. É um exercício de limpeza de casos de borda, listas de tamanhos diferentes e carry final; O(max(m, n))."
   },
@@ -620,6 +671,7 @@
     "level": 4,
     "topic": "Cópia profunda",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "doubly-e-circular",
     "pattern": "linked-list",
     "description": "Clonar nós que apontam para outros nós arbitrários. A solução com mapa original→cópia é O(n) de espaço; a elegante intercala cada cópia logo após o original, ajusta os random e separa as listas em O(1) de espaço extra."
   },
@@ -632,6 +684,7 @@
     "level": 3,
     "topic": "Troca de ponteiros",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Troque nós adjacentes alterando ponteiros, e não valores. Desenhe os três ponteiros envolvidos antes de codar e use um sentinela; é o aquecimento para a reversão em grupos de k. O(n) tempo, O(1) espaço."
   },
@@ -644,6 +697,7 @@
     "level": 4,
     "topic": "Reversão parcial",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Reverter apenas o trecho [left, right] da lista. Ande até o nó anterior ao trecho, reverta right - left + 1 nós por inserção na frente e religue as pontas; uma passada, O(n) tempo, O(1) espaço."
   },
@@ -656,6 +710,7 @@
     "level": 4,
     "topic": "Merge sort em lista",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "merge-sort-e-quick-sort",
     "pattern": "linked-list",
     "description": "Ordenar uma lista em O(n log n): o merge sort é a escolha natural porque dividir (lento/rápido) e fundir não exigem acesso aleatório. Compare a versão recursiva (O(log n) de pilha) com a bottom-up em O(1) de espaço."
   },
@@ -668,6 +723,7 @@
     "level": 3,
     "topic": "Fechar em anel",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "doubly-e-circular",
     "pattern": "linked-list",
     "description": "Rotacionar k posições fica simples se você fechar a lista em anel e cortá-la no ponto certo, que está a n - (k % n) nós da cabeça. Atenção a k maior que o tamanho e à lista vazia; O(n) tempo, O(1) espaço."
   },
@@ -680,6 +736,7 @@
     "level": 5,
     "topic": "Reversão em grupos",
     "moduleSlug": "arrays-e-listas",
+    "lessonSlug": "linked-list-simples",
     "pattern": "linked-list",
     "description": "Reverter a lista em blocos de k, deixando intacto o bloco final incompleto. Verifique se há k nós disponíveis, reverta o bloco e religue com o grupo anterior e o seguinte; O(n) tempo e O(1) espaço na versão iterativa."
   },
@@ -692,6 +749,7 @@
     "level": 1,
     "topic": "Recursão em árvore",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "O 'olá mundo' da recursão em árvores: inverter é trocar os filhos e repetir em cada subárvore. Faça em DFS recursivo e em BFS iterativo, e relacione o custo de pilha à altura da árvore; O(n) tempo, O(h) espaço."
   },
@@ -704,6 +762,7 @@
     "level": 1,
     "topic": "DFS e altura",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "A altura de uma árvore é 1 + max(altura da esquerda, altura da direita). Resolva com recursão e com BFS por níveis; é a base de quase todo problema de árvores que agrega informação dos filhos. O(n)."
   },
@@ -716,6 +775,7 @@
     "level": 2,
     "topic": "DFS pós-ordem com estado global",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Função que retorna a altura e, no caminho, atualiza o maior diâmetro visto (altura esquerda + direita) em uma variável externa. O padrão 'retorna uma coisa, atualiza outra' reaparece em caminho de soma máxima; O(n)."
   },
@@ -728,6 +788,7 @@
     "level": 2,
     "topic": "Pós-ordem com sentinela",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Calcular altura e verificar balanceamento numa única passada: devolva -1 como sinal de desbalanceado e propague. Evita o erro clássico de recalcular alturas e cair em O(n²); O(n) tempo."
   },
@@ -740,6 +801,7 @@
     "level": 2,
     "topic": "Comparação de subárvores",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Para cada nó da árvore principal, teste se a subárvore ali é idêntica à procurada. O(m·n) no pior caso é aceitável; discuta a otimização com serialização e busca de substring ou hash de subárvore para O(m + n)."
   },
@@ -752,6 +814,7 @@
     "level": 3,
     "topic": "BST e propriedade de ordem",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "bst-operacoes",
     "pattern": "trees",
     "description": "Em uma BST não precisa explorar tudo: se ambos os valores são menores que o nó, vá para a esquerda; se ambos são maiores, para a direita; senão o nó atual é o ancestral. Iterativo, O(h) tempo e O(1) espaço."
   },
@@ -764,6 +827,7 @@
     "level": 3,
     "topic": "BFS por níveis",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Percorra a árvore nível a nível com uma fila, processando de uma vez os nós que estão na fila no início de cada rodada. É o molde de BFS por camadas usado em vistas laterais, zigue-zague e menor profundidade; O(n)."
   },
@@ -776,6 +840,7 @@
     "level": 3,
     "topic": "BFS ou DFS por profundidade",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "O que se vê da direita é o último nó de cada nível. Resolva em BFS pegando o último da rodada e depois em DFS visitando primeiro o filho direito e registrando o primeiro nó de cada profundidade; O(n)."
   },
@@ -788,6 +853,7 @@
     "level": 3,
     "topic": "BST e limites",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "bst-operacoes",
     "pattern": "trees",
     "description": "Comparar apenas com os filhos não basta. Propague um intervalo (min, max) pela recursão, ou verifique que a travessia em ordem é estritamente crescente. Cuidado com valores nos limites de inteiro; O(n) tempo, O(h) espaço."
   },
@@ -800,6 +866,7 @@
     "level": 3,
     "topic": "Travessia em ordem",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "bst-operacoes",
     "pattern": "trees",
     "description": "A travessia em ordem de uma BST visita os valores de forma crescente: pare no k-ésimo. Faça de forma iterativa com pilha explícita e discuta como suportar muitas consultas com a contagem de nós por subárvore. O(h + k)."
   },
@@ -812,6 +879,7 @@
     "level": 4,
     "topic": "Construção a partir de travessias",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "A pré-ordem dá a raiz e a em-ordem diz quantos nós ficam em cada lado. Guarde os índices da em-ordem em um mapa para achar a raiz em O(1) e recorra nas fatias; sem o mapa a conta vira O(n²). Total O(n)."
   },
@@ -824,6 +892,7 @@
     "level": 3,
     "topic": "DFS carregando estado",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Um nó é bom se nenhum ancestral é maior que ele. Passe o máximo do caminho como parâmetro da recursão em vez de recalcular; é o jeito idiomático de levar informação de cima para baixo. O(n) tempo, O(h) espaço."
   },
@@ -836,6 +905,7 @@
     "level": 4,
     "topic": "Soma de prefixos em árvore",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Contar caminhos descendentes com soma alvo, começando em qualquer nó. Adapte o truque de soma de prefixos: um mapa de somas acumuladas no caminho atual, desfeito ao voltar da recursão (backtracking). O(n) contra O(n²) da força bruta."
   },
@@ -848,6 +918,7 @@
     "level": 4,
     "topic": "Trees / Design",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Escolha um formato (pré-ordem com nulls, BFS por níveis ou length-prefix) e prove que ele reconstrói a árvore. O foco é contrato, versionamento e o custo de strings — não só passar no teste."
   },
@@ -860,6 +931,8 @@
     "level": 5,
     "topic": "Caminho com estado global",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "tree-dp-bitmask",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "trees",
     "description": "O caminho pode dobrar em qualquer nó. Cada chamada devolve o melhor ganho 'subindo' por um só filho (ignorando negativos) e atualiza a resposta global com raiz + esquerda + direita. O(n) tempo, O(h) espaço."
   },
@@ -872,6 +945,7 @@
     "level": 5,
     "topic": "Coordenadas e ordenação",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "traversals-e-recursao",
     "pattern": "trees",
     "description": "Atribua (linha, coluna) a cada nó por DFS ou BFS e agrupe por coluna, desempatando por linha e depois por valor. O difícil é a regra de desempate; ordene as tuplas ou use um mapa ordenado por coluna. O(n log n)."
   },
@@ -884,6 +958,7 @@
     "level": 1,
     "topic": "Heap / Simulação",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Simulação com max-heap: tire as duas maiores pedras, devolva a diferença e repita. Em Java, lembre que PriorityQueue é min-heap e inverta o comparador. Meta: O(n log n)."
   },
@@ -896,6 +971,7 @@
     "level": 2,
     "topic": "Heap / Top-K em fluxo",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Top-k online: um min-heap de tamanho k cujo topo é sempre a resposta. Cada add custa O(log k) e a memória fica em O(k). Explique por que um array ordenado a cada inserção não escala."
   },
@@ -908,6 +984,7 @@
     "level": 3,
     "topic": "Heap / Quickselect",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Resolva com min-heap de tamanho k e depois com quickselect. Compare O(n log k) garantido contra O(n) médio com pior caso quadrático. Explique qual você usaria em um stream e por quê."
   },
@@ -920,6 +997,7 @@
     "level": 3,
     "topic": "Heap / Greedy / Scheduling",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Simule com max-heap das contagens e uma fila de espera para o cooldown. Depois descubra a fórmula fechada com a tarefa mais frequente. Saber as duas é o que diferencia a resposta."
   },
@@ -932,6 +1010,7 @@
     "level": 3,
     "topic": "Heap / Top-K",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Top-k com max-heap de tamanho k: o topo é o pior dos k melhores e sai quando aparece algo mais próximo. Compare com ordenar tudo (O(n log n)) e com quickselect (O(n) médio). Compare distâncias ao quadrado para evitar raiz."
   },
@@ -944,6 +1023,7 @@
     "level": 3,
     "topic": "Heap / K-way merge",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Cada linha ordenada é uma lista: coloque o primeiro de cada uma no min-heap e avance a que saiu, k vezes. Meta O(k log n). Depois resolva com busca binária sobre o valor e compare."
   },
@@ -956,6 +1036,7 @@
     "level": 4,
     "topic": "Heap / Scheduling",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Escalonador com dois critérios: tarefas ordenadas por chegada e um min-heap por (duração, índice) das disponíveis. Cuidado com o tempo ocioso: se o heap esvaziar, pule o relógio para a próxima chegada. Use long para o tempo."
   },
@@ -968,6 +1049,7 @@
     "level": 4,
     "topic": "Heap / K pares menores",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Com dois arrays ordenados, o menor par é (0,0) e os próximos candidatos são vizinhos dele. Expanda a fronteira com um min-heap e evite duplicatas sem conjunto visitado. Meta: O(k log k)."
   },
@@ -980,6 +1062,7 @@
     "level": 4,
     "topic": "Heap / Guloso",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Sempre posicione o caractere mais frequente que não seja o último usado, segurando o anterior fora do heap por um passo. Prove a condição de impossibilidade: contagem máxima maior que (n+1)/2. Meta: O(n log k), com k letras distintas."
   },
@@ -992,6 +1075,7 @@
     "level": 4,
     "topic": "Heap / Divide and Conquer",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "heaps-e-priority-queue",
     "pattern": "heap",
     "description": "Min-heap de k ponteiros versus merge divide-and-conquer. Compare O(N log k) e o custo de manter k referências. É o mesmo padrão de merge de arquivos ordenados e de resultados de shards em bancos distribuídos."
   },
@@ -1004,6 +1088,8 @@
     "level": 5,
     "topic": "Heap / Duas heaps",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "two-heaps-median-stream",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "heap",
     "description": "Clássico das duas heaps: um max-heap com a metade menor e um min-heap com a maior, sempre balanceados com diferença de no máximo um. A mediana sai dos topos em O(1) e cada inserção custa O(log n). Discuta o que muda se os valores couberem em uma faixa pequena."
   },
@@ -1016,6 +1102,8 @@
     "level": 5,
     "topic": "Heap / Lazy deletion",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "two-heaps-median-stream",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "heap",
     "description": "Duas heaps como na mediana em fluxo, mas elementos saem da janela e o heap não remove do meio. Use remoção preguiçosa: marque o que saiu e só descarte quando chegar ao topo, mantendo contadores de balanço. Meta: O(n log k) amortizado."
   },
@@ -1028,6 +1116,7 @@
     "level": 1,
     "topic": "DFS / BFS em grid",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Pintar a região conexa a partir de um pixel: DFS ou BFS com checagem de limites e de cor. Cuide do caso em que a cor nova é igual à original, que causa laço infinito. Meta: O(m*n)."
   },
@@ -1040,6 +1129,7 @@
     "level": 1,
     "topic": "Conectividade / BFS",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Existe caminho entre dois vértices? Monte a lista de adjacência e faça BFS ou DFS com conjunto de visitados. Resolva também com union-find e compare quando cada um vale a pena. Meta: O(V+E)."
   },
@@ -1052,6 +1142,7 @@
     "level": 2,
     "topic": "Grid / Contagem de arestas",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Não precisa de travessia: cada célula de terra contribui com 4 lados e perde 2 por cada vizinho de terra já contado. Treine a leitura de um grid como grafo implícito em O(m*n)."
   },
@@ -1064,6 +1155,7 @@
     "level": 2,
     "topic": "Grafo dirigido / Grau",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Um grafo de confiança em que o juiz tem grau de entrada n-1 e de saída 0. Um único array de saldo (entrada menos saída) resolve em O(n + E) e é a introdução ao uso de graus."
   },
@@ -1076,6 +1168,7 @@
     "level": 3,
     "topic": "Topological Sort",
     "moduleSlug": "grafos",
+    "lessonSlug": "topological-sort",
     "pattern": "graphs",
     "description": "Detecção de ciclo em grafo dirigido com Kahn ou DFS de três cores. É o mesmo problema de ordenar dependências de build, migrations e pipelines. Implemente as duas abordagens e explique o custo de memória."
   },
@@ -1088,6 +1181,7 @@
     "level": 3,
     "topic": "BFS / DFS",
     "moduleSlug": "grafos",
+    "lessonSlug": "queue-deque-e-bfs",
     "pattern": "graphs",
     "description": "Flood fill em grid com BFS ou DFS. Treine visitados, limites e o custo de recursão em grids grandes. Depois resolva com union-find e compare quando cada abordagem é mais natural."
   },
@@ -1100,6 +1194,7 @@
     "level": 3,
     "topic": "Topological Sort / Cycle Detection",
     "moduleSlug": "grafos",
+    "lessonSlug": "topological-sort",
     "pattern": "graphs",
     "description": "Agora devolva a ordem e não só se é possível. Com Kahn, se a ordem tiver menos que n cursos, existe ciclo. Follow-up comum: devolva os cursos do ciclo, usando DFS com cores (branco, cinza, preto) e a pilha de recursão."
   },
@@ -1112,6 +1207,7 @@
     "level": 3,
     "topic": "DFS em grid",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Variação do número de ilhas: a DFS devolve o tamanho do componente. Marque visitado in-place, e discuta recursão versus pilha explícita para evitar estouro em grids grandes. Meta: O(m*n)."
   },
@@ -1124,6 +1220,7 @@
     "level": 3,
     "topic": "BFS multi-source",
     "moduleSlug": "grafos",
+    "lessonSlug": "queue-deque-e-bfs",
     "pattern": "graphs",
     "description": "BFS multi-source: coloque todas as laranjas podres na fila no tempo 0 e expanda por níveis; cada nível é um minuto. No fim, qualquer laranja fresca restante significa -1. Meta: O(m*n)."
   },
@@ -1136,6 +1233,7 @@
     "level": 3,
     "topic": "BFS / Menor caminho em grid",
     "moduleSlug": "grafos",
+    "lessonSlug": "queue-deque-e-bfs",
     "pattern": "graphs",
     "description": "BFS num grid binário com 8 direções: o primeiro momento em que se alcança o destino é o menor caminho. Marque visitado ao enfileirar, não ao desenfileirar. Discuta por que DFS não serve e quando A* ajudaria."
   },
@@ -1148,6 +1246,7 @@
     "level": 3,
     "topic": "DFS / Clonar grafo",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Copiar um grafo com ciclos exige um mapa do nó original para o clone, criado antes de visitar os vizinhos. Sem ele, o ciclo gera recursão infinita ou nós duplicados. Meta: O(V+E)."
   },
@@ -1160,6 +1259,7 @@
     "level": 3,
     "topic": "Bipartido / Coloração",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Tente colorir o grafo com duas cores por BFS ou DFS: uma aresta entre vértices da mesma cor refuta. Lembre de iniciar a busca em cada componente. Equivale a dizer que não há ciclo ímpar. Meta: O(V+E)."
   },
@@ -1172,6 +1272,7 @@
     "level": 4,
     "topic": "DFS multi-source reverso",
     "moduleSlug": "grafos",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
     "pattern": "graphs",
     "description": "Em vez de testar cada célula, parta das bordas de cada oceano e suba para células iguais ou mais altas. A interseção dos dois conjuntos alcançados é a resposta. Inverter a direção da busca reduz de O((mn)^2) para O(m*n)."
   },
@@ -1184,6 +1285,7 @@
     "level": 4,
     "topic": "Union-find",
     "moduleSlug": "grafos",
+    "lessonSlug": "union-find-e-mst",
     "pattern": "graphs",
     "description": "Processe as arestas em ordem com union-find: a primeira que liga dois vértices já conectados fecha o ciclo. Implemente com compressão de caminho e união por tamanho para quase O(1) amortizado."
   },
@@ -1196,6 +1298,7 @@
     "level": 4,
     "topic": "DFS / Ciclo em grafo dirigido",
     "moduleSlug": "grafos",
+    "lessonSlug": "topological-sort",
     "pattern": "graphs",
     "description": "Um nó é seguro se todo caminho dele termina em terminais. DFS com três cores (não visitado, em visita, seguro) detecta ciclos; a alternativa é Kahn sobre o grafo reverso. Meta: O(V+E)."
   },
@@ -1208,6 +1311,7 @@
     "level": 4,
     "topic": "BFS / Implicit Graph",
     "moduleSlug": "grafos",
+    "lessonSlug": "queue-deque-e-bfs",
     "pattern": "graphs",
     "description": "Grafo implícito: cada palavra é um nó, e as arestas são palavras a uma letra de distância. BFS dá o menor caminho. Gere vizinhos trocando cada posição por a–z em vez de comparar todos os pares, e mencione o BFS bidirecional como otimização."
   },
@@ -1220,6 +1324,7 @@
     "level": 5,
     "topic": "DFS + memoização / Topológica",
     "moduleSlug": "grafos",
+    "lessonSlug": "topological-sort",
     "pattern": "graphs",
     "description": "O grafo implícito de células para vizinhas maiores é um DAG: DFS com memoização do melhor caminho a partir de cada célula resolve em O(m*n). Compare com Kahn por camadas e explique por que não precisa de visitados."
   },
@@ -1232,6 +1337,7 @@
     "level": 5,
     "topic": "Componentes / Union-find",
     "moduleSlug": "grafos",
+    "lessonSlug": "union-find-e-mst",
     "pattern": "graphs",
     "description": "Rotule cada ilha com seu tamanho primeiro, depois, para cada zero, some os tamanhos das ilhas distintas vizinhas mais um. Atenção para não contar a mesma ilha duas vezes. Meta: O(m*n)."
   },
@@ -1244,6 +1350,7 @@
     "level": 1,
     "topic": "Agrupar consecutivos",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "two-pointers",
     "pattern": "intervals",
     "description": "Percorra o array ordenado fechando um intervalo sempre que o próximo número não é o sucessor do atual. Bom aquecimento antes dos problemas de fusão. Meta: O(n) tempo."
   },
@@ -1256,6 +1363,8 @@
     "level": 3,
     "topic": "Sorting / Intervals",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "merge-intervals",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "intervals",
     "description": "Ordenar por início e mesclar em uma passada. Treine Comparator, imutabilidade e o padrão de intervalos que aparece em calendários, agendas, reservas e janelas de manutenção."
   },
@@ -1268,6 +1377,8 @@
     "level": 3,
     "topic": "Heap / Intervals / Scheduling",
     "moduleSlug": "arvores-e-heaps",
+    "lessonSlug": "merge-intervals",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "intervals",
     "description": "O \"train scheduling\" das entrevistas da Uber: ordene por chegada e mantenha um min-heap com os horários de partida dos trens na estação. O tamanho máximo do heap é a resposta. É o mesmo padrão do Meeting Rooms II."
   },
@@ -1280,6 +1391,8 @@
     "level": 3,
     "topic": "Três fases",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "merge-intervals",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "intervals",
     "description": "Insira um intervalo em uma lista ordenada e disjunta: copie os que terminam antes, funda os que se sobrepõem e copie o resto. Sem reordenar a lista. Meta: O(n) tempo."
   },
@@ -1292,6 +1405,8 @@
     "level": 3,
     "topic": "Ordenar pelo fim",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "merge-intervals",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "intervals",
     "description": "Ordene pelo fim do intervalo e atire na borda direita do primeiro balão; todo balão que começa antes dessa posição estoura junto. É o mesmo raciocínio de máximo de intervalos disjuntos. Meta: O(n log n)."
   },
@@ -1304,6 +1419,8 @@
     "level": 3,
     "topic": "Dois ponteiros em listas ordenadas",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "merge-intervals",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "intervals",
     "description": "Interseção entre duas listas de intervalos ordenados: compare máximo dos inícios e mínimo dos fins, e avance o ponteiro da lista cujo intervalo termina primeiro. Meta: O(m + n)."
   },
@@ -1316,6 +1433,8 @@
     "level": 3,
     "topic": "Sobreposições duplas",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "merge-intervals",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "intervals",
     "description": "Aceite reservas enquanto nenhum instante tiver três eventos. Mantenha a lista de reservas e a de sobreposições duplas, rejeitando a nova se tocar a segunda. Alternativa por varredura de eventos. Meta: O(n) por reserva."
   },
@@ -1328,6 +1447,7 @@
     "level": 3,
     "topic": "Diferença e varredura",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "sliding-window-e-prefix-sums",
     "pattern": "intervals",
     "description": "Verifique se a lotação nunca excede a capacidade. Marque +passageiros no embarque e -passageiros no desembarque e acumule em ordem, em vez de comparar todos os pares. Meta: O(n log n) ou O(n + 1000) com array."
   },
@@ -1340,6 +1460,8 @@
     "level": 5,
     "topic": "Varredura com heap",
     "moduleSlug": "ordenacao-e-busca",
+    "lessonSlug": "merge-intervals",
+    "lessonTrack": "algoritmos-avancados",
     "pattern": "intervals",
     "description": "Para cada consulta, ache o menor intervalo que a contém. Ordene intervalos e consultas, insira em um min-heap (por tamanho) os intervalos que já começaram e descarte os que já terminaram. Meta: O((n + q) log n)."
   },
@@ -1352,6 +1474,7 @@
     "level": 3,
     "topic": "Design / HashMap + Array",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "hashmap-com-chaining",
     "pattern": "design",
     "description": "HashMap de valor para índice mais ArrayList dos valores. O truque do remove em O(1) é trocar o elemento com o último e remover do fim. Esqueça de atualizar o índice do elemento movido e o bug aparece só no teste grande."
   },
@@ -1364,6 +1487,7 @@
     "level": 4,
     "topic": "Design / HashMap + LinkedList",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "lru-cache",
     "pattern": "design",
     "description": "O exercício de design mais recorrente em entrevistas: HashMap + lista duplamente ligada com sentinelas. Implemente sem LinkedHashMap primeiro, depois compare com a solução do JDK e discuta thread-safety e TTL."
   }

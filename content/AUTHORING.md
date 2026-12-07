@@ -194,11 +194,13 @@ Array de 12–30 problemas, progressão real de dificuldade:
     "level": 1,
     "topic": "Arrays & Hashing",
     "moduleSlug": "hash-maps-e-sets",
+    "lessonSlug": "hashing-colisoes-load-factor",
     "description": "Por que este problema agora e o que observar."
   }
 ]
 ```
 
+- `lessonSlug`: aula depois da qual o problema aparece no bloco "Pratique agora" (a que ensina a técnica que ele exige; se exige duas, a última). Quando a aula é de outra trilha, acrescente `"lessonTrack": "<slug da trilha>"`. O problema continua contando para a trilha do arquivo.
 - `level`: 1 = aquecimento, 2 = base, 3 = intermediário, 4 = difícil, 5 = entrevista FAANG.
 - Use URLs que existem: LeetCode `/problems/<slug>/`, HackerRank `https://www.hackerrank.com/challenges/<slug>/problem`, Beecrowd `https://judge.beecrowd.com/pt/problems/view/<id>`.
 - Misture plataformas; pelo menos 50% LeetCode.

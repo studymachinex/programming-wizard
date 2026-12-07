@@ -170,6 +170,10 @@ export const problemSchema = z.object({
   level: z.number().int().min(1).max(5),
   topic: z.string().min(3),
   moduleSlug: z.string().optional(),
+  /** Aula depois da qual o problema aparece em "Pratique agora". */
+  lessonSlug: z.string().optional(),
+  /** Trilha dessa aula, quando não é a do próprio problema (ex.: problema de algoritmos-avancados na aula de two pointers de estruturas-dados). */
+  lessonTrack: z.string().optional(),
   pattern: z.enum(PATTERN_SLUGS).optional(),
   description: z.string().optional(),
 });

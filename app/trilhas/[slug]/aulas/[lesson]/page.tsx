@@ -8,11 +8,13 @@ import {
   ChevronRight,
   Clock,
   ListTree,
+  Swords,
   Sparkles,
 } from "lucide-react";
-import { getLessonDetail, getTrackOutline } from "@/lib/data";
+import { getLessonDetail, getLessonProblems, getTrackOutline } from "@/lib/data";
 import { cacheDel } from "@/lib/redis";
-import { cn, pct } from "@/lib/utils";
+import { cn, difficultyLabel, pct } from "@/lib/utils";
+import { ProblemRow } from "@/components/problem-row";
 import { Markdown, extractHeadings } from "@/components/markdown";
 import { LessonActions } from "@/components/lesson-actions";
 import { LessonQuiz } from "@/components/lesson-quiz";
@@ -62,10 +64,13 @@ export default async function LessonPage({
     [track, lesson] = await load();
   }
   if (!track || !lesson || !outlineHasLesson(track, lesson)) notFound();
-  const [attemptStats, timerTargets] = await Promise.all([
+  const [attemptStats, timerTargets, problems] = await Promise.all([
     getAttemptStats("activity", lesson.activities.map((a) => a.id)),
     getTimerTargets(),
+    getLessonProblems(trackSlug, lessonSlug),
   ]);
+  const problemStats = await getAttemptStats("problem", problems.map((p) => p.id));
+  const problemsDone = problems.filter((p) => p.progress[0]?.status === "solved").length;
 
   const flat = track.modules.flatMap((m) =>
     m.lessons.map((l) => ({ ...l, moduleSlug: m.slug, moduleTitle: m.title })),
@@ -100,6 +105,7 @@ export default async function LessonPage({
   const headings = [
     ...extractHeadings(lesson.content),
     ...(activities.length ? [{ id: "atividades", text: "Atividades", level: 2 }] : []),
+    ...(problems.length ? [{ id: "pratique-agora", text: "Pratique agora", level: 2 }] : []),
   ];
   const quiz = (lesson.quiz as Quiz | null) ?? [];
 
@@ -186,6 +192,36 @@ export default async function LessonPage({
             <div className="mt-6">
               <LessonQuiz questions={quiz} />
             </div>
+          )}
+
+          {problems.length > 0 && (
+            <section id="pratique-agora" className="panel mt-6 scroll-mt-24 overflow-hidden">
+              <div className="flex items-start gap-3 border-b border-white/[0.06] px-4 py-3.5">
+                <Swords className="mt-0.5 h-4 w-4 shrink-0 text-arcane-300" />
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[14px] font-semibold text-white">Pratique agora</h2>
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-zinc-500">
+                    Problemas que usam o que esta aula ensinou, do mais fácil ao mais difícil. Tente sem olhar a solução e com o
+                    cronômetro; se travar, volte a ele em alguns dias.
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-[10px] text-zinc-500">
+                  {problemsDone}/{problems.length}
+                </span>
+              </div>
+              <div className="divide-y divide-white/[0.04]">
+                {problems.map((problem) => (
+                  <ProblemRow
+                    key={problem.id}
+                    problem={problem}
+                    stats={problemStats.get(problem.id)}
+                    timerTargets={timerTargets}
+                    href={`/trilhas/${trackSlug}/aulas/${lessonSlug}#pratique-agora`}
+                    detail={`${problem.platform} · ${difficultyLabel(problem.difficulty)} · ${problem.topic}`}
+                  />
+                ))}
+              </div>
+            </section>
           )}
 
           <div className="mt-6">

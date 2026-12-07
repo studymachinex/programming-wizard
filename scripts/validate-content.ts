@@ -95,6 +95,8 @@ async function main() {
   let totalProblems = 0;
   let totalWords = 0;
   const labSlugs = new Set<string>();
+  const lessonsByTrack = new Map<string, Set<string>>();
+  const lessonRefs: { where: string; track: string; lesson: string }[] = [];
 
   for (const dir of dirs) {
     const base = path.join(TRACKS_DIR, dir);
@@ -119,6 +121,7 @@ async function main() {
       for (const lesson of mod.lessons) {
         if (lessonSlugs.has(lesson.slug)) fail(`${dir}: aula duplicada "${lesson.slug}"`);
         lessonSlugs.add(lesson.slug);
+        lessonsByTrack.set(dir, (lessonsByTrack.get(dir) ?? new Set<string>()).add(lesson.slug));
         if (!lesson.file.startsWith("lessons/")) warn(`${dir}/${lesson.slug}: file fora de lessons/`);
         try {
           const content = await fs.readFile(path.join(base, lesson.file), "utf8");
@@ -179,6 +182,9 @@ async function main() {
           fail(`problema duplicado global: ${p.slug} (${dir} e ${problemSlugs.get(p.slug)})`);
         }
         problemSlugs.set(p.slug, dir);
+        if (p.moduleSlug && !moduleSlugs.has(p.moduleSlug)) fail(`${dir}/${p.slug}: moduleSlug "${p.moduleSlug}" não existe na trilha`);
+        if (p.lessonTrack && !p.lessonSlug) fail(`${dir}/${p.slug}: lessonTrack sem lessonSlug`);
+        if (p.lessonSlug) lessonRefs.push({ where: `${dir}/${p.slug}`, track: p.lessonTrack ?? dir, lesson: p.lessonSlug });
         if (p.platform === "LeetCode" && !p.url.includes("leetcode.com/problems/")) {
           warn(`${dir}/${p.slug}: URL de LeetCode suspeita`);
         }
@@ -189,6 +195,11 @@ async function main() {
     } catch (e) {
       fail(`${dir}: arquivo de problemas ausente/inválido (${(e as Error).message})`);
     }
+  }
+
+  // Depois do laço: a aula pode ser de uma trilha lida depois da do problema.
+  for (const ref of lessonRefs) {
+    if (!lessonsByTrack.get(ref.track)?.has(ref.lesson)) fail(`${ref.where}: aula "${ref.track}/${ref.lesson}" não existe`);
   }
 
   try {

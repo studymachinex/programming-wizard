@@ -687,3 +687,24 @@ export async function getProjectDetail(slug: string) {
     });
   });
 }
+
+/**
+ * Problemas externos ligados à aula (`lessonSlug`/`lessonTrack` em content/problems), para o bloco "Pratique agora".
+ * O problema pode ser de outra trilha: conta para a trilha dele, mas aparece na aula que ensina a técnica.
+ * Sem cache: a consulta é pequena e o estado "resolvido" muda pela própria página.
+ */
+export async function getLessonProblems(trackSlug: string, lessonSlug: string) {
+  return prisma.externalProblem.findMany({
+    where: { lessonTrack: trackSlug, lessonSlug },
+    orderBy: [{ level: "asc" }, { order: "asc" }],
+    select: {
+      id: true,
+      title: true,
+      platform: true,
+      url: true,
+      difficulty: true,
+      topic: true,
+      progress: { where: { profileId: PROFILE_ID }, select: { status: true } },
+    },
+  });
+}

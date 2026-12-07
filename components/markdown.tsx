@@ -69,7 +69,8 @@ export function extractHeadings(content: string) {
   const headings: { id: string; text: string; level: number }[] = [];
   const idFor = headingIds();
   let inCode = false;
-  for (const line of content.split("\n")) {
+  // \r?\n: aula salva com CRLF (checkout no Windows) deixaria um \r no fim e o título não casaria.
+  for (const line of content.split(/\r?\n/)) {
     if (line.trim().startsWith("```")) {
       inCode = !inCode;
       continue;

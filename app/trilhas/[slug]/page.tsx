@@ -8,7 +8,6 @@ import {
   Circle,
   Clock,
   Code2,
-  ExternalLink,
   FlaskConical,
   PlayCircle,
   Sparkles,
@@ -20,13 +19,10 @@ import { getLabsForTrack, labPercent } from "@/lib/labs";
 import { LabStateBadge } from "@/components/lab-state-badge";
 import { AmbientePanel } from "@/components/ambiente-panel";
 import { trilhaTemAmbiente } from "@/lib/ambiente";
-import { EMPTY_STATS, getAttemptStats, getTimerTargets } from "@/lib/practice";
-import { targetSecFor } from "@/lib/timer";
+import { getAttemptStats, getTimerTargets } from "@/lib/practice";
 import { PATTERNS } from "@/lib/patterns";
-import { PracticeTimer } from "@/components/practice-timer";
-import { ProblemTimeBadge } from "@/components/attempt-summary";
+import { ProblemRow } from "@/components/problem-row";
 import { cn, difficultyStyles, difficultyLabel, pct } from "@/lib/utils";
-import { ProblemToggle } from "@/components/problem-toggle";
 import {
   Breadcrumb,
   LevelBadge,
@@ -64,44 +60,15 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
   const temAmbiente = trilhaTemAmbiente(track.slug);
 
   type TrackProblem = (typeof track.problems)[number];
-  const renderProblem = (problem: TrackProblem) => {
-      const solved = problem.progress[0]?.status === "solved";
-      const stats = attempts.get(problem.id) ?? EMPTY_STATS;
-      const last = stats.lastSolved;
-      return (
-        <div key={problem.id} className="flex items-center gap-2 px-4 py-2.5">
-          <ProblemToggle problemId={problem.id} solved={solved} compact />
-          <div className="min-w-0 flex-1">
-          <a
-            href={problem.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block"
-          >
-            <p className="truncate text-[11.5px] text-zinc-300 group-hover:text-white">
-              {problem.title}
-            </p>
-            <p className="mt-0.5 font-mono text-[8.5px] uppercase tracking-wider text-zinc-600">
-              {problem.platform} · {problem.topic}
-            </p>
-          </a>
-          <PracticeTimer
-            className="mt-1.5"
-            compact
-            targetType="problem"
-            targetId={problem.id}
-            title={problem.title}
-            difficulty={problem.difficulty}
-            targetSec={targetSecFor(problem.difficulty, timerTargets)}
-            href={`/trilhas/${track.slug}`}
-            problemUrl={problem.url}
-          />
-          </div>
-          <ProblemTimeBadge bestSec={stats.bestSec} lastOver={Boolean(last && last.durationSec > last.targetSec)} />
-          <ExternalLink className="h-3 w-3 shrink-0 text-zinc-700" />
-        </div>
-      );
-  };
+  const renderProblem = (problem: TrackProblem) => (
+    <ProblemRow
+      key={problem.id}
+      problem={problem}
+      stats={attempts.get(problem.id)}
+      timerTargets={timerTargets}
+      href={`/trilhas/${track.slug}`}
+    />
+  );
   const patternGroups = PATTERNS.map((pt) => ({
     slug: pt.slug,
     title: pt.title,

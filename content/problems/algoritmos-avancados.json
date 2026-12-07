@@ -8,6 +8,8 @@
     "level": 1,
     "topic": "Dois ponteiros nas pontas",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "O aquecimento do padrão: um ponteiro em cada ponta, andando para dentro. Pule os caracteres que não são alfanuméricos sem criar uma string nova e compare ignorando maiúsculas. Meta: O(n) tempo e O(1) espaço."
   },
@@ -20,6 +22,8 @@
     "level": 1,
     "topic": "Leitor / escritor",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Introduz o par leitor/escritor: um ponteiro varre o array, o outro marca onde o próximo elemento válido deve ficar. Preserve a ordem relativa e faça tudo in-place, trocando só quando necessário. Meta: O(n) tempo e O(1) espaço."
   },
@@ -32,6 +36,8 @@
     "level": 2,
     "topic": "Leitor / escritor em array ordenado",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Em um array ordenado as duplicatas ficam vizinhas, então basta comparar o elemento lido com o último escrito. Pratique o invariante 'tudo antes do escritor já está final' e devolva o novo tamanho. Meta: O(n) tempo e O(1) espaço."
   },
@@ -44,6 +50,8 @@
     "level": 2,
     "topic": "Pontas + uma exceção",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Variação do palíndromo que tolera uma remoção. No primeiro par diferente, tente pular o caractere da esquerda ou o da direita e valide o restante com a mesma rotina. Meta: O(n) tempo e O(1) espaço."
   },
@@ -56,6 +64,8 @@
     "level": 2,
     "topic": "Pontas em array ordenado",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "O Two Sum reaproveitando a ordenação para gastar O(1) de memória. Se a soma passou do alvo, só o ponteiro direito pode ajudar; se faltou, só o esquerdo. Argumente por que nenhum par é perdido. Meta: O(n) tempo e O(1) espaço."
   },
@@ -68,6 +78,8 @@
     "level": 2,
     "topic": "Partição em três (bandeira holandesa)",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "merge-sort-e-quick-sort",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Ordene três valores em uma só passada com três ponteiros: limite dos zeros, limite dos dois e leitor. Cuidado ao trocar com o fim, pois o elemento trazido de lá ainda não foi examinado. Meta: O(n) tempo e O(1) espaço."
   },
@@ -80,6 +92,8 @@
     "level": 3,
     "topic": "Pontas + argumento guloso",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "O padrão de pontas com uma prova de correção: mover o ponteiro da barra mais baixa é a única jogada que pode aumentar a área. Esteja pronto para justificar por que descartar aquela barra não perde a resposta. Meta: O(n) tempo e O(1) espaço."
   },
@@ -92,6 +106,8 @@
     "level": 3,
     "topic": "Ordenar + fixar um + dois ponteiros",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Ordene e fixe um elemento; o resto vira um Two Sum II. A parte difícil é pular duplicatas nos três níveis sem recorrer a um set de triplas. Meta: O(n²) tempo e O(1) espaço extra, ignorando a ordenação."
   },
@@ -104,6 +120,8 @@
     "level": 3,
     "topic": "Ordenar + fixar um + dois ponteiros",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "A estrutura do 3Sum, agora minimizando a distância até o alvo em vez de buscar igualdade. Guarde a melhor soma vista e decida qual ponteiro andar pelo sinal da diferença. Meta: O(n²) tempo e O(1) espaço extra."
   },
@@ -116,6 +134,8 @@
     "level": 3,
     "topic": "Ordenar + pontas (guloso)",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Emparelhar o mais leve com o mais pesado é a decisão gulosa, e os dois ponteiros a materializam. Argumente que, se o mais pesado não cabe com o mais leve, não cabe com ninguém. Meta: O(n log n) tempo, dominado pela ordenação."
   },
@@ -128,6 +148,8 @@
     "level": 4,
     "topic": "k-Sum com dois ponteiros",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Generalize o 3Sum: dois laços fixos e um Two Sum II por dentro. Pratique o salto de duplicatas em quatro níveis e o cuidado com estouro de int ao somar. Meta: O(n³) tempo; discuta como ficaria a versão recursiva para k qualquer."
   },
@@ -140,6 +162,8 @@
     "level": 4,
     "topic": "Two Pointers / Stack",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "two-pointers",
+    "lessonTrack": "estruturas-dados",
     "pattern": "two-pointers",
     "description": "Três soluções com trade-offs reais: DP com prefix/suffix max, stack monotônica e two pointers O(1) espaço. Saber derivar as três é mais valioso do que decorar a mais curta."
   },
@@ -152,6 +176,8 @@
     "level": 1,
     "topic": "Janela de tamanho fixo",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "A janela de tamanho fixo na forma mais pura: some os k primeiros e, a cada passo, entre um elemento e saia outro, sem recalcular a soma inteira. Meta: O(n) tempo e O(1) espaço."
   },
@@ -164,6 +190,7 @@
     "level": 2,
     "topic": "Arrays / Greedy",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "sliding-window",
     "description": "Uma passada mantendo o mínimo visto até agora. É o padrão de 'estado acumulado' que reaparece em problemas de lucro, drawdown e séries temporais. Prove por que não precisa olhar para trás."
   },
@@ -176,6 +203,8 @@
     "level": 2,
     "topic": "Sliding Window",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "A janela deslizante clássica com mapa de última posição. Cuidado com o erro de mover o left para trás ao encontrar um caractere repetido fora da janela. Resolva em O(n) e depois generalize para 'no máximo k repetições'."
   },
@@ -188,6 +217,8 @@
     "level": 2,
     "topic": "Janela variável (menor que satisfaz)",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "O formato 'menor janela que satisfaz': expanda a direita até atingir a soma e encolha a esquerda enquanto a condição continuar valendo. Só funciona porque os valores são positivos; explique o que quebra com negativos. Meta: O(n) tempo e O(1) espaço."
   },
@@ -200,6 +231,8 @@
     "level": 2,
     "topic": "Janela com no máximo k tipos",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "Traduza a história para 'maior janela com no máximo dois valores distintos'. Um mapa de contagem guarda os tipos da janela e a esquerda avança até sobrarem dois. Meta: O(n) tempo e O(1) espaço, pois o mapa nunca passa de três entradas."
   },
@@ -212,6 +245,8 @@
     "level": 3,
     "topic": "Janela fixa + contagem",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "Janela de tamanho fixo comparando o histograma de letras da janela com o do padrão. Um contador de letras já casadas evita comparar 26 posições a cada passo. Meta: O(n) tempo e O(1) espaço."
   },
@@ -224,6 +259,8 @@
     "level": 3,
     "topic": "Janela fixa + contagem",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "A mesma máquina da permutação em string, agora coletando todos os índices em que a janela é um anagrama. Bom momento para extrair a atualização da janela em uma rotina reutilizável. Meta: O(n) tempo e O(1) espaço, fora a saída."
   },
@@ -236,6 +273,8 @@
     "level": 3,
     "topic": "Janela variável + contagem",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "Janela variável com uma condição de validade: tamanho menos a frequência do caractere dominante deve ser no máximo k. O detalhe sutil é que o máximo de frequência não precisa diminuir quando a janela encolhe. Meta: O(n) tempo e O(1) espaço."
   },
@@ -248,6 +287,8 @@
     "level": 3,
     "topic": "Janela com produto",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "Aqui é preciso contar subarrays, não achar um: para cada borda direita, o número de janelas válidas que terminam ali é o tamanho atual da janela. Cuide do caso k ≤ 1, em que a resposta é zero. Meta: O(n) tempo e O(1) espaço."
   },
@@ -260,6 +301,8 @@
     "level": 4,
     "topic": "Janela + ordenação",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "Ordene e pergunte qual a maior janela em que dá para elevar todos os elementos ao valor da direita com no máximo k incrementos. O custo é valor × tamanho − soma, mantido de forma incremental. Meta: O(n log n) tempo, pela ordenação."
   },
@@ -272,6 +315,8 @@
     "level": 3,
     "topic": "Monotonic Deque",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "queue-deque-e-bfs",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "Deque monotônica decrescente para máximo em janela O(n). Compare com heap O(n log n) e explique a invariante de índices. O mesmo padrão resolve mínimo em janela e detecção de picos."
   },
@@ -284,6 +329,8 @@
     "level": 4,
     "topic": "Janela variável + cobertura",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "sliding-window",
     "description": "O problema de janela mais cobrado em entrevistas: expanda até cobrir todos os caracteres exigidos e então encolha ao máximo registrando a melhor janela. Um contador de 'faltantes' evita revalidar o mapa a cada passo. Meta: O(n + m) tempo e O(alfabeto) espaço."
   },
@@ -296,6 +343,7 @@
     "level": 3,
     "topic": "Árvores",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "lca-binary-lifting",
     "pattern": "trees",
     "description": "A versão de uma consulta, com DFS O(n). Prepare o follow-up: e se forem 10^5 consultas?"
   },
@@ -308,6 +356,7 @@
     "level": 4,
     "topic": "Árvores",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "lca-binary-lifting",
     "pattern": "trees",
     "description": "Binary lifting puro: tabela de saltos em potências de dois e decomposição de k em binário."
   },
@@ -320,6 +369,8 @@
     "level": 1,
     "topic": "Prefixo",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "trie",
+    "lessonTrack": "estruturas-dados",
     "pattern": "tries",
     "description": "Contar quantas palavras começam com um prefixo. A versão direta com startsWith é O(n·m); o ponto é montar uma trie em que cada nó guarda quantas palavras passam por ele e responder prefixos em O(|prefixo|)."
   },
@@ -332,6 +383,8 @@
     "level": 3,
     "topic": "Trie com marcador de fim",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "trie",
+    "lessonTrack": "estruturas-dados",
     "pattern": "tries",
     "description": "Achar a palavra mais longa que pode ser construída uma letra por vez a partir de outras palavras da lista. Insira tudo em uma trie e faça DFS passando apenas por nós marcados como fim de palavra, desempatando por ordem lexicográfica. O(total de letras)."
   },
@@ -344,6 +397,8 @@
     "level": 3,
     "topic": "Busca com uma substituição",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "trie",
+    "lessonTrack": "estruturas-dados",
     "pattern": "tries",
     "description": "Decidir se uma palavra vira outra da lista trocando exatamente uma letra. Em uma trie, faça DFS carregando um contador de trocas permitidas (no máximo uma); alternativa com mapa de padrões com curinga. Cada busca custa O(26·L)."
   },
@@ -356,6 +411,8 @@
     "level": 3,
     "topic": "Trie de sufixos",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "trie",
+    "lessonTrack": "estruturas-dados",
     "pattern": "tries",
     "description": "Uma palavra que é sufixo de outra não precisa de entrada própria. Insira as palavras invertidas em uma trie e conte só as folhas, ou use um conjunto removendo sufixos. Treina a ideia de que sufixos viram prefixos ao inverter; O(total de letras)."
   },
@@ -368,6 +425,8 @@
     "level": 4,
     "topic": "Trie binária",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "trie",
+    "lessonTrack": "estruturas-dados",
     "pattern": "tries",
     "description": "Insira os números como cadeias de bits em uma trie e, para cada um, percorra do bit mais alto ao mais baixo escolhendo sempre o filho oposto quando existir. Troca O(n²) por O(32·n); é o clássico de trie sobre bits."
   },
@@ -380,6 +439,7 @@
     "level": 4,
     "topic": "Trie + programação dinâmica",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "dp-1d",
     "pattern": "tries",
     "description": "Quebrar a string em palavras do dicionário minimizando as letras sobrando. dp[i] guarda o melhor resultado para o sufixo a partir de i, e a trie enumera as palavras que começam em i sem comparar o dicionário inteiro. O(n² + soma das palavras)."
   },
@@ -392,6 +452,8 @@
     "level": 4,
     "topic": "Backtracking + Trie",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "trie",
+    "lessonTrack": "estruturas-dados",
     "pattern": "tries",
     "description": "Combine Trie e DFS para buscar centenas de palavras em uma passada. Entenda por que reiniciar a busca por palavra estoura o tempo e como remover nós mortos do Trie acelera a poda."
   },
@@ -404,6 +466,8 @@
     "level": 5,
     "topic": "Trie de sufixos reversos",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "trie",
+    "lessonTrack": "estruturas-dados",
     "pattern": "tries",
     "description": "Letras chegam uma a uma e a pergunta é se algum sufixo do fluxo é uma palavra. Insira as palavras invertidas em uma trie e, a cada letra, caminhe de trás para frente pelo fluxo recente, limitado ao comprimento da maior palavra. Cada consulta O(L)."
   },
@@ -416,6 +480,7 @@
     "level": 2,
     "topic": "Backtracking",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "O template de backtracking mais simples: incluir ou não cada elemento. Implemente com decisão binária e com loop de início, e explique por que a segunda versão evita duplicatas em problemas de combinação."
   },
@@ -428,6 +493,7 @@
     "level": 2,
     "topic": "Backtracking",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Gere todas as ordens de n elementos e analise o custo O(n·n!). Compare usar um boolean[] de usados com trocar elementos in-place; meça alocação e explique o impacto em n=8."
   },
@@ -440,6 +506,7 @@
     "level": 2,
     "topic": "Backtracking",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Combinações com repetição e poda por soma. Aprenda a ordenar candidatos, parar cedo e evitar permutações duplicadas. É o mesmo raciocínio de troco com moedas e composição de planos."
   },
@@ -452,6 +519,7 @@
     "level": 3,
     "topic": "Backtracking em grid",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "DFS com marcação e desmarcação no grid. O detalhe que separa a solução correta da lenta é restaurar a célula ao voltar. Analise complexidade O(m·n·4^L) e poda por caractere."
   },
@@ -464,6 +532,7 @@
     "level": 3,
     "topic": "Backtracking / Produto cartesiano",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "O esqueleto mais simples de backtracking: um nível da recursão por dígito, um ramo por letra. Treine o caso vazio e a construção do caminho sem copiar strings a cada passo. O número de saídas é exponencial, então a meta é O(4^n * n)."
   },
@@ -476,6 +545,7 @@
     "level": 3,
     "topic": "Backtracking / Geração com poda",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Em vez de gerar tudo e filtrar, só abra se ainda restam aberturas e só feche se houver mais abertas que fechadas. A poda mantém só sequências válidas, e o total é o número de Catalan. Compare com a solução por DP."
   },
@@ -488,6 +558,7 @@
     "level": 3,
     "topic": "Backtracking / Combinações",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Escolha k números de 1 a n sem se importar com a ordem: avance um índice inicial para nunca repetir conjuntos. Poda quando não sobram números suficientes para completar k. Meta: O(C(n,k) * k)."
   },
@@ -500,6 +571,7 @@
     "level": 3,
     "topic": "Backtracking / Subconjuntos com repetidos",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Subconjuntos de um array com duplicatas: ordene e, em cada nível, pule valores iguais ao anterior já tentado naquele mesmo nível. É a regra central para qualquer backtracking com repetição. Meta: O(2^n * n)."
   },
@@ -512,6 +584,7 @@
     "level": 4,
     "topic": "Backtracking / Combinações com repetidos",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Cada elemento só pode ser usado uma vez e há duplicatas: ordene, avance o índice e pule iguais no mesmo nível. Pare cedo quando a soma restante fica negativa. Compare com o Combination Sum, em que o mesmo número pode se repetir."
   },
@@ -524,6 +597,7 @@
     "level": 4,
     "topic": "Backtracking / Permutações com repetidos",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Permutações de um multiconjunto sem resultados repetidos: ordene e use um vetor de usados, só permitindo uma duplicata se a anterior igual já está em uso. Alternativa: contador de frequências. Meta: O(n * n!)."
   },
@@ -536,6 +610,7 @@
     "level": 4,
     "topic": "Backtracking / Partição",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Backtracking de partição: escolha o próximo corte, só siga se o prefixo for palíndromo e recurse no resto. Pré-compute uma tabela de palíndromos por DP para testar em O(1). Meta: O(n * 2^n)."
   },
@@ -548,6 +623,7 @@
     "level": 4,
     "topic": "Backtracking",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Coloque n rainhas sem ataques usando sets de colunas e diagonais. Treine representação de estado (r+c e r-c), poda e reconstrução da solução. Compare com a versão que valida o tabuleiro a cada passo."
   },
@@ -560,6 +636,7 @@
     "level": 5,
     "topic": "Backtracking / Restrições",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Preencha célula a célula tentando 1 a 9 e desfaça ao falhar. Mantenha máscaras de bits por linha, coluna e caixa e escolha primeiro a célula com menos candidatos para podar muito. Discuta por que o pior caso é exponencial e na prática roda em milissegundos."
   },
@@ -572,6 +649,7 @@
     "level": 5,
     "topic": "Backtracking / Expressões",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "backtracking-template",
     "pattern": "backtracking",
     "description": "Insira +, - ou * entre dígitos para atingir um alvo. O desafio é a precedência da multiplicação: carregue o último termo para desfazê-lo ao multiplicar, em vez de reavaliar a expressão. Cuidado com zeros à esquerda e overflow."
   },
@@ -584,6 +662,8 @@
     "level": 3,
     "topic": "Dijkstra",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "dijkstra-e-pesos",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Dijkstra com PriorityQueue em grafo dirigido ponderado. Treine relaxamento, fila de prioridade preguiçosa e detecção de nós inalcançáveis. Conecte com latência de rede e roteamento."
   },
@@ -596,6 +676,8 @@
     "level": 3,
     "topic": "Dijkstra com probabilidades",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "dijkstra-e-pesos",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Dijkstra maximizando um produto em vez de minimizar uma soma. Use uma fila de prioridade máxima e explique por que a relaxação continua correta enquanto cada aresta multiplica por um valor de no máximo 1. Meta: O((V+E) log V)."
   },
@@ -608,6 +690,8 @@
     "level": 3,
     "topic": "Caminho de menor esforço (minimax)",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "dijkstra-e-pesos",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "O custo de um caminho é a maior diferença entre células vizinhas, não a soma. Adapte Dijkstra para minimizar o máximo da aresta e compare com busca binária no limite + BFS e com union-find. Meta: O(RC log RC)."
   },
@@ -620,6 +704,8 @@
     "level": 3,
     "topic": "MST (Prim/Kruskal)",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "union-find-e-mst",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Árvore geradora mínima sobre um grafo completo implícito de pontos no plano. Compare Kruskal com union-find e Prim denso em O(n²), que evita materializar as n² arestas. Meta: O(n² log n) ou O(n²)."
   },
@@ -632,6 +718,7 @@
     "level": 4,
     "topic": "Bellman-Ford / Dijkstra com estado",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "bellman-ford-floyd-warshall",
     "pattern": "advanced-graphs",
     "description": "O caminho mais barato com limite de arestas. Compare Bellman-Ford com k iterações, Dijkstra com estado (cidade, paradas) e BFS por camadas. Explique por que Dijkstra puro pode retornar cedo demais."
   },
@@ -644,6 +731,7 @@
     "level": 4,
     "topic": "Floyd-Warshall",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "bellman-ford-floyd-warshall",
     "pattern": "advanced-graphs",
     "description": "Precisa das distâncias entre todos os pares, então Floyd-Warshall é a escolha natural: a ordem dos loops, com o vértice intermediário por fora, é a ideia-chave. Compare com rodar Dijkstra de cada origem. Meta: O(n³)."
   },
@@ -656,6 +744,8 @@
     "level": 4,
     "topic": "Dijkstra contando caminhos",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "dijkstra-e-pesos",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Além da menor distância, conte quantos caminhos mínimos chegam a cada nó. Ao relaxar, some as contagens quando a distância empata e reinicie quando melhora; use módulo. Meta: O((V+E) log V)."
   },
@@ -668,6 +758,7 @@
     "level": 4,
     "topic": "Tarjan / Bridges",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "scc-tarjan-kosaraju",
     "pattern": "advanced-graphs",
     "description": "Encontre pontes com DFS e low-link. Entenda discovery time, back edges e por que arestas de árvore com low[v] > disc[u] são críticas. É a base de confiabilidade de redes e dependências."
   },
@@ -680,6 +771,8 @@
     "level": 4,
     "topic": "0-1 BFS",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "queue-deque-e-bfs",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Grade em que entrar numa célula livre custa 0 e numa com obstáculo custa 1. Um deque resolve sem fila de prioridade: arestas de custo 0 vão para a frente, de custo 1 para o fim. Meta: O(RC)."
   },
@@ -692,6 +785,8 @@
     "level": 4,
     "topic": "Minimax com Dijkstra / union-find",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "dijkstra-e-pesos",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Qual o menor instante em que existe um caminho do canto ao canto? É um caminho de bottleneck: Dijkstra pelo máximo, ou união de células conforme a água sobe. Compare as três abordagens. Meta: O(N² log N)."
   },
@@ -704,6 +799,8 @@
     "level": 5,
     "topic": "Caminho euleriano (Hierholzer)",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "grafos-representacoes-bfs-dfs",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Use todas as passagens exatamente uma vez, em ordem lexicográfica. O algoritmo de Hierholzer faz DFS consumindo arestas e monta o roteiro em pós-ordem invertida; explique por que o backtracking ingênuo é mais lento. Meta: O(E log E)."
   },
@@ -716,6 +813,8 @@
     "level": 5,
     "topic": "Dijkstra com estado extra (tempo)",
     "moduleSlug": "grafos-avancados",
+    "lessonSlug": "dijkstra-e-pesos",
+    "lessonTrack": "estruturas-dados",
     "pattern": "advanced-graphs",
     "description": "Custo e tempo competem: o menor custo pode estourar o limite de tempo. O estado do Dijkstra passa a ser (cidade, tempo gasto), ou uma DP sobre o tempo. Explique por que apenas a cidade não basta. Meta: O(T·(V+E))."
   },
@@ -728,6 +827,7 @@
     "level": 1,
     "topic": "Fibonacci / recorrência linear",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "A porta de entrada da DP: o número de formas de chegar ao degrau i depende só dos dois anteriores. Escreva a recorrência, passe para duas variáveis e note a ligação com Fibonacci. Meta: O(n) tempo e O(1) espaço."
   },
@@ -740,6 +840,7 @@
     "level": 2,
     "topic": "DP linear de custo mínimo",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "O estado é o menor custo para chegar ao degrau i, vindo de i-1 ou i-2. Defina com cuidado onde se começa e onde se termina (o topo fica além do último degrau). Meta: O(n) tempo, O(1) espaço."
   },
@@ -752,6 +853,7 @@
     "level": 3,
     "topic": "DP 1D",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "O problema de mínimas moedas com DP bottom-up e BFS. Prove a subestrutura ótima, trate o caso impossível e compare com greedy — que falha para denominações arbitrárias."
   },
@@ -764,6 +866,7 @@
     "level": 3,
     "topic": "DP / Binary Search",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "lis-intervalos-stocks",
     "pattern": "dp-1d",
     "description": "Resolva em O(n²) com DP e depois em O(n log n) com patience sorting e binary search. Explique por que o array de tails não é a subsequência em si e como reconstruí-la com parent pointers."
   },
@@ -776,6 +879,7 @@
     "level": 3,
     "topic": "Combinatória",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "combinatoria",
     "pattern": "dp-1d",
     "description": "A recorrência da DP é a de Catalan; reconhecer isso permite a fórmula fechada."
   },
@@ -788,6 +892,7 @@
     "level": 3,
     "topic": "Incluir ou pular",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "Estado: o máximo que se rouba até a casa i. Transição: pular a casa (dp[i-1]) ou roubá-la somada ao melhor até i-2. Reduza para duas variáveis. Meta: O(n) tempo, O(1) espaço."
   },
@@ -800,6 +905,7 @@
     "level": 3,
     "topic": "Linear em estrutura circular",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "Com as casas em círculo, a primeira e a última não podem entrar juntas. Rode a DP linear duas vezes, sem a primeira e sem a última, e fique com o maior. Meta: O(n) tempo, O(1) espaço."
   },
@@ -812,6 +918,7 @@
     "level": 3,
     "topic": "DP em string (1 ou 2 dígitos)",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "Conte decodificações de uma string de dígitos: dp[i] soma dp[i-1] se o dígito é válido e dp[i-2] se o par forma de 10 a 26. Cuidado com zeros, o ponto onde a maioria erra. Meta: O(n) tempo, O(1) espaço."
   },
@@ -824,6 +931,7 @@
     "level": 3,
     "topic": "Expandir do centro",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "Cada palíndromo tem um centro (n posições ímpares e n-1 pares). Expanda para os lados a partir de cada um, ou compare com a DP dp[i][j] e com Manacher. Meta: O(n²), citando O(n) como follow-up."
   },
@@ -836,6 +944,7 @@
     "level": 3,
     "topic": "Contagem por centros",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "Variação de contagem do problema anterior: cada expansão bem-sucedida a partir de um centro soma uma substring palindrômica. Mostre que a mesma estrutura serve para achar e para contar. Meta: O(n²) tempo, O(1) espaço."
   },
@@ -848,6 +957,7 @@
     "level": 3,
     "topic": "DP em prefixos + dicionário",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "dp[i] diz se o prefixo de tamanho i pode ser segmentado: basta existir um j com dp[j] verdadeiro e s[j..i] no conjunto. Explique por que a recursão sem memo é exponencial. Meta: O(n²) com um conjunto de palavras."
   },
@@ -860,6 +970,7 @@
     "level": 3,
     "topic": "Knapsack ilimitado (contagem)",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-1d",
     "description": "Conte combinações, não sequências: percorra as moedas no loop externo e os valores no interno, acumulando dp[v] += dp[v-moeda]. Inverta os loops e observe o que muda. Meta: O(n·amount) tempo, O(amount) espaço."
   },
@@ -872,6 +983,7 @@
     "level": 3,
     "topic": "Knapsack 0/1",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-1d",
     "description": "Dividir em dois grupos de mesma soma vira: existe subconjunto com soma total/2? Use um vetor booleano percorrido de trás para frente para cada item não ser reutilizado. Meta: O(n·soma) tempo, O(soma) espaço."
   },
@@ -884,6 +996,7 @@
     "level": 3,
     "topic": "DP guardando máximo e mínimo",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "Negativos viram o jogo: o menor produto até aqui pode virar o maior ao multiplicar por outro negativo. Mantenha ambos em cada posição e trate os zeros. Meta: O(n) tempo, O(1) espaço."
   },
@@ -896,6 +1009,7 @@
     "level": 3,
     "topic": "Contagem de sequências (ordem importa)",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-1d",
     "pattern": "dp-1d",
     "description": "Aqui (1,2) e (2,1) contam como diferentes. Estado: dp[t] = número de sequências que somam t, somando dp[t-x] para cada x. Compare a ordem dos loops com Coin Change II. Meta: O(target·n)."
   },
@@ -908,6 +1022,7 @@
     "level": 5,
     "topic": "LIS em duas dimensões",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "lis-intervalos-stocks",
     "pattern": "dp-1d",
     "description": "Ordene por largura crescente e altura decrescente em empates, e o problema vira LIS sobre as alturas. Explique por que o desempate evita contar envelopes de mesma largura e use busca binária. Meta: O(n log n)."
   },
@@ -920,6 +1035,7 @@
     "level": 2,
     "topic": "Combinatória",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "combinatoria",
     "pattern": "dp-2d",
     "description": "Resolva com DP e depois com C(m+n-2, m-1). Saber as duas respostas é o que o follow-up testa."
   },
@@ -932,6 +1048,7 @@
     "level": 3,
     "topic": "Grid paths com obstáculo",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "Mesma DP de grade, mas células bloqueadas valem zero caminhos. Atenção à primeira linha e coluna, onde um obstáculo zera tudo que vem depois. Reduza para uma linha. Meta: O(RC) tempo, O(C) espaço."
   },
@@ -944,6 +1061,7 @@
     "level": 3,
     "topic": "Grid de custo mínimo",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "dp[i][j] é o custo mínimo até a célula, vindo de cima ou da esquerda. Resolva in-place ou com um vetor só e discuta como reconstruir o caminho. Meta: O(RC) tempo, O(C) espaço."
   },
@@ -956,6 +1074,7 @@
     "level": 3,
     "topic": "LCS (duas strings)",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "dp[i][j] é o LCS dos prefixos: se os caracteres batem, 1 + diagonal; senão o maior entre cima e esquerda. É a base de diff e alinhamento. Meta: O(mn) tempo, O(min(m,n)) espaço."
   },
@@ -968,6 +1087,7 @@
     "level": 3,
     "topic": "Quadrado em matriz binária",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "dp[i][j] é o lado do maior quadrado de 1s com canto inferior direito ali: o mínimo entre cima, esquerda e diagonal, mais 1. Entenda por que o mínimo garante um quadrado cheio. Meta: O(RC)."
   },
@@ -980,6 +1100,7 @@
     "level": 3,
     "topic": "Knapsack 0/1 com contagem",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "Atribuir + ou - a cada número equivale a escolher um subconjunto de soma (total+alvo)/2. Faça essa redução e conte subconjuntos com DP, ou use um mapa de somas. Meta: O(n·soma)."
   },
@@ -992,6 +1113,7 @@
     "level": 4,
     "topic": "DP 2D",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "Transforme uma string em outra com inserção, remoção e substituição. Derive a recorrência, desenhe a tabela e reduza para O(min(m,n)) de espaço. É a base de diff, spellcheck e alinhamento de sequências."
   },
@@ -1004,6 +1126,7 @@
     "level": 4,
     "topic": "Máquina de estados",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "lis-intervalos-stocks",
     "pattern": "dp-2d",
     "description": "Modele estados (segurando, vendido/em descanso, livre) e as transições entre eles a cada dia, mantendo só o melhor lucro de cada estado. Meta: O(n) tempo, O(1) espaço."
   },
@@ -1016,6 +1139,7 @@
     "level": 4,
     "topic": "Máquina de estados com taxa",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "lis-intervalos-stocks",
     "pattern": "dp-2d",
     "description": "Dois estados: com ação em carteira e sem. A taxa é paga em uma das transições (compra ou venda). Compare com a versão com cooldown e com o guloso. Meta: O(n) tempo, O(1) espaço."
   },
@@ -1028,6 +1152,7 @@
     "level": 4,
     "topic": "DP em duas strings",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "dp[i][j] diz se s3 até i+j caracteres é intercalação de s1[:i] e s2[:j]. A transição escolhe de qual string veio o último caractere. Reduza para uma dimensão. Meta: O(mn)."
   },
@@ -1040,6 +1165,7 @@
     "level": 5,
     "topic": "DP intervalar",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "lis-intervalos-stocks",
     "pattern": "dp-2d",
     "description": "O clássico 'pense no último balão estourado' para transformar um problema de escolha em DP intervalar. Difícil de derivar, excelente para treinar definição de estado e ordem de cálculo."
   },
@@ -1052,6 +1178,7 @@
     "level": 5,
     "topic": "Contagem de subsequências",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "Conte quantas vezes t aparece como subsequência de s. Quando os últimos caracteres batem, some usar o par e ignorar o caractere de s. Cuidado com estouro e reduza o espaço. Meta: O(mn)."
   },
@@ -1064,6 +1191,7 @@
     "level": 5,
     "topic": "Matching com . e *",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "dp[i][j] indica se os prefixos casam. O asterisco tem duas opções: zero repetições do símbolo anterior ou consumir mais um caractere. Defina bem os casos-base com padrões como a*b*. Meta: O(mn)."
   },
@@ -1076,6 +1204,7 @@
     "level": 5,
     "topic": "DP de trás para frente",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "dp-2d-knapsack",
     "pattern": "dp-2d",
     "description": "Calcule a vida mínima inicial: preencha a tabela do destino para a origem, pois ir da origem para o fim não sabe quanta vida ainda será necessária. Garanta sempre pelo menos 1. Meta: O(RC)."
   },
@@ -1088,6 +1217,7 @@
     "level": 5,
     "topic": "Estados por transação (k)",
     "moduleSlug": "programacao-dinamica",
+    "lessonSlug": "lis-intervalos-stocks",
     "pattern": "dp-2d",
     "description": "Generalize a máquina de estados com k transações: o estado vira (dia, transações usadas, segurando). Trate k grande como caso guloso e reduza o espaço. Meta: O(n·k)."
   },
@@ -1100,6 +1230,7 @@
     "level": 1,
     "topic": "Troco com notas",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Treina o raciocínio guloso mais simples: ao dar troco, sempre use primeiro a nota maior possível. Guarde apenas a contagem de notas de 5 e 10 e explique por que gastar a de 10 antes das de 5 nunca prejudica. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1112,6 +1243,7 @@
     "level": 1,
     "topic": "Ordenar por valor",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Encher um recipiente com capacidade limitada escolhendo primeiro o que rende mais por unidade de espaço. Ordene os tipos de caixa pelo número de unidades por caixa, em ordem decrescente, e consuma a capacidade. Meta: O(n log n)."
   },
@@ -1124,6 +1256,7 @@
     "level": 3,
     "topic": "Ganhos locais",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Mostra que somar cada subida entre dias consecutivos equivale a comprar no vale e vender no pico. Não é preciso identificar as operações, apenas acumular as diferenças positivas. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1136,6 +1269,7 @@
     "level": 3,
     "topic": "Alcance máximo",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Em vez de testar todos os saltos, mantenha o índice mais distante já alcançável durante uma única varredura. Se o índice atual passa desse limite, o fim é inalcançável. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1148,6 +1282,7 @@
     "level": 3,
     "topic": "Alcance por camadas",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Variação que pede o número mínimo de saltos: pense em BFS implícito, onde cada camada é o intervalo alcançável com k saltos. Ao terminar uma camada, conte um salto e estenda o limite com o melhor alcance visto. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1160,6 +1295,7 @@
     "level": 3,
     "topic": "Circuito e saldo acumulado",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Se o combustível total cobre o custo total, existe uma saída viável e ela é única. Varra acumulando o saldo e, sempre que ele ficar negativo, descarte todos os postos até ali e recomece do próximo. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1172,6 +1308,7 @@
     "level": 3,
     "topic": "Última ocorrência",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Cortar a string em partes em que cada letra aparece em uma só parte. Registre a última posição de cada letra e estenda o limite da parte atual enquanto varre; ao chegar nele, feche a parte. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1184,6 +1321,7 @@
     "level": 3,
     "topic": "Menor carta primeiro",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Agrupar cartas em sequências consecutivas de tamanho fixo. A menor carta restante só pode iniciar um grupo, então consuma sempre a partir dela usando contagens ordenadas ou um min-heap. Meta: O(n log n)."
   },
@@ -1196,6 +1334,7 @@
     "level": 3,
     "topic": "Filtrar candidatos válidos",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Como o merge só pega o máximo por posição, qualquer trinca com algum valor acima do alvo estraga o resultado e deve ser ignorada. Entre as restantes, basta conferir se cada posição do alvo é atingida por alguma. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1208,6 +1347,7 @@
     "level": 3,
     "topic": "Intervalo de saldo possível",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "O coringa vale abrir, fechar ou nada, o que torna a contagem simples insuficiente. Mantenha o menor e o maior saldo possíveis de parênteses abertos, corrigindo o mínimo para zero e falhando se o máximo ficar negativo. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1220,6 +1360,7 @@
     "level": 5,
     "topic": "Duas passadas",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Distribuir doces respeitando a vizinhança exige satisfazer duas restrições que se conflitam. Faça uma passada da esquerda para a direita e outra no sentido inverso, ficando com o máximo em cada posição. Meta: O(n) tempo e O(n) espaço, com variação O(1)."
   },
@@ -1232,6 +1373,7 @@
     "level": 5,
     "topic": "Reabastecer só quando necessário",
     "moduleSlug": "padroes-classicos",
+    "lessonSlug": "greedy-e-prova",
     "pattern": "greedy",
     "description": "Guloso com heap: avance enquanto o combustível permitir, guardando os postos ultrapassados em um max-heap. Quando faltar combustível, reabasteça retroativamente no maior posto já visto. Meta: O(n log n)."
   },
@@ -1244,6 +1386,7 @@
     "level": 2,
     "topic": "Matemática",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "primos-mdc-crivo",
     "pattern": "math-bits",
     "description": "MDC disfarçado: a resposta é se o MDC das frequências é pelo menos 2."
   },
@@ -1256,6 +1399,7 @@
     "level": 2,
     "topic": "Bits",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "manipulacao-de-bits",
     "pattern": "math-bits",
     "description": "A DP de uma linha bits[i] = bits[i >> 1] + (i & 1), sem Integer.bitCount."
   },
@@ -1268,6 +1412,7 @@
     "level": 1,
     "topic": "Contagem de bits",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "manipulacao-de-bits",
     "pattern": "math-bits",
     "description": "Aquecimento em manipulação de bits. Use n & (n - 1) para apagar o bit 1 menos significativo a cada passo, de modo que o laço rode só tantas vezes quanto há bits ligados. Meta: O(k), com k bits 1."
   },
@@ -1280,6 +1425,7 @@
     "level": 1,
     "topic": "XOR e soma",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "manipulacao-de-bits",
     "pattern": "math-bits",
     "description": "Faltando um número em 0..n, a soma esperada ou o XOR de todos os índices com todos os valores revela o ausente. Compare as duas abordagens e discuta overflow. Meta: O(n) tempo e O(1) espaço."
   },
@@ -1292,6 +1438,7 @@
     "level": 1,
     "topic": "Deslocamento de bits",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "manipulacao-de-bits",
     "pattern": "math-bits",
     "description": "Construa o resultado empurrando para ele, um a um, os 32 bits de n, do menos ao mais significativo. Treina deslocamentos e máscaras; a variação por troca de blocos reduz o trabalho. Meta: O(1) com 32 passos."
   },
@@ -1304,6 +1451,7 @@
     "level": 3,
     "topic": "Matemática",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "primos-mdc-crivo",
     "pattern": "math-bits",
     "description": "O crivo de Eratóstenes na forma mais direta. Atenção ao 'estritamente menor que n' e a começar a marcar em p*p."
   },
@@ -1316,6 +1464,7 @@
     "level": 3,
     "topic": "Matemática",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "aritmetica-modular",
     "pattern": "math-bits",
     "description": "Exponenciação por quadrados com expoente negativo; o teste escondido é n = Integer.MIN_VALUE."
   },
@@ -1328,6 +1477,7 @@
     "level": 3,
     "topic": "Bits",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "manipulacao-de-bits",
     "pattern": "math-bits",
     "description": "XOR não cancela triplos: conte cada bit módulo 3. Cuidado com negativos e >>>."
   },
@@ -1340,6 +1490,7 @@
     "level": 3,
     "topic": "Soma sem operador +",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "manipulacao-de-bits",
     "pattern": "math-bits",
     "description": "Some sem usar + nem -: o XOR dá a soma sem vai-um e o AND deslocado dá o vai-um. Repita até o vai-um zerar e entenda o que muda com inteiros negativos em complemento de dois. Meta: O(1) com no máximo 32 iterações."
   },
@@ -1352,6 +1503,7 @@
     "level": 3,
     "topic": "Overflow na aritmética",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "aritmetica-modular",
     "pattern": "math-bits",
     "description": "Inverta os dígitos extraindo cada um com módulo e divisão. O ponto delicado é detectar o overflow de 32 bits antes de multiplicar por 10, sem usar tipo de 64 bits. Meta: O(log n) tempo e O(1) espaço."
   },
@@ -1364,6 +1516,8 @@
     "level": 3,
     "topic": "Matriz in-place",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "arrays-e-dynamic-array",
+    "lessonTrack": "estruturas-dados",
     "pattern": "math-bits",
     "description": "Gire a matriz 90 graus sem alocar outra: transponha e depois inverta cada linha, ou troque quatro células por vez em anéis. Treina o mapeamento de índices. Meta: O(n²) tempo e O(1) espaço."
   },
@@ -1376,6 +1530,8 @@
     "level": 3,
     "topic": "Simulação de fronteiras",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "arrays-e-dynamic-array",
+    "lessonTrack": "estruturas-dados",
     "pattern": "math-bits",
     "description": "Percorra a matriz em espiral mantendo quatro fronteiras (topo, base, esquerda, direita) que encolhem a cada volta. O cuidado é com matrizes de uma linha ou coluna, que podem repetir células. Meta: O(m·n) tempo."
   },
@@ -1388,6 +1544,7 @@
     "level": 3,
     "topic": "Aritmética manual",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "aritmetica-modular",
     "pattern": "math-bits",
     "description": "Multiplique números grandes em strings como no papel: o produto dos dígitos i e j vai para a posição i + j + 1 de um array de resultado, propagando o vai-um. Sem converter para inteiro. Meta: O(m·n) tempo."
   },
@@ -1400,6 +1557,7 @@
     "level": 5,
     "topic": "Decomposição em grupos de 1000",
     "moduleSlug": "matematica-e-bits",
+    "lessonSlug": "aritmetica-modular",
     "pattern": "math-bits",
     "description": "Converta um número em texto dividindo em grupos de três dígitos (mil, milhão, bilhão) e tratando cada grupo com tabelas de unidades e dezenas. Dá muito caso de borda, como zero e espaços. Meta: O(1), pois são poucos dígitos."
   },
@@ -1412,6 +1570,8 @@
     "level": 1,
     "topic": "Fila com duas pilhas",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "queue-deque-e-bfs",
+    "lessonTrack": "estruturas-dados",
     "pattern": "design",
     "description": "Simule uma fila com duas pilhas, jogando de uma para a outra só quando a de saída esvazia. Isso dá custo amortizado O(1) por operação. Explique por que cada elemento é movido no máximo uma vez."
   },
@@ -1424,6 +1584,8 @@
     "level": 1,
     "topic": "Tabela hash manual",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "hashmap-com-chaining",
+    "lessonTrack": "estruturas-dados",
     "pattern": "design",
     "description": "Implemente um conjunto sem usar a biblioteca de hash: um array de buckets com listas e uma função de índice simples. Discuta colisões e quando redimensionar. Meta: O(1) médio por operação."
   },
@@ -1436,6 +1598,8 @@
     "level": 3,
     "topic": "Buffer circular",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "queue-deque-e-bfs",
+    "lessonTrack": "estruturas-dados",
     "pattern": "design",
     "description": "Fila dupla em um array de tamanho fixo, com ponteiro de início e contador de elementos. O módulo cuida da volta ao começo nos dois sentidos; cuidado com cheio versus vazio. Meta: O(1) em todas as operações."
   },
@@ -1448,6 +1612,8 @@
     "level": 3,
     "topic": "Produto de prefixos",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "sliding-window-e-prefix-sums",
+    "lessonTrack": "estruturas-dados",
     "pattern": "design",
     "description": "Guarde o produto acumulado e responda pela divisão de dois prefixos. O zero quebra a ideia: reinicie a lista de prefixos quando ele aparecer. Meta: O(1) por operação."
   },
@@ -1460,6 +1626,7 @@
     "level": 3,
     "topic": "Fenwick tree",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "fenwick-sparse-table",
     "pattern": "design",
     "description": "Soma de intervalo com atualizações pontuais, onde prefix sum puro custa O(n) por update. Uma Fenwick tree ou segment tree reduz update e consulta para O(log n)."
   },
@@ -1472,6 +1639,8 @@
     "level": 3,
     "topic": "Lista ligada com sentinela",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "linked-list-simples",
+    "lessonTrack": "estruturas-dados",
     "pattern": "design",
     "description": "Implemente uma lista ligada com acesso por índice, inserção e remoção. Um nó sentinela e um contador de tamanho eliminam a maioria dos casos de borda. Meta: O(n) para acesso por índice e O(1) nas pontas."
   },
@@ -1484,6 +1653,7 @@
     "level": 5,
     "topic": "Pilhas por frequência",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "lru-lfu-skiplist-bloom",
     "pattern": "design",
     "description": "Pop remove o elemento mais frequente, com desempate pelo mais recente. Mantenha um mapa de contagem e um mapa de frequência para pilha, de modo que o topo da maior frequência seja a resposta. Meta: O(1) por operação."
   },
@@ -1496,6 +1666,8 @@
     "level": 5,
     "topic": "Mapa de conjuntos de índices",
     "moduleSlug": "estruturas-avancadas",
+    "lessonSlug": "hashmap-com-chaining",
+    "lessonTrack": "estruturas-dados",
     "pattern": "design",
     "description": "Evolução do GetRandom clássico com duplicatas: array de valores mais um mapa de valor para conjunto de índices. A remoção troca com o último e atualiza os dois conjuntos. Meta: O(1) médio em todas as operações."
   }
