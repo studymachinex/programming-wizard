@@ -39,10 +39,10 @@
             {
               "question": "Uma thread de event loop executa uma chamada JDBC bloqueante. Qual é o efeito?",
               "options": [
-                "Apenas aquela requisição atrasa",
-                "O event loop fica preso e todas as conexões atendidas por ele param",
+                "Apenas aquela requisição atrasa, e as demais seguem normais",
+                "O event loop fica preso e as outras conexões dele param",
                 "O Quarkus move a chamada para outra thread automaticamente",
-                "O JDBC é convertido em reativo pelo driver"
+                "O JDBC é convertido em chamada reativa pelo driver padrão"
               ],
               "answer": 1,
               "explanation": "O event loop é um único thread (ou poucos) que atende muitas conexões. Uma chamada bloqueante impede que ele processe qualquer outro evento enquanto espera, degradando todo o serviço."
@@ -50,10 +50,10 @@
             {
               "question": "Qual das tarefas abaixo é CPU-bound?",
               "options": [
-                "Ler um arquivo do disco",
+                "Ler um arquivo grande do disco, byte a byte",
                 "Calcular o hash SHA-256 de 1 GB em memória",
-                "Esperar a resposta de uma API HTTP",
-                "Consultar uma tabela no PostgreSQL"
+                "Esperar a resposta de uma API HTTP lenta",
+                "Consultar uma tabela grande no PostgreSQL"
               ],
               "answer": 1,
               "explanation": "CPU-bound significa que o tempo é gasto processando, não esperando. Hashear 1 GB consome CPU continuamente; as demais tarefas passam a maior parte do tempo esperando I/O."
@@ -87,10 +87,10 @@
             {
               "question": "O que allOf retorna e o que ele não faz?",
               "options": [
-                "Retorna a lista de resultados e propaga exceções",
-                "Retorna CompletableFuture<Void> que completa quando todos completam, mas não agrega os resultados",
-                "Retorna o primeiro resultado disponível",
-                "Cancela todos os futures quando um falha"
+                "Retorna a lista com os resultados e propaga as exceções",
+                "Retorna CompletableFuture<Void>, sem agregar os resultados",
+                "Retorna o primeiro resultado disponível entre os futures",
+                "Retorna um future que cancela todos quando um deles falha"
               ],
               "answer": 1,
               "explanation": "allOf apenas sinaliza a conclusão de todos. Você precisa manter as referências individuais para coletar os valores; se um falhar, o Future agregado falha, mas os demais não são cancelados automaticamente."
@@ -113,10 +113,10 @@
             {
               "question": "O que orTimeout faz?",
               "options": [
-                "Interrompe a thread que executa a tarefa",
-                "Completa excepcionalmente com TimeoutException se a tarefa não terminar no prazo",
-                "Cancela a operação remota no servidor",
-                "Repete a tarefa automaticamente"
+                "Interrompe a thread da tarefa quando o prazo vence",
+                "Completa com TimeoutException se a tarefa passar do prazo",
+                "Cancela a operação remota no servidor ao vencer o prazo",
+                "Repete a tarefa automaticamente até o prazo acabar"
               ],
               "answer": 1,
               "explanation": "orTimeout apenas completa o Future com TimeoutException. A tarefa original pode continuar rodando; por isso o timeout também precisa ser configurado no cliente HTTP ou na operação subjacente."
@@ -124,10 +124,10 @@
             {
               "question": "Por que cancelar um CompletableFuture não garante que o trabalho pare?",
               "options": [
-                "Porque o cancelamento só vale para virtual threads",
-                "Porque o cancelamento é cooperativo e a tarefa precisa checar o estado ou responder à interrupção",
-                "Porque a JVM ignora cancelamentos",
-                "Porque o Future é imutável"
+                "Porque o cancelamento só vale para tarefas em virtual threads",
+                "Porque o cancelamento é cooperativo: a tarefa precisa checar o estado",
+                "Porque a JVM ignora o cancelamento de tarefas que já começaram",
+                "Porque o Future é imutável depois que a tarefa é submetida"
               ],
               "answer": 1,
               "explanation": "cancel(true) tenta interromper a thread, mas o código precisa tratar InterruptedException ou verificar cancelamento. Bibliotecas de I/O podem ou não responder à interrupção."
@@ -150,10 +150,10 @@
             {
               "question": "Qual é o principal ganho das virtual threads?",
               "options": [
-                "Aumentar a velocidade de CPU por núcleo",
-                "Reduzir o custo de threads bloqueadas em I/O, permitindo muitas tarefas concorrentes",
-                "Eliminar a necessidade de pools e limites",
-                "Substituir o garbage collector"
+                "Aumentar a velocidade de CPU por núcleo em tarefas de cálculo",
+                "Baratear threads bloqueadas em I/O, permitindo muitas tarefas",
+                "Eliminar a necessidade de limites de concorrência em I/O",
+                "Substituir o garbage collector por um coletor por thread"
               ],
               "answer": 1,
               "explanation": "Virtual threads são baratas e liberam a carrier thread quando bloqueiam em I/O. Elas simplificam o código concorrente, mas não removem a necessidade de limites, timeouts e backpressure."
@@ -161,10 +161,10 @@
             {
               "question": "O que structured concurrency garante?",
               "options": [
-                "Que todas as tarefas filhas terminem ou sejam canceladas antes do escopo pai sair",
-                "Que não haverá exceções",
-                "Que o código roda no event loop",
-                "Que a CPU será usada ao máximo"
+                "Que as tarefas filhas terminem ou sejam canceladas antes do pai sair",
+                "Que nenhuma exceção chegará ao escopo pai, pois é capturada nos filhos",
+                "Que o código das tarefas filhas roda no event loop do Quarkus",
+                "Que todas as tarefas filhas usarão a CPU ao máximo, em paralelo"
               ],
               "answer": 0,
               "explanation": "O escopo define o ciclo de vida das tarefas filhas: o pai não sai enquanto elas não terminam, e falhas/cancelamentos são propagados de forma previsível."
@@ -198,10 +198,10 @@
             {
               "question": "Quem controla o ritmo em Reactive Streams?",
               "options": [
-                "O Publisher, que empurra o quanto quiser",
+                "O Publisher, que empurra o quanto o produtor consegue gerar",
                 "O Subscriber, que solicita demanda via Subscription.request(n)",
-                "O scheduler, que define a taxa",
-                "O garbage collector"
+                "O scheduler, que define a taxa de entrega de cada item",
+                "O garbage collector, ao liberar os itens já entregues"
               ],
               "answer": 1,
               "explanation": "O Subscriber sinaliza quantos itens consegue processar. O Publisher só pode emitir até a demanda acumulada; isso é a base do backpressure."
@@ -209,10 +209,10 @@
             {
               "question": "O que onError e onComplete têm em comum?",
               "options": [
-                "Podem ser chamados várias vezes",
-                "São sinais terminais e mutuamente exclusivos",
-                "Só existem em Multi",
-                "Cancelam a subscription automaticamente"
+                "Podem ser chamados várias vezes por subscription",
+                "São sinais terminais e mutuamente exclusivos entre si",
+                "Só existem em Multi, e Uni usa outros sinais",
+                "Cancelam a subscription do downstream ao serem chamados"
               ],
               "answer": 1,
               "explanation": "Um stream termina com sucesso (onComplete) ou com erro (onError), nunca com os dois. Depois de um sinal terminal, nenhum outro item pode ser emitido."
@@ -236,9 +236,9 @@
               "question": "O que acontece ao usar onBackpressureBuffer sem limite em um produtor mais rápido que o consumidor?",
               "options": [
                 "A fila cresce indefinidamente e pode estourar a memória",
-                "O produtor é bloqueado automaticamente",
-                "O consumidor acelera sozinho",
-                "O stream entra em modo batch"
+                "O produtor é bloqueado até o consumidor alcançá-lo",
+                "O consumidor acelera sozinho para acompanhar o produtor",
+                "O stream entra em modo batch e agrupa os itens em lotes"
               ],
               "answer": 0,
               "explanation": "Sem limite, o buffer absorve a diferença até a memória acabar. Backpressure de verdade exige limitar, descartar, desacelerar ou rejeitar."
@@ -246,10 +246,10 @@
             {
               "question": "Quando onBackpressureDrop é aceitável?",
               "options": [
-                "Quando todo evento é obrigatório",
-                "Quando eventos são amostras e perder alguns não quebra o negócio",
-                "Quando o consumidor é mais rápido que o produtor",
-                "Sempre, pois o consumidor nunca perde dados"
+                "Quando todo evento é obrigatório para o fechamento do negócio",
+                "Quando eventos são amostras e perder alguns é tolerável",
+                "Quando o consumidor é sempre mais rápido que o produtor",
+                "Sempre, pois o drop apenas adia os itens até haver demanda"
               ],
               "answer": 1,
               "explanation": "Drop é uma política de perda consciente. Serve para telemetria, métricas e amostragem; não para pagamentos ou eventos que precisam de entrega garantida."
@@ -272,10 +272,10 @@
             {
               "question": "Qual é a diferença central entre flatMap e concatMap?",
               "options": [
-                "flatMap preserva ordem e concatMap não",
-                "flatMap intercala execuções concorrentes; concatMap processa uma por vez preservando a ordem",
-                "concatMap é assíncrono e flatMap é síncrono",
-                "Não há diferença"
+                "flatMap preserva a ordem de entrada; concatMap a ignora",
+                "flatMap intercala execuções; concatMap processa uma por vez, em ordem",
+                "concatMap é assíncrono; flatMap é síncrono e bloqueia a thread",
+                "Não há diferença prática, só o nome muda entre bibliotecas"
               ],
               "answer": 1,
               "explanation": "flatMap assina vários inner publishers ao mesmo tempo e pode intercalar resultados. concatMap espera o anterior terminar, preservando a ordem ao custo de menor paralelismo."
@@ -284,9 +284,9 @@
               "question": "Para que serve publishOn?",
               "options": [
                 "Mover a execução dos operadores seguintes para outro scheduler",
-                "Definir o timeout do stream",
-                "Criar um novo Publisher",
-                "Assinar o stream"
+                "Definir o timeout de todos os operadores seguintes do stream",
+                "Criar um novo Publisher que roda em outro scheduler",
+                "Assinar o stream em um scheduler específico a partir da fonte"
               ],
               "answer": 0,
               "explanation": "publishOn afeta os operadores downstream a partir do ponto onde aparece. É útil para tirar processamento do event loop sem alterar a fonte."
@@ -295,9 +295,9 @@
               "question": "O que subscribeOn define?",
               "options": [
                 "O scheduler onde a assinatura e a fonte são executadas",
-                "O scheduler dos operadores seguintes",
-                "O número de retries",
-                "O tamanho do buffer"
+                "O scheduler em que os operadores seguintes serão executados",
+                "O número de retries da assinatura em caso de erro",
+                "O tamanho do buffer usado entre a fonte e o assinante"
               ],
               "answer": 0,
               "explanation": "subscribeOn influencia onde a assinatura acontece e, portanto, onde a fonte é executada. O local no encadeamento importa menos que publishOn, mas o efeito é sobre a origem."
@@ -341,9 +341,9 @@
               "question": "O que uni.onItem().transform(...) faz?",
               "options": [
                 "Executa só quando há assinatura, transformando o item",
-                "Executa imediatamente ao construir o Uni",
-                "Cria um Multi",
-                "Substitui a falha por um valor padrão"
+                "Executa imediatamente ao construir o Uni, antes de assinar",
+                "Cria um Multi a partir do item emitido pelo Uni",
+                "Substitui qualquer falha do Uni por um valor padrão"
               ],
               "answer": 0,
               "explanation": "Mutiny é lazy: a computação só acontece na assinatura. transform registra a função que será aplicada ao item quando ele chegar."
@@ -353,8 +353,8 @@
               "options": [
                 "chain achata um Uni retornado pela função",
                 "transform é assíncrono e chain é síncrono",
-                "chain só funciona com Multi",
-                "Não há diferença"
+                "chain só funciona com Multi e não aceita Uni",
+                "Não há diferença: só muda o nome entre as versões"
               ],
               "answer": 0,
               "explanation": "transform é para uma função que retorna um valor; chain é para uma função que retorna outro Uni, evitando Uni<Uni<T>>."
@@ -377,10 +377,10 @@
             {
               "question": "Qual a diferença entre recoverWithItem e recoverWithUni?",
               "options": [
-                "O primeiro substitui por um item imediato; o segundo por outro Uni que pode falhar",
-                "Os dois são idênticos",
-                "O primeiro só funciona em Multi",
-                "O segundo não permite fallback"
+                "O primeiro dá um item pronto; o segundo, um Uni que pode falhar",
+                "Os dois são idênticos, e só o nome muda entre Uni e Multi",
+                "O primeiro só funciona em Multi, e o segundo só em Uni",
+                "O segundo não permite fallback e apenas propaga a falha"
               ],
               "answer": 0,
               "explanation": "recoverWithItem devolve um valor conhecido. recoverWithUni delega a uma operação de fallback, que também pode falhar e precisa ser tratada."
@@ -388,10 +388,10 @@
             {
               "question": "Por que retry infinito é perigoso?",
               "options": [
-                "Porque o Mutiny não suporta retry",
+                "Porque o Mutiny não suporta retry e lança exceção ao tentar",
                 "Porque amplifica falhas e pode esgotar recursos sem limite",
-                "Porque bloqueia o event loop",
-                "Porque perde a assinatura"
+                "Porque bloqueia o event loop durante cada nova tentativa",
+                "Porque perde a assinatura original a cada nova tentativa"
               ],
               "answer": 1,
               "explanation": "Sem limite e backoff, o retry multiplica chamadas a uma dependência já degradada, piorando a indisponibilidade e consumindo threads, conexões e filas."
@@ -436,10 +436,10 @@
             {
               "question": "Qual é o risco de chamar JDBC dentro de um resource que retorna Multi?",
               "options": [
-                "Nenhum, pois o Multi cria uma thread",
+                "Nenhum, pois o Multi cria uma thread própria para o JDBC",
                 "Bloquear o event loop e degradar todas as requisições",
-                "Perder apenas o backpressure",
-                "O Multi vira Uni automaticamente"
+                "Perder apenas o backpressure, sem afetar outras requisições",
+                "O Multi vira Uni automaticamente quando o JDBC bloqueia"
               ],
               "answer": 1,
               "explanation": "O tipo de retorno não muda a natureza da chamada. JDBC bloqueia a thread que o executa; no event loop, isso trava o atendimento de outras conexões."
@@ -462,10 +462,10 @@
             {
               "question": "Em um consumidor reativo, quando o ack deve ser enviado?",
               "options": [
-                "Antes do processamento, para liberar o broker",
+                "Antes do processamento, para liberar o broker mais rápido",
                 "Depois que o efeito de negócio foi concluído com sucesso",
-                "Nunca",
-                "A cada lote de 1000 mensagens"
+                "Nunca: o broker reentrega sozinho tudo que ficou pendente",
+                "A cada lote de 1000 mensagens, independentemente do resultado"
               ],
               "answer": 1,
               "explanation": "Ack antecipado transforma falha em perda. O ack deve vir depois do commit/efeito; se o processamento falhar, a mensagem precisa ser reentregue ou enviada para DLQ."
@@ -473,10 +473,10 @@
             {
               "question": "Por que a ordem por chave importa em Kafka?",
               "options": [
-                "Porque o Kafka ordena globalmente",
-                "Porque eventos da mesma chave vão para a mesma partição e são processados em ordem",
-                "Porque o consumidor reativo não suporta concorrência",
-                "Porque o broker ordena por timestamp"
+                "Porque o Kafka ordena globalmente todos os eventos do tópico",
+                "Porque a mesma chave cai na mesma partição e é processada em ordem",
+                "Porque o consumidor reativo não suporta processamento concorrente",
+                "Porque o broker reordena as mensagens por timestamp na entrega"
               ],
               "answer": 1,
               "explanation": "Kafka garante ordem dentro de uma partição. Usar a chave de negócio (pedido, conta) na partição preserva a ordem dos eventos daquela entidade."
@@ -510,10 +510,10 @@
             {
               "question": "O que um bulkhead resolve?",
               "options": [
-                "Aumentar o throughput de qualquer operação",
-                "Isolar recursos para que uma dependência lenta não esgote todo o serviço",
-                "Eliminar a necessidade de retries",
-                "Melhorar a serialização JSON"
+                "Aumentar o throughput de qualquer operação, bloqueante ou não",
+                "Isolar recursos para que uma dependência lenta não esgote o serviço",
+                "Eliminar a necessidade de retries em dependências instáveis",
+                "Melhorar a serialização JSON dos objetos trocados com a dependência"
               ],
               "answer": 1,
               "explanation": "Bulkhead particiona a capacidade (threads, conexões, semáforos). Se uma dependência trava, apenas o compartimento dela satura; os demais continuam funcionando."
@@ -521,10 +521,10 @@
             {
               "question": "Por que uma fila ilimitada na frente de um pool é perigosa?",
               "options": [
-                "Porque o pool cresce sozinho",
+                "Porque o pool cresce sozinho para absorver a fila",
                 "Porque a latência sobe sem limite e a memória pode estourar",
-                "Porque o semáforo não funciona",
-                "Porque o Kafka rejeita a fila"
+                "Porque o semáforo não funciona quando há fila à frente",
+                "Porque o Kafka rejeita mensagens vindas de uma fila ilimitada"
               ],
               "answer": 1,
               "explanation": "A fila acumula trabalho que não será processado no tempo esperado. O cliente já desistiu, mas o servidor continua gastando memória e processando itens obsoletos."
@@ -547,10 +547,10 @@
             {
               "question": "Quando não se deve fazer retry?",
               "options": [
-                "Em timeout",
-                "Em erro 500",
+                "Em timeout de leitura de uma chamada idempotente",
+                "Em erro 500 de uma dependência sobrecarregada",
                 "Em erro 400 de validação ou falha permanente",
-                "Em conexão recusada"
+                "Em conexão recusada porque o serviço reiniciou"
               ],
               "answer": 2,
               "explanation": "Erros de validação e regras de negócio não vão mudar com nova tentativa. Retry serve para falhas transitórias, com limite e backoff."
@@ -558,10 +558,10 @@
             {
               "question": "O que o circuit breaker evita?",
               "options": [
-                "Latência de rede",
+                "A latência de rede entre os serviços chamadores",
                 "Chamadas repetidas a uma dependência já degradada",
-                "Erros de compilação",
-                "Uso de cache"
+                "Erros de compilação nas chamadas entre serviços",
+                "O uso de cache nas respostas de uma dependência"
               ],
               "answer": 1,
               "explanation": "Quando a taxa de falha passa do limite, o circuito abre e as chamadas falham rápido. Isso dá tempo para a dependência se recuperar e evita a cascata."
@@ -595,10 +595,10 @@
             {
               "question": "Por que não chamar collect().asList() em um stream infinito?",
               "options": [
-                "Porque o Mutiny proíbe",
+                "Porque o Mutiny proíbe esse operador em streams infinitos",
                 "Porque nunca termina e a memória cresce sem limite",
-                "Porque perde a ordem",
-                "Porque não compila"
+                "Porque a coleta em lista perde a ordem dos itens",
+                "Porque o código não compila em streams infinitos"
               ],
               "answer": 1,
               "explanation": "collect().asList() materializa todos os itens. Em um stream infinito ou muito grande, isso nunca retorna e esgota a memória."
@@ -606,10 +606,10 @@
             {
               "question": "Qual estratégia processa em lotes limitados?",
               "options": [
-                "buffer com tamanho e processamento sequencial ou concorrência limitada",
-                "retry infinito",
-                "publishOn",
-                "cache"
+                "buffer com tamanho fixo e concorrência limitada",
+                "retry infinito, que reprocessa o lote até dar certo",
+                "publishOn em um scheduler com pool ilimitado",
+                "cache dos itens já processados no lote"
               ],
               "answer": 0,
               "explanation": "buffer(n) agrupa até n itens e aplica backpressure a montante. Você processa o lote, confirma e segue; o tamanho precisa caber na memória e no tempo do commit."
@@ -641,10 +641,10 @@
             {
               "question": "Por que Thread.sleep em testes assíncronos é ruim?",
               "options": [
-                "Porque é lento e ainda assim instável",
-                "Porque não compila",
-                "Porque o JUnit proíbe",
-                "Porque bloqueia o garbage collector"
+                "Porque é lento e, mesmo assim, ainda fica instável",
+                "Porque não compila dentro de métodos de teste",
+                "Porque o JUnit proíbe chamadas bloqueantes em testes",
+                "Porque bloqueia o garbage collector durante a espera"
               ],
               "answer": 0,
               "explanation": "Sleep adiciona tempo fixo e não garante que a condição ocorreu. Awaitility e asserções reativas esperam pelo sinal, com timeout, sem depender de sorte."
@@ -653,9 +653,9 @@
               "question": "O que UniAsserter permite?",
               "options": [
                 "Verificar item, falha, cancelamento e timeout de um Uni",
-                "Criar um banco de dados",
-                "Substituir o JUnit",
-                "Compilar para native"
+                "Criar um banco de dados reativo em memória para o teste",
+                "Substituir o JUnit como motor de execução dos testes",
+                "Compilar a aplicação para native antes de testar"
               ],
               "answer": 0,
               "explanation": "UniAsserter assina o Uni e oferece asserções sobre o item, a falha e o cancelamento, com timeout configurável."
@@ -664,9 +664,9 @@
               "question": "O que StepVerifier faz?",
               "options": [
                 "Verifica a sequência de sinais de um Publisher",
-                "Cria mocks automaticamente",
-                "Mede uso de CPU",
-                "Gera relatório de cobertura"
+                "Cria mocks automaticamente dos Publishers do teste",
+                "Mede o uso de CPU de cada operador do pipeline",
+                "Gera relatório de cobertura dos operadores do stream"
               ],
               "answer": 0,
               "explanation": "StepVerifier permite declarar a sequência esperada de onNext, onComplete e onError, além de verificar demanda e cancelamento."
@@ -689,10 +689,10 @@
             {
               "question": "O que causa starvation em um pool pequeno?",
               "options": [
-                "Tarefas rápidas demais",
-                "Tarefas bloqueantes ocupando todas as threads enquanto esperam umas às outras",
-                "Uso de virtual threads",
-                "Cache hit alto"
+                "Tarefas rápidas demais, que esgotam o pool com muitas trocas",
+                "Tarefas bloqueantes que ocupam todas as threads do pool",
+                "Uso de virtual threads em um pool de plataforma pequeno",
+                "Cache hit alto, que mantém as threads ocupadas com leituras"
               ],
               "answer": 1,
               "explanation": "Se todas as threads do pool ficam bloqueadas aguardando tarefas que precisariam do mesmo pool, não há thread livre para progredir. Isolar pools ou não bloquear dentro deles é essencial."
@@ -700,10 +700,10 @@
             {
               "question": "Por que esquecer de assinar um Uni é um bug silencioso?",
               "options": [
-                "Porque o Uni lança exceção na construção",
-                "Porque nada executa até a assinatura, então o efeito simplesmente não acontece",
-                "Porque o Uni vira Multi",
-                "Porque a JVM otimiza a chamada"
+                "Porque o Uni lança exceção na construção se ninguém assinar",
+                "Porque nada executa até a assinatura, e o efeito não acontece",
+                "Porque o Uni vira Multi quando não é assinado a tempo",
+                "Porque a JVM otimiza e descarta a chamada ao Uni não usado"
               ],
               "answer": 1,
               "explanation": "Mutiny é lazy. Sem subscribe/await, a cadeia não é executada; não há erro, apenas um efeito ausente que pode passar despercebido em testes mal escritos."
@@ -711,10 +711,10 @@
             {
               "question": "Qual é o risco de manter buffers por conexão sem limite?",
               "options": [
-                "Aumento de latência apenas",
-                "Vazamento de memória e OOM sob carga",
-                "Perda de backpressure",
-                "Nenhum, pois o GC limpa tudo"
+                "Aumento de latência, sem impacto na memória",
+                "Vazamento de memória e OOM sob alta carga",
+                "Perda de backpressure, mas sem risco de OOM",
+                "Nenhum, pois o GC limpa os buffers sozinho"
               ],
               "answer": 1,
               "explanation": "Buffers por conexão sem limite crescem com a diferença entre produção e consumo. Sob carga, a memória estoura e derruba o processo; o GC não resolve referências ainda ativas."
