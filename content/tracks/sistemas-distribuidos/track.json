@@ -50,7 +50,7 @@
               "question": "O que o E de PACELC adiciona ao debate?",
               "options": [
                 "Que, sem partição, ainda há trade-off entre latência e consistência",
-                "Que, sem partição, ainda há trade-off entre latência e consistência",
+                "Que a durabilidade dos dados é mais importante que a disponibilidade",
                 "Que partições só importam em sistemas replicados entre regiões",
                 "Que todo sistema consistente precisa de consenso, mesmo sem falhas"
               ],
@@ -132,8 +132,8 @@
             {
               "question": "Por que medir latência com System.currentTimeMillis é uma armadilha?",
               "options": [
-                "Porque ele só tem resolução de segundos e arredonda medidas curtas",
                 "Porque o relógio de parede sofre ajuste do NTP e pode andar para trás",
+                "Porque ele só tem resolução de segundos e arredonda medidas curtas",
                 "Porque o valor depende do sistema operacional e não é portável",
                 "Porque o valor estoura um int de 32 bits e volta a zero com frequência"
               ],
