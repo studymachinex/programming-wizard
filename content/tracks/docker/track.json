@@ -46,10 +46,10 @@
             {
               "question": "Um container Linux roda no Docker Desktop de um Mac com chip Apple. Em qual kernel ele executa?",
               "options": [
-                "No kernel do macOS, porque o Docker traduz as chamadas de sistema",
-                "No kernel que vem dentro da imagem do container",
+                "No kernel do macOS, porque o Docker traduz as chamadas de sistema Linux para ele",
+                "No kernel que vem dentro da imagem do container, carregado quando ele inicia",
                 "No kernel Linux de uma VM leve criada pelo Docker Desktop",
-                "No kernel do hypervisor do Mac, que é compartilhado com os apps"
+                "No kernel do hypervisor do Mac, compartilhado com os apps do sistema"
               ],
               "answer": 2,
               "explanation": "Containers precisam de um kernel Linux. Em Mac e Windows, o Docker Desktop cria uma VM Linux leve e roda o Docker nela; os containers são processos desse kernel, não do macOS."
@@ -57,10 +57,10 @@
             {
               "question": "Num host Linux, o que `docker run --rm alpine uname -r` imprime em comparação com `uname -r` no host?",
               "options": [
-                "O mesmo kernel do host, porque o container não tem kernel próprio",
-                "O kernel do Alpine, que é diferente do host",
-                "Um kernel virtual criado para o container",
-                "Um erro, porque o Alpine não traz o comando uname"
+                "O mesmo kernel do host, porque o container não tem kernel próprio nem o carrega da imagem",
+                "O kernel do Alpine, que é mais enxuto e diferente do kernel do host",
+                "Um kernel virtual criado pelo Docker para o container, de versão própria",
+                "Um erro, porque o Alpine não traz o comando `uname` na imagem"
               ],
               "answer": 0,
               "explanation": "O Alpine fornece só o userspace (bibliotecas e binários). O kernel é o do host, compartilhado por todos os containers, e por isso os dois comandos mostram a mesma versão."
@@ -69,9 +69,9 @@
               "question": "Qual alternativa descreve corretamente uma diferença entre VM e container?",
               "options": [
                 "A VM compartilha o kernel do host; o container tem um kernel por aplicação",
-                "A VM é sempre mais rápida para iniciar que o container",
-                "O container isola por hardware virtual, e a VM por namespaces",
-                "A VM tem kernel próprio e leva um SO completo; o container é um processo com visão e recursos limitados"
+                "A VM sempre inicia mais rápido que o container, porque já tem o SO pronto",
+                "O container isola por hardware virtual, com um hypervisor próprio; a VM isola por namespaces e cgroups",
+                "A VM tem kernel próprio e SO completo; o container é um processo com visão e recursos limitados"
               ],
               "answer": 3,
               "explanation": "A VM virtualiza o hardware e roda um SO completo com kernel próprio (boot de segundos a minutos). O container é um processo do host isolado por namespaces e cgroups, e fica pronto em uma fração de segundo."
@@ -79,10 +79,10 @@
             {
               "question": "Por que o isolamento de segurança de containers é considerado mais fraco que o de VMs?",
               "options": [
-                "Containers não usam namespaces",
-                "O kernel compartilhado é uma superfície comum: um bug nele pode afetar todos os containers e o host",
-                "Containers sempre rodam como root no host",
-                "Containers não podem ter limites de CPU e memória"
+                "Containers não usam namespaces, e por isso enxergam os processos do host",
+                "O kernel é compartilhado: um bug nele pode afetar todos os containers e também o host",
+                "Containers sempre rodam como root no host, sem nenhuma forma de mudar isso",
+                "Containers não aceitam limites de CPU e memória, e um deles pode esgotar o host"
               ],
               "answer": 1,
               "explanation": "Na VM, o atacante precisaria atravessar também o hypervisor. No container, todos falam com o mesmo kernel, e uma falha nele serve a todos. Para código de terceiros, combine containers com VMs ou use gVisor e Kata."
@@ -116,10 +116,10 @@
             {
               "question": "Um container Java termina com exit code 137, sem stack trace e sem OutOfMemoryError. Qual é a causa mais provável?",
               "options": [
-                "A JVM ficou sem heap e lançou OutOfMemoryError",
-                "O kernel matou o processo (OOM killer) por ultrapassar o memory.max do cgroup",
-                "O docker stop enviou SIGTERM e a JVM encerrou normalmente",
-                "Uma exceção não tratada na aplicação"
+                "A JVM ficou sem heap e lançou OutOfMemoryError, que o Docker suprimiu do log",
+                "O kernel matou o processo (OOM killer) por ultrapassar o memory.max do cgroup do container",
+                "O docker stop enviou SIGTERM e a JVM encerrou normalmente, sem stack trace",
+                "Uma exceção não tratada na aplicação encerrou a thread principal sem imprimir nada"
               ],
               "answer": 1,
               "explanation": "137 é 128 + 9 (SIGKILL). O OOM killer do kernel mata o processo ao estourar o teto de memória do cgroup, sem dar à JVM a chance de lançar exceção. Confira `docker inspect -f '{{.State.OOMKilled}}'`."
@@ -128,9 +128,9 @@
               "question": "O processo Java de um container aparece como PID 1 dentro dele. Como ele aparece no host?",
               "options": [
                 "Com outro PID, porque cada namespace de PID numera os processos por conta própria",
-                "Como PID 1, o mesmo número",
-                "Não aparece, porque o host não enxerga o container",
-                "Como PID 0"
+                "Como PID 1, o mesmo número, porque o kernel preserva o PID do container",
+                "Não aparece, porque o host não enxerga os processos que rodam de dentro do container isolado",
+                "Como PID 0, o processo reservado do kernel para o container"
               ],
               "answer": 0,
               "explanation": "O mesmo processo tem um PID por namespace de PID em que aparece: 1 dentro do container e outro, como 4231, no host. O host enxerga tudo e pode sinalizar o processo pelo número real."
@@ -138,10 +138,10 @@
             {
               "question": "Qual é a diferença entre `chroot` e o `pivot_root` que o runc usa?",
               "options": [
-                "O chroot é mais seguro e por isso foi substituído",
-                "Os dois são idênticos; só mudam de nome",
-                "O pivot_root troca a raiz do namespace de montagem e desmonta a antiga; o chroot só muda onde o processo resolve `/` e permite escapes",
-                "O pivot_root só funciona em VMs"
+                "O chroot é mais seguro e por isso foi substituído pelo pivot_root na maioria das ferramentas atuais de container",
+                "Os dois são idênticos; o pivot_root é só o nome do chroot nos kernels novos",
+                "O pivot_root troca a raiz do namespace de montagem e desmonta a antiga; o chroot só muda onde `/` é resolvido",
+                "O pivot_root só funciona em VMs, enquanto o chroot é o único mecanismo que os containers usam para isolar o sistema de arquivos"
               ],
               "answer": 2,
               "explanation": "O chroot não troca a tabela de montagens, e um processo com privilégio pode escapar dele. O pivot_root, dentro de um mount namespace novo, substitui a raiz do namespace pela imagem e desmonta a raiz antiga."
@@ -164,10 +164,10 @@
             {
               "question": "Qual é a ordem correta dos componentes em um `docker run`?",
               "options": [
-                "docker CLI, containerd, dockerd, runc, containerd-shim",
+                "docker CLI, containerd, dockerd, runc, containerd-shim, processo",
                 "docker CLI, dockerd, containerd, containerd-shim, runc, processo",
-                "docker CLI, runc, containerd, dockerd",
-                "docker CLI, containerd-shim, dockerd, containerd, runc"
+                "docker CLI, runc, containerd, dockerd, containerd-shim, processo",
+                "docker CLI, containerd-shim, dockerd, containerd, runc, processo"
               ],
               "answer": 1,
               "explanation": "O CLI chama a Engine API do dockerd (REST no docker.sock); o dockerd chama o containerd por gRPC; o containerd inicia um shim; o shim chama o runc, que cria o processo e sai."
@@ -175,10 +175,10 @@
             {
               "question": "O que acontece com o runc depois de criar o processo do container?",
               "options": [
-                "Fica residente como pai do processo",
-                "Vira o PID 1 do container",
-                "Reinicia o container a cada falha",
-                "Termina; o containerd-shim fica como pai do processo e guarda stdout, stderr e o código de saída"
+                "Fica residente como pai do processo, guardando stdout, stderr e o código de saída até o container terminar",
+                "Vira o PID 1 do container e permanece até o processo terminar",
+                "Fica monitorando o processo e o reinicia a cada falha, segundo a restart policy",
+                "Termina; o containerd-shim vira o pai do processo e guarda stdout, stderr e o código de saída"
               ],
               "answer": 3,
               "explanation": "O runc faz o trabalho do kernel (clone, cgroups, pivot_root, exec) e sai. O shim permanece vivo, o que permite reiniciar o containerd, ou o dockerd com live-restore, sem derrubar os containers."
@@ -189,7 +189,7 @@
                 "Rede, volumes e logs",
                 "CLI, daemon e registry",
                 "Runtime, imagem e distribuição",
-                "Compose, Swarm e Kubernetes"
+                "Compose, Swarm e Kubernetes, os orquestradores"
               ],
               "answer": 2,
               "explanation": "A runtime-spec define como rodar um bundle (runc), a image-spec define manifesto, config e camadas, e a distribution-spec define a API HTTP de push e pull de um registry."
@@ -198,9 +198,9 @@
               "question": "Por que montar `/var/run/docker.sock` dentro de um container é perigoso?",
               "options": [
                 "Porque dá ao container controle total do Docker do host, equivalente a acesso root",
-                "Porque deixa o container mais lento",
-                "Porque desliga o isolamento de rede",
-                "Porque impede o uso de volumes"
+                "Porque deixa o container mais lento, já que cada chamada passa pelo daemon do host",
+                "Porque desliga o isolamento de rede do container, expondo todas as portas do host",
+                "Porque impede o uso de volumes no container, que passam a ser somente leitura"
               ],
               "answer": 0,
               "explanation": "Quem alcança o socket fala com a Engine API e pode criar containers privilegiados que montam o disco do host. Monte o socket apenas em ferramentas de confiança."
@@ -234,10 +234,10 @@
             {
               "question": "Por que o digest de uma imagem é imutável enquanto a tag não é?",
               "options": [
-                "Porque o digest é gerado pelo Docker Desktop",
-                "Porque tags são apagadas depois de 30 dias",
-                "O digest é o sha256 do conteúdo; a tag é só um apontador que o dono do repositório pode mover",
-                "Porque o digest é secreto"
+                "Porque o digest é gerado pelo Docker Desktop, que o fixa em cada máquina",
+                "Porque as tags são apagadas pelo registry depois de 30 dias, e o digest não",
+                "Porque o digest é o sha256 do conteúdo, e a tag é só um apontador que pode ser movido",
+                "Porque o digest é secreto, e só quem tem acesso de escrita no repositório o conhece e consegue alterá-lo"
               ],
               "answer": 2,
               "explanation": "Mudar um byte muda o hash. Já a tag é um nome que aponta para um digest e pode ser reapontada para outro. Para deploys imutáveis, use o digest."
@@ -245,10 +245,10 @@
             {
               "question": "O que o comando `docker tag nginx:1.27 registry.exemplo.com/loja/nginx:1.27` faz?",
               "options": [
-                "Cria um segundo nome para a mesma imagem local, sem copiar nada",
-                "Copia todas as camadas para o registry",
-                "Cria um container",
-                "Baixa a imagem do registry"
+                "Cria um segundo nome para a mesma imagem local, sem copiar nem duplicar nenhuma camada",
+                "Copia todas as camadas para o registry, que passa a guardar a imagem",
+                "Cria um container a partir da imagem, com o nome do registry",
+                "Baixa a imagem do registry para a máquina local, com o nome novo"
               ],
               "answer": 0,
               "explanation": "O tag só adiciona um nome. Quem envia dados ao registry é o `docker push`, e ele envia apenas as camadas que o registry ainda não tem."
@@ -256,9 +256,9 @@
             {
               "question": "Cem containers criados da mesma imagem ocupam, no disco, aproximadamente...",
               "options": [
-                "Cem vezes o tamanho da imagem",
-                "O tamanho de uma imagem, sem nenhum espaço extra",
-                "Metade da imagem, porque o Docker comprime",
+                "Cem vezes o tamanho da imagem, porque cada container recebe uma cópia completa",
+                "O tamanho de uma imagem, sem espaço extra, porque os containers só leem dela",
+                "Metade do tamanho da imagem, porque o Docker comprime as camadas compartilhadas",
                 "As camadas da imagem uma única vez, mais uma camada gravável por container"
               ],
               "answer": 3,
@@ -267,10 +267,10 @@
             {
               "question": "Uma imagem publicada só para `linux/amd64` é puxada em um nó `arm64` sem emulação. O que acontece?",
               "options": [
-                "Roda normalmente, sem diferença",
-                "Falha com `exec format error`",
-                "O Docker converte a imagem sozinho",
-                "O registry escolhe outra imagem"
+                "Roda normalmente, porque o kernel traduz as instruções de amd64 sozinho",
+                "Falha com `exec format error` ao iniciar o processo",
+                "O Docker converte a imagem sozinho para arm64 ao fazer o pull",
+                "O registry escolhe outra imagem compatível com `arm64` e a entrega no lugar"
               ],
               "answer": 1,
               "explanation": "Sem índice multi-arquitetura, o binário da outra arquitetura não executa. Publique um índice com `docker buildx` quando os ambientes forem mistos."
@@ -293,9 +293,9 @@
             {
               "question": "O container altera um arquivo que está em uma camada da imagem. O que o OverlayFS faz?",
               "options": [
-                "Altera o arquivo na camada da imagem",
-                "Recusa a escrita, porque a camada é somente leitura",
-                "Cria um whiteout para o arquivo",
+                "Altera o arquivo diretamente na camada da imagem, que é compartilhada entre os containers",
+                "Recusa a escrita, porque as camadas da imagem são somente leitura",
+                "Cria um whiteout para o arquivo e grava a versão nova em outro caminho",
                 "Copia o arquivo inteiro para a camada gravável e altera a cópia (copy-up)"
               ],
               "answer": 3,
@@ -304,10 +304,10 @@
             {
               "question": "Um `RUN rm` apaga um arquivo de 400 MB criado em uma instrução anterior do Dockerfile. O que acontece com o tamanho da imagem?",
               "options": [
-                "Cai 400 MB",
-                "Não muda: o arquivo continua na camada anterior e a nova camada só tem um whiteout",
-                "Cresce 400 MB",
-                "Cai pela metade"
+                "Cai 400 MB, porque a camada nova remove os blocos do arquivo apagado da camada anterior",
+                "Não muda: o arquivo continua na camada anterior e a nova camada só registra um whiteout dele",
+                "Cresce 400 MB, porque a camada nova guarda uma cópia do arquivo apagado",
+                "Cai cerca de 200 MB, porque o Docker comprime a camada que apagou o arquivo"
               ],
               "answer": 1,
               "explanation": "O whiteout esconde o arquivo na visão unificada, mas a camada que o criou continua na imagem e é baixada. Crie e apague na mesma instrução, ou use build multi-stage."
@@ -316,9 +316,9 @@
               "question": "Como o OverlayFS representa a remoção de um arquivo que existe em uma camada de baixo?",
               "options": [
                 "Grava na camada de cima um dispositivo de caractere 0/0 com o mesmo nome (whiteout)",
-                "Apaga o arquivo da camada de baixo",
-                "Move o arquivo para o /tmp",
-                "Zera o conteúdo do arquivo"
+                "Apaga o arquivo da camada de baixo, que passa a ficar menor",
+                "Move o arquivo da camada de baixo para um diretório temporário na camada de cima do overlay",
+                "Zera o conteúdo do arquivo na camada de baixo e o marca como vazio"
               ],
               "answer": 0,
               "explanation": "O whiteout é um arquivo especial do tipo dispositivo de caractere com número 0/0. Na visão unificada o original some; no tar de uma camada ele aparece como `.wh.<nome>`."
@@ -326,10 +326,10 @@
             {
               "question": "Qual ordem de instruções aproveita melhor o cache de camadas em um projeto Maven?",
               "options": [
-                "COPY . . primeiro e depois o build",
-                "O build primeiro e o COPY por último",
+                "COPY de todo o projeto primeiro e depois o build, para o Maven ver o código inteiro",
+                "O build primeiro e o COPY do código por último, para não invalidar o cache",
                 "COPY do pom.xml, resolver as dependências e só depois copiar o código",
-                "A ordem não afeta o cache"
+                "A ordem não afeta o cache, porque o Docker compara o conteúdo final da imagem"
               ],
               "answer": 2,
               "explanation": "O cache é em cascata: invalidou uma camada, as de cima são refeitas. Como o pom.xml muda pouco, as dependências ficam em cache, e uma mudança no código refaz só as últimas camadas."
@@ -352,10 +352,10 @@
             {
               "question": "O que o `docker stop` envia ao container e quanto tempo espera por padrão?",
               "options": [
-                "SIGKILL imediatamente",
+                "SIGKILL imediatamente, sem esperar o processo encerrar",
                 "SIGTERM e espera até 10 s antes de enviar SIGKILL",
-                "SIGINT e espera 30 s",
-                "SIGSTOP e não espera"
+                "SIGINT e espera 30 s antes de enviar SIGKILL",
+                "SIGSTOP e não espera, deixando o processo pausado"
               ],
               "answer": 1,
               "explanation": "O stop é o pedido educado: SIGTERM ao PID 1, com 10 segundos (`-t` muda) para ele terminar. Se ainda estiver vivo, o Docker envia SIGKILL."
@@ -363,9 +363,9 @@
             {
               "question": "Um container com `CMD java -jar app.jar` em shell form leva 10 s para parar e sai com 137. Por quê?",
               "options": [
-                "A JVM é lenta para encerrar",
-                "O Docker sempre demora 10 s",
-                "A imagem não tem JVM",
+                "A JVM é lenta para encerrar e leva exatamente 10 s para rodar os shutdown hooks",
+                "O Docker sempre espera 10 s antes de encerrar qualquer container, em qualquer situação de parada",
+                "A imagem não tem JVM instalada, e o shell espera 10 s antes de desistir",
                 "O shell é o PID 1 e não repassa o SIGTERM; o stop espera os 10 s e mata com SIGKILL"
               ],
               "answer": 3,
@@ -374,10 +374,10 @@
             {
               "question": "Como o `docker pause` congela um container?",
               "options": [
-                "Envia SIGSTOP ao processo",
-                "Salva o estado em disco e libera a memória",
-                "Usa o freezer do cgroup: o processo para sem ser notificado e a memória continua ocupada",
-                "Desliga a rede do container"
+                "Envia SIGSTOP ao processo, que o recebe e pode tratar antes de parar",
+                "Salva o estado do processo em disco e libera a memória do host, restaurando-o no `unpause`",
+                "Usa o freezer do cgroup: o processo para sem ser notificado e a memória segue ocupada",
+                "Desliga a rede do container e suspende o processo até a rede voltar"
               ],
               "answer": 2,
               "explanation": "O processo não recebe sinal algum e não pode reagir. Pausar não libera memória nem fecha conexões; os clientes só veem timeouts."
@@ -386,9 +386,9 @@
               "question": "Uma JVM sai com código 143 depois de um `docker stop`. O que isso indica?",
               "options": [
                 "Encerramento por SIGTERM (128 + 15), normalmente depois de rodar os shutdown hooks",
-                "Falta de memória",
-                "Uma exceção não tratada",
-                "Morte por SIGKILL"
+                "Falta de memória no container, com o código vindo do OOM killer do kernel",
+                "Uma exceção não tratada na aplicação, que a JVM converte em código 143",
+                "Morte por SIGKILL (128 + 9), depois de o prazo do `docker stop` esgotar sem o processo sair"
               ],
               "answer": 0,
               "explanation": "143 é 128 + 15. É o resultado esperado de um desligamento por SIGTERM em uma JVM, e confirma que o PID 1 recebeu o sinal. Já o 137 é SIGKILL."
@@ -411,10 +411,10 @@
             {
               "question": "Por que gravar o log em `/var/log/app.log` dentro do container é arriscado?",
               "options": [
-                "O Docker não permite escrever em /var/log",
-                "O arquivo fica visível para todos os containers",
+                "O Docker não permite escrever em `/var/log` dentro de containers",
+                "O arquivo fica visível para todos os containers do mesmo host, sem nenhum controle de acesso",
                 "O arquivo fica na camada gravável e some quando o container é removido ou recriado",
-                "O arquivo não pode passar de 1 MB"
+                "O arquivo não pode passar de 1 MB, e o Docker trunca o que ultrapassar"
               ],
               "answer": 2,
               "explanation": "A camada gravável acompanha o container. Depois de um crash e de uma recriação, o histórico se perdeu. Escreva em stdout e stderr e deixe o Docker e um coletor guardarem."
@@ -422,10 +422,10 @@
             {
               "question": "O que acontece com o driver `json-file` quando ninguém configura `max-size` e `max-file`?",
               "options": [
-                "Não faz rotação: o arquivo cresce até o container ser removido, e pode encher o disco do host",
-                "Gira a cada 10 MB automaticamente",
-                "Apaga os logs com mais de 7 dias",
-                "Passa a usar o driver local"
+                "Não faz rotação: o arquivo cresce até o container ser removido e pode encher o disco do host",
+                "Faz rotação a cada 10 MB automaticamente, mantendo os últimos 3 arquivos",
+                "Apaga os logs com mais de 7 dias, por uma política de limpeza padrão do daemon que roda todas as noites",
+                "Passa a usar o driver local, que roda a rotação sem configuração extra"
               ],
               "answer": 0,
               "explanation": "O json-file não gira sozinho. Em serviços de alto volume, o disco do host chega a 100% e derruba o Docker e os outros serviços. O driver `local` já traz rotação por padrão."
@@ -433,9 +433,9 @@
             {
               "question": "Você coloca `max-size` e `max-file` no `daemon.json` e reinicia o daemon. Quais containers são afetados?",
               "options": [
-                "Todos, imediatamente, inclusive os que já existiam",
-                "Nenhum, porque a opção é só para o Compose",
-                "Apenas os containers parados",
+                "Todos os containers, imediatamente, inclusive os que já existiam no host antes da mudança",
+                "Nenhum, porque a opção só vale para serviços criados pelo Compose",
+                "Apenas os containers parados, que leem a configuração ao iniciar de novo",
                 "Só os containers criados depois da mudança; os existentes precisam ser recriados"
               ],
               "answer": 3,
@@ -444,10 +444,10 @@
             {
               "question": "Um container usa o driver `fluentd` com o Docker 20.10 ou superior. O `docker logs` funciona?",
               "options": [
-                "Nunca funciona com drivers remotos",
-                "Funciona por causa do dual logging, que mantém um cache local do log",
-                "Só funciona com --privileged",
-                "Só funciona com o driver journald"
+                "Nunca funciona com drivers remotos, que não guardam cópia local do log",
+                "Funciona por causa do dual logging, que mantém um cache local do log do container",
+                "Só funciona com `--privileged`, que libera a leitura do socket do driver",
+                "Só funciona se o container usar também o driver `journald` ao mesmo tempo"
               ],
               "answer": 1,
               "explanation": "Desde o Docker 20.10, o dual logging guarda uma cópia local dos logs enviados por drivers remotos, e o `docker logs` volta a responder."
@@ -492,10 +492,10 @@
             {
               "question": "Como um container na bridge padrão alcança a internet, se o IP dele é privado?",
               "options": [
-                "O container recebe um IP público",
-                "Uma regra MASQUERADE do iptables reescreve a origem para o IP do host, e o conntrack desfaz a tradução na resposta",
-                "O dockerd encaminha cada pacote por um proxy",
-                "O roteador da operadora conhece a faixa 172.17.0.0/16"
+                "O container recebe um IP público do provedor, que o dockerd pede por DHCP ao iniciar o container",
+                "Uma regra MASQUERADE reescreve a origem para o IP do host, e o conntrack desfaz isso na resposta",
+                "O dockerd encaminha cada pacote por um proxy userland, que abre as conexões",
+                "O roteador da operadora conhece a faixa 172.17.0.0/16 e entrega as respostas ao host"
               ],
               "answer": 1,
               "explanation": "É o NAT de saída: no POSTROUTING, a origem 172.17.0.x vira o IP do host, e a tabela de conexões devolve a resposta ao container certo."
@@ -503,10 +503,10 @@
             {
               "question": "O que caracteriza `--network host`?",
               "options": [
-                "O container usa a pilha de rede do host: sem veth, sem NAT e sem isolamento de rede",
-                "O container ganha um IP na faixa da docker0",
-                "O container fica sem nenhuma rede",
-                "O container usa um DNS exclusivo"
+                "O container usa a pilha de rede do host: sem veth, sem NAT e sem nenhum isolamento de rede",
+                "O container ganha um IP na faixa da docker0, com NAT para a rede do host",
+                "O container fica sem nenhuma interface de rede, além do loopback",
+                "O container usa um servidor DNS exclusivo, separado do resolvedor do host e da docker0"
               ],
               "answer": 0,
               "explanation": "No modo host não há namespace de rede: o processo escuta diretamente nas portas do host. Em Docker Desktop, o host é a VM Linux, e não o seu sistema."
@@ -514,10 +514,10 @@
             {
               "question": "Quais interfaces um container com `--network none` enxerga?",
               "options": [
-                "A `eth0` e o `lo`",
-                "Todas as interfaces do host",
-                "Só o loopback `lo`",
-                "Nenhuma, nem o loopback"
+                "A `eth0` e o `lo`, com a `eth0` sem endereço IP",
+                "Todas as interfaces do host, mas sem conseguir enviar pacotes",
+                "Só o loopback `lo`, sem interface externa",
+                "Nenhuma, nem o loopback, porque a rede é desligada por completo"
               ],
               "answer": 2,
               "explanation": "O namespace de rede existe, mas só com o `lo`. Nada entra nem sai, e nem outros containers são alcançáveis."
@@ -540,10 +540,10 @@
             {
               "question": "A `api` lança `UnknownHostException: db` na bridge padrão. Qual é a solução recomendada?",
               "options": [
-                "Usar `--link` em todos os containers",
+                "Passar `--dns 172.17.0.1` ao subir a api, para a bridge padrão resolver os nomes",
                 "Criar uma rede com `docker network create` e subir os containers com `--network`",
-                "Fixar o IP do db na configuração da api",
-                "Editar o /etc/hosts da imagem"
+                "Fixar o IP do db na configuração da api e reiniciar o container do db com ele",
+                "Editar o `/etc/hosts` da imagem da api e gravar o nome do db na imagem"
               ],
               "answer": 1,
               "explanation": "Só redes definidas pelo usuário têm o DNS embutido. O --link é legado e o IP muda a cada recriação."
@@ -562,10 +562,10 @@
             {
               "question": "Dois containers estão em redes diferentes, sem `network connect`. O que acontece?",
               "options": [
-                "Eles se resolvem por nome, mas não trocam tráfego",
-                "Eles se alcançam pelo IP, mas não por nome",
+                "Eles se resolvem por nome, mas não trocam tráfego entre as redes",
+                "Eles se alcançam pelo IP, mas não por nome, porque o DNS é por rede",
                 "Eles não se alcançam nem se resolvem por nome",
-                "Eles se alcançam sempre pela docker0"
+                "Eles se alcançam sempre pela bridge docker0, que liga todas as redes"
               ],
               "answer": 2,
               "explanation": "Cada rede é isolada e o DNS embutido só conhece os containers das redes de quem pergunta. Para um container participar de duas redes, use `docker network connect`."
@@ -573,10 +573,10 @@
             {
               "question": "Sem um security manager e sem configuração, por quanto tempo a JVM guarda em cache um nome resolvido com sucesso?",
               "options": [
-                "Cerca de 30 segundos",
-                "Para sempre",
-                "Não guarda",
-                "Uma hora"
+                "Cerca de 30 segundos, o padrão do cache positivo",
+                "Para sempre, até a JVM reiniciar",
+                "Não guarda: consulta o DNS a cada chamada",
+                "Uma hora, como o cache de nomes do navegador e de outros clientes"
               ],
               "answer": 0,
               "explanation": "O padrão do OpenJDK é 30 segundos para o cache positivo (e 10 para o negativo). Em ambientes que recriam containers, defina `networkaddress.cache.ttl` com um valor baixo."
@@ -599,10 +599,10 @@
             {
               "question": "Como o Docker implementa `-p 8080:80` no host?",
               "options": [
-                "Com um proxy userland apenas, sem iptables",
-                "Com uma regra SNAT que reescreve a origem",
-                "Com uma regra DNAT na tabela nat (chain DOCKER) que reescreve o destino para o IP e a porta do container",
-                "Abrindo a porta 8080 dentro do container"
+                "Com um proxy userland apenas, o `docker-proxy`, sem nenhuma regra de iptables no host",
+                "Com uma regra SNAT na tabela nat que reescreve a origem para o IP do container, na saída",
+                "Com uma regra DNAT (chain DOCKER) que reescreve o destino para o IP e a porta do container",
+                "Abrindo a porta 8080 dentro do container, que passa a escutar no IP do host"
               ],
               "answer": 2,
               "explanation": "É NAT de destino: pacotes para a porta 8080 do host têm o destino trocado por 172.17.0.2:80 no PREROUTING. O docker-proxy cobre só o tráfego gerado no próprio host."
@@ -610,10 +610,10 @@
             {
               "question": "O `ufw deny 8080` está ativo, mas a porta publicada com `-p 8080:80` continua acessível. Por quê?",
               "options": [
-                "O tráfego publicado é encaminhado (FORWARD) por regras que o Docker grava antes das do UFW, e o UFW controla o INPUT",
-                "O UFW não funciona em Linux",
-                "O Docker desativa o UFW ao iniciar",
-                "A regra do UFW expira em uma hora"
+                "O tráfego publicado passa pela chain FORWARD, e o UFW só controla o INPUT",
+                "O UFW só filtra tráfego IPv6, e a porta publicada usa IPv4 no host da máquina",
+                "O Docker desativa o UFW ao iniciar o daemon, e a regra `deny` deixa de valer",
+                "A regra do UFW só vale depois de um `ufw reload`, e o Docker não o executa"
               ],
               "answer": 0,
               "explanation": "As regras do Docker são consultadas na chain de encaminhamento, e o UFW cuida do tráfego destinado ao host. Use `-p 127.0.0.1:8080:80` ou regras na chain DOCKER-USER."
@@ -621,10 +621,10 @@
             {
               "question": "Um servidor Java dentro do container escuta em `127.0.0.1:8080` e a porta é publicada com `-p 8080:8080`. Qual é o resultado?",
               "options": [
-                "Funciona normalmente",
-                "O Docker corrige o bind sozinho",
-                "A porta nem abre no host",
-                "A conexão é aceita pelo host, mas o servidor não responde: o tráfego chega pela eth0 do container, e ele só escuta no loopback"
+                "Funciona normalmente, porque o Docker liga o loopback do container ao loopback do host e repassa as conexões",
+                "O Docker corrige o bind sozinho, passando o servidor a escutar em `0.0.0.0` dentro do container",
+                "A porta nem abre no host, porque o `docker run` recusa o bind quando o servidor escuta em `127.0.0.1`",
+                "O host aceita a conexão, mas o servidor não responde: o tráfego chega pela `eth0` e ele só escuta no loopback"
               ],
               "answer": 3,
               "explanation": "O DNAT entrega o pacote à eth0 do container. Quem escuta só em 127.0.0.1 não atende esse tráfego, e o cliente vê uma resposta vazia (curl código 52). Faça o bind em 0.0.0.0."
@@ -632,10 +632,10 @@
             {
               "question": "O host não consegue falar com um container macvlan pela interface pai (`eth0`), mas o notebook consegue. Qual é a correção?",
               "options": [
-                "Desligar o firewall do host",
-                "Criar no host uma interface macvlan auxiliar (mac0) no mesmo pai, com uma rota para o container",
-                "Publicar a porta com -p",
-                "Trocar para a rede host"
+                "Desligar o firewall do host, que bloqueia o tráfego entre a interface pai e o container macvlan",
+                "Criar no host uma interface macvlan auxiliar (`mac0`) no mesmo pai, com uma rota para o container",
+                "Publicar a porta com `-p`, para o host alcançar o container pelo IP do host",
+                "Trocar o container para a rede host, em vez de usar macvlan"
               ],
               "answer": 1,
               "explanation": "É uma limitação do kernel: o tráfego entre a interface pai e as sub-interfaces macvlan não é entregue. Uma interface macvlan do próprio host resolve."
@@ -667,10 +667,10 @@
             {
               "question": "O que acontece com um volume nomeado quando o container que o usa é removido com `docker rm`?",
               "options": [
-                "Ele é removido junto, como a camada gravável",
+                "Ele é removido junto, como a camada gravável do container",
                 "Ele continua existindo, com os dados dentro",
-                "Ele é esvaziado, mas o nome continua registrado",
-                "Ele vira um volume anônimo"
+                "Ele é esvaziado, mas o nome continua registrado no Docker",
+                "Ele vira um volume anônimo, com um nome gerado pelo Docker"
               ],
               "answer": 1,
               "explanation": "Volume e container têm ciclos de vida independentes. O volume só some com `docker volume rm` (ou um prune), e isso falha enquanto algum container, mesmo parado, ainda o referencia."
@@ -678,9 +678,9 @@
             {
               "question": "Você monta uma pasta vazia do host em `/app`, onde a imagem tem o `app.jar`. O que o container enxerga em `/app`?",
               "options": [
-                "O `app.jar`, porque o conteúdo da imagem tem prioridade",
-                "Uma cópia do `app.jar` feita pelo Docker na primeira montagem",
-                "Um erro no `docker run`, sempre",
+                "O `app.jar`, porque o conteúdo da imagem tem prioridade sobre o bind mount",
+                "Uma cópia do `app.jar`, que o Docker faz na primeira montagem do bind mount",
+                "Um erro no `docker run`, porque a pasta do host precisa ter conteúdo",
                 "Só o conteúdo da pasta do host (vazia): o `app.jar` fica escondido"
               ],
               "answer": 3,
@@ -689,10 +689,10 @@
             {
               "question": "O que muda entre `-v ./config:/app/config` e `--mount type=bind,src=./config,dst=/app/config` quando `./config` não existe?",
               "options": [
-                "`-v` cria um diretório vazio de dono root e segue; `--mount` falha com `bind source path does not exist`",
-                "Os dois falham com a mesma mensagem",
-                "`-v` falha, e `--mount` cria o diretório",
-                "Os dois criam o diretório e iniciam o container"
+                "`-v` cria um diretório vazio de dono root e segue; `--mount` falha por caminho inexistente",
+                "Os dois falham com a mesma mensagem de caminho inexistente",
+                "`-v` falha com erro de caminho inexistente, e `--mount` cria o diretório vazio de dono root",
+                "Os dois criam o diretório vazio de dono root e iniciam o container normalmente"
               ],
               "answer": 0,
               "explanation": "O `-v` cria o caminho como diretório e esconde o erro de digitação (e, se era um arquivo, ele vira um diretório). O `--mount` valida a origem e falha cedo."
@@ -700,10 +700,10 @@
             {
               "question": "Um container usa `--tmpfs /cache:size=64m`. O que acontece com os dados em `/cache` quando ele para?",
               "options": [
-                "Ficam em `/var/lib/docker/tmpfs`",
-                "São gravados no disco do host em um arquivo temporário",
+                "Ficam em `/var/lib/docker/tmpfs`, e voltam na próxima vez que ele iniciar",
+                "São gravados no disco do host, em um arquivo temporário removido com o container",
                 "Somem: vivem só na memória e contam contra o limite dela",
-                "Passam para a camada gravável da imagem"
+                "Passam para a camada gravável do container, que os guarda até ele ser removido"
               ],
               "answer": 2,
               "explanation": "O tmpfs é um sistema de arquivos na RAM. Nada vai ao disco e tudo é perdido ao parar o container. Como ocupa memória, defina `size=` para não acabar em `OOMKilled`."
@@ -726,10 +726,10 @@
             {
               "question": "O processo roda como `app` (UID 10001) e o diretório do host montado pertence a `dev` (UID 1000), modo 755. O que acontece ao gravar nele?",
               "options": [
-                "Funciona, porque o nome `app` existe nos dois lados",
-                "Funciona, porque o Docker traduz os nomes de usuário",
+                "Funciona, porque o nome `app` existe nos dois lados e o kernel o compara",
+                "Funciona, porque o Docker traduz os nomes de usuário entre o container e o host durante a montagem",
                 "Falha: o kernel compara os números 10001 e 1000, e os nomes não atravessam a fronteira",
-                "Funciona, desde que o container tenha rodado como root antes"
+                "Funciona, desde que o container tenha rodado como root antes de gravar"
               ],
               "answer": 2,
               "explanation": "Cada arquivo guarda UID e GID numéricos; o nome vem de `/etc/passwd`, que é de cada imagem. Sem coincidência de números e com 755, a escrita é negada."
@@ -737,10 +737,10 @@
             {
               "question": "Como garantir que um volume nomeado novo nasça com o dono do usuário da aplicação?",
               "options": [
-                "Criar o diretório e fazer o `chown` no Dockerfile, antes da montagem e antes do `VOLUME`",
-                "Rodar `chmod 777` no host depois de criar o volume",
-                "Fazer o `chown` depois da instrução `VOLUME` no Dockerfile",
-                "Usar `docker volume create --owner app`"
+                "Criar o diretório e fazer o `chown` no Dockerfile, antes da instrução `VOLUME`",
+                "Rodar `chmod 777` no host depois de criar o volume, para qualquer usuário gravar",
+                "Fazer o `chown` no Dockerfile depois da instrução `VOLUME`, já com o diretório declarado",
+                "Usar `docker volume create --owner app`, que define o dono do diretório do volume"
               ],
               "answer": 0,
               "explanation": "Na primeira montagem de um volume vazio, o Docker copia o conteúdo da imagem, com dono e modo. Alterações feitas depois da instrução `VOLUME` são descartadas, e `docker volume create` não tem opção de dono."
@@ -748,9 +748,9 @@
             {
               "question": "O que faz `--volumes-from db` em um container de backup?",
               "options": [
-                "Copia os volumes do `db` para dentro da imagem do container de backup",
-                "Cria volumes novos com os mesmos nomes",
-                "Monta o diretório do host dentro do `db`",
+                "Copia os volumes do `db` para dentro da imagem do container de backup, antes de iniciá-lo",
+                "Cria volumes novos com os mesmos nomes dos volumes do `db`, vazios",
+                "Monta o diretório do host do container de backup dentro do `db`",
                 "Monta no container auxiliar os mesmos volumes do `db`, nos mesmos caminhos"
               ],
               "answer": 3,
@@ -759,10 +759,10 @@
             {
               "question": "Por que copiar com `tar` os arquivos de um Postgres em execução é arriscado?",
               "options": [
-                "O `tar` não consegue ler arquivos abertos",
-                "O resultado é, no máximo, crash-consistent e pode não abrir sem recuperação; prefira parar o container ou usar `pg_dump`",
-                "O Docker bloqueia a leitura de volumes em uso",
-                "O `tar` troca o dono dos arquivos do banco"
+                "O `tar` não consegue ler arquivos abertos pelo Postgres, e a cópia sai vazia ou truncada no meio",
+                "A cópia é, no máximo, crash-consistent e pode exigir recuperação; é melhor parar o container ou usar `pg_dump`",
+                "O Docker bloqueia a leitura de volumes em uso, e o `tar` recebe erro de permissão ao abrir os arquivos",
+                "O `tar` troca o dono dos arquivos do banco, e o Postgres recusa iniciar com eles depois da restauração"
               ],
               "answer": 1,
               "explanation": "Com o banco gravando, o backup equivale ao disco depois de uma queda de energia. Para ter garantia, pare o container, use a ferramenta do banco ou um snapshot, e teste a restauração."
@@ -796,10 +796,10 @@
             {
               "question": "Qual dos itens NÃO entra na chave de cache de uma instrução `COPY src ./src`?",
               "options": [
-                "O texto da instrução",
-                "A chave do passo anterior",
+                "O texto da instrução, exatamente como escrito no Dockerfile",
+                "A chave de cache do passo anterior, que encadeia os passos",
                 "O horário em que o build foi iniciado",
-                "O conteúdo dos arquivos copiados"
+                "O conteúdo dos arquivos copiados, por meio de um checksum"
               ],
               "answer": 2,
               "explanation": "A chave combina o texto, a chave do passo anterior e o conteúdo (checksum) dos arquivos copiados. O horário do build não participa: por isso um segundo build idêntico é todo `CACHED`."
@@ -807,10 +807,10 @@
             {
               "question": "Um Dockerfile tem `RUN apt-get update && apt-get install -y curl`. O texto não muda por seis meses. O que o BuildKit faz?",
               "options": [
-                "Reaproveita a camada antiga, com índices de pacotes de seis meses atrás, porque a chave de um RUN é só o texto",
-                "Refaz o passo, porque olha se o repositório de pacotes mudou",
-                "Refaz o passo, porque o tempo passou",
-                "Falha, pedindo `--no-cache`"
+                "Reaproveita a camada antiga, com índices de seis meses atrás, porque a chave de um RUN é o texto",
+                "Refaz o passo, porque consulta o repositório de pacotes e vê que o índice mudou desde que a camada foi gravada",
+                "Refaz o passo, porque o cache de camadas expira depois de algumas semanas sem uso",
+                "Falha com erro de cache vencido e pede `--no-cache` para o build poder continuar"
               ],
               "answer": 0,
               "explanation": "O RUN não consulta a rede nem o relógio. Para renovar, use `--no-cache` e `--pull`, ou mude o texto. Por isso `update` e `install` devem ficar no mesmo RUN."
@@ -818,9 +818,9 @@
             {
               "question": "O Dockerfile faz `COPY pom.xml .`, `RUN mvn dependency:go-offline`, `COPY src ./src` e `RUN mvn package`. Você altera um arquivo em `src/`. Quais passos são refeitos?",
               "options": [
-                "Os quatro",
-                "Só o `RUN mvn package`",
-                "O `COPY pom.xml` e o `go-offline`",
+                "Os quatro passos, porque a mudança em `src/` invalida o cache de todos",
+                "Só o `RUN mvn package`, que recompila usando os arquivos já copiados",
+                "O `COPY pom.xml` e o `go-offline`, que leem o diretório do projeto",
                 "O `COPY src ./src` e o `RUN mvn package`"
               ],
               "answer": 3,
@@ -829,10 +829,10 @@
             {
               "question": "Para que serve `RUN --mount=type=cache,target=/root/.m2`?",
               "options": [
-                "Para gravar o repositório Maven em uma camada da imagem final",
-                "Para manter o diretório entre builds, fora das camadas da imagem, de modo que só o que falta seja baixado",
-                "Para esconder o diretório do `docker history`",
-                "Para compartilhar o cache entre máquinas do CI automaticamente"
+                "Para gravar o repositório Maven em uma camada da imagem final, e reaproveitá-lo",
+                "Para manter o diretório entre builds, fora das camadas da imagem, e baixar só o que falta",
+                "Para esconder o diretório do `docker history`, sem guardá-lo entre builds",
+                "Para compartilhar o cache entre as máquinas do CI automaticamente, por meio do registry da imagem final"
               ],
               "answer": 1,
               "explanation": "O cache mount persiste entre builds na máquina do BuildKit e não faz parte das camadas. Em outra máquina ele não existe, a menos que o CI o exporte com `--cache-to`."
@@ -855,10 +855,10 @@
             {
               "question": "Você constrói com `docker build --build-arg TOKEN=abc123` e a imagem usa o `ARG TOKEN` em um `RUN`. Onde `abc123` aparece depois?",
               "options": [
-                "Em lugar nenhum: ARG some depois do build",
+                "Em lugar nenhum: o `ARG` some da imagem depois que o build termina",
                 "No `docker history` da imagem, em texto puro",
-                "Só no ambiente dos containers criados da imagem",
-                "Em `Config.Env`, mas nunca no `history`"
+                "Só no ambiente dos containers criados da imagem, como variável de ambiente",
+                "Em `Config.Env`, mas nunca no `docker history`"
               ],
               "answer": 1,
               "explanation": "O BuildKit grava o valor do ARG na instrução do histórico. O ARG não aparece no ambiente do container (isso é do ENV), mas o histórico é legível por quem baixa a imagem."
@@ -866,9 +866,9 @@
             {
               "question": "Qual é a forma correta de usar um token para baixar uma dependência privada durante o build?",
               "options": [
-                "`ARG TOKEN` e `RUN ... $TOKEN`, apagando o arquivo em um `RUN` seguinte",
-                "`ENV TOKEN=...` no Dockerfile",
-                "Copiar um `.npmrc` com o token e removê-lo depois",
+                "`ARG TOKEN` e `RUN ... $TOKEN`, apagando o arquivo baixado em um `RUN` seguinte da mesma imagem",
+                "`ENV TOKEN=...` no Dockerfile, com a variável removida em um `RUN` seguinte",
+                "Copiar um `.npmrc` com o token e removê-lo em um `RUN` seguinte",
                 "`RUN --mount=type=secret,id=tok ...` com `docker build --secret id=tok,src=arquivo`"
               ],
               "answer": 3,
@@ -877,10 +877,10 @@
             {
               "question": "Por que usar `USER 10001:10001` em vez de `USER app`?",
               "options": [
-                "O Kubernetes não consegue verificar `runAsNonRoot` com um nome, só com número",
-                "O Docker não aceita nomes em `USER`",
-                "Nomes fazem a imagem ficar maior",
-                "UIDs numéricos dão mais permissões que nomes"
+                "O Kubernetes não consegue verificar `runAsNonRoot` com um nome de usuário, só com número",
+                "O Docker não aceita nomes de usuário em `USER`, só números",
+                "Nomes de usuário fazem a imagem ficar maior, por causa do `/etc/passwd`",
+                "UIDs numéricos dão mais permissões que nomes, por não passarem pelo `/etc/passwd`"
               ],
               "answer": 0,
               "explanation": "O nome depende de `/etc/passwd` da imagem; a checagem de não-root do Kubernetes precisa de um UID numérico. Na JVM sem entrada no passwd, o `user.name` nem aparece (`?`): o que vale é o número."
@@ -888,10 +888,10 @@
             {
               "question": "Qual afirmação sobre `ARG` declarado antes do `FROM` é correta?",
               "options": [
-                "Ele vale em todos os estágios do Dockerfile",
-                "Ele vira `ENV` automaticamente",
-                "Ele vale só para a própria linha `FROM`; para usar dentro do estágio é preciso redeclarar",
-                "Ele é ignorado pelo BuildKit"
+                "Ele vale em todos os estágios do Dockerfile, sem precisar redeclarar",
+                "Ele vira `ENV` automaticamente e fica disponível no container em execução, sem redeclarar",
+                "Ele vale só para a própria linha `FROM`; dentro do estágio é preciso redeclará-lo",
+                "Ele é ignorado pelo BuildKit, que só lê `ARG` declarado depois do `FROM`"
               ],
               "answer": 2,
               "explanation": "É o ARG global: serve para parametrizar a base (`FROM temurin:${VERSAO}-jre`). Dentro do estágio, é preciso repetir `ARG VERSAO` para enxergá-lo."
@@ -914,10 +914,10 @@
             {
               "question": "Um Dockerfile termina em `CMD java -jar app.jar; echo fim`. O que acontece no `docker stop`?",
               "options": [
-                "A JVM recebe o SIGTERM e roda o shutdown hook",
-                "O Docker envia SIGINT em vez de SIGTERM",
-                "O container sai imediatamente com 0",
-                "O `sh` é o PID 1 e não repassa o sinal: o stop espera 10 s e termina com SIGKILL (137)"
+                "A JVM recebe o SIGTERM, roda o shutdown hook e o container sai com 143",
+                "O Docker envia SIGINT em vez de SIGTERM, e a JVM encerra pelo Ctrl+C",
+                "O `sh` encerra com o SIGTERM, o `echo fim` roda, e o container sai com 0 em poucos segundos",
+                "O `sh` é o PID 1 e não repassa o sinal: o stop espera 10 s e mata com SIGKILL (137)"
               ],
               "answer": 3,
               "explanation": "A forma shell executa `/bin/sh -c`, e com `;` ou `&&` o shell fica como PID 1 e engole o SIGTERM. A JVM só é encerrada pelo SIGKILL, sem hooks."
@@ -925,10 +925,10 @@
             {
               "question": "Qual a função de `exec \"$@\"` no fim de um entrypoint script?",
               "options": [
-                "Executar o comando em segundo plano",
-                "Substituir o shell pelo programa do CMD, que assume o PID 1 e recebe os sinais",
-                "Repetir o comando se ele falhar",
-                "Passar as variáveis de ambiente ao filho"
+                "Executar o comando do CMD em segundo plano, deixando o shell como PID 1",
+                "Substituir o shell pelo programa do CMD, que assume o PID 1 e passa a receber os sinais",
+                "Repetir o comando do CMD se ele falhar, até alcançar o limite de tentativas definido",
+                "Passar as variáveis de ambiente do entrypoint ao processo filho do CMD"
               ],
               "answer": 1,
               "explanation": "O `exec` troca o processo do shell pelo comando, sem criar um filho. Sem ele, o shell fica no meio e retém o sinal: volta o 137."
@@ -947,10 +947,10 @@
             {
               "question": "O que o `--init` (tini) resolve, e o que NÃO resolve?",
               "options": [
-                "Resolve o PID 1 e os zumbis, mas não atravessa um `sh` intermediário: a JVM continua sem receber o sinal",
-                "Resolve tudo, inclusive o `sh -c` intermediário",
-                "Só aumenta o prazo do `stop`",
-                "Substitui o shutdown hook"
+                "Resolve o PID 1 e os zumbis, mas não atravessa um `sh` intermediário: a JVM segue sem sinal",
+                "Resolve tudo, inclusive o `sh -c` intermediário, que passa a repassar os sinais recebidos à JVM",
+                "Só aumenta o prazo do `docker stop`, sem mudar quem recebe o sinal",
+                "Substitui o shutdown hook da JVM, que deixa de ser necessário no container com `--init`"
               ],
               "answer": 0,
               "explanation": "O tini vira o PID 1, repassa sinais ao filho e colhe zumbis. Se o filho é um `sh` que não repassa, a JVM neta é encerrada sem tratar o SIGTERM. A solução completa é a JVM ser o filho direto."
@@ -973,10 +973,10 @@
             {
               "question": "Um container está `unhealthy` há uma hora, com `restart: always`. O que o Docker Engine faz?",
               "options": [
-                "Nada: o estado é informação, e a política de restart só reage ao processo que termina",
-                "Reinicia o container no primeiro `unhealthy`",
-                "Remove o container e cria outro",
-                "Reinicia depois de `--retries` falhas"
+                "Nada: o estado é só informação, e a política de restart reage ao processo que termina",
+                "Reinicia o container no primeiro `unhealthy`, porque a política `always` observa o healthcheck",
+                "Remove o container e cria outro, a partir da mesma imagem",
+                "Reinicia o container depois de `--retries` falhas seguidas do healthcheck"
               ],
               "answer": 0,
               "explanation": "O Engine não age sobre `unhealthy`. Quem usa o estado é o Swarm, o Compose com `service_healthy`, proxies e ferramentas de autoheal. O Kubernetes ignora o HEALTHCHECK da imagem."
@@ -984,10 +984,10 @@
             {
               "question": "Para que serve `--start-period` no HEALTHCHECK?",
               "options": [
-                "Para definir o intervalo entre as sondas",
-                "Para limitar o tempo de cada sonda",
-                "Para dar uma carência: as falhas nesse período não contam, enquanto a aplicação sobe",
-                "Para reiniciar o container depois de um tempo"
+                "Para definir o intervalo entre as sondas, contado a partir do momento em que a aplicação sobe",
+                "Para limitar o tempo de cada sonda, que falha ao ultrapassá-lo",
+                "Para dar uma carência: as falhas nesse período não contam enquanto a aplicação sobe",
+                "Para reiniciar o container se a aplicação não ficar pronta a tempo"
               ],
               "answer": 2,
               "explanation": "Uma JVM com Spring leva dezenas de segundos para subir. Sem carência, o container viraria `unhealthy` antes de ficar pronto."
@@ -995,10 +995,10 @@
             {
               "question": "Qual é o contrato do comando de um HEALTHCHECK?",
               "options": [
-                "Imprimir `OK` na saída padrão",
+                "Imprimir `OK` na saída padrão, que o Docker lê para decidir o estado",
                 "Terminar com código 0 (saudável) ou 1 (não saudável)",
-                "Terminar sempre com 0 e escrever o estado em um arquivo",
-                "Abrir uma porta TCP"
+                "Terminar sempre com 0 e escrever o estado em um arquivo lido pelo daemon",
+                "Abrir uma porta TCP, que o daemon testa para decidir o estado"
               ],
               "answer": 1,
               "explanation": "O código de saída decide: 0 é saudável, 1 é não saudável (2 é reservado). Um comando ausente (127) deixa o container `unhealthy` para sempre."
@@ -1006,10 +1006,10 @@
             {
               "question": "O que o `.dockerignore` protege, e o que ele NÃO protege?",
               "options": [
-                "Protege a imagem inteira, inclusive de segredos copiados por outros caminhos",
-                "Protege só os logs do container",
-                "Protege o registry de pushs indevidos",
-                "Reduz o contexto e impede que o `COPY` leve arquivos como o `.env`, mas não protege um segredo que chegue à imagem por outro caminho"
+                "Protege a imagem inteira, inclusive de segredos copiados por outros caminhos do Dockerfile, como as instruções `RUN`, `ENV` e `ARG`",
+                "Protege só os logs do container, que ficam fora do contexto de build",
+                "Protege o registry de pushs indevidos, e não interfere no contexto enviado ao daemon pelo build",
+                "Reduz o contexto e impede o `COPY` de levar o `.env`, mas não protege um segredo que chegue à imagem por outro caminho"
               ],
               "answer": 3,
               "explanation": "Ele corta o contexto enviado ao BuildKit. Um segredo que entra por um ARG, por um COPY de outro lugar ou por um RUN continua vazando."
@@ -1032,10 +1032,10 @@
             {
               "question": "No multi-stage, o que compõe a imagem enviada ao registry?",
               "options": [
-                "Todos os estágios, em camadas separadas",
-                "O primeiro estágio, porque é o que compila",
+                "Todos os estágios, em camadas separadas dentro da mesma imagem",
+                "O primeiro estágio, porque é o que compila e gera o artefato",
                 "Apenas o último estágio (ou o indicado por `--target`)",
-                "Só os arquivos copiados com `COPY --from`, sem a base"
+                "Só os arquivos copiados com `COPY --from`, sem a imagem base do último estágio"
               ],
               "answer": 2,
               "explanation": "Os estágios anteriores ficam no cache de build e não vão para o registry. Por isso o JDK, o Maven e o `~/.m2` do estágio de build não pesam na imagem final."
@@ -1043,10 +1043,10 @@
             {
               "question": "Por que um JAR do Spring Boot extraído em camadas melhora o `docker pull` de uma nova release?",
               "options": [
-                "Porque o JAR fica menor que o fat jar",
-                "Porque só a camada `application/` (poucos KB) é nova; as dependências têm o mesmo digest e os nós não as baixam de novo",
-                "Porque o Docker comprime melhor camadas pequenas",
-                "Porque as dependências deixam de ser necessárias"
+                "Porque o JAR extraído fica menor que o fat jar, e o pull transfere menos bytes a cada release",
+                "Porque só a camada `application/` é nova; as dependências têm o mesmo digest e ficam em cache",
+                "Porque o Docker comprime melhor camadas pequenas e as envia em paralelo",
+                "Porque as dependências deixam de ser necessárias, já que o Spring as carrega das bibliotecas instaladas no host"
               ],
               "answer": 1,
               "explanation": "Num fat jar, qualquer commit gera 60 MB novos. Em camadas, as dependências (que mudam pouco) são uma camada própria e compartilhada entre releases."
@@ -1054,10 +1054,10 @@
             {
               "question": "Qual o risco de montar a JRE com `jlink` a partir da saída do `jdeps`?",
               "options": [
-                "O `jlink` não funciona com Java 21",
-                "A JRE gerada não roda em containers",
-                "A aplicação fica mais lenta por padrão",
-                "O `jdeps` não enxerga reflexão nem `ServiceLoader`: módulos como `jdk.crypto.ec` podem faltar e quebrar TLS ou JDBC só em runtime"
+                "O `jlink` não funciona com Java 21, e a JRE gerada precisa de uma versão anterior do JDK",
+                "A JRE gerada não roda dentro de containers, porque depende de bibliotecas do sistema do host, ausentes na imagem",
+                "A aplicação fica mais lenta por padrão, porque a JRE reduzida desliga o compilador JIT",
+                "O `jdeps` não vê reflexão nem `ServiceLoader`: módulos como `jdk.crypto.ec` podem faltar e quebrar o TLS"
               ],
               "answer": 3,
               "explanation": "Revise a lista de módulos e teste a imagem com o fluxo real. E lembre que a atualização de segurança da JVM passa a ser um rebuild da sua imagem."
@@ -1066,9 +1066,9 @@
               "question": "Com `docker run -m 512m` e sem flags de memória, qual é o heap máximo padrão de uma JVM 21 em container?",
               "options": [
                 "Cerca de 25% do limite (aprox. 128 MB)",
-                "Os 512 MB inteiros",
-                "75% do limite",
-                "O dobro do limite, usando swap"
+                "Os 512 MB inteiros, o limite do container",
+                "75% do limite, cerca de 384 MB",
+                "O dobro do limite, usando swap do host"
               ],
               "answer": 0,
               "explanation": "O padrão é 25% da memória disponível. Para usar mais, `-XX:MaxRAMPercentage=75`, deixando margem para metaspace, pilhas e memória nativa; senão o OOM killer (137) age antes de um `OutOfMemoryError`."
@@ -1091,10 +1091,10 @@
             {
               "question": "O que `latest` significa em `docker pull loja/api`?",
               "options": [
-                "A versão mais recente publicada no repositório",
-                "A imagem com o maior número de versão",
-                "O nome da tag usada quando nenhuma é informada, apontando para o que alguém marcou com esse nome (ou nada)",
-                "A imagem mais baixada"
+                "A versão mais recente publicada no repositório, escolhida pelo registry no momento do pull",
+                "A imagem com o maior número de versão entre as tags do repositório, comparado numericamente pelo registry a cada pull",
+                "A tag usada quando nenhuma é informada, apontando para o que alguém marcou com esse nome (ou nada)",
+                "A imagem mais baixada do repositório, segundo as estatísticas de uso mantidas pelo registry"
               ],
               "answer": 2,
               "explanation": "`latest` é só a tag padrão. Não tem relação com data nem com versão, e é reapontada manualmente (ou por script) como qualquer outra."
@@ -1102,10 +1102,10 @@
             {
               "question": "Os nós 1 a 3 rodam `loja/api:1.0`; alguém reenvia a tag `1.0` com outro conteúdo e o autoscaler cria o nó 4. O que acontece?",
               "options": [
-                "O nó 4 roda a mesma imagem dos demais, porque a tag é igual",
-                "O Docker bloqueia o pull da tag alterada",
-                "Os nós 1 a 3 são atualizados automaticamente",
-                "O nó 4 baixa o conteúdo novo, e o cluster passa a ter duas versões sob a mesma tag"
+                "O nó 4 roda a mesma imagem dos demais, porque o nome da tag é igual",
+                "O Docker bloqueia o pull da tag alterada, porque o digest mudou",
+                "Os nós 1 a 3 são atualizados automaticamente, e o cluster volta a ter uma versão só",
+                "O nó 4 baixa o conteúdo novo, e o cluster passa a ter duas versões sob a mesma tag de imagem"
               ],
               "answer": 3,
               "explanation": "A tag é um ponteiro mutável: o push troca o digest para o qual ela aponta. Os nós antigos não sabem da troca. A cura é referenciar por digest ou tornar as tags de versão imutáveis."
@@ -1113,10 +1113,10 @@
             {
               "question": "Em `docker pull loja/api:1.0@sha256:a1b2...`, qual valor o Docker usa?",
               "options": [
-                "A tag `1.0`, ignorando o digest",
+                "A tag `1.0`, ignorando o digest, que fica só como verificação opcional",
                 "O digest, e a tag fica só como comentário legível",
-                "O mais recente dos dois",
-                "Falha, porque os dois não podem coexistir"
+                "O mais recente dos dois, segundo a data de publicação no registry",
+                "Falha, porque a tag e o digest não podem aparecer juntos na mesma referência"
               ],
               "answer": 1,
               "explanation": "Com digest presente, o pull pede aquele conteúdo exato. É o que torna o deploy reprodutível."
@@ -1125,9 +1125,9 @@
               "question": "Qual é a forma recomendada de levar uma imagem de staging para produção?",
               "options": [
                 "Dar à mesma imagem (mesmo digest) a tag de produção, sem reconstruir",
-                "Reconstruir com o mesmo Dockerfile e a tag de produção",
-                "Reenviar a tag `latest`",
-                "Exportar a imagem com `docker save` e importar em produção"
+                "Reconstruir com o mesmo Dockerfile e a tag de produção, para garantir imagem limpa",
+                "Reenviar a tag `latest` apontando para a imagem de staging",
+                "Rebasear a imagem de staging sobre a base de produção e reenviá-la com a tag de produção"
               ],
               "answer": 0,
               "explanation": "Reconstruir \"a mesma versão\" produz outra imagem. Uma nova tag sobre o mesmo digest (`imagetools create`) garante que o que foi testado é o que roda."
@@ -1161,10 +1161,10 @@
             {
               "question": "Um container roda com `--restart always`. Você faz `docker stop` nele. O que acontece?",
               "options": [
-                "O daemon o reinicia em 100 ms",
+                "O daemon o reinicia em 100 ms, ignorando o comando de parada",
                 "Ele fica parado enquanto o daemon estiver de pé e volta quando o daemon reiniciar",
-                "Ele é removido",
-                "Ele fica parado para sempre, mesmo depois de um reboot"
+                "Ele é removido do host, porque a política `always` limpa os containers parados ao reiniciar",
+                "Ele fica parado para sempre, mesmo depois de um reboot do host"
               ],
               "answer": 1,
               "explanation": "Parar à mão cancela o reinício. Mas o `always` volta na próxima vez que o daemon subir (reboot, atualização do Docker). O `unless-stopped` é a política que respeita a parada manual também depois do reboot."
@@ -1172,10 +1172,10 @@
             {
               "question": "Qual é o comportamento de `--restart on-failure:3` para um processo que sempre sai com código 1?",
               "options": [
-                "Reinicia sem parar, com espera de 1 minuto",
-                "Roda uma vez e não reinicia",
+                "Reinicia sem parar, com espera de 1 minuto entre as tentativas, até alguém o parar",
+                "Roda uma vez e não reinicia, porque o código de saída é 1",
                 "Reinicia três vezes (quatro execuções) e fica `Exited`, com `RestartCount=3`",
-                "Reinicia três vezes e depois muda para `always`"
+                "Reinicia três vezes e depois passa a política para `always`"
               ],
               "answer": 2,
               "explanation": "O limite conta reinícios, não execuções, e é acumulado: mesmo com execuções longas, depois do terceiro reinício o container fica parado."
@@ -1194,10 +1194,10 @@
             {
               "question": "Um container `unhealthy` com `--restart always` e a JVM travada (viva). O que a política faz?",
               "options": [
-                "Reinicia o container no primeiro `unhealthy`",
-                "Reinicia depois de `--retries` falhas",
+                "Reinicia o container no primeiro `unhealthy`, porque a política `always` observa o healthcheck",
+                "Reinicia depois de `--retries` falhas seguidas do healthcheck, uma vez",
                 "Nada: a política só reage ao processo que termina, e o estado de saúde é só informação",
-                "Troca o container por um novo"
+                "Troca o container por um novo, criado a partir da mesma imagem"
               ],
               "answer": 2,
               "explanation": "Um processo vivo e doente não termina, então a política não age. É preciso um consumidor do estado de saúde (Swarm, autoheal, monitoramento) ou das métricas da aplicação."
@@ -1220,10 +1220,10 @@
             {
               "question": "Por que o `java.net.http.HttpClient` do JDK não serve para falar com o `docker.sock`?",
               "options": [
-                "Porque o Docker só aceita HTTP/2",
-                "Porque ele não suporta sockets Unix: é preciso abrir um `SocketChannel` com `UnixDomainSocketAddress` e escrever o HTTP à mão",
-                "Porque o socket exige TLS",
-                "Porque o JDK bloqueia caminhos fora do `/tmp`"
+                "Porque o Docker só aceita HTTP/2 no socket, e o `HttpClient` do JDK só usa HTTP/1.1 por padrão",
+                "Porque ele não fala por socket Unix: é preciso um `SocketChannel` com `UnixDomainSocketAddress` e HTTP escrito à mão",
+                "Porque o socket do Docker exige TLS com certificado de cliente, e o `HttpClient` do JDK não o aceita",
+                "Porque o JDK bloqueia caminhos fora do `/tmp` em qualquer cliente de rede, por segurança padrão"
               ],
               "answer": 1,
               "explanation": "O `HttpClient` só fala TCP. A partir do Java 16, `StandardProtocolFamily.UNIX` e `UnixDomainSocketAddress` conectam ao socket, mas o HTTP (pedido, cabeçalhos, chunked) fica por conta do cliente."
@@ -1231,10 +1231,10 @@
             {
               "question": "Um cliente pede `GET /v1.99/containers/json` a um daemon cuja API máxima é 1.54. O que acontece?",
               "options": [
-                "O daemon usa a versão 1.54 sem avisar",
-                "O daemon recusa com 400: `client version 1.99 is too new`",
-                "O daemon retorna a lista vazia",
-                "O pedido trava"
+                "O daemon usa a versão 1.54 sem avisar o cliente",
+                "O daemon recusa com 400 e a mensagem `client version 1.99 is too new`",
+                "O daemon retorna a lista vazia, porque nenhum container tem essa versão",
+                "O pedido trava até o cliente fechar a conexão, sem resposta do daemon"
               ],
               "answer": 1,
               "explanation": "A versão fica no caminho e é validada: acima do máximo ou abaixo do mínimo (`MinAPIVersion`) o daemon devolve 400 com uma mensagem. Por isso o cliente lê `ApiVersion` em `/version`."
@@ -1242,10 +1242,10 @@
             {
               "question": "O alerta do monitor nunca dispara, embora a listagem de containers funcione. A causa mais provável?",
               "options": [
-                "O `/events` exige autenticação",
-                "Os eventos `die` não existem",
-                "O decodificador chunked não sobrescreve `read(byte[], int, int)`: o `read` herdado bloqueia até encher o buffer, e o evento fica preso",
-                "O socket Unix fecha depois da primeira resposta"
+                "O `/events` exige autenticação por token, e o monitor recebe 401 que a aplicação não trata",
+                "Os eventos `die` não existem na API do Docker, e o monitor nunca recebe nenhum deles pelo socket",
+                "O decodificador chunked não sobrescreve `read(byte[], int, int)`: o `read` herdado bloqueia até encher o buffer",
+                "O socket Unix fecha depois da primeira resposta, e o monitor não reconecta ao daemon depois disso"
               ],
               "answer": 2,
               "explanation": "A resposta de `/events` é chunked e nunca termina. Sem devolver o que já chegou do chunk atual, o evento só aparece quando o próximo chegar."
@@ -1253,10 +1253,10 @@
             {
               "question": "Por que montar `-v /var/run/docker.sock:/var/run/docker.sock:ro` em um container ainda é perigoso?",
               "options": [
-                "Porque o `:ro` é ignorado pelo Docker Desktop",
-                "Porque o socket fica visível a outros containers",
-                "Porque o `ro` impede apenas escrever no arquivo do socket, não os pedidos HTTP feitos por ele; quem o alcança pode criar um container privilegiado com o disco do host",
-                "Porque o container perde acesso à rede"
+                "Porque o `:ro` é ignorado pelo Docker Desktop, que monta o socket sempre como leitura e escrita para os containers",
+                "Porque o socket fica visível a outros containers do host, mesmo com `:ro`, e qualquer um pode usá-lo",
+                "Porque o `ro` impede só a escrita no arquivo do socket, não os pedidos HTTP; quem o alcança cria um container privilegiado",
+                "Porque o container perde o acesso à rede ao montar o socket com `:ro`, e o daemon deixa de responder a ele"
               ],
               "answer": 2,
               "explanation": "A API não tem níveis de acesso. Acesso ao socket é acesso de root ao host. Se só leitura basta, use um proxy que filtre os endpoints ou um daemon rootless."
@@ -1291,9 +1291,9 @@
               "question": "Um arquivo antigo começa com `version: \"3.8\"`. O que o Compose v2 (`docker compose`) faz com essa chave?",
               "options": [
                 "Exige a chave para validar o arquivo, e recusa um arquivo sem ela",
-                "Ignora a chave e avisa que ela é obsoleta",
-                "Usa a versão para escolher qual daemon do Docker executar",
-                "Converte o arquivo para o formato do Swarm"
+                "Ignora a chave e avisa que ela é obsoleta, sem usá-la",
+                "Usa a versão para escolher qual daemon do Docker executa o arquivo",
+                "Converte o arquivo para o formato do Swarm, de acordo com a versão"
               ],
               "answer": 1,
               "explanation": "A chave `version:` é obsoleta: o Compose atual segue a Compose Specification e a ignora, com um aviso. O nome preferido do arquivo é `compose.yaml`."
@@ -1301,9 +1301,9 @@
             {
               "question": "No Compose, a API recebe `jdbc:postgresql://localhost:5432/loja` e falha com `Connection refused`, apesar de o serviço `db` estar saudável. Qual é a correção?",
               "options": [
-                "Usar o IP do container `db`, lido do `docker inspect`, porque muda pouco",
+                "Usar o IP do container `db`, lido do `docker inspect`, porque o endereço muda pouco entre reinícios",
                 "Declarar `links: [db]` na API, porque sem isso o nome não resolve",
-                "Publicar a porta 5432 do `db` no host e manter o `localhost`",
+                "Publicar a porta 5432 do `db` no host e manter o `localhost` na URL",
                 "Trocar o host da URL pelo nome do serviço: `jdbc:postgresql://db:5432/loja`"
               ],
               "answer": 3,
@@ -1313,9 +1313,9 @@
               "question": "O projeto `loja` tem o volume nomeado `pgdata` montado no Postgres. O que acontece com os dados depois de `docker compose down`?",
               "options": [
                 "Permanecem no volume `loja_pgdata`; só `down -v` os removeria",
-                "São apagados, porque o `down` remove tudo o que o projeto criou",
-                "São copiados para o diretório do projeto antes da remoção",
-                "Permanecem apenas se o container tiver `restart: always`"
+                "São apagados, porque o `down` remove tudo o que o projeto criou, inclusive volumes",
+                "São copiados para o diretório do projeto antes da remoção dos containers",
+                "Permanecem apenas se o container tiver `restart: always`, que protege o volume"
               ],
               "answer": 0,
               "explanation": "O `down` remove containers e a rede, mas preserva os volumes nomeados. Com `-v` os volumes declarados também são removidos, e o banco inteiro vai junto."
@@ -1324,9 +1324,9 @@
               "question": "Para o projeto `loja`, qual é a rede criada por padrão e o que ela oferece?",
               "options": [
                 "`docker0`, a bridge padrão, em que os containers se falam só por IP",
-                "`host`, em que os containers compartilham a pilha do host",
-                "`loja_default`, uma bridge definida pelo usuário, com DNS pelo nome do serviço",
-                "`loja_overlay`, uma rede overlay entre vários hosts"
+                "`host`, em que os containers compartilham a pilha de rede do host",
+                "`loja_default`, uma bridge definida pelo usuário, com DNS pelo nome de cada serviço",
+                "`loja_overlay`, uma rede overlay entre vários hosts, com DNS pelo nome do serviço"
               ],
               "answer": 2,
               "explanation": "O Compose cria `<projeto>_default`, uma bridge de usuário. Por isso o DNS embutido resolve o nome do serviço. Uma overlay exige o Swarm."
@@ -1360,10 +1360,10 @@
             {
               "question": "Um serviço `migra` executa a migração do schema e sai com código 0. Como a API passa a depender dele?",
               "options": [
-                "`condition: service_completed_successfully`",
-                "`condition: service_healthy`, com um healthcheck no `migra`",
+                "`condition: service_completed_successfully` no `depends_on` da API",
+                "`condition: service_healthy` no `depends_on` da API, com healthcheck no `migra`",
                 "`restart: always` na API até a migração terminar",
-                "`condition: service_started`, porque o job é rápido"
+                "`condition: service_started` no `depends_on` da API, porque o job é rápido"
               ],
               "answer": 0,
               "explanation": "`service_completed_successfully` espera o container terminar com sucesso. Um job que termina não tem um estado `healthy` útil, e `service_started` não garante que a migração acabou."
@@ -1371,10 +1371,10 @@
             {
               "question": "Com `service_healthy` configurado, por que a aplicação ainda precisa de retry com backoff?",
               "options": [
-                "Porque `service_healthy` não funciona com o Postgres",
-                "Porque o Compose ignora healthchecks fora do desenvolvimento",
-                "Porque o healthcheck só roda uma vez, na subida",
-                "Porque o banco pode cair e voltar depois da subida, e em produção a ordem de subida nem existe"
+                "Porque `service_healthy` não funciona com o Postgres, só com imagens que têm `curl`",
+                "Porque o Compose ignora healthchecks fora do ambiente de desenvolvimento",
+                "Porque o healthcheck roda uma única vez, na subida, e não volta a testar",
+                "Porque o banco pode cair depois da subida, e em produção nem existe ordem de subida"
               ],
               "answer": 3,
               "explanation": "O Compose cuida só da subida. Reinícios do banco, falhas de rede e orquestradores que iniciam tudo ao mesmo tempo exigem que a aplicação tolere a indisponibilidade, com espera crescente e jitter."
@@ -1382,10 +1382,10 @@
             {
               "question": "Por que o healthcheck do Postgres usa `pg_isready -h 127.0.0.1`, em vez de apenas `pg_isready`?",
               "options": [
-                "Para forçar IPv6, que é mais rápido",
-                "Para testar pela porta TCP, a que a aplicação usa, e não pelo socket Unix que o servidor temporário da inicialização também atende",
-                "Porque sem `-h` o comando não existe na imagem",
-                "Para reduzir o consumo de CPU do teste"
+                "Para forçar IPv6 na conexão, que é mais rápido que o socket Unix local do Postgres",
+                "Para testar pela porta TCP, a da aplicação, e não pelo socket Unix do servidor temporário de inicialização",
+                "Porque sem `-h` o comando `pg_isready` não existe dentro da imagem oficial do Postgres",
+                "Para reduzir o consumo de CPU do teste, que evita a resolução de nomes a cada sonda do Docker"
               ],
               "answer": 1,
               "explanation": "Na primeira inicialização, a imagem sobe um servidor temporário que só escuta no socket Unix. Testar pela TCP garante que o healthcheck passa apenas quando o servidor definitivo abre a porta."
@@ -1417,10 +1417,10 @@
             {
               "question": "Um cluster Swarm tem 4 managers. Quantos podem falhar sem que o cluster perca o quórum?",
               "options": [
-                "Nenhum, porque 4 é par",
+                "Nenhum, porque com um número par de managers o Raft não elege líder",
                 "1, o mesmo que um cluster de 3 managers",
-                "2, a metade dos managers",
-                "3, todos menos um"
+                "2, a metade dos managers, porque o quórum é maioria simples de 4",
+                "3, todos menos um, porque um manager sozinho já mantém o quórum"
               ],
               "answer": 1,
               "explanation": "O quórum é a maioria: com 4 managers são necessários 3, então só 1 pode falhar, o mesmo que com 3. Por isso se usa um número ímpar (3 ou 5)."
@@ -1428,9 +1428,9 @@
             {
               "question": "Um serviço foi publicado com `-p 8080:80` (ingress) e roda em 2 dos 3 nós. O que acontece com uma conexão ao nó sem réplica, na porta 8080?",
               "options": [
-                "É recusada, porque o nó não tem uma task",
-                "É aceita, mas só se o nó for um manager",
-                "Fica pendente até uma réplica ser criada nesse nó",
+                "É recusada, porque o nó não tem uma task do serviço rodando",
+                "É aceita, mas só se o nó for um manager do cluster Swarm",
+                "Fica pendente até uma réplica ser criada nesse nó pelo escalonador do Swarm",
                 "É aceita e encaminhada, pelo routing mesh, a uma task viva em outro nó"
               ],
               "answer": 3,
@@ -1439,10 +1439,10 @@
             {
               "question": "Uma aplicação atrás do Swarm precisa enxergar o IP real do cliente, para aplicar limites por IP. Qual publicação serve?",
               "options": [
-                "`mode=ingress`, que preserva o IP de origem",
-                "`--endpoint-mode dnsrr` junto com `-p`",
+                "`mode=ingress`, que preserva o IP de origem do cliente",
+                "`--endpoint-mode dnsrr` junto com `-p`, que preserva o IP de origem",
                 "`--publish mode=host`, que dispensa o NAT do ingress",
-                "Nenhuma: o Swarm sempre substitui o IP de origem"
+                "Nenhuma: o Swarm sempre substitui o IP de origem do cliente"
               ],
               "answer": 2,
               "explanation": "O ingress faz NAT e a aplicação vê o IP do nó. Com mode=host, a porta fica no próprio nó da task e o IP do cliente chega intacto (é comum usar junto com o modo global)."
@@ -1450,10 +1450,10 @@
             {
               "question": "Qual a diferença entre `stop-first` (padrão) e `start-first` em um rolling update?",
               "options": [
-                "Em `start-first`, a nova task inicia antes de a antiga parar, e a capacidade se mantém ao custo de recursos extras",
-                "Em `start-first`, todas as tasks trocam de uma vez só",
-                "Em `stop-first`, o rollback é automático",
-                "Não há diferença: só muda o nome do campo"
+                "Em `start-first`, a nova task sobe antes de a antiga parar, o que gasta mais recursos",
+                "Em `start-first`, todas as tasks trocam de uma vez só, e o serviço fica fora do ar durante a troca",
+                "Em `stop-first`, o rollback é automático, e em `start-first` o rollback precisa ser feito manualmente",
+                "Não há diferença: só muda o nome do campo, e o comportamento da atualização é o mesmo"
               ],
               "answer": 0,
               "explanation": "Com stop-first, a task antiga para antes da nova iniciar, e a capacidade cai por instantes. Com start-first, a nova sobe primeiro. O rollback automático é controlado por failure_action."
@@ -1476,10 +1476,10 @@
             {
               "question": "Um cliente gRPC abre uma conexão com o VIP de um serviço de 3 tasks e a reutiliza por horas. O que se observa?",
               "options": [
-                "As chamadas se distribuem por igual entre as 3 tasks",
-                "Cada chamada gera um novo IP no DNS",
-                "As chamadas vão para a mesma task, porque o VIP balanceia por conexão e não por requisição",
-                "O Swarm fecha a conexão a cada minuto para redistribuir"
+                "As chamadas se distribuem por igual entre as 3 tasks, requisição a requisição, graças ao VIP",
+                "Cada chamada gera um novo IP no DNS, e o cliente alterna entre as tasks",
+                "As chamadas vão para a mesma task, porque o VIP balanceia por conexão, e não por cada requisição",
+                "O Swarm fecha a conexão a cada minuto para redistribuir as chamadas"
               ],
               "answer": 2,
               "explanation": "O IPVS opera na camada 4 e decide uma vez, na abertura da conexão. Para distribuir requisições, use dnsrr com balanceamento no cliente ou um proxy L7."
@@ -1488,9 +1488,9 @@
               "question": "O que acontece ao criar `docker service create --endpoint-mode dnsrr -p 9090:80 nginx`?",
               "options": [
                 "O Swarm recusa: porta publicada em ingress não pode ser usada com dnsrr",
-                "Funciona, e a porta abre em todos os nós",
-                "Funciona, mas sem balanceamento",
-                "O serviço é criado em modo global"
+                "Funciona, e a porta 9090 abre em todos os nós do cluster, balanceada pelo routing mesh",
+                "Funciona, mas sem balanceamento entre as tasks do serviço",
+                "O serviço é criado em modo global, com uma task por nó"
               ],
               "answer": 0,
               "explanation": "O ingress depende do VIP e do IPVS, que o dnsrr não cria. Só a publicação em mode=host é compatível com dnsrr."
@@ -1498,10 +1498,10 @@
             {
               "question": "Por que a interface de um container em uma rede overlay tem MTU 1450?",
               "options": [
-                "Porque o Swarm limita o tamanho dos pacotes por segurança",
+                "Porque o Swarm limita o tamanho dos pacotes por segurança, em todas as redes",
                 "Porque o encapsulamento VXLAN acrescenta cerca de 50 bytes a cada pacote",
-                "Porque o 4789/udp só aceita datagramas menores",
-                "Porque a criptografia IPsec está sempre ligada"
+                "Porque o 4789/udp só aceita datagramas menores que a MTU da interface",
+                "Porque a criptografia IPsec está sempre ligada nas redes overlay"
               ],
               "answer": 1,
               "explanation": "O VXLAN encapsula o quadro original em UDP, o que acrescenta cabeçalhos (cerca de 50 bytes). O container reduz o MTU para que o pacote encapsulado caiba nos 1500 do caminho físico."
@@ -1509,10 +1509,10 @@
             {
               "question": "Um cliente Java usa dnsrr e depois de uma troca de tasks ainda tenta IPs que não existem mais. Qual é uma causa provável?",
               "options": [
-                "O Swarm não atualiza o DNS interno",
-                "O dnsrr devolve sempre os mesmos IPs",
-                "O VIP foi removido pelo Swarm",
-                "O cache de DNS do InetAddress (por padrão 30 s) mantém a resposta antiga"
+                "O Swarm não atualiza o DNS interno quando as tasks são trocadas",
+                "O dnsrr devolve sempre os mesmos IPs, mesmo depois da troca das tasks do serviço, até o fim do TTL",
+                "O VIP foi removido pelo Swarm, e o cliente usa o último endereço",
+                "O cache de DNS do `InetAddress` (por padrão 30 s) mantém a resposta antiga"
               ],
               "answer": 3,
               "explanation": "A JVM guarda as respostas em cache (networkaddress.cache.ttl, 30 s por padrão sem SecurityManager). Reduza o valor ou renove a lista explicitamente."
@@ -1544,10 +1544,10 @@
             {
               "question": "Sem user namespace, a qual UID do host corresponde o UID 0 de um processo dentro do container?",
               "options": [
-                "Ao UID 100000, uma faixa reservada pelo Docker",
+                "Ao UID 100000, uma faixa reservada pelo Docker para o container",
                 "Ao próprio UID 0 do host: o kernel não traduz o UID",
-                "Ao UID 65534 (nobody), por segurança",
-                "A nenhum UID: o kernel bloqueia o root em containers"
+                "Ao UID 65534 (nobody), por segurança, em todos os containers",
+                "A nenhum UID do host: o kernel bloqueia o root dentro de containers"
               ],
               "answer": 1,
               "explanation": "Sem userns, o UID é o mesmo. O que contém o processo são as capabilities, o seccomp, o AppArmor ou SELinux e os namespaces. Com userns-remap ou rootless, o UID 0 do container passa a ser um UID sem privilégios no host."
@@ -1555,9 +1555,9 @@
             {
               "question": "Uma API Java escuta em uma porta alta e conversa com um banco. Qual é a configuração de capabilities de menor privilégio?",
               "options": [
-                "`--privileged`, para evitar erros de permissão",
-                "`--cap-add ALL --cap-drop NET_ADMIN`",
-                "`--security-opt seccomp=unconfined`",
+                "`--privileged`, para evitar erros de permissão na aplicação",
+                "`--cap-add ALL --cap-drop NET_ADMIN`, removendo só a capability de rede",
+                "`--security-opt seccomp=unconfined`, para a JVM não ser bloqueada",
                 "`--cap-drop ALL`, acrescentando só o que um erro concreto exigir"
               ],
               "answer": 3,
@@ -1566,10 +1566,10 @@
             {
               "question": "Por que montar `/var/run/docker.sock` em um container equivale a dar root no host?",
               "options": [
-                "Quem controla o socket pode criar um container privilegiado com o `/` do host montado",
-                "Porque o socket contém a senha do root do host",
-                "Porque o container passa a usar a rede do host",
-                "Porque o Docker desliga o seccomp para containers com o socket"
+                "Porque quem controla o socket pode criar um container privilegiado com o `/` do host montado nele",
+                "Porque o socket contém a senha do root do host em um arquivo que qualquer container consegue ler",
+                "Porque o container passa a usar a rede do host em vez da sua, e enxerga os serviços locais",
+                "Porque o Docker desliga o seccomp dos containers que montam o socket"
               ],
               "answer": 0,
               "explanation": "O socket é a API do daemon, que roda como root. Um processo com acesso a ele cria containers à vontade, inclusive com `--privileged -v /:/host`. Use um proxy de socket com permissões limitadas ou o modo rootless."
@@ -1577,10 +1577,10 @@
             {
               "question": "Qual é a diferença principal entre userns-remap e o modo rootless?",
               "options": [
-                "O userns-remap só funciona em Windows",
-                "Não há diferença: são dois nomes para a mesma opção",
-                "No userns-remap o daemon segue como root e mapeia o UID 0 do container para um UID sem privilégios; no rootless, o próprio dockerd roda sem root",
-                "O rootless mantém o root do container igual ao root do host"
+                "O userns-remap só funciona em Windows, enquanto o rootless só funciona em Linux, com kernel recente",
+                "Não há diferença: são dois nomes para a mesma opção do daemon",
+                "No userns-remap o daemon segue como root e mapeia o UID 0 do container para um UID sem privilégios; no rootless, o dockerd roda sem root",
+                "O rootless mantém o root do container igual ao root do host, e o userns-remap faz o mesmo com o UID 0"
               ],
               "answer": 2,
               "explanation": "Nos dois, uma fuga do container deixa o atacante sem privilégios. No rootless, uma falha no próprio dockerd também não dá root, ao custo de limitações (portas baixas, rede, storage, cgroup v2)."
@@ -1603,10 +1603,10 @@
             {
               "question": "Qual é o objeto correto a ser assinado com o cosign?",
               "options": [
-                "A tag `:1.4.2`, que é fácil de lembrar",
-                "O nome do repositório",
-                "O Dockerfile usado no build",
-                "O digest da imagem (`@sha256:...`)"
+                "A tag `:1.4.2`, que é fácil de lembrar e identifica a versão",
+                "O nome do repositório, que agrupa todas as versões da imagem",
+                "O Dockerfile usado no build, que descreve como a imagem foi feita",
+                "O digest da imagem (`@sha256:...`), que identifica o conteúdo"
               ],
               "answer": 3,
               "explanation": "A tag é mutável: pode apontar para outra imagem depois da assinatura. O digest identifica o conteúdo exato. Assine e verifique sempre o digest."
@@ -1614,10 +1614,10 @@
             {
               "question": "Por que entregar a senha em `DB_PASSWORD_FILE`, apontando para `/run/secrets/db_password`, é melhor que `-e DB_PASSWORD=...`?",
               "options": [
-                "A variável aparece em `docker inspect` e em `/proc/<pid>/environ` e é herdada pelos filhos; com o arquivo, o ambiente só carrega o caminho",
-                "Porque o arquivo é sempre criptografado em disco no host",
-                "Porque variáveis de ambiente não funcionam em Java",
-                "Porque o arquivo dispensa permissões de leitura"
+                "Porque a variável aparece em `docker inspect` e em `/proc/<pid>/environ` e vai para os filhos; com o arquivo, o ambiente só leva o caminho",
+                "Porque o arquivo é sempre criptografado em disco no host, e a variável de ambiente não é, em nenhum caso",
+                "Porque variáveis de ambiente não funcionam em aplicações Java rodando dentro de containers do Docker",
+                "Porque o arquivo dispensa permissões de leitura, e a variável de ambiente exige permissão de root"
               ],
               "answer": 0,
               "explanation": "Variáveis vazam em inspeção, dumps, logs e processos filhos. O arquivo, montado em /run/secrets (tmpfs no Swarm, bind mount no Compose), mantém o valor fora do ambiente. A proteção do arquivo de origem continua sendo sua."
@@ -1625,10 +1625,10 @@
             {
               "question": "O que faz `docker buildx build --sbom=true --provenance=mode=max`?",
               "options": [
-                "Escaneia a imagem e bloqueia o build se houver CVEs",
-                "Assina a imagem com o cosign automaticamente",
-                "Anexa à imagem attestations: o SBOM (lista do conteúdo) e o provenance SLSA (como e de onde foi construída)",
-                "Remove da imagem os pacotes sem uso"
+                "Escaneia a imagem e bloqueia o build se houver CVEs conhecidas, com base no SBOM gerado",
+                "Assina a imagem com o cosign automaticamente ao fim do build, usando a chave do usuário",
+                "Anexa à imagem attestations: o SBOM (lista do conteúdo) e o provenance SLSA (como foi feita)",
+                "Remove da imagem os pacotes sem uso, listados no SBOM, e gera uma imagem menor que a original"
               ],
               "answer": 2,
               "explanation": "O BuildKit gera duas attestations, anexadas ao índice OCI: um SBOM (por exemplo em SPDX) e um provenance no formato SLSA. Scan e assinatura são etapas separadas."
@@ -1636,10 +1636,10 @@
             {
               "question": "Qual afirmação sobre o Docker Content Trust é a mais adequada hoje?",
               "options": [
-                "É o único jeito de assinar imagens e deve ser usado em projetos novos",
-                "É o mecanismo histórico, baseado no Notary v1, hoje tratado como legado; o caminho atual é o cosign (Sigstore)",
-                "Substitui o digest e o scan de vulnerabilidades",
-                "Funciona só em Swarm"
+                "É o único jeito de assinar imagens, e deve ser usado em projetos novos",
+                "É o mecanismo histórico, baseado no Notary v1 e hoje legado; o caminho atual é o cosign",
+                "Substitui o digest e o scan de vulnerabilidades, que deixam de ser necessários nas imagens assinadas",
+                "Funciona só em Swarm, onde o daemon valida as assinaturas dos serviços"
               ],
               "answer": 1,
               "explanation": "O Content Trust (DOCKER_CONTENT_TRUST=1) usa o Notary v1. O ecossistema migrou para o Sigstore e para o Notation. Reconhecer o nome ajuda a ler documentação antiga."
