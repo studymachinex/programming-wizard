@@ -38,10 +38,10 @@
             {
               "question": "Qual sinal do enunciado aponta com mais força para uma janela deslizante?",
               "options": [
-                "Pedido de todos os subconjuntos possíveis",
-                "Maior ou menor subarray/substring contígua com uma condição",
-                "Grafo com dependências entre tarefas",
-                "Consulta de mediana em um stream"
+                "Pedido de todos os subconjuntos possíveis do array de entrada",
+                "Maior ou menor subarray contíguo que satisfaz uma condição",
+                "Grafo com dependências entre tarefas que precisam ser ordenadas",
+                "Consulta da mediana de um fluxo contínuo de números recebidos"
               ],
               "answer": 1,
               "explanation": "Janela deslizante explora intervalos contíguos cuja validade pode ser mantida com dois ponteiros; subconjuntos pedem backtracking ou bitmask."
@@ -49,10 +49,10 @@
             {
               "question": "A restrição n <= 20 costuma sugerir qual complexidade?",
               "options": [
-                "O(log n)",
-                "O(n)",
+                "O(log n), com busca binária sobre a resposta",
+                "O(n), com uma única passada pelos dados",
                 "O(2^n) com bitmask ou backtracking",
-                "O(n^3) obrigatoriamente"
+                "O(n^3), com três loops aninhados sobre a entrada"
               ],
               "answer": 2,
               "explanation": "Com n <= 20, 2^20 é cerca de um milhão, então enumerar subconjuntos com bitmask ou backtracking é viável."
@@ -60,10 +60,10 @@
             {
               "question": "Por que clarificar o enunciado antes de escolher o algoritmo?",
               "options": [
-                "Para ganhar tempo enquanto pensa",
-                "Porque o enunciado costuma omitir bordas e o custo de assumir errado é alto",
-                "Porque o entrevistador exige uma pergunta",
-                "Para mostrar que você decorou o problema"
+                "Para ganhar tempo enquanto pensa na solução ótima do problema",
+                "Porque o enunciado omite bordas e assumir errado custa caro",
+                "Porque o entrevistador avalia o número de perguntas que você faz",
+                "Para mostrar que você já conhece o problema de outras provas"
               ],
               "answer": 1,
               "explanation": "Entradas vazias, duplicatas, intervalos que se tocam e permissão de mutação mudam a solução; clarificar evita construir a coisa certa para o problema errado."
@@ -85,10 +85,10 @@
             {
               "question": "Qual frase comunica melhor um trade-off para top k?",
               "options": [
-                "Vou usar heap porque é mais rápido.",
-                "Uso um min-heap de tamanho k: O(n log k) de tempo e O(k) de espaço; se k for próximo de n, ordenar pode ser mais simples.",
-                "Heap é sempre O(n).",
-                "Não sei a complexidade, mas funciona."
+                "Vou usar heap porque é mais rápido que ordenar o array inteiro, seja qual for o k.",
+                "Min-heap de tamanho k: O(n log k) de tempo e O(k) de espaço; se k se aproxima de n, ordenar basta.",
+                "Heap é O(n) porque cada elemento entra uma vez e a remoção do topo é instantânea.",
+                "Não tenho certeza da complexidade, mas o resultado confere em todos os testes que fiz no meu computador."
               ],
               "answer": 1,
               "explanation": "A frase nomeia a estrutura, o custo e a condição em que a alternativa é melhor. Isso é o que o entrevistador consegue avaliar."
@@ -96,10 +96,10 @@
             {
               "question": "O entrevistador dá uma dica no meio da solução. O melhor movimento é:",
               "options": [
-                "Ignorar e terminar o código",
-                "Incorporar a dica, explicar o impacto e ajustar o plano",
-                "Apagar tudo e começar de outra forma",
-                "Dizer que já ia fazer isso"
+                "Ignorar a dica e terminar o código que já está escrito até o fim",
+                "Incorporar a dica, explicar o impacto e ajustar o plano de ataque",
+                "Apagar tudo e recomeçar usando a abordagem que o entrevistador sugeriu",
+                "Dizer que já pretendia fazer isso desde o início da conversa"
               ],
               "answer": 1,
               "explanation": "Entrevistas avaliam colaboração. Incorporar a dica explicitamente mostra que você ouve, entende e adapta."
@@ -132,10 +132,10 @@
             {
               "question": "Por que `(lo + hi) / 2` é arriscado em Java?",
               "options": [
-                "Porque a divisão inteira é lenta",
-                "Porque a soma pode estourar o limite de int antes da divisão",
-                "Porque não funciona com números negativos",
-                "Porque o compilador otimiza errado"
+                "Porque a divisão inteira é lenta em Java para valores grandes",
+                "Porque a soma pode estourar o int antes da divisão",
+                "Porque a divisão trunca para zero e perde o índice do meio",
+                "Porque o compilador reordena a soma e a divisão"
               ],
               "answer": 1,
               "explanation": "Com lo e hi próximos de Integer.MAX_VALUE, a soma estoura. `lo + (hi - lo) / 2` evita o overflow."
@@ -143,10 +143,10 @@
             {
               "question": "Ao analisar a memória de uma DFS recursiva, o que deve entrar na conta?",
               "options": [
-                "Apenas o array de entrada",
-                "Apenas a lista de resultados",
+                "Apenas o array de entrada, já que a recursão reaproveita o mesmo espaço",
+                "Apenas a lista de resultados, que é a única estrutura alocada",
                 "A pilha de recursão, que pode ter profundidade O(V)",
-                "Nada, pois recursão não usa memória"
+                "Nada além da saída, pois as chamadas recursivas ficam em registradores"
               ],
               "answer": 2,
               "explanation": "Cada chamada empilha parâmetros e variáveis locais. Em um grafo de 100 mil nós, isso pode estourar a pilha padrão da JVM."
@@ -156,7 +156,7 @@
               "options": [
                 "Volume, adversarial, exemplo, borda",
                 "Exemplo, borda, adversarial, volume",
-                "Só o exemplo do enunciado",
+                "Só o exemplo do enunciado, e depois a submissão",
                 "Borda, volume, exemplo, adversarial"
               ],
               "answer": 1,
@@ -188,10 +188,10 @@
             {
               "question": "Qual é a invariante central do padrão de dois heaps para mediana?",
               "options": [
-                "Os dois heaps têm sempre o mesmo tamanho",
-                "O max-heap guarda a metade menor, o min-heap a metade maior, e todo elemento da esquerda é menor ou igual a todo elemento da direita",
-                "O min-heap guarda todos os elementos e o max-heap só o mínimo",
-                "A mediana fica sempre no topo do max-heap"
+                "Os dois heaps têm sempre o mesmo tamanho, sem nenhuma exceção",
+                "O max-heap guarda a metade menor, o min-heap a maior, sem cruzar os valores",
+                "O min-heap guarda todos os elementos e o max-heap guarda só o mínimo",
+                "A mediana fica sempre no topo do max-heap, para qualquer tamanho"
               ],
               "answer": 1,
               "explanation": "A ordem entre os heaps garante que os topos sejam os dois elementos centrais; os tamanhos ficam balanceados com diferença de no máximo um."
@@ -210,10 +210,10 @@
             {
               "question": "Com um número par de elementos, como a mediana é calculada?",
               "options": [
-                "Pelo topo do max-heap",
-                "Pelo topo do min-heap",
+                "Pelo topo do max-heap, que guarda a metade menor",
+                "Pelo topo do min-heap, que guarda a metade maior",
                 "Pela média dos dois topos",
-                "Pela diferença entre os topos"
+                "Pela diferença entre os dois topos, dividida por dois"
               ],
               "answer": 2,
               "explanation": "Com tamanhos iguais, os dois topos são os elementos centrais; a mediana é a média aritmética deles."
@@ -235,10 +235,10 @@
             {
               "question": "Por que ordenar os intervalos pelo início antes de fundir?",
               "options": [
-                "Para deixar o código mais bonito",
-                "Porque, após a ordenação, basta comparar cada intervalo com o último intervalo fundido",
-                "Porque a ordenação reduz a complexidade para O(n)",
-                "Porque intervalos desordenados não podem ser fundidos"
+                "Para deixar o código mais curto e a leitura mais simples",
+                "Porque basta comparar cada intervalo com o último já fundido",
+                "Porque a ordenação reduz a complexidade total do problema a O(n)",
+                "Porque intervalos desordenados nunca podem ser fundidos entre si"
               ],
               "answer": 1,
               "explanation": "A ordenação garante que nenhum intervalo futuro possa começar antes do atual; assim, a decisão de fundir depende só do último intervalo da saída."
@@ -260,7 +260,7 @@
                 "O(n)",
                 "O(n log n)",
                 "O(n^2)",
-                "O(log n)"
+                "O(n log^2 n)"
               ],
               "answer": 1,
               "explanation": "A ordenação domina o custo; a varredura é O(n). O espaço extra é O(n) para a saída."
@@ -293,10 +293,10 @@
             {
               "question": "Por que subsets usa um índice `start` em vez de um array de visitados?",
               "options": [
-                "Porque arrays de visitados são mais lentos",
-                "Porque a ordem dos elementos não importa, e o índice evita gerar a mesma combinação em ordens diferentes",
+                "Porque o array de visitados é mais lento que um simples índice",
+                "Porque a ordem não importa e o índice evita repetir combinações",
                 "Porque o índice garante que todos os subconjuntos tenham o mesmo tamanho",
-                "Porque o problema exige ordem lexicográfica"
+                "Porque o problema exige gerar os subconjuntos em ordem lexicográfica"
               ],
               "answer": 1,
               "explanation": "Ao avançar o índice, cada combinação é gerada uma única vez; sem isso, [1,2] e [2,1] apareceriam como subconjuntos distintos."
@@ -304,10 +304,10 @@
             {
               "question": "Em N-Queens, para que servem os conjuntos de colunas e diagonais?",
               "options": [
-                "Para armazenar a solução final",
+                "Para armazenar a solução final já montada",
                 "Para podar posições atacadas em O(1) antes de recursar",
-                "Para ordenar as linhas",
-                "Para contar o número de rainhas"
+                "Para ordenar as linhas antes de posicionar cada rainha",
+                "Para contar quantas rainhas já foram colocadas"
               ],
               "answer": 1,
               "explanation": "Cada rainha ataca coluna, diagonal principal (linha - coluna) e diagonal secundária (linha + coluna). Testar esses conjuntos evita explorar ramos inválidos."
@@ -340,9 +340,9 @@
             {
               "question": "O que é uma prova por argumento de troca?",
               "options": [
-                "Trocar o algoritmo por outro mais rápido",
-                "Mostrar que qualquer solução ótima pode ser transformada na solução gulosa sem piorar",
-                "Testar todas as entradas possíveis",
+                "Trocar o algoritmo por outro mais rápido na análise",
+                "Mostrar que toda solução ótima vira a gulosa sem piorar",
+                "Testar todas as entradas possíveis de tamanho pequeno",
                 "Comparar o tempo de execução de duas implementações"
               ],
               "answer": 1,
@@ -351,10 +351,10 @@
             {
               "question": "Em qual caso greedy por maior moeda primeiro falha?",
               "options": [
-                "Moedas de 1, 5 e 10",
+                "Moedas de 1, 5 e 10 para o valor 12",
                 "Moedas de 1, 3 e 4 para o valor 6",
-                "Qualquer sistema com moeda de 1",
-                "Moedas com valores potência de dois"
+                "Qualquer sistema de moedas que inclua a moeda de 1",
+                "Moedas com valores em potências de dois para o valor 11"
               ],
               "answer": 1,
               "explanation": "Greedy escolhe 4 + 1 + 1 (3 moedas), mas o ótimo é 3 + 3 (2 moedas). Isso mostra que a propriedade gulosa precisa ser provada, não assumida."
@@ -362,10 +362,10 @@
             {
               "question": "No Jump Game, qual variável resume o estado relevante?",
               "options": [
-                "O índice do último zero",
-                "O alcance máximo atingido até agora",
-                "A soma dos saltos",
-                "O número de saltos usados"
+                "O índice do último zero encontrado",
+                "O alcance máximo atingido até o momento",
+                "A soma de todos os saltos já dados",
+                "O número de saltos usados até aqui"
               ],
               "answer": 1,
               "explanation": "Se o índice atual for maior que o alcance máximo, você está preso. Caso contrário, atualize o alcance com i + nums[i]."
@@ -373,10 +373,10 @@
             {
               "question": "No Gas Station, quando existe uma solução?",
               "options": [
-                "Quando o primeiro posto tem mais gasolina",
+                "Quando o primeiro posto tem mais gasolina que o custo do trecho",
                 "Quando a soma total de gasolina é maior ou igual à soma total de custo",
-                "Quando todos os postos têm gasolina",
-                "Quando o custo é sempre menor que a gasolina"
+                "Quando todos os postos têm gasolina suficiente para o trecho seguinte",
+                "Quando o custo de cada trecho é menor que a gasolina do posto"
               ],
               "answer": 1,
               "explanation": "Se o total for negativo, é impossível fechar o circuito. Se for não negativo, o início correto é o posto seguinte ao último ponto em que o tanque ficou negativo."
@@ -409,10 +409,10 @@
             {
               "question": "Quais duas propriedades justificam usar programação dinâmica?",
               "options": [
-                "Ordenação e busca binária",
+                "Ordenação e busca binária sobre a resposta",
                 "Subestrutura ótima e subproblemas sobrepostos",
-                "Grafos acíclicos e pesos positivos",
-                "Recursão e divisão e conquista"
+                "Grafos acíclicos e pesos todos positivos",
+                "Recursão e divisão e conquista sem sobreposição"
               ],
               "answer": 1,
               "explanation": "A solução ótima precisa ser composta de soluções ótimas de subproblemas, e esses subproblemas precisam se repetir para valer a pena memorizar."
@@ -420,10 +420,10 @@
             {
               "question": "Em coin change, qual é a recorrência correta para o mínimo de moedas?",
               "options": [
-                "`dp[i] = dp[i-1] + 1`",
-                "`dp[i] = min(dp[i - moeda] + 1)` para cada moeda que cabe",
-                "`dp[i] = max(dp[i - moeda]) + 1`",
-                "`dp[i] = dp[i/2] + moeda`"
+                "`dp[i] = dp[i-1] + 1` somado ao número de moedas",
+                "`dp[i] = min(dp[i - moeda] + 1)` para cada moeda",
+                "`dp[i] = max(dp[i - moeda]) + 1` entre as moedas",
+                "`dp[i] = dp[i/2] + moeda` para a menor moeda"
               ],
               "answer": 1,
               "explanation": "A última moeda escolhida deixa um subproblema de valor i - moeda; o mínimo entre todas as escolhas é o ótimo."
@@ -431,10 +431,10 @@
             {
               "question": "Como o house robber atinge O(1) de espaço?",
               "options": [
-                "Usando um hash map",
-                "Guardando apenas os dois últimos estados, já que a recorrência olha só para i-1 e i-2",
-                "Ordenando as casas",
-                "Usando recursão sem memoização"
+                "Usando um hash map no lugar do array de estados da recorrência",
+                "Guardando só os dois últimos estados, pois a recorrência usa i-1 e i-2",
+                "Ordenando as casas pelo valor antes de somar os maiores valores",
+                "Usando recursão sem memoização, que não precisa de array"
               ],
               "answer": 1,
               "explanation": "A recorrência `dp[i] = max(dp[i-1], dp[i-2] + nums[i])` depende apenas de duas posições anteriores, então dois escalares bastam."
@@ -442,10 +442,10 @@
             {
               "question": "Por que usar `amount + 1` como sentinela de impossível em coin change?",
               "options": [
-                "Porque é o maior inteiro possível",
-                "Porque é maior que qualquer resposta viável e evita overflow ao somar 1",
-                "Porque o Java exige esse valor",
-                "Porque representa zero moedas"
+                "Porque é o maior inteiro que cabe em um int em Java",
+                "Porque excede qualquer resposta viável e evita overflow ao somar 1",
+                "Porque o Java exige esse valor para sentinelas em arrays de int",
+                "Porque representa zero moedas necessárias para o valor"
               ],
               "answer": 1,
               "explanation": "O máximo de moedas é amount (todas de valor 1). Usar `amount + 1` como infinito permite comparar e somar sem estourar como `Integer.MAX_VALUE + 1`."
@@ -467,10 +467,10 @@
             {
               "question": "Em edit distance, o que significa `dp[i][j]`?",
               "options": [
-                "O número de caracteres iguais entre os prefixos",
-                "O custo mínimo para transformar o prefixo de word1 de tamanho i no prefixo de word2 de tamanho j",
-                "O tamanho da maior subsequência comum",
-                "O número de operações já realizadas"
+                "O número de caracteres iguais entre os dois prefixos comparados",
+                "O custo mínimo de transformar o prefixo i de word1 no prefixo j de word2",
+                "O tamanho da maior subsequência comum entre os dois prefixos",
+                "O número de operações que já foram realizadas até a posição i, j"
               ],
               "answer": 1,
               "explanation": "Cada célula representa o custo de alinhar dois prefixos; as operações de inserir, remover e substituir geram as três transições."
@@ -478,10 +478,10 @@
             {
               "question": "No knapsack 0/1 com array 1D, por que iterar a capacidade de trás para frente?",
               "options": [
-                "Para economizar memória",
-                "Para garantir que cada item seja usado no máximo uma vez",
-                "Para ordenar os itens",
-                "Porque o Java exige índices decrescentes"
+                "Para economizar memória ao reaproveitar o array",
+                "Para cada item ser usado no máximo uma vez",
+                "Para ordenar os itens por peso durante o laço",
+                "Porque o Java exige índices decrescentes em arrays 1D"
               ],
               "answer": 1,
               "explanation": "Se você iterar para frente, o valor atualizado de `dp[c - peso]` pode incluir o item que está sendo processado, transformando 0/1 em unbounded."
@@ -490,9 +490,9 @@
               "question": "Subset sum é uma instância de qual problema?",
               "options": [
                 "Knapsack 0/1 com valor igual ao peso",
-                "Knapsack unbounded",
-                "LIS",
-                "Floyd-Warshall"
+                "Knapsack unbounded com valor igual ao peso",
+                "LIS sobre as somas parciais do array",
+                "Floyd-Warshall sobre as somas do array"
               ],
               "answer": 0,
               "explanation": "Você decide para cada número se ele entra ou não no subconjunto, e quer atingir uma soma exata; é knapsack booleano."
@@ -500,10 +500,10 @@
             {
               "question": "Qual é a base correta da primeira linha de edit distance?",
               "options": [
-                "`dp[0][j] = 0`",
-                "`dp[0][j] = j`, pois transformar vazio no prefixo de tamanho j custa j inserções",
-                "`dp[0][j] = 1`",
-                "`dp[0][j] = i + j`"
+                "`dp[0][j] = 0`, pois o prefixo vazio não custa nenhuma operação",
+                "`dp[0][j] = j`, pois vazio em tamanho j custa j inserções",
+                "`dp[0][j] = 1`, pois toda transformação custa ao menos uma operação",
+                "`dp[0][j] = i + j`, pois soma as inserções e as remoções"
               ],
               "answer": 1,
               "explanation": "A primeira linha representa transformar a string vazia em um prefixo de word2; cada caractere precisa ser inserido."
@@ -525,10 +525,10 @@
             {
               "question": "O array `tails` da LIS O(n log n) contém:",
               "options": [
-                "A própria LIS",
-                "O menor final possível para uma subsequência crescente de cada comprimento",
-                "Todos os elementos já processados",
-                "Os índices da LIS"
+                "A própria LIS, na ordem em que os elementos aparecem no array",
+                "O menor final possível de uma subsequência crescente de cada tamanho",
+                "Todos os elementos já processados, em ordem crescente de valor",
+                "Os índices dos elementos que formam a LIS no array original"
               ],
               "answer": 1,
               "explanation": "`tails[k]` é o menor valor com que uma subsequência crescente de comprimento k+1 pode terminar. O array não é necessariamente uma subsequência válida."
@@ -537,9 +537,9 @@
               "question": "Para LIS estritamente crescente, qual busca binária se usa sobre `tails`?",
               "options": [
                 "O primeiro elemento maior ou igual ao atual",
-                "O primeiro elemento maior que o atual",
-                "O último elemento menor que o atual",
-                "Uma busca linear"
+                "O primeiro elemento maior que o atual, em busca binária",
+                "O último elemento menor que o atual, em busca binária",
+                "Uma busca linear, da esquerda para a direita"
               ],
               "answer": 0,
               "explanation": "Substituir o primeiro `>= x` mantém a sequência estritamente crescente. Para LIS não decrescente, usa-se o primeiro `> x`."
@@ -547,10 +547,10 @@
             {
               "question": "Em interval DP, por que iterar por comprimento do intervalo?",
               "options": [
-                "Para economizar memória",
-                "Porque dp[i][j] depende de intervalos menores, que precisam estar calculados",
-                "Porque o array precisa estar ordenado",
-                "Para evitar overflow"
+                "Para economizar memória guardando apenas uma linha por vez",
+                "Porque dp[i][j] depende de intervalos menores já calculados",
+                "Porque o array precisa estar ordenado pelo tamanho dos intervalos",
+                "Para evitar overflow nas somas dos subintervalos contíguos"
               ],
               "answer": 1,
               "explanation": "A recorrência divide [i, j] em [i, k] e [k, j]; esses subintervalos são menores, então a ordem por comprimento garante que já foram resolvidos."
@@ -558,10 +558,10 @@
             {
               "question": "No stock problem com cooldown, qual estado é necessário além de `hold` e `sold`?",
               "options": [
-                "O número de transações",
-                "O estado de cooldown, que impede comprar no dia seguinte à venda",
-                "O preço máximo histórico",
-                "A quantidade de ações"
+                "O número de transações já feitas até aquele dia",
+                "O estado de cooldown, que impede comprar após vender",
+                "O preço máximo histórico visto até aquele dia",
+                "A quantidade de ações mantidas em carteira no dia"
               ],
               "answer": 1,
               "explanation": "A venda força um dia de espera. Modelar `cooldown` (ou `rest`) separa o dia em que não se pode comprar do dia em que se está apenas sem posição."
@@ -583,10 +583,10 @@
             {
               "question": "Por que tree DP normalmente usa pós-ordem?",
               "options": [
-                "Porque a raiz precisa ser processada primeiro",
-                "Porque o estado do pai depende dos estados já calculados dos filhos",
-                "Porque a árvore precisa estar ordenada",
-                "Porque evita usar memória"
+                "Porque a raiz precisa ser processada antes de todos os filhos",
+                "Porque o estado do pai depende dos filhos já calculados",
+                "Porque a árvore precisa estar ordenada antes de começar o cálculo",
+                "Porque a pós-ordem evita usar memória extra de recursão"
               ],
               "answer": 1,
               "explanation": "Em pós-ordem, os filhos são resolvidos antes do pai, permitindo combinar os resultados na volta da recursão."
@@ -594,10 +594,10 @@
             {
               "question": "Bitmask DP é mais indicado quando:",
               "options": [
-                "n é maior que 10^5",
-                "n é pequeno, tipicamente até 20, e o estado é o conjunto de elementos visitados",
-                "O grafo tem pesos negativos",
-                "A entrada está ordenada"
+                "n passa de 10^5 e o estado cabe em um único inteiro",
+                "n é pequeno, até uns 20, e o estado é o conjunto de visitados",
+                "O grafo tem arestas com pesos negativos e muitos ciclos",
+                "A entrada já está ordenada pelo valor de cada elemento"
               ],
               "answer": 1,
               "explanation": "2^20 é cerca de um milhão de máscaras; acima disso, o número de estados cresce rápido demais."
@@ -605,7 +605,7 @@
             {
               "question": "Como testar se o bit i está ligado na máscara?",
               "options": [
-                "`mask | (1 << i)`",
+                "`(mask | (1 << i)) != 0`",
                 "`(mask & (1 << i)) != 0`",
                 "`mask ^ (1 << i)`",
                 "`mask >> i`"
@@ -616,10 +616,10 @@
             {
               "question": "Em binary tree maximum path sum, o que a recursão retorna ao pai?",
               "options": [
-                "A soma dos dois lados",
-                "O maior ganho de um caminho que desce por um único lado, ignorando ganhos negativos",
-                "O número de nós",
-                "A altura da árvore"
+                "A soma dos ganhos dos dois lados, mais o valor do nó atual",
+                "O maior ganho de um caminho que desce por um lado, ignorando negativos",
+                "O número de nós na subárvore que tem o nó atual como raiz",
+                "A altura da subárvore que tem o nó atual como raiz"
               ],
               "answer": 1,
               "explanation": "Um caminho que sobe para o pai não pode se bifurcar. O máximo global é atualizado com a soma dos dois lados, mas o retorno escolhe apenas um."
@@ -653,9 +653,9 @@
               "question": "Por que Bellman-Ford relaxa todas as arestas V-1 vezes?",
               "options": [
                 "Porque um caminho simples tem no máximo V-1 arestas",
-                "Porque V é o número de arestas",
-                "Para garantir que o grafo seja conexo",
-                "Para ordenar as arestas"
+                "Porque V é o número de arestas do grafo inteiro",
+                "Para garantir que o grafo seja conexo antes de terminar",
+                "Para ordenar as arestas por peso a cada passada"
               ],
               "answer": 0,
               "explanation": "Cada rodada garante caminhos com uma aresta a mais; após V-1 rodadas, todos os caminhos simples possíveis foram considerados."
@@ -663,10 +663,10 @@
             {
               "question": "Como Bellman-Ford detecta um ciclo negativo alcançável?",
               "options": [
-                "Se a soma dos pesos for negativa",
-                "Se ainda for possível relaxar alguma aresta na V-ésima passada",
-                "Se o grafo tiver mais de V arestas",
-                "Se existir um vértice com grau zero"
+                "Se a soma de todos os pesos do grafo for negativa",
+                "Se ainda for possível relaxar uma aresta na V-ésima passada",
+                "Se o grafo tiver mais de V arestas ao todo",
+                "Se existir um vértice com grau zero de entrada"
               ],
               "answer": 1,
               "explanation": "Se uma aresta ainda pode ser relaxada depois de V-1 passadas, existe um caminho com V arestas que melhora, o que só é possível com ciclo negativo."
@@ -685,10 +685,10 @@
             {
               "question": "Por que Dijkstra não pode ser usado com arestas negativas?",
               "options": [
-                "Porque o heap não aceita números negativos",
-                "Porque a invariante de que o vértice extraído tem distância final pode falhar",
-                "Porque a complexidade muda para O(V^3)",
-                "Porque o grafo precisa ser acíclico"
+                "Porque o heap não aceita pesos negativos nas prioridades",
+                "Porque a distância do vértice extraído pode deixar de ser final",
+                "Porque a complexidade passa a ser O(V^3) nesse caso",
+                "Porque o grafo precisa ser acíclico para o algoritmo funcionar bem"
               ],
               "answer": 1,
               "explanation": "Dijkstra assume que qualquer caminho futuro só aumenta a distância. Com peso negativo, um caminho mais longo pode ficar mais barato depois, invalidando a extração gulosa."
@@ -710,10 +710,10 @@
             {
               "question": "No Tarjan, o que `low[v]` representa?",
               "options": [
-                "A distância mínima da raiz até v",
-                "O menor tempo de descoberta alcançável a partir de v usando a pilha de recursão",
-                "O número de arestas que saem de v",
-                "A altura de v na árvore DFS"
+                "A distância mínima da raiz da DFS até o vértice v",
+                "O menor tempo de descoberta alcançável a partir de v pela pilha",
+                "O número de arestas que saem do vértice v no grafo",
+                "A altura de v dentro da árvore gerada pela DFS"
               ],
               "answer": 1,
               "explanation": "Low-link é o menor `disc` alcançável por v e seus descendentes, considerando arestas de retorno para nós ainda na pilha."
@@ -721,10 +721,10 @@
             {
               "question": "Qual é a ideia central de Kosaraju?",
               "options": [
-                "Duas BFS simultâneas",
-                "DFS no grafo original para a ordem de término e DFS no grafo reverso nessa ordem",
-                "Ordenar os vértices por grau",
-                "Relaxar arestas V-1 vezes"
+                "Duas BFS simultâneas, uma em cada sentido das arestas",
+                "DFS no grafo original para o término e DFS no reverso nessa ordem",
+                "Ordenar os vértices por grau e processar do maior para o menor",
+                "Relaxar as arestas V-1 vezes e checar se ainda melhora"
               ],
               "answer": 1,
               "explanation": "A ordem de término garante que, no grafo reverso, cada DFS visite exatamente uma SCC."
@@ -732,10 +732,10 @@
             {
               "question": "Como saber se um grafo dirigido tem ciclo a partir das SCCs?",
               "options": [
-                "Se houver mais de uma SCC",
-                "Se alguma SCC tiver tamanho maior que 1 ou existir uma aresta de um vértice para ele mesmo",
+                "Se houver mais de uma SCC no grafo dirigido",
+                "Se alguma SCC tiver mais de um vértice ou houver um laço",
                 "Se o número de arestas for maior que o de vértices",
-                "Se a condensação for um DAG"
+                "Se a condensação do grafo deixar de ser um DAG"
               ],
               "answer": 1,
               "explanation": "Ciclos só existem dentro de uma SCC. Uma SCC com dois ou mais vértices, ou um self-loop, caracteriza ciclo."
@@ -769,9 +769,9 @@
               "question": "O teorema max-flow min-cut afirma que:",
               "options": [
                 "O fluxo máximo é sempre igual ao número de arestas",
-                "O valor do fluxo máximo é igual à capacidade do corte mínimo",
-                "Todo grafo tem fluxo máximo par",
-                "O corte mínimo é único"
+                "O fluxo máximo é igual à capacidade do corte mínimo",
+                "Todo grafo dirigido tem um fluxo máximo de valor par",
+                "O corte mínimo é sempre único"
               ],
               "answer": 1,
               "explanation": "É o resultado central da dualidade de fluxo: nenhum fluxo pode exceder qualquer corte, e existe um fluxo que atinge o corte mínimo."
@@ -779,10 +779,10 @@
             {
               "question": "Para resolver matching bipartido máximo com fluxo, quais capacidades são usadas?",
               "options": [
-                "Capacidade 1 da fonte para a esquerda, 1 nas arestas e 1 da direita para o sorvedouro",
-                "Capacidade infinita em tudo",
-                "Capacidade igual ao grau do vértice",
-                "Capacidade negativa"
+                "Capacidade 1 em fonte→esquerda, em arestas e em direita→sorvedouro",
+                "Capacidade infinita nas arestas e capacidade 1 nas pontas",
+                "Capacidade igual ao grau de cada vértice, tanto nas arestas quanto nas pontas",
+                "Capacidade 1 só nas arestas centrais, sem fonte nem sorvedouro"
               ],
               "answer": 0,
               "explanation": "Capacidades unitárias garantem que cada vértice participe de no máximo um pareamento; o valor do fluxo é o tamanho do matching."
@@ -801,10 +801,10 @@
             {
               "question": "Para que serve uma aresta residual reversa?",
               "options": [
-                "Para aumentar a capacidade total",
-                "Para permitir desfazer parte de um fluxo já enviado e corrigir escolhas",
-                "Para tornar o grafo não dirigido",
-                "Para detectar ciclos negativos"
+                "Para aumentar a capacidade total da rede de fluxo",
+                "Para desfazer parte de um fluxo enviado e corrigir escolhas",
+                "Para tornar o grafo da rede não dirigido",
+                "Para detectar ciclos negativos durante cada aumento de fluxo"
               ],
               "answer": 1,
               "explanation": "O fluxo residual reverso representa a possibilidade de cancelar fluxo; é o que permite que algoritmos gulosos encontrem o ótimo global."
@@ -826,7 +826,7 @@
             {
               "question": "Qual é a recorrência da tabela de binary lifting?",
               "options": [
-                "up[k][v] = up[k-1][v] + 1",
+                "up[k][v] = up[k-1][v] + (1 << k)",
                 "up[k][v] = up[k-1][up[k-1][v]]",
                 "up[k][v] = up[0][v] * 2",
                 "up[k][v] = v >> k"
@@ -837,10 +837,10 @@
             {
               "question": "Após igualar as profundidades, quando o LCA salta os dois nós no nível k?",
               "options": [
-                "Sempre",
+                "Sempre, em todos os níveis",
                 "Quando up[k][u] == up[k][v]",
                 "Quando up[k][u] != up[k][v]",
-                "Só no nível 0"
+                "Só no nível 0, depois de igualar"
               ],
               "answer": 2,
               "explanation": "Saltos que mantêm os nós diferentes não passam do LCA; ao final, os dois são filhos dele."
@@ -848,10 +848,10 @@
             {
               "question": "Com 10^5 consultas de LCA numa árvore de 10^5 nós, por que não usar a DFS do LeetCode 236 por consulta?",
               "options": [
-                "Ela é incorreta",
+                "Ela devolve um LCA incorreto em árvores grandes",
                 "Ela custa O(n) por consulta: ~10^10 operações",
-                "Ela não funciona em árvores binárias",
-                "Ela usa memória O(n^2)"
+                "Ela não funciona em árvores que não são binárias",
+                "Ela usa memória O(n^2) por consulta"
               ],
               "answer": 1,
               "explanation": "Binary lifting paga O(n log n) uma vez e responde cada consulta em O(log n)."
@@ -884,10 +884,10 @@
             {
               "question": "Quando o lazy de um nó precisa ser empurrado para os filhos?",
               "options": [
-                "Sempre que a árvore é construída",
-                "Antes de descer para um filho em uma consulta ou atualização parcial",
-                "Somente na raiz",
-                "Nunca, o lazy pode ficar acumulado"
+                "Sempre que a árvore é construída, antes de qualquer consulta",
+                "Antes de descer a um filho em consulta ou update parcial",
+                "Somente na raiz, ao fim de cada atualização feita",
+                "Nunca, o lazy pode acumular nos nós sem ser empurrado"
               ],
               "answer": 1,
               "explanation": "Se você precisa visitar os filhos, o valor pendente do pai deve ser aplicado a eles para que as somas parciais fiquem corretas."
@@ -895,10 +895,10 @@
             {
               "question": "Qual é a complexidade de uma atualização de intervalo com lazy propagation?",
               "options": [
-                "O(1)",
+                "O(1), porque só a raiz é alterada",
                 "O(log n)",
-                "O(n)",
-                "O(n log n)"
+                "O(n), porque cada posição do intervalo é visitada",
+                "O(n log n), porque cada posição sobe até a raiz"
               ],
               "answer": 1,
               "explanation": "A atualização visita O(log n) nós completamente cobertos e suas fronteiras; o lazy evita descer em todos os elementos."
@@ -906,10 +906,10 @@
             {
               "question": "Por que o array da segment tree costuma ter tamanho 4n?",
               "options": [
-                "Porque cada nó ocupa quatro inteiros",
-                "Porque a árvore binária completa sobre n folhas pode precisar de até 4n posições no array",
-                "Porque n precisa ser potência de dois",
-                "Porque o Java aloca em blocos de quatro"
+                "Porque cada nó da árvore ocupa quatro inteiros diferentes no array",
+                "Porque a árvore sobre n folhas pode precisar de até 4n posições",
+                "Porque n precisa ser uma potência de dois para a árvore",
+                "Porque o Java aloca arrays em blocos de quatro posições"
               ],
               "answer": 1,
               "explanation": "A indexação 1-based de uma árvore balanceada sobre n folhas cabe em 4n; é uma cota segura e simples."
@@ -917,9 +917,9 @@
             {
               "question": "Qual operação NÃO é bem servida por uma segment tree com lazy add?",
               "options": [
-                "Soma de intervalo com adição",
-                "Mínimo de intervalo com adição",
-                "Atribuição de intervalo com soma",
+                "Soma de intervalo com adição em intervalo",
+                "Mínimo de intervalo com adição em intervalo",
+                "Atribuição de intervalo com soma de intervalo",
                 "Atualização de ponto com consulta de ponto"
               ],
               "answer": 2,
@@ -953,10 +953,10 @@
             {
               "question": "Sparse table é adequada para qual tipo de operação?",
               "options": [
-                "Soma de intervalo com atualizações",
-                "Mínimo/máximo de intervalo estático, com operação idempotente",
-                "Inserção e remoção de elementos",
-                "Ordenação de consultas"
+                "Soma de intervalo com atualizações frequentes nos valores",
+                "Mínimo ou máximo de intervalo estático, com operação idempotente",
+                "Inserção e remoção de elementos no meio da sequência",
+                "Ordenação das consultas por tamanho do intervalo pedido"
               ],
               "answer": 1,
               "explanation": "A tabela é construída uma vez em O(n log n) e responde O(1), mas não suporta updates. Operações idempotentes permitem sobrepor os dois blocos."
@@ -964,10 +964,10 @@
             {
               "question": "Qual é o custo de uma consulta de prefixo no Fenwick?",
               "options": [
-                "O(1)",
+                "O(1), com uma única leitura da tabela",
                 "O(log n)",
-                "O(n)",
-                "O(n log n)"
+                "O(n), somando posição a posição",
+                "O(n log n), refazendo a árvore"
               ],
               "answer": 1,
               "explanation": "Cada passo remove o bit menos significativo, então o número de iterações é o número de bits 1 no índice, O(log n)."
@@ -975,10 +975,10 @@
             {
               "question": "Por que o Fenwick usa indexação 1-based?",
               "options": [
-                "Porque o Java começa em 1",
-                "Porque o bit menos significativo de 0 é 0 e o update entraria em loop infinito",
-                "Porque ocupa menos memória",
-                "Porque a soma precisa começar em 1"
+                "Porque o Java indexa arrays a partir de 1 nessas estruturas",
+                "Porque o bit menos significativo de 0 é 0 e o update travaria",
+                "Porque ocupa bem menos memória do que a indexação 0-based em Java",
+                "Porque a soma de prefixos precisa começar do índice 1"
               ],
               "answer": 1,
               "explanation": "`i & -i` com i = 0 resulta 0, então o índice não avança. A convenção 1-based evita o caso especial."
@@ -1000,10 +1000,10 @@
             {
               "question": "Quais duas estruturas compõem um LRU cache O(1)?",
               "options": [
-                "Heap e array",
+                "Heap e array de contagens",
                 "Hash map e lista duplamente ligada",
-                "Árvore balanceada e fila",
-                "Bloom filter e pilha"
+                "Árvore balanceada e fila de acessos",
+                "Bloom filter e pilha de acessos"
               ],
               "answer": 1,
               "explanation": "O hash map dá acesso O(1) ao nó; a lista mantém a ordem de recência e permite mover/remover em O(1) com ponteiros."
@@ -1011,10 +1011,10 @@
             {
               "question": "No LFU, o que `minFreq` representa?",
               "options": [
-                "A maior frequência já vista",
-                "A menor frequência entre os grupos não vazios, usada para escolher quem despejar",
-                "O número total de acessos",
-                "A capacidade do cache"
+                "A maior frequência de acesso já vista no cache",
+                "A menor frequência entre os grupos não vazios, usada no despejo",
+                "O número total de acessos feitos ao cache desde que o cache foi criado",
+                "A capacidade máxima de itens permitida no cache"
               ],
               "answer": 1,
               "explanation": "O LFU remove o item menos frequente; manter minFreq evita varrer todos os buckets a cada despejo."
@@ -1022,10 +1022,10 @@
             {
               "question": "Qual garantia um bloom filter oferece?",
               "options": [
-                "Nunca dá falso positivo",
-                "Pode dar falso positivo, mas nunca falso negativo para elementos inseridos",
-                "Armazena os elementos exatos",
-                "Permite remoção sem reconstrução"
+                "Nunca dá falso positivo, mas pode dar falso negativo",
+                "Pode dar falso positivo, mas nunca falso negativo nos inseridos",
+                "Armazena os elementos exatos em uma tabela compacta de bits",
+                "Permite remover elementos sem precisar reconstruir a estrutura inteira"
               ],
               "answer": 1,
               "explanation": "Se todos os bits testados estão ligados, o elemento pode ou não estar no conjunto; se algum está desligado, com certeza não está."
@@ -1033,10 +1033,10 @@
             {
               "question": "Qual é a complexidade esperada de busca em uma skip list?",
               "options": [
-                "O(1)",
+                "O(1), com saltos diretos entre níveis",
                 "O(log n)",
-                "O(n)",
-                "O(n log n)"
+                "O(n), percorrendo o nível mais baixo",
+                "O(n log n), percorrendo todos os níveis"
               ],
               "answer": 1,
               "explanation": "Com níveis probabilísticos, a busca percorre cerca de O(log n) nós em média, com alta probabilidade."
@@ -1069,10 +1069,10 @@
             {
               "question": "Por que o crivo de Eratóstenes pode começar a marcar os múltiplos de p em p*p?",
               "options": [
-                "Porque p*p é sempre primo",
-                "Porque múltiplos menores de p já foram marcados por primos menores",
-                "Porque o array só começa em p*p",
-                "Para evitar números pares"
+                "Porque p*p é sempre um número primo maior que p",
+                "Porque os múltiplos menores de p já foram marcados antes",
+                "Porque o array do crivo só começa a partir da posição p*p",
+                "Para evitar o trabalho de marcar os múltiplos que são pares"
               ],
               "answer": 1,
               "explanation": "Todo múltiplo k*p com k < p tem um fator primo menor que p, que já o marcou."
@@ -1091,10 +1091,10 @@
             {
               "question": "Você precisa saber se um único número até 10^12 é primo. Qual abordagem?",
               "options": [
-                "Crivo até 10^12",
+                "Crivo de Eratóstenes até 10^12",
                 "Divisão por candidatos até a raiz quadrada",
                 "Testar todos os divisores até n",
-                "Ordenar os dígitos"
+                "Ordenar os dígitos de n e testar só o último"
               ],
               "answer": 1,
               "explanation": "A raiz de 10^12 é 10^6: a divisão até a raiz é viável, enquanto um crivo até 10^12 não cabe na memória."
@@ -1116,10 +1116,10 @@
             {
               "question": "Por que é seguro multiplicar dois valores já reduzidos módulo 10^9 + 7 em long?",
               "options": [
-                "Porque long tem 128 bits",
-                "Porque o produto é menor que 10^18, abaixo do máximo de long (~9,2·10^18)",
-                "Porque o Java detecta overflow",
-                "Porque o módulo é par"
+                "Porque long tem 128 bits no Java moderno",
+                "Porque o produto é menor que 10^18, abaixo do máximo de long",
+                "Porque o Java detecta e corrige o overflow automaticamente sem erro",
+                "Porque o módulo 10^9 + 7 é sempre um número par"
               ],
               "answer": 1,
               "explanation": "Dois resíduos são menores que ~10^9; o produto fica abaixo de 10^18. Um terceiro fator já estouraria."
@@ -1127,10 +1127,10 @@
             {
               "question": "Quantas multiplicações a exponenciação por quadrados faz para calcular a^b?",
               "options": [
-                "O(b)",
+                "O(b), uma multiplicação por unidade do expoente",
                 "O(log b)",
-                "O(sqrt b)",
-                "O(1)"
+                "O(sqrt b), uma por divisor do expoente",
+                "O(1), com uma fórmula direta"
               ],
               "answer": 1,
               "explanation": "Cada iteração processa um bit do expoente."
@@ -1163,10 +1163,10 @@
             {
               "question": "Quantos caminhos existem numa grade m x n andando só para a direita e para baixo?",
               "options": [
-                "m * n",
-                "2^(m+n)",
+                "(m - 1) * (n - 1)",
+                "2^(m + n - 2)",
                 "C(m + n - 2, m - 1)",
-                "(m + n)!"
+                "(m + n - 2)! / (m - 1)!"
               ],
               "answer": 2,
               "explanation": "Todo caminho tem m-1 passos para baixo e n-1 para a direita; contar caminhos é escolher as posições dos passos para baixo."
@@ -1177,7 +1177,7 @@
                 "Fatoriais com inverso por Fermat",
                 "Triângulo de Pascal",
                 "Dividir n! por k!(n-k)! em long",
-                "Nenhum"
+                "Nenhum dos métodos funciona"
               ],
               "answer": 1,
               "explanation": "Pascal só usa somas, então vale para qualquer módulo; Fermat exige módulo primo."
@@ -1210,9 +1210,9 @@
             {
               "question": "O que x & (x - 1) faz?",
               "options": [
-                "Inverte todos os bits",
+                "Inverte todos os bits de x",
                 "Apaga o bit 1 mais baixo de x",
-                "Isola o bit 1 mais baixo",
+                "Isola o bit 1 mais baixo de x",
                 "Multiplica x por 2"
               ],
               "answer": 1,
@@ -1221,10 +1221,10 @@
             {
               "question": "Todo número aparece duas vezes, menos um. Qual solução usa O(1) de memória?",
               "options": [
-                "HashSet",
-                "Ordenar com cópia",
+                "HashSet de elementos já vistos",
+                "Ordenar uma cópia e comparar vizinhos",
                 "XOR de todos os elementos",
-                "Contar com HashMap"
+                "Contar frequências com HashMap"
               ],
               "answer": 2,
               "explanation": "a ^ a = 0 e o XOR é associativo e comutativo: os pares se cancelam."
@@ -1232,10 +1232,10 @@
             {
               "question": "Em Java, qual é o problema de escrever if (x & 1 == 0)?",
               "options": [
-                "Nenhum",
-                "== tem precedência maior que &, então a expressão não compila",
-                "& só funciona com long",
-                "Fica mais lento"
+                "Nenhum, a expressão é avaliada como (x & 1) == 0 normalmente",
+                "== tem precedência maior que &, e a expressão não compila",
+                "& só funciona com long em Java",
+                "A expressão fica mais lenta que o módulo"
               ],
               "answer": 1,
               "explanation": "A expressão vira x & (1 == 0); use parênteses: (x & 1) == 0."
@@ -1269,9 +1269,9 @@
             {
               "question": "Qual é uma distribuição razoável para um simulado de 45 minutos com três problemas?",
               "options": [
-                "40 minutos de código e 5 de perguntas",
-                "Cerca de 5 minutos de clarificação, 10 no aquecimento, 18 no principal e 12 no follow-up e revisão",
-                "15 minutos por problema, sem revisão",
+                "40 minutos de código e 5 minutos de perguntas ao final",
+                "5 min de clarificação, 10 de aquecimento, 18 no principal e 12 de revisão",
+                "15 minutos para cada problema, sem tempo reservado para a revisão final do código",
                 "30 minutos no primeiro problema e 15 nos outros dois"
               ],
               "answer": 1,
@@ -1280,10 +1280,10 @@
             {
               "question": "O que fazer se você travar no meio do código?",
               "options": [
-                "Ficar em silêncio até lembrar",
-                "Verbalizar o bloqueio, voltar ao exemplo pequeno e simplificar a abordagem",
-                "Apagar tudo e começar de novo",
-                "Pedir a resposta ao entrevistador"
+                "Ficar em silêncio e esperar até lembrar a solução completa do problema",
+                "Verbalizar o bloqueio, voltar ao exemplo pequeno e simplificar",
+                "Apagar tudo e recomeçar do zero com outra abordagem",
+                "Pedir a resposta direta ao entrevistador sem tentar"
               ],
               "answer": 1,
               "explanation": "O entrevistador avalia o processo. Verbalizar, reduzir o problema e testar uma versão simples mostra controle, mesmo sem a solução completa."
@@ -1291,10 +1291,10 @@
             {
               "question": "Na rubrica de autoavaliação, o que deve ser registrado?",
               "options": [
-                "Apenas se o código compilou",
-                "Evidências concretas de comunicação, abordagem, corretude, testes e complexidade",
-                "O tempo total e nada mais",
-                "A nota que você acha que merece"
+                "Apenas se o código compilou e passou no exemplo do enunciado, e mais nada",
+                "Evidências de comunicação, abordagem, corretude, testes e custo",
+                "O tempo total gasto e nada mais além disso",
+                "A nota que você acha que merece no simulado inteiro"
               ],
               "answer": 1,
               "explanation": "Notas sem evidência não ajudam a melhorar. Anote o que você disse, onde travou, quais testes rodou e o que faria diferente."
@@ -1302,10 +1302,10 @@
             {
               "question": "Por que não gastar 20 minutos no problema de aquecimento?",
               "options": [
-                "Porque ele não conta na avaliação",
-                "Porque o tempo é o recurso mais escasso e o problema principal carrega mais sinal",
-                "Porque o aquecimento é sempre fácil",
-                "Porque o entrevistador proíbe"
+                "Porque o aquecimento não conta na nota final da avaliação do simulado",
+                "Porque o tempo é escasso e o problema principal carrega mais sinal",
+                "Porque o aquecimento é sempre fácil e rápido de resolver",
+                "Porque o entrevistador proíbe passar de 10 minutos nele"
               ],
               "answer": 1,
               "explanation": "O aquecimento serve para calibrar, não para ganhar a entrevista. Um aquecimento longo rouba tempo do problema que mais diferencia candidatos."
