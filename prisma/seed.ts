@@ -9,6 +9,7 @@ import {
   trackSchema,
   type ExerciseManifest,
 } from "../lib/content-schema";
+import { marcar } from "../scripts/atualizacao/marcar.mjs";
 
 const prisma = new PrismaClient();
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -396,6 +397,23 @@ async function main() {
     console.log(
       `🧹 Poda: ${staleTracks.count} trilha(s), ${pruned.modules} módulo(s), ${pruned.lessons} aula(s), ${pruned.exercises} exercício(s), ${reviewsPruned} item(ns) de revisão, ${staleProblems.count} problema(s) e ${staleProjects.count} projeto(s) removidos.`
     );
+  }
+
+  // Só chega aqui se nada falhou: registra no banco que este conteúdo foi importado (a plataforma usa isso para
+  // saber se há conteúdo novo) e limpa o cache, que senão serve aulas antigas por até 5 minutos.
+  const marca = await marcar("conteudo", process.cwd());
+  if (!marca.ok) console.warn(`⚠️  Não consegui gravar a marca do conteúdo (${marca.erro}). A plataforma vai oferecer a atualização de novo.`);
+  await limparCache();
+}
+
+/** Redis fora do ar não é erro: o cache é opcional. O .env já foi lido por `marcar`, então o REDIS_URL existe aqui. */
+async function limparCache() {
+  try {
+    const { cacheDelPrefix, redis } = await import("../lib/redis");
+    await cacheDelPrefix("pw:");
+    redis?.disconnect();
+  } catch {
+    /* sem cache para limpar */
   }
 }
 

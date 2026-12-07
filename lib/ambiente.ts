@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { recusarOrigem, recusarPost } from "./requisicao-local";
 import { PASSOS_AMBIENTE, type EstadoAmbiente, type PassoAmbiente } from "./ambiente-tipos";
 
 /**
@@ -25,40 +26,13 @@ export const pedidoSchema = z.discriminatedUnion("acao", [
 export type PedidoAmbiente = z.infer<typeof pedidoSchema>;
 
 const MAX_CORPO = 2048;
-const HOSTS_LOCAIS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+// Moveram para ./requisicao-local (a rota de atualização usa as mesmas); continuam exportadas daqui.
+export { recusarOrigem, recusarPost };
 
 /** Hospedado ou com o executor desligado: o painel some e a rota recusa tudo. */
 export function ambienteDesligado(): boolean {
   return process.env.CODE_RUNNER === "off" || Boolean(process.env.VERCEL);
-}
-
-function hostname(hostPort: string): string {
-  if (hostPort.startsWith("[")) return hostPort.slice(0, hostPort.indexOf("]") + 1);
-  return hostPort.split(":")[0];
-}
-
-/** Recusa páginas de outros sites e acessos por nome que não seja da própria máquina (inclui DNS rebinding). */
-export function recusarOrigem(request: Request, { exigirOrigem }: { exigirOrigem: boolean }): string | null {
-  const host = request.headers.get("host") ?? "";
-  if (!host || !HOSTS_LOCAIS.has(hostname(host).toLowerCase())) return "Esta função só responde em localhost.";
-  const origin = request.headers.get("origin");
-  if (origin === null) return exigirOrigem ? "Requisição sem Origin." : null;
-  let url: URL;
-  try {
-    url = new URL(origin);
-  } catch {
-    return "Origin inválido.";
-  }
-  if ((url.protocol !== "http:" && url.protocol !== "https:") || url.host.toLowerCase() !== host.toLowerCase()) return "Origin diferente do host.";
-  const site = request.headers.get("sec-fetch-site");
-  if (site !== null && site !== "same-origin") return "Requisição de outro site.";
-  return null;
-}
-
-export function recusarPost(request: Request): string | null {
-  const tipo = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (tipo !== "application/json") return "Content-Type deve ser application/json.";
-  return null;
 }
 
 export async function lerPedido(request: Request): Promise<{ pedido: PedidoAmbiente } | { erro: string }> {

@@ -60,11 +60,14 @@ export function AppShell({
   stats,
   name,
   targetRole,
+  topo,
 }: {
   children: React.ReactNode;
   stats: GlobalStats;
   name: string;
   targetRole: string;
+  /** Faixa opcional no topo da coluna principal (ex.: aviso de versão nova). */
+  topo?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -216,6 +219,7 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-[268px]">
+        {topo}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/[0.06] bg-ink-950/75 px-4 backdrop-blur-xl sm:px-6">
           <button
             onClick={() => setMobileOpen(true)}

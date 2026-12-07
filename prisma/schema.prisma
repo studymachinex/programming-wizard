@@ -352,3 +352,12 @@ model PracticeAttempt {
   @@index([profileId, targetType, targetId])
   @@index([profileId, finishedAt])
 }
+
+/// Marcas do que já foi aplicado neste banco (hash do esquema, dos índices, do executor de SQL e do conteúdo).
+/// Lida e gravada por SQL cru em scripts/atualizacao (a plataforma compara com os arquivos para saber se há o que atualizar).
+/// Precisa estar no schema para o `db push` não tentar apagar a tabela.
+model AppMeta {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

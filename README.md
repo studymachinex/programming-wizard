@@ -168,6 +168,15 @@ npm run dev
 
 Abra <http://localhost:3000>.
 
+### Depois de um `git pull`: basta abrir a plataforma
+
+Você não precisa lembrar quais comandos rodar depois de atualizar o código. A plataforma confere sozinha o que ficou
+para trás (dependências, esquema do banco, Prisma Client, índices, executor de SQL, Python dos exercícios e conteúdo)
+e, se houver algo, mostra uma janela sobre a tela esmaecida com o botão **Atualizar agora**. Ele roda só o que for
+preciso, na ordem certa, e a página volta sozinha no fim. Veja [Atualização pela plataforma](#atualização-pela-plataforma).
+
+Prefere o terminal? `npm run atualizar` faz o mesmo (com o servidor parado, veja abaixo).
+
 ### Passo a passo alternativo
 
 ```bash
@@ -196,7 +205,9 @@ O build executa `prisma generate` antes do `next build`.
 | `DATABASE_URL` | sim | `postgresql://wizard:wizard@localhost:5434/programming_wizard?schema=public` | Conexão do Prisma com o PostgreSQL |
 | `REDIS_URL` | não | `redis://localhost:6380` | Cache opcional; se indisponível, o app ignora |
 | `NEXT_TELEMETRY_DISABLED` | não | `1` no `.env.example` | Desativa a telemetria anônima do Next.js |
-| `CODE_RUNNER` | não | ligado | `off` desativa a execução de código Java pela plataforma (`/api/run`) |
+| `CODE_RUNNER` | não | ligado | `off` desativa a execução de código Java pela plataforma (`/api/run`) e também a atualização pela plataforma |
+| `PW_ATUALIZACAO` | não | ligada | `off` desliga a janela de atualização, a faixa de versão nova e a rota `/api/atualizacao` |
+| `PW_VERIFICAR_GITHUB` | não | ligada | `off` desliga só a checagem de versão nova no GitHub (nenhum `git fetch` é feito) |
 
 ### Portas
 
@@ -238,6 +249,46 @@ curl http://localhost:3000/api/export
 
 O backup é somente exportação; ainda não há importação automática.
 
+### Atualização pela plataforma
+
+A plataforma compara o que está no disco com o que já foi aplicado neste banco (marcas na tabela `AppMeta`) e com a
+pasta `node_modules`. O que ela confere, e se trava a tela:
+
+| O quê | Trava a tela? |
+|---|---|
+| Banco não responde | sim |
+| Dependências diferentes do `package-lock.json` | sim |
+| Prisma Client mais velho que o `schema.prisma` | sim |
+| Esquema do banco mudou (`prisma/schema.prisma`) | sim |
+| Índices (`prisma/sql/indexes.sql`) | não |
+| Executor de SQL (`scripts/setup-sql-sandbox.mjs`) | não |
+| Conteúdo (`content/**`, `prisma/seed.ts`, `lib/content-schema.ts`) | não: a janela abre com **Agora não** |
+| Python dos exercícios (só se `.runner/py` já existe) | não: se falhar, vira aviso |
+| Versão nova no GitHub | não: faixa no topo |
+
+**Atualizar agora** roda, nesta ordem e só se for preciso: subir o banco no Docker, `npm ci`, backup, `prisma db push`,
+`prisma generate`, índices, executor de SQL, Python e a importação do conteúdo. Notas:
+
+- **Backup antes de mudar o esquema.** Se o banco já tem tabelas, um dump vai para `backups/pw-AAAAMMDD-HHMMSS.sql.gz`
+  (ficam os 5 mais recentes; a pasta não vai para o git). Sem como fazer o backup (nem Docker Compose com o Postgres,
+  nem `pg_dump` no PATH), a atualização para com um aviso. O `db push` roda **sem** `--accept-data-loss`: se o Prisma
+  recusar por perda de dados, nada é alterado e a mensagem dele aparece na janela.
+- **Reinício do servidor.** `npm ci` e `prisma generate` precisam dele parado (no Windows o Prisma mantém um arquivo
+  aberto). O `npm run dev` agora roda um vigia (`scripts/servidor.mjs`) que sobe o Next e o para e religa quando a
+  atualização pede; no fim a página recarrega sozinha. Se o servidor foi iniciado de outro jeito (`next dev` direto
+  ou `npm start`) e a atualização exige parada, a janela mostra os três comandos para fazer à mão: pare o servidor
+  (Ctrl+C), `npm run atualizar`, `npm run dev`.
+- **Versão nova no GitHub.** Com `.git`, `git` no PATH e um branch com upstream, a plataforma faz um `git fetch` em
+  segundo plano no máximo a cada 6 horas (falha de rede é silenciosa) e mostra "Versão nova disponível". Se não há
+  arquivos rastreados modificados e o seu histórico está dentro do do GitHub, o botão baixa (só fast-forward) e aplica.
+  Caso contrário, a faixa explica o motivo e mostra `git pull`. Nunca há merge, rebase, stash, reset nem checkout.
+- **Terminal.** `npm run atualizar` aplica; `node scripts/atualizar.mjs aplicar --simular` só mostra o plano;
+  `node scripts/atualizar.mjs estado --json` mostra a detecção; `--puxar` também avança o código para o GitHub.
+- **Desligar.** `PW_ATUALIZACAO=off` (tudo), `PW_VERIFICAR_GITHUB=off` (só o GitHub). Fica desligada sozinha com
+  `CODE_RUNNER=off` ou hospedada (`VERCEL`). A rota só responde em `localhost`, a pedidos da própria página.
+- **Rodar à mão também conta.** `npm run db:push`, `db:indexes`, `db:sandbox` e `seed` gravam a própria marca, então
+  a plataforma não pede para refazer o que você já fez. O `seed` também limpa o cache do Redis no fim.
+
 ### Redis opcional
 
 Se o Redis estiver fora do ar, a aplicação continua funcionando. O cliente foi
@@ -248,13 +299,15 @@ cache.
 
 | Comando | O que faz |
 |---|---|
-| `npm run dev` | Servidor de desenvolvimento |
+| `npm run dev` | Servidor de desenvolvimento, sob o vigia que a atualização usa para reiniciá-lo (`scripts/servidor.mjs`) |
+| `npm run atualizar` | Aplica o que estiver desatualizado depois de um `git pull` (dependências, banco, índices, conteúdo); veja [Atualização pela plataforma](#atualização-pela-plataforma) |
+| `npm run test:atualizacao` | Testes da atualização (detecção, plano, motor, git e vigia, em pastas temporárias) |
 | `npm run build` | `prisma generate` + build de produção |
 | `npm run start` | Servidor de produção |
 | `npm run typecheck` | Verifica os tipos TypeScript sem gerar arquivos |
 | `npm run db:up` | Sobe PostgreSQL/Redis, espera o healthcheck e aplica índices |
 | `npm run db:down` | Para os containers (preserva volumes) |
-| `npm run db:push` | Aplica o schema Prisma e gera o client |
+| `npm run db:push` | Aplica o schema Prisma, gera o client e registra a marca do esquema |
 | `npm run db:indexes` | Reaplica os índices de performance de forma idempotente |
 | `npm run db:studio` | Abre o Prisma Studio |
 | `npm run seed` | Importa todo o conteúdo (idempotente) |

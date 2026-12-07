@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import pg from "pg";
+import { marcar } from "./atualizacao/marcar.mjs";
 
 function loadDotEnv() {
   try {
@@ -61,3 +62,7 @@ try {
 } finally {
   await client.end();
 }
+
+// Marca no banco que este script já rodou (a plataforma usa isso para saber se há o que atualizar).
+const marca = await marcar("sandbox", process.cwd());
+if (!marca.ok) console.warn(`Aviso: não consegui gravar a marca do executor de SQL (${marca.erro}). Isso só faz a plataforma oferecer a atualização de novo.`);

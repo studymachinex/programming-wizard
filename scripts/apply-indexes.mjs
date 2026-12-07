@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { marcar } from "./atualizacao/marcar.mjs";
 
 const ROOT = process.cwd();
 const SQL_FILE = path.join(ROOT, "prisma", "sql", "indexes.sql");
@@ -40,3 +41,7 @@ if (result.status !== 0) {
 }
 
 console.log(`Índices aplicados em ${CONTAINER}.`);
+
+// Marca no banco que estes índices já foram aplicados (a plataforma usa isso para saber se há o que atualizar).
+const marca = await marcar("indices", ROOT);
+if (!marca.ok) console.warn(`Aviso: não consegui gravar a marca dos índices (${marca.erro}). Isso só faz a plataforma oferecer a atualização de novo.`);
