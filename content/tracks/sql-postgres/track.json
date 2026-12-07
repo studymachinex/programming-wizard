@@ -48,10 +48,10 @@
             {
               "question": "Por que usar SELECT * em código de aplicação é arriscado?",
               "options": [
-                "Porque o PostgreSQL não permite SELECT * em joins",
+                "Porque o PostgreSQL não permite SELECT * em consultas com joins",
                 "Porque a query fica sintaticamente inválida quando a tabela tem índice",
-                "Porque mudanças de schema quebram o contrato e colunas desnecessárias trafegam e desalocam cache",
-                "Porque SELECT * sempre força um Seq Scan"
+                "Porque mudanças de schema quebram o contrato e gera tráfego inútil",
+                "Porque SELECT * sempre força um Seq Scan, ignorando os índices"
               ],
               "answer": 2,
               "explanation": "SELECT * acopla a aplicação à ordem e à existência de todas as colunas, além de mover dados que você não usa. O planner não é obrigado a fazer Seq Scan por causa disso."
@@ -59,9 +59,9 @@
             {
               "question": "O que LIMIT 10 sem ORDER BY garante?",
               "options": [
-                "As 10 primeiras linhas inseridas na tabela",
-                "As 10 linhas com menor custo de leitura",
-                "Nenhuma ordem específica: o resultado é tão arbitrário quanto o plano escolhido",
+                "As 10 primeiras linhas inseridas na tabela, em ordem de inserção",
+                "As 10 linhas que o planner considera mais baratas de ler",
+                "Nenhuma ordem específica: o resultado depende do plano escolhido",
                 "As 10 linhas mais recentes, se houver uma coluna de timestamp"
               ],
               "answer": 2,
@@ -84,10 +84,10 @@
             {
               "question": "O que `WHERE email = NULL` retorna em PostgreSQL?",
               "options": [
-                "Todas as linhas com email vazio",
+                "Todas as linhas com email vazio, incluindo as strings ''",
                 "Nenhuma linha, porque NULL nunca é igual a NULL",
-                "Erro de sintaxe",
-                "As linhas em que email é NULL"
+                "Erro de sintaxe, porque a comparação com NULL exige IS",
+                "As linhas em que o email é NULL, igual ao IS NULL"
               ],
               "answer": 1,
               "explanation": "Comparações com NULL produzem UNKNOWN, que o WHERE descarta. Use IS NULL ou IS NOT NULL."
@@ -97,8 +97,8 @@
               "options": [
                 "criado_em BETWEEN '2026-03-01' AND '2026-03-31'",
                 "criado_em >= '2026-03-01' AND criado_em < '2026-04-01'",
-                "date(criado_em) = '2026-03-01'",
-                "criado_em LIKE '2026-03%'"
+                "date_trunc('month', criado_em) = '2026-04-01'",
+                "criado_em > '2026-03-01' AND criado_em <= '2026-03-31'"
               ],
               "answer": 1,
               "explanation": "O intervalo semiaberto inclui todo o dia 31 e não depende de precisão de microssegundos. BETWEEN com '2026-03-31' perde quase todo o último dia."
@@ -131,10 +131,10 @@
             {
               "question": "Você faz LEFT JOIN pedidos e coloca `WHERE pedidos.status = 'pago'`. O que acontece com clientes sem pedidos?",
               "options": [
-                "Continuam no resultado com status NULL",
-                "São removidos, porque o WHERE transforma o LEFT JOIN em um INNER JOIN na prática",
-                "Aparecem duplicados",
-                "O PostgreSQL rejeita a query"
+                "Continuam no resultado, com as colunas do pedido como NULL",
+                "São removidos, pois o WHERE faz o LEFT JOIN virar um INNER JOIN",
+                "Aparecem duplicados, uma vez para cada status de pedido",
+                "O PostgreSQL rejeita a query, pois o WHERE usa a tabela do JOIN"
               ],
               "answer": 1,
               "explanation": "Para linhas sem correspondência, pedidos.status é NULL; o WHERE descarta essas linhas. A condição deveria estar no ON se o objetivo fosse preservar todos os clientes."
@@ -153,10 +153,10 @@
             {
               "question": "FULL JOIN entre A e B retorna o quê?",
               "options": [
-                "Apenas linhas com correspondência nos dois lados",
-                "Todas as linhas de A, mesmo sem correspondência em B",
+                "Apenas linhas com correspondência nos dois lados da junção",
+                "Todas as linhas de A, mesmo sem correspondência em B, e só elas",
                 "Todas as linhas de A e de B, com NULL onde não há correspondência",
-                "O produto cartesiano completo"
+                "O produto cartesiano completo entre A e B, linha a linha"
               ],
               "answer": 2,
               "explanation": "FULL JOIN preserva os dois lados. É útil para reconciliação, mas exige COALESCE nas chaves para não perder a identificação."
@@ -200,9 +200,9 @@
             {
               "question": "Por que `AVG(media_por_pedido)` costuma enganar?",
               "options": [
-                "Porque o PostgreSQL não tem AVG",
-                "Porque cada média tem peso diferente; a média das médias não é a média geral",
-                "Porque AVG sempre retorna inteiro",
+                "Porque o AVG não aceita uma coluna que já seja uma média",
+                "Porque cada média tem um peso diferente; não é a média geral",
+                "Porque AVG sempre arredonda o resultado para um inteiro",
                 "Porque AVG ignora pedidos cancelados automaticamente"
               ],
               "answer": 1,
@@ -255,9 +255,9 @@
             {
               "question": "Uma tabela de itens de pedido com chave (pedido_id, produto_id) guarda também o nome do produto. Qual é o problema?",
               "options": [
-                "O nome do produto depende apenas de produto_id, não da chave completa: viola 2FN",
-                "Não há problema, pois nome é texto",
-                "A tabela viola 1FN porque tem duas colunas",
+                "O nome depende só de produto_id, não da chave inteira: viola 2FN",
+                "Não há problema, pois o nome é um atributo atômico e texto",
+                "A tabela viola a 1FN porque a chave é formada por duas colunas",
                 "O problema é usar chave composta, que o PostgreSQL não suporta"
               ],
               "answer": 0,
@@ -266,10 +266,10 @@
             {
               "question": "Quando desnormalizar pode ser uma decisão correta?",
               "options": [
-                "Sempre que a tabela tiver mais de 10 mil linhas",
-                "Quando o custo de leitura e junção é dominante e existe uma estratégia clara para manter a cópia atualizada",
-                "Para evitar a criação de índices",
-                "Quando não há chave primária"
+                "Sempre que a tabela passa de 10 mil linhas e tem muitas leituras",
+                "Quando o custo da junção domina e dá para manter a cópia em dia",
+                "Para evitar a criação de índices e reduzir o custo de escrita",
+                "Quando a tabela não tem chave primária e as linhas se repetem"
               ],
               "answer": 1,
               "explanation": "Desnormalização troca escrita e consistência por leitura. Só vale se o ganho for medido e a atualização da cópia for confiável."
@@ -277,10 +277,10 @@
             {
               "question": "O que caracteriza 3FN?",
               "options": [
-                "Todos os atributos são atômicos",
-                "Não existem dependências parciais da chave composta",
+                "Todos os atributos são atômicos e não há grupos repetidos",
+                "Não existem dependências parciais de atributos da chave composta",
                 "Não existem dependências transitivas de atributos não-chave",
-                "Todas as tabelas têm chave estrangeira"
+                "Todas as tabelas têm chave estrangeira para a tabela pai"
               ],
               "answer": 2,
               "explanation": "3FN elimina atributos que dependem de outro atributo não-chave, como CEP determinando cidade e estado em uma tabela de clientes."
@@ -302,10 +302,10 @@
             {
               "question": "Uma foreign key no PostgreSQL cria automaticamente índice na coluna filha?",
               "options": [
-                "Sim, sempre",
-                "Não; o índice é útil para deletes/updates no pai e para joins, mas precisa ser criado",
-                "Sim, mas só para chaves compostas",
-                "Não, porque foreign keys não precisam de índice"
+                "Sim: toda foreign key cria um índice na coluna filha, como na PK",
+                "Não: ele ajuda joins e deletes no pai, mas precisa ser criado",
+                "Sim, mas só quando a foreign key envolve mais de uma coluna",
+                "Não, porque o planner nunca usa índices na coluna da foreign key"
               ],
               "answer": 1,
               "explanation": "O PostgreSQL indexa a chave referenciada no pai, mas não a coluna filha. Sem índice, alterações no pai podem varrer a tabela filha e segurar locks."
@@ -313,10 +313,10 @@
             {
               "question": "Quantos valores NULL uma constraint UNIQUE comum aceita em PostgreSQL 16?",
               "options": [
-                "Nenhum",
-                "Exatamente um",
-                "Vários, porque NULLs são considerados distintos",
-                "Depende do tipo da coluna"
+                "Nenhum, porque NULL conta como valor repetido",
+                "Exatamente um, porque NULL é tratado como um valor único",
+                "Vários, porque cada NULL é considerado distinto dos demais",
+                "Depende do tipo da coluna: texto aceita vários, números só um"
               ],
               "answer": 2,
               "explanation": "Por padrão, NULLs não colidem. Se você precisa de no máximo um NULL, use NULLS NOT DISTINCT ou um índice parcial."
@@ -324,10 +324,10 @@
             {
               "question": "Qual é o risco de ON DELETE CASCADE em uma tabela central?",
               "options": [
-                "Ele impede a criação de índices",
-                "Um delete acidental pode apagar uma árvore inteira de dados relacionados",
-                "Ele não funciona com foreign keys",
-                "Ele obriga o uso de UUID"
+                "Ele impede a criação de índices nas colunas das foreign keys",
+                "Um delete acidental pode apagar toda uma árvore de dados",
+                "Ele só funciona se a foreign key estiver desativada na tabela",
+                "Ele obriga o uso de UUID como chave primária da tabela filha"
               ],
               "answer": 1,
               "explanation": "CASCADE é conveniente, mas transforma um DELETE em uma reação em cadeia. Use com limites claros e, se possível, soft delete ou restrição."
@@ -349,10 +349,10 @@
             {
               "question": "Qual tipo é mais adequado para armazenar R$ 19,90 em um sistema financeiro?",
               "options": [
-                "real",
-                "double precision",
-                "numeric(12,2) ou bigint em centavos",
-                "money, sempre"
+                "real, por ocupar menos espaço que o numeric",
+                "double precision, por ter mais casas decimais que o real",
+                "numeric(12,2) ou bigint em centavos, sem erro de arredondamento",
+                "money, que o PostgreSQL recomenda para qualquer valor monetário"
               ],
               "answer": 2,
               "explanation": "Ponto flutuante introduz erro de representação. numeric é exato; inteiros em centavos também, com regras explícitas de arredondamento."
@@ -360,10 +360,10 @@
             {
               "question": "O que `timestamptz` armazena no PostgreSQL?",
               "options": [
-                "A data e hora locais do servidor, sem fuso",
+                "A data e hora locais do fuso do servidor, sem converter na leitura",
                 "Um instante absoluto, convertido para o fuso da sessão na leitura",
-                "Uma string com o fuso digitado",
-                "Apenas a data, sem hora"
+                "Uma string com o fuso digitado pelo cliente, preservado na leitura",
+                "Apenas a data e o fuso do cliente, sem a hora do dia"
               ],
               "answer": 1,
               "explanation": "timestamptz normaliza para UTC internamente e mostra conforme TimeZone da sessão. timestamp sem fuso não carrega um instante absoluto."
@@ -371,10 +371,10 @@
             {
               "question": "Em uma coluna booleana nullable, o que NULL significa?",
               "options": [
-                "Falso",
-                "Verdadeiro",
+                "Falso, porque o PostgreSQL trata NULL como zero",
+                "Verdadeiro, porque só false precisa ser informado",
                 "Desconhecido; não é nem true nem false",
-                "O valor default da coluna"
+                "O valor default da coluna, aplicado nas leituras"
               ],
               "answer": 2,
               "explanation": "NULL é ausência de valor/desconhecimento. Se o domínio tem apenas dois estados, declare NOT NULL e um DEFAULT."
@@ -418,10 +418,10 @@
             {
               "question": "Por que `NOT IN (SELECT cliente_id FROM pedidos)` pode retornar zero linhas?",
               "options": [
-                "Porque o PostgreSQL não suporta NOT IN",
-                "Porque se a subquery retornar um NULL, a comparação vira UNKNOWN para todas as linhas",
-                "Porque NOT IN só funciona com números",
-                "Porque a subquery é sempre materializada"
+                "Porque o NOT IN não aceita uma subquery no lado direito",
+                "Porque um NULL na subquery deixa a comparação UNKNOWN",
+                "Porque o NOT IN só compara colunas de tipo numérico",
+                "Porque a subquery é sempre materializada antes do filtro"
               ],
               "answer": 1,
               "explanation": "NOT IN é equivalente a uma cadeia de <>; qualquer NULL torna o resultado desconhecido e o WHERE descarta a linha. NOT EXISTS é seguro."
@@ -429,10 +429,10 @@
             {
               "question": "No PostgreSQL 12+, o que acontece por padrão com uma CTE não recursiva referenciada uma vez?",
               "options": [
-                "É sempre materializada",
-                "Pode ser inline, a menos que você use MATERIALIZED ou ela tenha efeitos colaterais",
-                "É executada em paralelo obrigatoriamente",
-                "Vira uma tabela temporária"
+                "É sempre materializada, como era antes do PostgreSQL 12",
+                "Pode ser inline, salvo com MATERIALIZED ou efeitos colaterais",
+                "É executada em um worker paralelo separado, obrigatoriamente",
+                "Vira uma tabela temporária no disco, apagada ao fim da query"
               ],
               "answer": 1,
               "explanation": "O planejador pode integrar a CTE à query principal. MATERIALIZED força a materialização e pode ser útil para estabilizar custo ou reutilizar o resultado."
@@ -440,10 +440,10 @@
             {
               "question": "Quando LATERAL é especialmente útil?",
               "options": [
-                "Para criar índices automaticamente",
-                "Para permitir que uma subquery no FROM referencie colunas de tabelas anteriores, como top-N por cliente",
-                "Para substituir transações",
-                "Para forçar Seq Scan"
+                "Para criar índices automaticamente sobre as colunas da subquery",
+                "Para que uma subquery no FROM use colunas de tabelas anteriores",
+                "Para substituir transações em consultas que leem várias tabelas",
+                "Para forçar um Seq Scan nas tabelas à esquerda da subquery"
               ],
               "answer": 1,
               "explanation": "LATERAL funciona como um for-each no FROM; é a forma limpa de buscar os 3 pedidos mais recentes de cada cliente."
@@ -465,10 +465,10 @@
             {
               "question": "Qual é a diferença entre ROW_NUMBER e RANK?",
               "options": [
-                "ROW_NUMBER começa em 0 e RANK em 1",
-                "Em empates, ROW_NUMBER gera números únicos e RANK repete o rank, pulando os seguintes",
-                "RANK só funciona com PARTITION BY",
-                "ROW_NUMBER não pode ser usado em CTE"
+                "ROW_NUMBER começa em 0 e RANK em 1, nas mesmas partições",
+                "Em empates, ROW_NUMBER não repete e RANK repete e pula",
+                "RANK só funciona quando há PARTITION BY na cláusula OVER",
+                "ROW_NUMBER não pode ser usado dentro de uma CTE ou subquery"
               ],
               "answer": 1,
               "explanation": "ROW_NUMBER sempre numera 1..N; RANK compartilha a posição em empates e deixa lacunas. DENSE_RANK não deixa lacunas."
@@ -476,9 +476,9 @@
             {
               "question": "Por que você não pode filtrar `WHERE rn = 1` no mesmo nível em que define `ROW_NUMBER() OVER (...) AS rn`?",
               "options": [
-                "Porque window functions não podem ser usadas em SELECT",
-                "Porque WHERE é avaliado antes das window functions; é preciso uma subquery ou CTE",
-                "Porque rn é uma palavra reservada",
+                "Porque window functions não podem aparecer na lista do SELECT",
+                "Porque o WHERE é avaliado antes das window functions",
+                "Porque rn é uma palavra reservada do PostgreSQL para janelas",
                 "Porque o PostgreSQL calcula window functions apenas no HAVING"
               ],
               "answer": 1,
@@ -487,10 +487,10 @@
             {
               "question": "Com ORDER BY dentro do OVER e sem frame explícito, qual é o frame padrão?",
               "options": [
-                "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
-                "RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, incluindo empates",
-                "ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING",
-                "A tabela inteira, sem frame"
+                "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, sem empates",
+                "RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, com empates",
+                "ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING, só as linhas vizinhas",
+                "A partição inteira, como se o frame fosse ilimitado nos dois lados"
               ],
               "answer": 1,
               "explanation": "O padrão é RANGE ... CURRENT ROW, que inclui todas as linhas empatadas na ordem. Para um acumulado linha a linha, declare ROWS."
@@ -523,10 +523,10 @@
             {
               "question": "O que fazer ao receber SQLSTATE 40001 (serialization_failure)?",
               "options": [
-                "Ignorar e continuar a transação",
+                "Ignorar o erro e continuar a transação do ponto em que parou",
                 "Fazer rollback e repetir a transação inteira, com backoff",
-                "Trocar para Read Uncommitted",
-                "Desativar o autocommit"
+                "Trocar o nível de isolamento para Read Uncommitted e repetir",
+                "Desativar o autocommit e repetir apenas o comando que falhou"
               ],
               "answer": 1,
               "explanation": "Serializable pode abortar transações para preservar a consistência. O retry precisa refazer a lógica desde o BEGIN, não apenas o último statement."
@@ -535,9 +535,9 @@
               "question": "Repeatable Read no PostgreSQL impede qual fenômeno?",
               "options": [
                 "Leituras não repetíveis, mas não necessariamente write skew",
-                "Todos os tipos de write skew",
-                "Deadlocks",
-                "Atualizações perdidas de qualquer tipo"
+                "Todos os tipos de write skew, inclusive entre linhas distintas",
+                "Deadlocks entre transações que atualizam as mesmas linhas",
+                "Atualizações perdidas de qualquer tipo, sem erro de serialização"
               ],
               "answer": 0,
               "explanation": "Repeatable Read usa um snapshot estável e bloqueia atualizações conflitantes, mas write skew ainda é possível. Serializable adiciona SSI para detectá-lo."
@@ -571,9 +571,9 @@
               "question": "Qual é a causa clássica de deadlock?",
               "options": [
                 "Duas transações adquirirem locks em ordens opostas",
-                "Usar índices B-tree",
-                "Ter mais de uma foreign key",
-                "Usar SELECT sem WHERE"
+                "Usar índices B-tree em colunas muito atualizadas",
+                "Ter mais de uma foreign key apontando para a mesma tabela",
+                "Usar SELECT sem WHERE dentro de uma transação longa"
               ],
               "answer": 0,
               "explanation": "Se T1 trava A e espera B, enquanto T2 trava B e espera A, ocorre ciclo. Padronize a ordem de aquisição ou reduza o escopo dos locks."
@@ -581,10 +581,10 @@
             {
               "question": "Por que uma transação 'idle in transaction' é perigosa?",
               "options": [
-                "Porque impede o uso de JOINs",
-                "Porque mantém locks e um snapshot antigo, bloqueando vacuum e aumentando bloat",
-                "Porque desliga o autovacuum",
-                "Porque força o planner a usar Seq Scan"
+                "Porque impede o uso de JOINs enquanto a sessão está aberta",
+                "Porque segura locks e um snapshot antigo, impedindo o vacuum",
+                "Porque desliga o autovacuum em todo o banco enquanto durar",
+                "Porque força o planner a usar Seq Scan nas tabelas tocadas"
               ],
               "answer": 1,
               "explanation": "Mesmo sem executar nada, a transação aberta segura recursos. Configure idle_in_transaction_session_timeout e mantenha transações curtas."
@@ -652,10 +652,10 @@
             {
               "question": "O que um índice parcial oferece?",
               "options": [
-                "Indexa apenas metade das colunas",
-                "Indexa apenas as linhas que satisfazem um predicado, reduzindo tamanho e custo de manutenção",
-                "Funciona apenas com JSONB",
-                "É um índice que não precisa de VACUUM"
+                "Indexa só metade das colunas de uma tabela, ficando menor",
+                "Indexa só as linhas que satisfazem um predicado, ficando menor",
+                "Funciona só com colunas JSONB e arrays, nunca com texto",
+                "É um índice parcial que dispensa o VACUUM em suas entradas"
               ],
               "answer": 1,
               "explanation": "Se 95% das consultas filtram status = 'pendente', um índice WHERE status = 'pendente' é menor e mais barato que um índice completo."
@@ -663,10 +663,10 @@
             {
               "question": "Por que `WHERE lower(email) = ?` não usa um índice B-tree comum em email?",
               "options": [
-                "Porque lower() não existe no PostgreSQL",
-                "Porque o índice foi criado sobre email, não sobre o resultado de lower(email)",
-                "Porque índices B-tree não aceitam texto",
-                "Porque a comparação com = é inválida"
+                "Porque lower() não pode ser usado em condições de WHERE",
+                "Porque o índice é sobre email, e não sobre lower(email)",
+                "Porque índices B-tree só aceitam colunas numéricas ou de data",
+                "Porque comparar uma função com = não é permitido em WHERE"
               ],
               "answer": 1,
               "explanation": "É preciso criar um índice de expressão em lower(email), ou normalizar o email na escrita e indexar a coluna normalizada."
@@ -688,10 +688,10 @@
             {
               "question": "O que EXPLAIN ANALYZE faz que EXPLAIN sozinho não faz?",
               "options": [
-                "Cria índices automaticamente",
-                "Executa a query e mostra tempo real e linhas efetivamente processadas",
-                "Mostra o schema das tabelas",
-                "Traduz o plano para SQL"
+                "Cria os índices que o plano indica, automaticamente",
+                "Executa a query e mostra o tempo e as linhas reais",
+                "Mostra o schema e as estatísticas das tabelas do plano",
+                "Traduz o plano de execução de volta para comandos SQL"
               ],
               "answer": 1,
               "explanation": "ANALYZE executa de verdade. Cuidado com writes: rode dentro de BEGIN ... ROLLBACK ou em transação controlada."
@@ -699,10 +699,10 @@
             {
               "question": "Um nó aparece com `rows=10` estimado e `rows=50000` real. O que isso indica?",
               "options": [
-                "O índice está corrompido",
-                "A estimativa do planner está errada, muitas vezes por estatísticas desatualizadas ou correlação entre colunas",
-                "A query está correta e o plano é irrelevante",
-                "O PostgreSQL está com pouca memória RAM"
+                "O índice usado nesse nó está corrompido e precisa de REINDEX",
+                "O planner errou a estimativa, por estatísticas desatualizadas",
+                "A query está correta e a diferença no plano é irrelevante",
+                "O PostgreSQL está com pouca memória RAM e descartou linhas"
               ],
               "answer": 1,
               "explanation": "Desvio grande leva a escolhas ruins de join e memória. Atualize estatísticas, aumente target de amostragem ou reescreva para ajudar o planner."
@@ -710,10 +710,10 @@
             {
               "question": "Em um Nested Loop, o custo total é aproximadamente:",
               "options": [
-                "O custo do nó interno apenas",
-                "O custo do nó externo mais o custo do interno multiplicado pelo número de loops",
+                "O custo do nó interno, somado uma única vez ao do externo",
+                "O nó externo mais o interno vezes o número de loops",
                 "A soma dos custos de todos os nós, sem multiplicação",
-                "Sempre o número de buffers"
+                "Sempre o número de buffers lidos vezes o custo de página"
               ],
               "answer": 1,
               "explanation": "O loop executa o lado interno uma vez por linha externa. Por isso 'loops=10000' com custo interno 0.5 pode dominar o plano."
@@ -735,10 +735,10 @@
             {
               "question": "Por que OFFSET 100000 é caro mesmo com índice?",
               "options": [
-                "Porque o PostgreSQL recalcula o índice inteiro",
-                "Porque o banco precisa percorrer e descartar as linhas anteriores antes de devolver a página",
-                "Porque OFFSET não pode usar índice",
-                "Porque OFFSET bloqueia a tabela"
+                "Porque o PostgreSQL recalcula o índice inteiro a cada página",
+                "Porque o banco percorre e descarta as linhas anteriores",
+                "Porque OFFSET impede o uso de qualquer índice na consulta",
+                "Porque OFFSET bloqueia a tabela até a página ser devolvida"
               ],
               "answer": 1,
               "explanation": "O custo cresce com o offset. Keyset usa a última chave como ponto de partida e lê direto a próxima faixa."
@@ -746,10 +746,10 @@
             {
               "question": "O que é N+1 queries?",
               "options": [
-                "Uma query que retorna N+1 colunas",
-                "Uma consulta inicial seguida de uma consulta por item para carregar relações",
-                "Um índice com N+1 colunas",
-                "Um join que retorna uma linha a mais"
+                "Uma query que retorna N+1 colunas por causa de um join",
+                "Uma consulta inicial e depois uma por item carregado",
+                "Um índice composto com N+1 colunas, mais lento de manter",
+                "Um join que retorna uma linha a mais por causa de NULLs"
               ],
               "answer": 1,
               "explanation": "É o padrão clássico de ORM: 1 query para a lista e N para cada relação. Resolve-se com join, batch ou carregamento antecipado."
@@ -758,9 +758,9 @@
               "question": "Aumentar indefinidamente o pool de conexões é boa estratégia?",
               "options": [
                 "Sim, porque o PostgreSQL atende conexões em paralelo sem custo",
-                "Não; conexões consomem memória e disputam CPU/locks, e um pool grande pode piorar a latência",
-                "Sim, desde que o servidor tenha SSD",
-                "Não, porque o PostgreSQL só aceita 10 conexões"
+                "Não: conexões consomem memória e disputam CPU e locks",
+                "Sim, desde que o servidor tenha SSD e várias CPUs de sobra",
+                "Não, porque o PostgreSQL só aceita 10 conexões por banco"
               ],
               "answer": 1,
               "explanation": "O banco tem um ponto ótimo de concorrência. Pool pequeno com fila controlada costuma ser mais estável que centenas de conexões ociosas."
@@ -806,8 +806,8 @@
               "options": [
                 "O primeiro retorna jsonb; o segundo retorna text",
                 "O primeiro retorna text; o segundo retorna jsonb",
-                "Os dois retornam text",
-                "O segundo só funciona com arrays"
+                "Os dois retornam jsonb, mudando só a forma da chave",
+                "O segundo só funciona com arrays e retorna text"
               ],
               "answer": 0,
               "explanation": "-> mantém o tipo JSON; ->> extrai o valor como texto. Para comparar com string, ->> costuma ser o operador certo."
@@ -815,10 +815,10 @@
             {
               "question": "Qual índice é mais adequado para `WHERE documento @> '{\"status\":\"pago\"}'`?",
               "options": [
-                "B-tree em documento",
+                "B-tree em documento, com todas as chaves do JSON",
                 "GIN em documento, possivelmente com jsonb_path_ops",
-                "Hash em documento",
-                "Nenhum índice é possível"
+                "Hash em documento, para comparação de igualdade",
+                "Nenhum índice é possível para consultas com @>"
               ],
               "answer": 1,
               "explanation": "Contenção JSONB usa GIN. jsonb_path_ops é menor e mais rápido para @>, mas não serve para todos os operadores."
@@ -826,10 +826,10 @@
             {
               "question": "O que `to_tsvector('portuguese', titulo)` faz?",
               "options": [
-                "Divide o texto em letras",
-                "Normaliza o texto com dicionário português, removendo stop words e aplicando stemming",
-                "Cria uma constraint",
-                "Traduz o texto para inglês"
+                "Divide o texto em letras e guarda cada uma em um índice",
+                "Normaliza o texto em português, com stop words e stemming",
+                "Cria uma constraint de unicidade sobre o texto do título",
+                "Traduz o título para inglês e indexa as palavras traduzidas"
               ],
               "answer": 1,
               "explanation": "O dicionário reduz palavras a lexemas e descarta termos comuns. A busca precisa usar a mesma configuração em to_tsquery."
@@ -851,10 +851,10 @@
             {
               "question": "O que é partition pruning?",
               "options": [
-                "Apagar partições antigas automaticamente",
-                "O planner ignorar partições que não podem satisfazer o filtro da query",
-                "Compactar índices automaticamente",
-                "Replicar apenas uma partição"
+                "Apagar automaticamente as partições mais antigas que a retenção",
+                "O planner ignorar partições que o filtro da query exclui",
+                "Compactar os índices das partições antigas automaticamente",
+                "Replicar apenas uma partição para a réplica de leitura"
               ],
               "answer": 1,
               "explanation": "Se a query filtra por criado_em, o planner pode ler só as partições do intervalo. Sem filtro na chave de partitionamento, ele lê todas."
@@ -862,10 +862,10 @@
             {
               "question": "Qual é o papel principal do autovacuum?",
               "options": [
-                "Criar backups automáticos",
-                "Reclamar espaço de tuplas mortas e atualizar estatísticas, evitando bloat e wraparound de XID",
-                "Reescrever queries lentas",
-                "Sincronizar réplicas"
+                "Criar backups automáticos do banco em intervalos regulares",
+                "Limpar tuplas mortas e atualizar estatísticas do planner",
+                "Reescrever automaticamente as queries lentas do planner",
+                "Sincronizar as réplicas de leitura com o servidor primário"
               ],
               "answer": 1,
               "explanation": "O MVCC deixa versões antigas; o vacuum as torna reutilizáveis. Estatísticas atualizadas também alimentam o planner."
@@ -873,10 +873,10 @@
             {
               "question": "Qual é a forma mais segura de adicionar NOT NULL em uma tabela grande?",
               "options": [
-                "ALTER TABLE ... SET NOT NULL direto, sempre",
-                "Adicionar um CHECK NOT VALID, validar em seguida e então usar SET NOT NULL",
-                "Recriar a tabela inteira com CREATE TABLE AS",
-                "Desligar o autovacuum antes"
+                "ALTER TABLE ... SET NOT NULL direto, em horário de baixo uso",
+                "Adicionar CHECK NOT VALID, validar e só então usar SET NOT NULL",
+                "Recriar a tabela inteira com CREATE TABLE AS e trocar os nomes",
+                "Desligar o autovacuum antes e rodar o ALTER em uma transação"
               ],
               "answer": 1,
               "explanation": "O CHECK validado permite que o PostgreSQL prove a ausência de NULLs sem varredura extra no SET NOT NULL, reduzindo o tempo de lock."
