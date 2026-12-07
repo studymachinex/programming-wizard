@@ -49,10 +49,10 @@
             {
               "question": "O que um LCOM alto indica em uma classe?",
               "options": [
-                "Que os métodos usam campos pouco relacionados entre si, sinal de baixa coesão",
-                "Que a classe tem muitas dependências externas",
-                "Que o acoplamento aferente está alto",
-                "Que a complexidade ciclomática é baixa"
+                "Que os métodos usam conjuntos de campos pouco relacionados",
+                "Que a classe depende de muitas outras classes do sistema",
+                "Que o acoplamento aferente da classe está muito alto",
+                "Que a complexidade ciclomática dos métodos é baixa demais"
               ],
               "answer": 0,
               "explanation": "LCOM (Lack of Cohesion of Methods) cresce quando métodos distintos tocam conjuntos distintos de campos. É um convite a dividir a classe por responsabilidade."
@@ -60,10 +60,10 @@
             {
               "question": "Você precisa priorizar uma refatoração. Qual combinação é o melhor sinal de urgência?",
               "options": [
-                "Classe com nome curto e poucos comentários",
+                "Classe com nome curto e poucos comentários no código",
                 "Arquivo grande, alta complexidade e alto churn no Git",
-                "Muitos testes unitários e baixo acoplamento",
-                "Uso de records e interfaces seladas"
+                "Muitos testes unitários, baixo acoplamento e pouco churn",
+                "Uso intenso de records, interfaces seladas e pattern matching"
               ],
               "answer": 1,
               "explanation": "Tamanho e complexidade só viram problema quando aquele código muda com frequência. Churn alto multiplica o custo de entender e alterar; é ali que o retorno da refatoração aparece."
@@ -86,10 +86,10 @@
             {
               "question": "O que SRP realmente pede?",
               "options": [
-                "Uma classe com um único método",
-                "Uma classe com um único motivo para mudar, ligado a um stakeholder ou eixo de mudança",
-                "Uma classe por tabela do banco",
-                "Que todo cálculo fique em um utilitário estático"
+                "Uma classe com um único método público e nenhum atributo",
+                "Uma classe com um único motivo para mudar, ligado a um ator",
+                "Uma classe por tabela do banco, para separar a persistência",
+                "Que todo cálculo fique em um utilitário estático e reutilizável"
               ],
               "answer": 1,
               "explanation": "SRP é sobre razões de mudança. Uma classe pode ter vários métodos e continuar coesa se todos servem ao mesmo eixo de responsabilidade."
@@ -97,10 +97,10 @@
             {
               "question": "Qual refatoração respeita melhor OCP ao adicionar desconto para estudantes?",
               "options": [
-                "Adicionar mais um case no switch de tipo de cliente",
-                "Criar uma implementação de Desconto e registrá-la na composição, sem alterar o cálculo",
-                "Duplicar o service inteiro para o novo público",
-                "Colocar o novo desconto em um if antes do switch existente"
+                "Adicionar mais um case no switch de tipo de cliente do cálculo",
+                "Criar uma implementação de Desconto, sem tocar no cálculo",
+                "Duplicar o service inteiro e ajustar o cálculo só na cópia",
+                "Colocar o novo desconto em um if antes do switch do cálculo"
               ],
               "answer": 1,
               "explanation": "Uma nova implementação mais o registro em um único ponto de composição deixa o cálculo fechado para modificação. Ainda há um ponto de configuração, mas ele não concentra regras."
@@ -109,9 +109,9 @@
               "question": "Quando o polimorfismo para descontos costuma ser exagero?",
               "options": [
                 "Quando há dez tipos de cliente com regras que mudam todo trimestre",
-                "Quando existe uma regra única e estável, com um único cliente do código",
-                "Quando as regras precisam ser testadas isoladamente",
-                "Quando o cálculo é usado por vários canais"
+                "Quando há uma regra única e estável, com um só cliente do código",
+                "Quando as regras de desconto precisam ser testadas isoladamente",
+                "Quando o cálculo de desconto é usado por vários canais de venda"
               ],
               "answer": 1,
               "explanation": "Se a variação é hipotética e a regra é estável, uma função simples e testada comunica melhor. Abstração tem custo de navegação e deve pagar por variação real."
@@ -134,10 +134,10 @@
             {
               "question": "Qual é o sinal mais claro de violação de LSP?",
               "options": [
-                "O subtipo adiciona um método novo",
-                "O subtipo lança UnsupportedOperationException em um método herdado que o cliente usa",
-                "O subtipo tem um construtor diferente",
-                "A superclasse é abstrata"
+                "O subtipo adiciona um método novo que a superclasse não tem",
+                "O subtipo lança UnsupportedOperationException em método herdado",
+                "O subtipo tem um construtor diferente do da superclasse",
+                "A superclasse é abstrata e declara métodos sem implementação"
               ],
               "answer": 1,
               "explanation": "Se o cliente pode chamar o método pela superinterface, todo subtipo precisa honrar esse contrato. Recusar a operação em runtime quebra a substituibilidade."
@@ -145,10 +145,10 @@
             {
               "question": "Uma interface de repositório tem salvar, buscar, listar e exportarCsv. Um cliente só lê. Qual correção segue ISP?",
               "options": [
-                "Fazer o cliente implementar exportarCsv vazio",
-                "Dividir em interfaces de leitura e escrita e depender só da que o cliente usa",
-                "Trocar a interface por uma classe abstrata",
-                "Adicionar valores default que lançam exceção"
+                "Fazer cada implementação deixar exportarCsv vazio para quem só lê",
+                "Dividir em interfaces de leitura e escrita, e usar só a necessária",
+                "Trocar a interface por uma classe abstrata com todos os métodos",
+                "Adicionar métodos default que lançam exceção nos não usados"
               ],
               "answer": 1,
               "explanation": "ISP trata de não forçar clientes a depender de métodos que não usam. Interfaces pequenas por papel permitem implementações honestas e testes mais simples."
@@ -156,10 +156,10 @@
             {
               "question": "Um subtipo pode reforçar a pré-condição de um método herdado?",
               "options": [
-                "Sim, desde que documente no Javadoc",
-                "Não, porque o cliente que conhece a superclasse pode passar valores válidos que o subtipo rejeita",
-                "Sim, se lançar IllegalArgumentException",
-                "Depende apenas do modificador de acesso"
+                "Sim, desde que a restrição seja documentada no Javadoc do subtipo",
+                "Não: o cliente pode passar valores que o subtipo rejeitaria",
+                "Sim, desde que rejeite com uma IllegalArgumentException clara",
+                "Depende apenas do modificador de acesso do método sobrescrito"
               ],
               "answer": 1,
               "explanation": "LSP exige que o subtipo aceite pelo menos tudo que a superclasse aceita. Reforçar pré-condições quebra a promessa e desloca a falha para o cliente."
@@ -183,9 +183,9 @@
               "question": "O que DIP propõe?",
               "options": [
                 "Que todo módulo dependa de detalhes concretos para ser explícito",
-                "Que políticas de alto nível e detalhes dependam de abstrações, com a abstração definida pelo lado que a consome",
-                "Que o framework escolha todas as dependências em runtime",
-                "Que não existam classes concretas no sistema"
+                "Que alto nível e detalhes dependam de abstrações do lado consumidor",
+                "Que o framework escolha as dependências em runtime, por reflexão",
+                "Que não existam classes concretas em nenhum módulo do sistema"
               ],
               "answer": 1,
               "explanation": "DIP inverte a direção da dependência: o domínio define a porta e a infraestrutura implementa. O detalhe passa a depender da regra de negócio, não o contrário."
@@ -193,10 +193,10 @@
             {
               "question": "Injeção de dependência é a mesma coisa que inversão de controle?",
               "options": [
-                "Sim, são sinônimos exatos",
-                "Não: IoC é o princípio mais amplo de ceder o controle; DI é uma técnica para fornecer dependências",
-                "Não: DI exige um container de injeção",
-                "Sim, desde que se use anotações"
+                "Sim: os dois termos descrevem exatamente a mesma técnica",
+                "Não: IoC é o princípio mais amplo; DI é uma técnica",
+                "Não: DI exige um container de injeção para funcionar, e IoC não",
+                "Sim, desde que a dependência seja injetada por anotações"
               ],
               "answer": 1,
               "explanation": "IoC inclui callbacks, templates e eventos. DI é uma forma de IoC em que o objeto recebe suas colaboradoras de fora, com ou sem container."
@@ -205,8 +205,8 @@
               "question": "Qual ganho de teste aparece ao depender de uma interface PedidoRepository?",
               "options": [
                 "O teste precisa subir um banco em memória obrigatoriamente",
-                "É possível substituir a implementação por um fake e verificar a regra sem I/O",
-                "A classe deixa de precisar de construtor",
+                "Dá para trocar a implementação por um fake e testar a regra sem I/O",
+                "A classe deixa de precisar de construtor para receber o repositório",
                 "O compilador garante que a implementação real está correta"
               ],
               "answer": 1,
@@ -239,10 +239,10 @@
             {
               "question": "Qual problema o Factory Method resolve?",
               "options": [
-                "Garantir que exista apenas uma instância de cada classe",
-                "Delegar a criação de um produto a um ponto extensível, para que o cliente não conheça as classes concretas",
-                "Compensar a ausência de construtores em Java",
-                "Eliminar a necessidade de interfaces"
+                "Garantir que exista apenas uma instância de cada classe da aplicação",
+                "Delegar a criação a um ponto extensível, sem expor classes concretas",
+                "Compensar a ausência de construtores com parâmetros nomeados em Java",
+                "Eliminar a necessidade de interfaces entre o cliente e os produtos"
               ],
               "answer": 1,
               "explanation": "O cliente trabalha com a abstração do produto e com um criador. Novas variações entram por novas subclasses ou implementações de fábrica, sem espalhar new pelo código."
@@ -250,10 +250,10 @@
             {
               "question": "Quando Abstract Factory é mais indicada que Factory Method?",
               "options": [
-                "Quando há um único produto e ele nunca muda",
-                "Quando vários produtos relacionados precisam ser criados pela mesma família, como storage e fila do mesmo provedor",
-                "Quando o objeto tem muitos parâmetros opcionais",
-                "Quando se quer permitir undo de operações"
+                "Quando há um único produto e a sua implementação nunca muda",
+                "Quando uma família de produtos relacionados precisa ser criada junta",
+                "Quando o objeto tem muitos parâmetros opcionais e combinações inválidas",
+                "Quando se quer permitir desfazer e refazer operações do usuário"
               ],
               "answer": 1,
               "explanation": "Abstract Factory garante consistência entre produtos que precisam funcionar juntos. A fábrica concreta escolhida define a família inteira."
@@ -261,10 +261,10 @@
             {
               "question": "Qual é um custo comum de Abstract Factory em projetos pequenos?",
               "options": [
-                "Impede testes unitários",
-                "Cria muitas interfaces e classes para uma variação que talvez nunca exista",
-                "Torna impossível usar injeção de dependência",
-                "Obriga o uso de reflexão"
+                "Impede os testes unitários de qualquer classe que use a fábrica",
+                "Cria muitas interfaces e classes para uma variação que não ocorre",
+                "Torna impossível usar injeção de dependência nas classes criadas",
+                "Obriga o uso de reflexão para instanciar cada produto da família"
               ],
               "answer": 1,
               "explanation": "O padrão adiciona uma camada de tipos por família. Se só existe uma implementação real e nenhuma previsão de outra, novas classes custam mais do que o new simples."
@@ -287,10 +287,10 @@
             {
               "question": "Qual cenário justifica melhor um Builder?",
               "options": [
-                "Um record com dois campos obrigatórios",
-                "Um objeto com muitos campos opcionais, combinações válidas e invariantes que precisam ser verificadas na criação",
-                "Uma classe sem estado",
-                "Um enum com três constantes"
+                "Um record com dois campos obrigatórios e nenhuma regra extra",
+                "Um objeto com muitos campos opcionais e invariantes a validar",
+                "Uma classe sem estado, só com métodos utilitários estáticos",
+                "Um enum com três constantes, cada uma com um campo descritivo"
               ],
               "answer": 1,
               "explanation": "Builder brilha quando a lista de parâmetros cresce e a validação precisa acontecer em um único ponto. Para dois campos, o construtor do record é mais direto."
@@ -298,10 +298,10 @@
             {
               "question": "Por que um record com List precisa de List.copyOf no construtor compacto?",
               "options": [
-                "Para ordenar a lista automaticamente",
-                "Para impedir que o chamador altere a lista depois e quebre a imutabilidade do record",
-                "Porque records não aceitam listas mutáveis",
-                "Para serializar a lista em JSON"
+                "Para ordenar a lista automaticamente a cada criação do record",
+                "Para impedir que o chamador altere a lista e quebre o record",
+                "Porque o compilador rejeita listas mutáveis em campos de record",
+                "Para serializar a lista em JSON sem expor o tipo concreto"
               ],
               "answer": 1,
               "explanation": "O record só torna a referência final; se a lista original for mutável, o conteúdo muda por fora. List.copyOf cria uma cópia imutável e defensiva."
@@ -309,10 +309,10 @@
             {
               "question": "Qual cuidado é necessário ao reutilizar o mesmo Builder em threads diferentes?",
               "options": [
-                "Nenhum: builders são sempre thread-safe",
-                "O builder é mutável e não deve ser compartilhado sem sincronização; construa um por fluxo",
-                "Basta marcar o método build como synchronized",
-                "É preciso usar apenas tipos primitivos"
+                "Nenhum: cada chamada de set devolve um novo builder imutável",
+                "O builder é mutável: use um por fluxo e não o compartilhe",
+                "Basta marcar só o método build como synchronized para ficar seguro",
+                "É preciso usar apenas tipos primitivos nos campos do builder"
               ],
               "answer": 1,
               "explanation": "Builders acumulam estado em campos mutáveis. Compartilhar a mesma instância entre threads mistura configurações; o padrão é criar um builder por construção."
@@ -335,10 +335,10 @@
             {
               "question": "Por que singleton é frequentemente chamado de anti-pattern?",
               "options": [
-                "Porque a JVM não suporta instância única",
-                "Porque costuma introduzir estado global mutável, dependências escondidas e testes que dependem de ordem",
-                "Porque impede o uso de interfaces",
-                "Porque sempre causa deadlock"
+                "Porque a JVM não consegue garantir uma instância única por classe",
+                "Porque introduz estado global mutável e dependências escondidas",
+                "Porque impede o uso de interfaces e de polimorfismo na classe",
+                "Porque sempre causa deadlock quando usado por várias threads"
               ],
               "answer": 1,
               "explanation": "O problema não é ter uma instância, é o acesso global e mutável. Quem chama getInstance não declara a dependência e fica difícil isolar em teste."
@@ -346,10 +346,10 @@
             {
               "question": "Qual vantagem o singleton via enum oferece sobre o padrão com construtor privado?",
               "options": [
-                "Permite herança múltipla",
-                "Resiste melhor a serialização e reflexão, que podem criar instâncias extras no padrão clássico",
-                "É mais rápido em todos os benchmarks",
-                "Dispensa sincronização em qualquer cenário"
+                "Permite que o singleton estenda outras classes e herde estado",
+                "Resiste a serialização e reflexão, que criam instâncias extras",
+                "É mais rápido que o clássico em todos os benchmarks de acesso",
+                "Dispensa sincronização em qualquer cenário, até com estado mutável"
               ],
               "answer": 1,
               "explanation": "A JVM garante a unicidade das constantes enum, inclusive na desserialização, e o construtor é protegido contra reflexão. Ainda assim, continua sendo estado global."
@@ -357,10 +357,10 @@
             {
               "question": "O que um Prototype com cópia profunda precisa garantir?",
               "options": [
-                "Que objetos internos mutáveis também sejam copiados, não apenas as referências",
+                "Que os objetos internos mutáveis sejam copiados, não só as referências",
                 "Que a cópia compartilhe a mesma lista interna para economizar memória",
-                "Que o objeto original seja destruído",
-                "Que a cópia use reflexão obrigatoriamente"
+                "Que o objeto original seja destruído logo depois da cópia profunda",
+                "Que a cópia seja feita obrigatoriamente por reflexão, campo a campo"
               ],
               "answer": 0,
               "explanation": "Cópia rasa compartilha listas e objetos internos. Alterar a cópia pode alterar o original. Cópia profunda replica a estrutura, com custo e necessidade de lidar com ciclos."
@@ -392,10 +392,10 @@
             {
               "question": "Qual é a diferença central entre Adapter e Decorator?",
               "options": [
-                "Adapter muda a interface para encaixar um cliente; Decorator mantém a interface e adiciona comportamento",
-                "Adapter é sempre mais rápido que Decorator",
-                "Decorator só funciona com classes abstratas",
-                "Os dois são idênticos, mudando apenas o nome"
+                "Adapter converte a interface; Decorator a mantém e acrescenta",
+                "Adapter é sempre mais rápido que Decorator, por não criar wrappers",
+                "Decorator só funciona com classes abstratas, nunca com interfaces",
+                "Os dois são idênticos em estrutura e só mudam de nome por convenção"
               ],
               "answer": 0,
               "explanation": "Adapter traduz um contrato existente para outro que o cliente espera. Decorator implementa o mesmo contrato e envolve outro objeto para acrescentar responsabilidades."
@@ -403,10 +403,10 @@
             {
               "question": "Por que a ordem dos decorators importa?",
               "options": [
-                "Porque o compilador exige ordem alfabética",
-                "Porque cada camada altera o que a próxima vê: métrica fora do retry conta tentativas; dentro conta chamadas",
-                "Porque decorators não podem ser aninhados",
-                "Porque a JVM otimiza apenas uma ordem"
+                "Porque o compilador exige que os decorators sigam ordem alfabética",
+                "Porque cada camada muda o que a próxima enxerga e mede",
+                "Porque decorators não podem ser aninhados mais de um nível",
+                "Porque a JVM só consegue otimizar uma ordem de empilhamento"
               ],
               "answer": 1,
               "explanation": "A composição define o fluxo. Colocar log por fora do retry registra uma operação; por dentro, registra cada tentativa. A semântica muda, não só o estilo."
@@ -414,10 +414,10 @@
             {
               "question": "Quando um Decorator é a escolha errada?",
               "options": [
-                "Quando o comportamento precisa variar em runtime e a classe original não deve ser alterada",
-                "Quando a variação é única e fixa, ou quando a pilha de wrappers torna o fluxo impossível de depurar",
-                "Quando existem várias implementações da mesma interface",
-                "Quando se quer compor métricas e logs"
+                "Quando o comportamento varia em runtime e a classe não deve ser alterada",
+                "Quando a variação é fixa ou a pilha de wrappers fica difícil de depurar",
+                "Quando há várias implementações da mesma interface a decorar",
+                "Quando se quer compor métricas, logs e retry em volta de um cliente"
               ],
               "answer": 1,
               "explanation": "Se o comportamento é fixo, um método privado ou uma estratégia simples resolve com menos cerimônia. Muitos decorators também fragmentam stack traces e dificultam o diagnóstico."
@@ -441,9 +441,9 @@
               "question": "O que uma Facade faz?",
               "options": [
                 "Adiciona comportamento a um objeto sem mudar sua interface",
-                "Oferece uma interface simples para um conjunto de subsistemas, reduzindo o acoplamento do cliente",
-                "Garante uma única instância do subsistema",
-                "Converte tipos incompatíveis"
+                "Oferece uma interface simples para um conjunto de subsistemas",
+                "Garante uma única instância de cada subsistema da aplicação",
+                "Converte a interface de um subsistema para clientes incompatíveis"
               ],
               "answer": 1,
               "explanation": "A fachada coordena chamadas e expõe um contrato de alto nível. O cliente deixa de conhecer a ordem e os detalhes dos subsistemas."
@@ -451,10 +451,10 @@
             {
               "question": "No Composite, o que permite tratar folha e contêiner do mesmo jeito?",
               "options": [
-                "Herança múltipla",
-                "Uma interface comum que declara a operação, implementada tanto por elementos simples quanto por grupos",
-                "Uso obrigatório de recursão com pilha explícita",
-                "Um singleton que guarda a árvore"
+                "Herança múltipla entre a classe do grupo e a do elemento simples",
+                "Uma interface comum implementada por elementos simples e por grupos",
+                "O uso obrigatório de recursão com pilha explícita nos grupos",
+                "Um singleton que guarda a árvore inteira e responde por todos os nós"
               ],
               "answer": 1,
               "explanation": "O cliente depende do componente comum. Produto e Kit, por exemplo, expõem preco(); o kit soma os filhos, que podem ser outros kits."
@@ -462,10 +462,10 @@
             {
               "question": "Qual risco de uma Facade mal desenhada?",
               "options": [
-                "Ela pode virar um ponto único com dezenas de métodos e regras, repetindo o problema que deveria resolver",
-                "Ela impede qualquer teste unitário",
-                "Ela obriga o uso de herança",
-                "Ela elimina a coesão do subsistema"
+                "Ela pode virar um ponto único com dezenas de métodos e regras",
+                "Ela impede o teste unitário de qualquer classe do subsistema",
+                "Ela obriga as classes do subsistema a herdarem de uma base comum",
+                "Ela elimina a coesão do subsistema, ao centralizar todas as chamadas"
               ],
               "answer": 0,
               "explanation": "Fachada por caso de uso é saudável; fachada que concentra todos os fluxos vira god object. Se cada tela ganha um método, o limite está errado."
@@ -488,10 +488,10 @@
             {
               "question": "Qual é a função de um proxy virtual?",
               "options": [
-                "Adiar a criação ou o carregamento de um objeto caro até o primeiro uso",
-                "Traduzir a interface de um sistema legado",
-                "Guardar o histórico de comandos para undo",
-                "Notificar observadores sobre mudanças"
+                "Adiar a criação ou o carregamento de um objeto caro até o uso",
+                "Traduzir a interface de um sistema legado para o cliente novo",
+                "Guardar o histórico de comandos executados, para permitir undo",
+                "Notificar os observadores interessados sobre cada mudança de estado"
               ],
               "answer": 0,
               "explanation": "O proxy virtual finge ser o objeto real e só o instancia quando um método é chamado. É a ideia por trás de lazy loading e imagens sob demanda."
@@ -499,10 +499,10 @@
             {
               "question": "Por que chamar um método anotado de dentro da mesma classe pode não disparar o proxy do container?",
               "options": [
-                "Porque o proxy só intercepta chamadas que entram pela referência externa; a auto-chamada usa this",
-                "Porque anotações não funcionam em métodos privados",
-                "Porque o container desliga proxies em testes",
-                "Porque a JVM remove a anotação em runtime"
+                "Porque o proxy só vê chamadas externas; a auto-chamada usa this",
+                "Porque o container só processa anotações em métodos de interface",
+                "Porque o container desliga os proxies em ambientes de teste",
+                "Porque a JVM remove a anotação em tempo de execução por padrão"
               ],
               "answer": 0,
               "explanation": "A interceptação acontece quando o cliente chama o proxy. Dentro do objeto, this aponta para o alvo real, então a chamada não passa pela camada de proxy."
@@ -510,10 +510,10 @@
             {
               "question": "Qual é um custo real de usar proxy dinâmico em um caminho quente?",
               "options": [
-                "Ele impede o garbage collector",
-                "Há alocação, despacho reflexivo e perda de clareza em stack traces, o que pode aparecer em benchmarks e diagnósticos",
-                "Ele força serialização de todos os argumentos",
-                "Ele não suporta interfaces"
+                "Ele impede o garbage collector de liberar o objeto alvo do proxy",
+                "Há alocação, despacho reflexivo e stack traces mais confusos",
+                "Ele força a serialização de todos os argumentos a cada chamada",
+                "Ele não suporta interfaces com métodos default ou genéricos"
               ],
               "answer": 1,
               "explanation": "Proxy dinâmico é poderoso, mas não é gratuito. Em caminhos chamados milhões de vezes, reflexão e alocações contam; em stack traces, a origem real fica menos óbvia."
@@ -545,10 +545,10 @@
             {
               "question": "Depois de aplicar Strategy, o switch/if de seleção desaparece por completo?",
               "options": [
-                "Sim, sempre; o código não pode ter condicionais",
-                "Não: a seleção ainda existe em algum ponto de composição ou registro, mas sai do cálculo",
+                "Sim: depois do Strategy o código não pode mais ter condicionais",
+                "Não: a seleção continua na composição, mas sai do cálculo",
                 "Sim, porque o Java escolhe a implementação pela assinatura",
-                "Não, mas é proibido usar Map"
+                "Não, mas a seleção só pode ser feita com um Map, nunca com if"
               ],
               "answer": 1,
               "explanation": "Strategy remove a condicional da regra, não do mundo. Alguém precisa escolher a implementação; o ideal é que seja um ponto único, na borda, e não um switch espalhado."
@@ -557,9 +557,9 @@
               "question": "Quando NÃO vale extrair Strategy?",
               "options": [
                 "Quando há cinco modalidades com regras que mudam com frequência",
-                "Quando são dois ramos estáveis, sem previsão de variação e cobertos por um teste simples",
-                "Quando as regras precisam ser testadas separadamente",
-                "Quando o cálculo é usado por vários canais"
+                "Quando são dois ramos estáveis, sem previsão de variação",
+                "Quando cada regra precisa ser testada de forma separada",
+                "Quando o cálculo é reaproveitado por vários canais de venda"
               ],
               "answer": 1,
               "explanation": "Duas linhas estáveis não pagam o custo de interfaces, classes e fiação. O padrão é uma ferramenta para variação real, não uma medalha de bom design."
@@ -567,10 +567,10 @@
             {
               "question": "Qual cuidado ao selecionar estratégia por Map<String, Strategy>?",
               "options": [
-                "O mapa precisa ser ordenado",
-                "Uma chave ausente deve falhar de forma explícita, nunca cair silenciosamente em um comportamento default",
-                "As estratégias não podem ser stateless",
-                "O mapa deve ser público e mutável"
+                "O mapa precisa ser ordenado para que a busca seja determinística",
+                "Uma chave ausente deve falhar de forma explícita, sem default",
+                "As estratégias não podem ser stateless, ou o mapa compartilha estado",
+                "O mapa deve ser público e mutável, para registrar novas estratégias"
               ],
               "answer": 1,
               "explanation": "Falha silenciosa em um default esconde erro de configuração e produz cobrança errada. O mapa deve ser imutável e a ausência, tratada com exceção clara."
@@ -593,10 +593,10 @@
             {
               "question": "Qual acoplamento o Observer reduz?",
               "options": [
-                "O publicador passa a conhecer apenas a interface do observador, não as classes concretas dos interessados",
-                "O publicador deixa de precisar de qualquer contrato",
+                "O publicador conhece só a interface, não os observadores concretos",
+                "O publicador deixa de precisar de contrato com os observadores",
                 "Os observadores passam a compartilhar o mesmo estado do publicador",
-                "O evento deixa de ter dados"
+                "O evento deixa de carregar dados e vira apenas um sinal"
               ],
               "answer": 0,
               "explanation": "O subject conhece uma lista de observadores pela interface. Novos interessados entram sem alterar o publicador, desde que respeitem o contrato do evento."
@@ -604,10 +604,10 @@
             {
               "question": "Um observador lança RuntimeException. O que um barramento síncrono bem desenhado deve fazer?",
               "options": [
-                "Propagar imediatamente e impedir os demais observadores",
-                "Capturar e registrar a falha, permitindo que os outros observadores recebam o evento",
-                "Ignorar silenciosamente",
-                "Reverter a transação do publicador"
+                "Propagar a exceção imediatamente e impedir os demais observadores",
+                "Registrar a falha e deixar os demais observadores receberem",
+                "Ignorar a exceção silenciosamente, sem registrar nenhum log",
+                "Reverter a transação do publicador e descartar o evento"
               ],
               "answer": 1,
               "explanation": "Um efeito colateral não deve impedir os demais. Logar com contexto e seguir é o mínimo; se a falha precisa ser garantida, o evento tem de ser durável e assíncrono."
@@ -615,10 +615,10 @@
             {
               "question": "Quando Observer em processo não é suficiente?",
               "options": [
-                "Quando há mais de dois observadores",
-                "Quando o evento precisa sobreviver a crash, ser reprocessado ou cruzar serviços",
-                "Quando o publicador é uma classe final",
-                "Quando se usa Java 21"
+                "Quando há mais de dez observadores registrados no mesmo processo",
+                "Quando o evento precisa sobreviver a crash ou cruzar serviços",
+                "Quando o publicador é uma classe final e não pode ser estendida",
+                "Quando se usa Java 21 com virtual threads nos observadores"
               ],
               "answer": 1,
               "explanation": "Observer vive na memória do processo. Se o processo cai, o evento some. Para garantia, retry e desacoplamento entre serviços, use broker com outbox ou transação local."
@@ -641,10 +641,10 @@
             {
               "question": "O que o padrão Command encapsula?",
               "options": [
-                "Uma solicitação como objeto, com os parâmetros necessários para executá-la depois",
-                "Apenas o resultado de uma função",
-                "O estado global da aplicação",
-                "A conexão com o banco"
+                "Uma solicitação como objeto, com seus parâmetros de execução",
+                "Apenas o resultado de uma função já executada, sem parâmetros",
+                "O estado global da aplicação, para poder restaurá-lo depois",
+                "A conexão com o banco e os parâmetros da consulta em execução"
               ],
               "answer": 0,
               "explanation": "Ao transformar a ação em objeto, você pode passá-la para filas, logs, histórico e undo. O invocador não precisa conhecer os detalhes da operação."
@@ -652,10 +652,10 @@
             {
               "question": "Quando desfazer por inverso fica insustentável?",
               "options": [
-                "Quando a operação é simples e determinística",
-                "Quando o estado é complexo ou várias operações se sobrepõem, tornando o snapshot mais seguro",
-                "Quando se usa uma interface",
-                "Quando o comando é registrado em log"
+                "Quando a operação é simples e tem um inverso determinístico",
+                "Quando o estado é complexo ou as operações se sobrepõem",
+                "Quando o comando é declarado por meio de uma interface",
+                "Quando cada comando executado é registrado em um log de auditoria"
               ],
               "answer": 1,
               "explanation": "Inverso funciona bem para inserir/remover texto. Para edições compostas, transformações e estado compartilhado, guardar o estado anterior (Memento) costuma ser mais confiável, ao custo de memória."
@@ -663,10 +663,10 @@
             {
               "question": "Por que comandos em fila precisam pensar em idempotência?",
               "options": [
-                "Porque a fila sempre entrega duas vezes",
-                "Porque retries e reentregas podem executar a mesma operação mais de uma vez; o efeito precisa ser seguro",
-                "Porque comandos não podem ser serializados",
-                "Porque a JVM duplica threads"
+                "Porque toda fila entrega cada mensagem duas vezes, por garantia",
+                "Porque retries e reentregas podem executar a mesma operação duas vezes",
+                "Porque comandos não podem ser serializados e precisam ficar em memória",
+                "Porque a JVM duplica threads de consumo ao reiniciar a fila"
               ],
               "answer": 1,
               "explanation": "Filas reais reentregam mensagens após falha ou timeout. Sem chave de idempotência ou verificação de estado, um pagamento pode ser cobrado duas vezes."
@@ -689,10 +689,10 @@
             {
               "question": "Qual é a principal fragilidade do Template Method?",
               "options": [
-                "Ele não permite reutilização de código",
-                "Ele acopla subclasses ao esqueleto da superclasse; mudanças no algoritmo base podem quebrar todas",
-                "Ele impede o uso de métodos protected",
-                "Ele não funciona com classes abstratas"
+                "Ele não permite reaproveitar o código das etapas comuns",
+                "Ele acopla subclasses ao esqueleto: mudar a base quebra todas",
+                "Ele impede o uso de métodos protected nas etapas do algoritmo",
+                "Ele não funciona com classes abstratas que tenham construtor"
               ],
               "answer": 1,
               "explanation": "O algoritmo fica na superclasse e as subclasses preenchem hooks. Isso é eficiente, mas cria fragile base class: alterar a ordem ou o contrato dos passos atinge toda a hierarquia."
@@ -700,10 +700,10 @@
             {
               "question": "Qual a diferença prática entre State e Strategy?",
               "options": [
-                "State não usa interface; Strategy sim",
-                "Em State, o objeto muda de estado e a transição normalmente parte dele; em Strategy, o cliente escolhe o algoritmo",
-                "Strategy só serve para cálculos; State só para jogos",
-                "Ambos são sinônimos"
+                "State não usa interface para os estados; Strategy sempre usa",
+                "Em State, o objeto troca de estado; em Strategy, o cliente escolhe",
+                "Strategy só serve para cálculos; State só para jogos e animações",
+                "Ambos são sinônimos para o mesmo padrão, com nomes diferentes"
               ],
               "answer": 1,
               "explanation": "Os dois delegam comportamento. A diferença está no controle da troca: no State, o próprio contexto/estado decide a próxima transição; na Strategy, a seleção é externa e costuma ser fixa durante a operação."
@@ -711,10 +711,10 @@
             {
               "question": "O que acontece se uma Chain of Responsibility chega ao fim sem handler?",
               "options": [
-                "O Java lança uma exceção automaticamente",
-                "A requisição pode ser silenciosamente ignorada; por isso a cadeia precisa de um handler terminal ou falha explícita",
-                "O primeiro handler é reexecutado",
-                "A cadeia reinicia do zero"
+                "A JVM lança uma exceção automaticamente ao fim da cadeia",
+                "A requisição pode ser ignorada em silêncio sem handler terminal",
+                "O primeiro handler é reexecutado com a mesma requisição",
+                "A cadeia reinicia do zero até que algum handler consiga tratar"
               ],
               "answer": 1,
               "explanation": "O padrão não obriga ninguém a tratar. Sem um handler final que rejeite ou um retorno explícito, o pedido some — um bug clássico em cadeias de aprovação."
@@ -749,9 +749,9 @@
             {
               "question": "Na arquitetura hexagonal, para onde apontam as dependências de código?",
               "options": [
-                "Do domínio para os adapters, para conhecer detalhes",
-                "Da infraestrutura e da aplicação para o domínio, que não importa frameworks",
-                "Sempre para o banco de dados",
+                "Do domínio para os adapters, para conhecer os detalhes técnicos",
+                "Da infraestrutura e da aplicação para o domínio, sem frameworks",
+                "Sempre para o banco de dados, onde o estado do sistema vive",
                 "Para o pacote de configuração, em qualquer direção"
               ],
               "answer": 1,
@@ -760,10 +760,10 @@
             {
               "question": "Quem deve definir o formato de uma porta de persistência?",
               "options": [
-                "O fornecedor do banco",
-                "O caso de uso/domínio que precisa da operação, expressa em termos do negócio",
-                "O controller HTTP",
-                "O framework de migração"
+                "O fornecedor do banco, com o driver e o dialeto escolhidos",
+                "O caso de uso que precisa da operação, em termos do negócio",
+                "O controller HTTP que chama o caso de uso de persistência",
+                "O framework de migração, que conhece o esquema físico das tabelas"
               ],
               "answer": 1,
               "explanation": "Porta é necessidade do consumidor. Se o domínio define buscarPorId e salvar, o adapter JPA se adapta a isso; o inverso vaza detalhes de tabela para a regra."
@@ -772,9 +772,9 @@
               "question": "Quando a separação hexagonal pode custar mais do que entrega?",
               "options": [
                 "Em sistemas com muitas regras e integrações que mudam",
-                "Em CRUDs pequenos, com uma única fonte de dados e pouca regra, onde o mapeamento extra não paga",
-                "Quando há testes de domínio",
-                "Quando existem múltiplos adapters reais"
+                "Em CRUDs pequenos, com uma só fonte de dados e pouca regra",
+                "Quando há testes de domínio rodando sem infraestrutura",
+                "Quando existem múltiplos adapters reais para a mesma porta"
               ],
               "answer": 1,
               "explanation": "Hexagonal brilha quando há complexidade de domínio ou várias bordas. Em CRUD trivial, criar porta, use case e mapper para cada campo vira cerimônia sem retorno."
@@ -797,10 +797,10 @@
             {
               "question": "Qual deve ser o primeiro passo antes de dividir um serviço gordo?",
               "options": [
-                "Reescrever tudo em outro framework",
-                "Criar testes de caracterização que capturem o comportamento observável atual",
-                "Trocar todas as dependências por interfaces",
-                "Mover todos os métodos para utilitários estáticos"
+                "Reescrever o serviço inteiro em outro framework, de uma vez",
+                "Criar testes de caracterização do comportamento observável atual",
+                "Trocar todas as dependências do serviço por interfaces antes de tudo",
+                "Mover todos os métodos para classes utilitárias estáticas"
               ],
               "answer": 1,
               "explanation": "Sem uma rede de segurança, você não sabe se a refatoração mudou comportamento. Testes de caracterização documentam o que existe, inclusive esquisitices, antes de mover código."
@@ -808,10 +808,10 @@
             {
               "question": "O que é Shotgun Surgery?",
               "options": [
-                "Uma mudança pequena exige editar muitos arquivos e classes diferentes",
-                "Uma classe concentra todas as operações do sistema",
-                "Um método chama outro da mesma classe",
-                "Um teste depende de outro"
+                "Uma mudança pequena exige editar muitas classes diferentes",
+                "Uma classe concentra quase todas as operações do sistema",
+                "Um método chama outro método da mesma classe várias vezes",
+                "Um teste só passa se outro teste tiver rodado antes dele"
               ],
               "answer": 0,
               "explanation": "É o sintoma oposto ao God Object: a responsabilidade está espalhada demais. Uma regra muda em vários lugares, aumentando o risco de esquecer um ponto."
@@ -819,10 +819,10 @@
             {
               "question": "Qual é o risco de dividir um serviço em classes demais?",
               "options": [
-                "O compilador passa a rejeitar injeção por construtor",
-                "Aumenta a cerimônia e o custo de navegação; cada chamada vira um salto mental sem ganho de isolamento",
-                "O código perde tipagem",
-                "Não é possível testar"
+                "O compilador rejeita injeção por construtor com tantos parâmetros",
+                "Aumenta a cerimônia e o custo de navegação sem ganho de isolamento",
+                "O código perde tipagem estática ao ser dividido em tantas classes",
+                "Não é possível testar cada classe isoladamente depois da divisão"
               ],
               "answer": 1,
               "explanation": "Coesão é o critério, não contagem de linhas. Extrair uma classe por método produz fragmentos anêmicos e dificulta enxergar o fluxo. Separe pelos eixos reais de mudança."
