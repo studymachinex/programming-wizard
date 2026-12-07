@@ -38,9 +38,9 @@
             {
               "question": "Você tem 45 minutos. Depois de 12 minutos discutindo requisitos, qual é o risco mais concreto?",
               "options": [
-                "Nenhum: requisitos são a parte mais importante e podem consumir 20 minutos",
+                "Os requisitos ficam congelados e não podem mais ser revisados no restante da entrevista",
                 "Sobra menos tempo para o desenho de alto nível, os deep dives e a discussão de falhas",
-                "O entrevistador é obrigado a encerrar a entrevista mais cedo",
+                "O entrevistador passa a avaliar apenas os requisitos e ignora o restante do desenho",
                 "Você precisa pular a API e o modelo de dados para compensar"
               ],
               "answer": 1,
@@ -49,10 +49,10 @@
             {
               "question": "Qual é a melhor forma de começar o desenho de alto nível?",
               "options": [
-                "Listando todas as tecnologias que você conhece, para mostrar repertório",
-                "Desenhando o fluxo ponta a ponta do cliente até o storage, com setas rotuladas",
-                "Começando pelo banco de dados, porque ele define todo o resto",
-                "Perguntando ao entrevistador qual arquitetura ele prefere"
+                "Escolhendo as tecnologias de cada componente primeiro, antes de qualquer fluxo",
+                "Desenhando o fluxo do cliente até o storage, com setas rotuladas",
+                "Começando pelo schema do banco, que define quais serviços existem em volta",
+                "Copiando a arquitetura de um produto conhecido e trocando só os nomes dos componentes"
               ],
               "answer": 1,
               "explanation": "O fluxo ponta a ponta mostra que você entende o sistema como um todo. Tecnologias entram depois, cada uma amarrada a um requisito e a um número."
@@ -60,10 +60,10 @@
             {
               "question": "O entrevistador pergunta: 'e se esse cache cair?'. O que essa pergunta normalmente sinaliza?",
               "options": [
-                "Que o desenho está errado e você deve recomeçar",
-                "Um convite para discutir degradação, carga no banco e proteção contra tempestade de requisições",
-                "Que ele quer trocar de assunto para comportamental",
-                "Que o cache é proibido na arquitetura dele"
+                "Que o desenho está incorreto e que você deve recomeçar sem usar nenhum cache",
+                "Um convite para discutir degradação, carga no banco e proteção contra stampede",
+                "Que ele quer saber apenas qual tecnologia de cache você usaria no lugar",
+                "Que o cache é proibido na arquitetura e você deve remover o componente"
               ],
               "answer": 1,
               "explanation": "Perguntas de falha são deep dives disfarçados. Responder com plano de degradação, circuit breaker e capacidade do fallback é exatamente o sinal sênior que ele procura."
@@ -85,10 +85,10 @@
             {
               "question": "Qual destes é um requisito não-funcional bem formulado?",
               "options": [
-                "O usuário pode enviar uma mensagem para outro usuário",
-                "O sistema deve ter um banco de dados",
+                "O usuário pode enviar mensagens de texto e mídia para outro usuário ou grupo",
+                "O sistema deve usar Kafka para o envio e Redis para o cache de mensagens",
                 "p99 de envio de mensagem abaixo de 300 ms e 99,95% de disponibilidade mensal",
-                "O app deve ser bonito e fácil de usar"
+                "O sistema deve ser rápido, escalável e altamente disponível para todos os usuários"
               ],
               "answer": 2,
               "explanation": "Requisito não-funcional precisa de métrica, alvo e janela. 'Rápido' e 'bonito' não são verificáveis; latência p99 e disponibilidade mensal são."
@@ -96,10 +96,10 @@
             {
               "question": "Por que declarar explicitamente o que está fora de escopo?",
               "options": [
-                "Para reduzir o trabalho e entregar menos",
-                "Porque o entrevistador pune quem tenta cobrir tudo",
+                "Para que o entrevistador saiba quais perguntas não deve fazer durante o resto da sessão",
+                "Para sinalizar ao entrevistador quais componentes você não sabe desenhar",
                 "Para delimitar o sistema, evitar suposições escondidas e mostrar priorização",
-                "Porque toda entrevista exige uma lista de exclusões"
+                "Para cumprir o roteiro: toda entrevista de design exige uma lista de exclusões"
               ],
               "answer": 2,
               "explanation": "Escopo explícito é comunicação de engenharia: você mostra que entende o custo de cada requisito e que está priorizando o que gera valor."
@@ -143,10 +143,10 @@
             {
               "question": "Por que multiplicar o storage estimado por um fator de 2 a 3?",
               "options": [
-                "Porque todo banco ocupa o dobro em disco por padrão",
+                "Porque todo banco de dados ocupa o dobro do payload em disco por padrão",
                 "Para cobrir réplicas, índices, overhead de formato e espaço de crescimento",
-                "Porque o entrevistador espera um número maior",
-                "Para compensar requisições que ainda não existem"
+                "Para compensar o tráfego de pico, que costuma ser de 2 a 3 vezes a média",
+                "Para compensar a compressão, que aumenta o espaço ocupado pelos dados em disco"
               ],
               "answer": 1,
               "explanation": "O payload cru não é o custo real: réplicas, índices secundários, write-ahead log, fragmentação e crescimento mudam a conta. Declarar o fator e o motivo vale mais que o número exato."
@@ -179,10 +179,10 @@
             {
               "question": "Qual frase demonstra melhor julgamento de engenharia?",
               "options": [
-                "Vou usar NoSQL porque é mais escalável",
-                "Depende de muitos fatores, então não dá para decidir agora",
-                "Vou usar Postgres com réplica de leitura porque o acesso é por chave e o volume cabe em um nó; abro mão de escrita multi-região para manter consistência simples",
-                "Vou usar os dois bancos e sincronizar depois"
+                "Vou usar NoSQL porque é mais escalável; o custo é zero, pois ele dispensa modelagem",
+                "Depende de muitos fatores; prefiro listar todas as opções antes de escolher qualquer uma",
+                "Vou usar Postgres com réplica de leitura: acesso por chave, cabe em um nó; abro mão de multi-região",
+                "Vou usar Postgres e Mongo ao mesmo tempo e sincronizar os dois depois, quando houver tempo"
               ],
               "answer": 2,
               "explanation": "A frase escolhe, justifica com access pattern e volume e declara o custo. 'Depende' sem decisão e 'os dois' sem necessidade são sinais fracos."
@@ -190,10 +190,10 @@
             {
               "question": "Você não lembra como funciona o consenso Raft. Qual é a melhor reação?",
               "options": [
-                "Inventar detalhes para não parecer inseguro",
-                "Mudar de assunto imediatamente",
-                "Admitir a lacuna, explicar o problema que precisa resolver e propor uma alternativa que você domina",
-                "Dizer que Raft não é usado em produção"
+                "Responder com os detalhes que lembra do Raft, preenchendo as lacunas com suposições",
+                "Pedir ao entrevistador para trocar de tópico e voltar ao consenso só se sobrar tempo",
+                "Admitir a lacuna, explicar o problema a resolver e propor uma alternativa que você domina",
+                "Dizer que consenso é detalhe de implementação e que o desenho não depende dele"
               ],
               "answer": 2,
               "explanation": "Entrevistadores avaliam como você lida com limites. Reconhecer, isolar o problema e propor uma solução equivalente mostra maturidade técnica."
@@ -201,10 +201,10 @@
             {
               "question": "Quando um trade-off deve ser registrado no desenho?",
               "options": [
-                "Só no final, se sobrar tempo",
-                "No momento da decisão, com a alternativa descartada e a condição que faria você mudar",
-                "Nunca: o diagrama já explica tudo",
-                "Apenas se o entrevistador perguntar"
+                "Só no fim, em um resumo único de todos os trade-offs, se o tempo permitir",
+                "Na hora da decisão, com a alternativa descartada e o gatilho que faria você mudar",
+                "Apenas nas decisões de banco de dados, pois as demais não envolvem trade-off",
+                "Somente quando o entrevistador questionar a escolha, para não alongar a resposta"
               ],
               "answer": 1,
               "explanation": "Decisão sem alternativa e sem gatilho de revisão é preferência, não engenharia. Registrar na hora também evita esquecer no fechamento."
@@ -235,10 +235,10 @@
             {
               "question": "Qual é a principal diferença entre um load balancer L4 e um L7?",
               "options": [
-                "L4 é sempre mais lento porque não olha o conteúdo",
+                "L4 decide por path e header; L7 trabalha só com IP e porta, por isso é mais barato",
                 "L4 decide por IP e porta; L7 entende HTTP e pode rotear por path, header ou cookie",
-                "L7 só funciona com HTTPS e L4 só com TCP",
-                "Não há diferença prática; os dois usam round robin"
+                "L4 balanceia só tráfego HTTP; L7 balanceia qualquer protocolo, incluindo TCP e UDP puros",
+                "A diferença é só de nome: os dois usam as mesmas informações da requisição para decidir"
               ],
               "answer": 1,
               "explanation": "L4 opera em transporte, sem inspecionar HTTP. L7 termina a conexão e permite roteamento por conteúdo, mas custa mais CPU e memória por conexão."
@@ -246,10 +246,10 @@
             {
               "question": "Por que TTL de DNS não é um bom mecanismo de failover rápido?",
               "options": [
-                "Porque DNS não suporta múltiplos IPs",
-                "Porque resolvers e clientes cacheiam a resposta pelo TTL, então a mudança pode levar minutos ou horas para propagar",
-                "Porque DNS só funciona com UDP",
-                "Porque o TTL máximo é de 5 segundos"
+                "Porque o DNS devolve só um IP por consulta, sem como apontar para um backend saudável",
+                "Porque resolvers e clientes cacheiam a resposta pelo TTL, e a mudança leva minutos ou horas",
+                "Porque o DNS valida cada resposta com o servidor de origem, o que adiciona segundos à troca",
+                "Porque o TTL mínimo aceito pelos servidores raiz é de 24 horas, o que impede ajustes rápidos"
               ],
               "answer": 1,
               "explanation": "O TTL é um contrato de cache. Baixá-lo aumenta o volume de consultas e ainda assim não garante propagação imediata; failover de segundos pertence ao load balancer."
@@ -293,10 +293,10 @@
             {
               "question": "O que é cache stampede?",
               "options": [
-                "Quando o cache fica cheio e começa a rejeitar escritas",
-                "Quando muitas requisições simultâneas perdem a mesma chave e todas vão ao banco ao mesmo tempo",
-                "Quando o CDN serve conteúdo expirado",
-                "Quando o Redis é reiniciado e perde os dados"
+                "Quando o cache enche e começa a rejeitar novas escritas até liberar espaço",
+                "Quando muitas requisições perdem a mesma chave ao mesmo tempo e todas vão ao banco",
+                "Quando o CDN serve conteúdo expirado a milhares de usuários ao mesmo tempo",
+                "Quando uma chave é atualizada em duas instâncias ao mesmo tempo e o cache guarda valores diferentes"
               ],
               "answer": 1,
               "explanation": "A expiração de uma chave quente faz milhares de requisições concorrentes irem à origem. Single-flight, lock por chave e TTL jitter são as defesas usuais."
@@ -304,10 +304,10 @@
             {
               "question": "Você tem 500 GB de dados, mas 80% dos acessos se concentram em 20 GB. Qual é o tamanho mínimo razoável do cache para capturar a maior parte do ganho?",
               "options": [
-                "500 GB, para garantir 100% de hit",
+                "Os 500 GB inteiros, para garantir hit ratio de 100%",
                 "Cerca de 20 a 40 GB, cobrindo o working set quente com folga",
-                "5 GB, porque o cache só precisa de 1%",
-                "1 TB, porque cache nunca é demais"
+                "Cerca de 5 GB, porque o cache só precisa de 1% do volume total",
+                "Cerca de 250 GB, metade do volume, porque a regra é cachear 50% do total"
               ],
               "answer": 1,
               "explanation": "Cache se dimensiona pelo working set, não pelo catálogo. Cobrir os 20 GB quentes com folga para variação sazonal captura a maior parte dos hits por uma fração do custo."
@@ -329,10 +329,10 @@
             {
               "question": "Um usuário atualiza o perfil e recarrega a página, mas vê o dado antigo. Qual é a causa mais provável?",
               "options": [
-                "O cache do browser está sempre errado",
+                "A escrita foi para uma réplica e a leitura foi para o primário, que ainda não recebeu o dado",
                 "A leitura foi para uma réplica com replication lag após a escrita no primário",
-                "O load balancer está sem health check",
-                "O banco está com o buffer pool desabilitado"
+                "O load balancer enviou a requisição para uma instância da aplicação sem health check",
+                "O banco desfez o commit da escrita ao detectar que o buffer pool estava cheio"
               ],
               "answer": 1,
               "explanation": "É o clássico read-your-own-writes quebrado por replicação assíncrona. A correção é rotear a leitura do próprio usuário para o primário por uma janela ou usar session stickiness com token de versão."
@@ -351,10 +351,10 @@
             {
               "question": "Quando o sharding se paga?",
               "options": [
-                "Sempre que a tabela passa de 1 milhão de linhas",
-                "Quando uma única instância já não cabe em CPU, disco ou conexões, e réplicas de leitura não resolvem a escrita",
-                "Quando você quer usar NoSQL",
-                "Antes de lançar, para evitar migração futura"
+                "Quando a tabela passa de 1 milhão de linhas e as consultas começam a ficar lentas",
+                "Quando uma instância já não aguenta a escrita, mesmo com réplicas de leitura e cache",
+                "Quando o time decide migrar para NoSQL, pois só ele suporta particionamento horizontal",
+                "Desde o início, para evitar uma migração futura quando o volume crescer"
               ],
               "answer": 1,
               "explanation": "Sharding troca simplicidade por complexidade operacional: transações cross-shard, rebalanceamento e consultas distribuídas. É a última alavanca, não a primeira."
@@ -376,10 +376,10 @@
             {
               "question": "Kafka é normalmente descrito como log, não fila. Qual consequência prática disso?",
               "options": [
-                "Mensagens são apagadas na leitura",
-                "Consumidores podem reler o passado dentro da retenção e cada grupo mantém seu próprio offset",
-                "Não suporta múltiplos consumidores",
-                "Garante exactly-once em qualquer integração externa"
+                "Mensagens são apagadas assim que o primeiro consumidor as lê e confirma",
+                "Consumidores podem reler mensagens dentro da retenção; cada grupo tem seu offset",
+                "Só um consumidor por tópico pode ler, e as mensagens seguem uma ordem global",
+                "Garante exactly-once também nos efeitos em sistemas externos, como banco e e-mail"
               ],
               "answer": 1,
               "explanation": "O log retém mensagens por tempo/tamanho e o offset é por consumer group. Isso permite replay e múltiplos consumidores independentes, mas não elimina efeitos externos duplicados."
@@ -387,10 +387,10 @@
             {
               "question": "Seu consumidor processa uma mensagem e cai antes de comitar o offset. O que acontece?",
               "options": [
-                "A mensagem é perdida para sempre",
-                "A mensagem será reentregue e o efeito pode ser aplicado duas vezes se não houver idempotência",
-                "O Kafka bloqueia o tópico até o consumidor voltar",
-                "O offset é comitado automaticamente pelo broker"
+                "A mensagem é perdida, pois o broker a descarta ao entregá-la ao consumidor",
+                "Será reentregue, e o efeito pode se repetir se o consumidor não for idempotente",
+                "O broker bloqueia o tópico para todos os grupos até o consumidor reiniciar",
+                "A mensagem vai para a dead-letter queue automaticamente e não é lida de novo"
               ],
               "answer": 1,
               "explanation": "Esse é o at-least-once. A defesa é uma chave de idempotência persistida na mesma transação do efeito, ou um store de mensagens processadas com TTL maior que a retenção."
@@ -398,10 +398,10 @@
             {
               "question": "Qual problema o transactional outbox resolve?",
               "options": [
-                "Latência de leitura do banco",
+                "A latência de leitura do banco quando há muitos consumidores lendo a mesma tabela",
                 "A inconsistência de gravar no banco e publicar no broker em duas operações separadas",
-                "O custo de armazenamento do Kafka",
-                "A necessidade de load balancer"
+                "O custo de armazenamento do Kafka quando a retenção dos tópicos é muito longa",
+                "A perda de mensagens quando o broker reinicia antes de replicar a partição"
               ],
               "answer": 1,
               "explanation": "O evento é gravado na mesma transação local que o estado. Um relay lê a outbox e publica; se falhar, republica. Isso evita o dual-write em que o banco commita e o publish falha."
@@ -434,10 +434,10 @@
             {
               "question": "Por que GET seguido de SET no Redis não é suficiente para um rate limiter distribuído?",
               "options": [
-                "Porque o Redis não suporta GET",
-                "Porque duas instâncias podem ler o mesmo contador e ambas permitirem a requisição, estourando o limite",
-                "Porque SET é mais lento que GET",
-                "Porque o Redis só aceita comandos via HTTP"
+                "Porque o Redis executa o GET e o SET em threads diferentes e perde o valor gravado",
+                "Porque duas instâncias podem ler o mesmo valor e liberar a requisição, estourando o limite",
+                "Porque o GET devolve um valor em cache local do cliente, e não o valor atual do servidor",
+                "Porque o Redis não suporta contadores numéricos, só strings sem operações aritméticas"
               ],
               "answer": 1,
               "explanation": "É uma race condition de read-modify-write. A solução é um script Lua ou comando atômico que lê, decide e incrementa em uma única operação no servidor."
@@ -445,10 +445,10 @@
             {
               "question": "Para que servem virtual nodes em consistent hashing?",
               "options": [
-                "Para aumentar o número de servidores automaticamente",
-                "Para distribuir melhor as chaves entre nós com capacidades diferentes e reduzir hotspots",
-                "Para replicar dados em todas as máquinas",
-                "Para eliminar a necessidade de hash"
+                "Para adicionar servidores automaticamente quando o anel fica desbalanceado",
+                "Para espalhar melhor as chaves no anel e ponderar nós de capacidades diferentes",
+                "Para replicar cada chave em todos os nós do anel e tolerar a queda de qualquer um",
+                "Para dispensar a função de hash, posicionando as chaves pelo nome do servidor"
               ],
               "answer": 1,
               "explanation": "Cada nó físico ocupa várias posições no anel. Isso suaviza a distribuição, permite ponderar capacidade e reduz o desequilíbrio quando um nó entra ou sai."
@@ -492,10 +492,10 @@
             {
               "question": "Por que 301 pode ser uma má escolha para um encurtador com analytics?",
               "options": [
-                "Porque 301 é mais lento que 302",
-                "Porque browsers e intermediários podem cachear o redirect e você perde cliques subsequentes",
-                "Porque 301 não funciona com HTTPS",
-                "Porque 301 não permite URL de destino"
+                "Porque o 301 exige uma consulta extra ao banco a cada clique e aumenta a latência",
+                "Porque browsers e proxies cacheiam o redirect e você perde os cliques seguintes",
+                "Porque o 301 faz o browser enviar o clique como POST, perdendo o referer da origem",
+                "Porque o 301 não permite que o destino seja uma URL de outro domínio ou subdomínio"
               ],
               "answer": 1,
               "explanation": "301 é permanente e cacheável. Se cada clique precisa ser contado ou o destino pode mudar, 302/307 dá controle; o custo é mais carga no servidor."
@@ -503,10 +503,10 @@
             {
               "question": "Qual é a vantagem de alocar ranges de IDs por instância em vez de consultar um contador global a cada URL?",
               "options": [
-                "Garante códigos mais curtos",
-                "Elimina a latência e o ponto único de falha do contador, mantendo unicidade por partição de range",
-                "Impede colisões de hash",
-                "Permite usar apenas um servidor"
+                "Gera códigos mais curtos, porque cada instância usa uma faixa menor de números",
+                "Evita a ida ao contador global a cada URL, mantendo a unicidade por faixa de IDs",
+                "Impede colisões de hash entre URLs diferentes que apontam para o mesmo destino",
+                "Permite que várias instâncias reutilizem os mesmos IDs sem risco de duplicar códigos"
               ],
               "answer": 1,
               "explanation": "Cada instância reserva um bloco (por exemplo, 1.000 IDs) e gera localmente. O contador global é chamado uma vez por bloco; se a instância morre, o bloco é desperdiçado, não duplicado."
@@ -528,10 +528,10 @@
             {
               "question": "Qual é o principal defeito da janela fixa de 1 minuto?",
               "options": [
-                "Consome memória demais",
+                "Guarda um timestamp por requisição e consome muita memória",
                 "Permite até 2x o limite na fronteira entre duas janelas",
-                "Não funciona com Redis",
-                "Não consegue contar requisições"
+                "Não permite expirar o contador, deixando a chave viva para sempre",
+                "Descarta as requisições que chegam no último segundo de cada janela"
               ],
               "answer": 1,
               "explanation": "Um cliente pode gastar o limite inteiro no fim de uma janela e outro tanto no início da próxima. Janela deslizante ou token bucket suavizam essa borda."
@@ -539,10 +539,10 @@
             {
               "question": "Como garantir atomicidade do contador no Redis?",
               "options": [
-                "Usando MULTI/EXEC com GET e SET separados",
+                "Usando MULTI/EXEC com um GET e um SET dentro da transação, sem WATCH",
                 "Executando um script Lua que lê, decide e incrementa no servidor",
-                "Fazendo retry quando o valor divergir",
-                "Usando um lock no cliente"
+                "Relendo o contador no cliente e tentando de novo quando o valor mudar",
+                "Usando um lock em memória em cada instância da aplicação"
               ],
               "answer": 1,
               "explanation": "O script Lua roda atomicamente no Redis, sem janela entre leitura e escrita. MULTI/EXEC não permite decidir com base no valor lido sem WATCH, e retry no cliente piora a contenção."
@@ -550,10 +550,10 @@
             {
               "question": "Quando faz sentido falhar aberto se o Redis do rate limiter cair?",
               "options": [
-                "Sempre, porque disponibilidade é mais importante que tudo",
-                "Em tráfego de leitura de baixo risco, aceitando proteger a origem com limites locais e load shedding",
-                "Nunca, em nenhuma hipótese",
-                "Somente quando o limite for por IP"
+                "Em login e pagamentos, para que a queda do Redis nunca bloqueie o usuário",
+                "Em leituras de baixo risco, com limites locais e load shedding na origem",
+                "Em APIs internas, sem nenhum limite, pois só equipes conhecidas as chamam",
+                "Em rotas de escrita, deixando passar todo o tráfego até o Redis voltar ao ar"
               ],
               "answer": 1,
               "explanation": "Fail-open preserva a experiência, mas transfere o risco para a origem. A resposta madura combina fallback local, limites mais conservadores e proteção de capacidade."
@@ -575,10 +575,10 @@
             {
               "question": "Por que o chat normalmente particiona mensagens por conversation_id?",
               "options": [
-                "Para economizar espaço em disco",
+                "Para comprimir melhor as mensagens da mesma conversa em um único arquivo de dados",
                 "Para manter ordering das mensagens da mesma conversa no mesmo log/partição",
-                "Porque usuários só conversam com uma pessoa",
-                "Para evitar criptografia"
+                "Porque cada usuário só pertence a uma conversa por vez, e a chave precisa ser única",
+                "Para manter a ordem global entre todas as conversas em uma única partição"
               ],
               "answer": 1,
               "explanation": "Ordering só é necessário dentro da conversa. A mesma chave mantém as mensagens no mesmo shard e permite ler o histórico em sequência sem merge global."
@@ -587,9 +587,9 @@
               "question": "O que significa o segundo check no WhatsApp?",
               "options": [
                 "Que a mensagem foi entregue ao dispositivo do destinatário",
-                "Que o destinatário leu a mensagem",
-                "Que a mensagem foi criptografada",
-                "Que o servidor recebeu a mensagem"
+                "Que o destinatário abriu e leu a mensagem na conversa",
+                "Que a mensagem foi criptografada de ponta a ponta com sucesso",
+                "Que o servidor recebeu a mensagem e a gravou no histórico"
               ],
               "answer": 0,
               "explanation": "Um check é servidor recebeu; dois checks é entregue ao dispositivo; azul é lido. São eventos distintos e exigem acks distintos no protocolo."
@@ -597,10 +597,10 @@
             {
               "question": "Qual é a defesa correta contra mensagens duplicadas em um cliente que reenvia após timeout?",
               "options": [
-                "Confiar no exactly-once do WebSocket",
-                "Usar um client_message_id único e deduplicar no servidor antes de persistir/entregar",
-                "Aumentar o timeout para 60 segundos",
-                "Desligar retries"
+                "Confiar na entrega exactly-once do WebSocket e não reenviar a mensagem",
+                "Enviar um client_message_id único e deduplicar no servidor antes de persistir",
+                "Aumentar o timeout para 60 segundos, o que elimina as mensagens duplicadas",
+                "Desligar os retries no cliente e mostrar erro ao usuário a cada timeout"
               ],
               "answer": 1,
               "explanation": "O cliente não sabe se o ack se perdeu ou se o servidor não recebeu. Reenviar com o mesmo id e deduplicar é o padrão; sem isso, você cria duplicatas visíveis."
@@ -622,10 +622,10 @@
             {
               "question": "Por que fanout on write puro quebra com celebridades?",
               "options": [
-                "Porque o cache fica pequeno demais",
-                "Porque uma publicação para 100 milhões de seguidores gera 100 milhões de escritas antes de qualquer leitura",
-                "Porque o ranking fica mais lento",
-                "Porque o banco não suporta textos longos"
+                "Porque a timeline de cada leitor precisa ser recalculada a cada novo seguidor",
+                "Porque um post de quem tem 100 milhões de seguidores gera 100 milhões de escritas",
+                "Porque cada leitura precisa consultar todos os seguidores da celebridade",
+                "Porque os posts de celebridades não podem ser guardados em mais de uma cópia"
               ],
               "answer": 1,
               "explanation": "O custo de publicação explode com o número de seguidores. O híbrido empurra posts de usuários normais e deixa celebridades para pull na leitura."
@@ -633,10 +633,10 @@
             {
               "question": "Qual é a vantagem de guardar IDs na timeline em vez dos posts completos?",
               "options": [
-                "Não há vantagem; é só uma convenção",
-                "Reduz o tamanho do cache e permite hidratar em lote com dados atualizados e controle de acesso",
-                "Impede que o post seja apagado",
-                "Elimina a necessidade de ranking"
+                "Evita a hidratação: o ID já carrega título, autor e prévia do conteúdo",
+                "Reduz o cache e permite hidratar em lote com dados atuais e checagem de acesso",
+                "Garante que a ordem do feed nunca mude, mesmo com novas publicações",
+                "Elimina a necessidade de ranking, pois a ordem dos IDs já define a relevância"
               ],
               "answer": 1,
               "explanation": "IDs ocupam poucos bytes, permitem hidratação em batch (multi-get) e evitam servir conteúdo desatualizado ou que o usuário perdeu permissão de ver."
@@ -644,10 +644,10 @@
             {
               "question": "Por que cursor pagination é preferível a offset em um feed?",
               "options": [
-                "Porque offset não funciona em SQL",
-                "Porque novos posts inseridos no topo deslocam o offset e causam itens repetidos ou pulados",
-                "Porque cursor usa menos memória no cliente",
-                "Porque offset é mais lento em todos os casos"
+                "Porque o offset não funciona com bancos NoSQL, apenas com SQL relacional puro",
+                "Porque posts novos no topo deslocam o offset e geram itens repetidos ou pulados",
+                "Porque o cursor dispensa ordenação e deixa a consulta mais barata no servidor",
+                "Porque o offset limita a página a 100 itens, enquanto o cursor não tem limite"
               ],
               "answer": 1,
               "explanation": "O feed muda enquanto você pagina. Um cursor estável (timestamp + id) marca a posição no conjunto ordenado, evitando duplicatas e buracos."
@@ -669,10 +669,10 @@
             {
               "question": "Onde a checagem de preferências deve acontecer?",
               "options": [
-                "Somente no cliente, para economizar servidor",
+                "Só no app do usuário, que descarta localmente o que não for permitido",
                 "No serviço de notificações, antes de enfileirar o envio, com cache da preferência",
-                "No provedor de e-mail",
-                "Depois do envio, para registrar o resultado"
+                "No provedor de push ou e-mail, que filtra o envio pelo cadastro do usuário",
+                "Depois do envio, comparando o resultado com a preferência para limpar o histórico"
               ],
               "answer": 1,
               "explanation": "O cliente pode estar desatualizado ou nem existir. A decisão de enviar precisa ser central e auditável, com cache curto para não consultar o banco a cada evento."
@@ -680,10 +680,10 @@
             {
               "question": "Qual é a melhor chave de deduplicação para 'lembrete de consulta amanhã'?",
               "options": [
-                "O texto da notificação",
+                "O hash do texto da notificação combinado com o horário exato do envio",
                 "Uma combinação de user_id, tipo e ocorrência (por exemplo, appointment_id)",
-                "O timestamp exato do envio",
-                "O endereço IP do usuário"
+                "O identificador do worker que processou o evento, mais o timestamp do envio",
+                "O token do dispositivo do usuário, sem considerar o tipo de evento enviado"
               ],
               "answer": 1,
               "explanation": "A chave precisa representar o evento de negócio, não a tentativa de envio. user_id + tipo + appointment_id impede duplicata mesmo com retries e múltiplos workers."
@@ -691,10 +691,10 @@
             {
               "question": "Por que não se deve confiar que push será entregue?",
               "options": [
-                "Porque APNs e FCM não têm SLA",
-                "Porque o token pode expirar, o app pode estar desinstalado e o usuário pode desativar notificações; push é best-effort",
-                "Porque push só funciona em Android",
-                "Porque o payload máximo é de 4 KB"
+                "Porque APNs e FCM descartam toda mensagem que não for aberta em até um minuto no aparelho",
+                "Porque tokens expiram, apps são desinstalados e o usuário pode silenciar: é best-effort",
+                "Porque o push só chega a apps que estão abertos em primeiro plano no aparelho do usuário",
+                "Porque cada provedor aceita só um push por usuário por dia e descarta todos os demais"
               ],
               "answer": 1,
               "explanation": "Push é um canal probabilístico. Para eventos críticos, é preciso fallback (in-app, e-mail, SMS) e confirmação de leitura/entrega quando o negócio exigir."
@@ -716,10 +716,10 @@
             {
               "question": "Por que exactly-once é considerado impossível em pagamentos distribuídos?",
               "options": [
-                "Porque bancos não usam TCP",
-                "Porque a falha pode ocorrer entre o efeito e o reconhecimento, então o emissor não sabe se deve retentar; a solução é at-least-once com idempotência",
-                "Porque o HTTP não suporta POST",
-                "Porque o dinheiro é um número inteiro"
+                "Porque as redes bancárias não confirmam entrega, então o emissor nunca sabe do resultado",
+                "Porque o ack pode se perder depois do efeito; a saída é retentar (at-least-once) com idempotência",
+                "Porque o protocolo HTTP não permite reenviar um POST, então o emissor não consegue retentar",
+                "Porque os valores são guardados em centavos inteiros, e dois sistemas nunca concordam no arredondamento"
               ],
               "answer": 1,
               "explanation": "O problema é o two generals: sem uma transação atômica entre sistemas independentes, o ack pode se perder. Idempotência transforma retries em efeito único."
@@ -727,10 +727,10 @@
             {
               "question": "Qual é a função da idempotency key?",
               "options": [
-                "Autenticar o merchant",
-                "Identificar unicamente a intenção da requisição para que retries retornem o mesmo resultado sem cobrar duas vezes",
-                "Criptografar o número do cartão",
-                "Escolher o provedor de pagamento"
+                "Autenticar o merchant, provando ao servidor quem está enviando a cobrança",
+                "Identificar a intenção da requisição, para que retries não cobrem duas vezes",
+                "Proteger o número do cartão, impedindo que ele seja registrado nos logs",
+                "Escolher qual provedor de pagamento processa a requisição, conforme o custo"
               ],
               "answer": 1,
               "explanation": "A chave é gerada pelo cliente e persistida com a resposta. Se a mesma chave chegar de novo, o servidor devolve o resultado original em vez de criar uma nova cobrança."
@@ -738,10 +738,10 @@
             {
               "question": "Por que um ledger de dupla entrada é preferível a uma coluna 'saldo'?",
               "options": [
-                "Porque ocupa menos espaço",
-                "Porque cada movimento é registrado como débito e crédito, permitindo auditoria, detecção de inconsistência e replay",
-                "Porque impede estornos",
-                "Porque é exigido por todos os bancos"
+                "Porque substitui o histórico por um único saldo atômico, que ocupa menos espaço",
+                "Porque cada movimento vira débito e crédito, permitindo auditar e reconstruir saldos",
+                "Porque cada movimento é imutável e por isso os estornos deixam de existir no sistema",
+                "Porque a coluna de saldo não pode ser atualizada de forma atômica em bancos SQL"
               ],
               "answer": 1,
               "explanation": "O saldo é uma visão derivada. O ledger append-only preserva a história, prova a origem de cada centavo e permite reconstruir saldos e investigar divergências."
@@ -773,10 +773,10 @@
             {
               "question": "Por que não consultar motoristas com BETWEEN em latitude e longitude?",
               "options": [
-                "Porque latitude e longitude são strings",
-                "Porque um range bidimensional não usa índice de forma eficiente e gera muitos candidatos falsos",
-                "Porque o banco não suporta decimais",
-                "Porque a Terra é plana"
+                "Porque latitude e longitude não podem ser comparadas com operadores de intervalo",
+                "Porque um range em duas dimensões usa mal o índice e traz muitos candidatos falsos",
+                "Porque o BETWEEN só aceita valores inteiros, e coordenadas são decimais",
+                "Porque a consulta devolve só o motorista mais distante, sem ordenar por proximidade"
               ],
               "answer": 1,
               "explanation": "Um índice B-tree em latitude filtra uma faixa, mas longitude ainda exige scan. Índices espaciais em células hierárquicas resolvem a busca por vizinhança com poucos candidatos."
@@ -784,10 +784,10 @@
             {
               "question": "Qual é o papel de um lease na alocação de motorista?",
               "options": [
-                "Aumentar o preço da corrida",
-                "Garantir que apenas um pedido use o motorista por um período, com expiração se o aceite não vier",
-                "Armazenar o histórico de corridas",
-                "Calcular a rota"
+                "Registrar o histórico de corridas do motorista para o cálculo de reputação",
+                "Reservar o motorista para um pedido por um tempo, expirando sem o aceite",
+                "Aumentar o preço da corrida quando há muitos pedidos próximos ao motorista",
+                "Calcular a rota entre o motorista e o passageiro durante o aceite"
               ],
               "answer": 1,
               "explanation": "O lease é um lock com TTL. O motorista fica reservado para um pedido; se o aceite não chega, o lease expira e ele volta ao pool, evitando dupla alocação."
@@ -795,10 +795,10 @@
             {
               "question": "Por que o ETA não deve bloquear o dispatch?",
               "options": [
-                "Porque ETA é sempre impreciso",
-                "Porque o cálculo de rota é caro e pode ser feito em paralelo ou de forma aproximada; o dispatch precisa de baixa latência",
-                "Porque o ETA só existe depois da corrida",
-                "Porque o motorista não precisa saber o ETA"
+                "Porque o ETA muda a cada segundo, então qualquer valor calculado no dispatch é inútil",
+                "Porque rota completa é cara e o dispatch exige baixa latência: o ETA pode ser aproximado",
+                "Porque o ETA é calculado pelo app do motorista, fora do alcance do backend do dispatch",
+                "Porque o passageiro só vê o ETA depois do embarque, então o dispatch não precisa dele"
               ],
               "answer": 1,
               "explanation": "Dispatch é um caminho crítico de segundos. ETA pode usar distância em linha reta, cache por célula ou cálculo assíncrono; bloquear o match em roteamento completo derruba o throughput."
@@ -806,10 +806,10 @@
             {
               "question": "No Uber Eats, por que não despachar o entregador assim que o pedido é aceito?",
               "options": [
-                "Porque o restaurante ainda não tem endereço",
-                "Porque ele chegaria antes do fim do preparo e ficaria parado no balcão; o dispatch deve alinhar chegada e fim do preparo",
-                "Porque o pagamento ainda não foi feito",
-                "Porque o surge ainda não foi calculado"
+                "Porque o entregador só pode ser escolhido depois que o cliente confirma o endereço",
+                "Porque ele chegaria antes do fim do preparo e ficaria parado no balcão",
+                "Porque o pagamento do pedido ainda não foi capturado pelo provedor",
+                "Porque o preço dinâmico ainda não foi calculado para a região do restaurante"
               ],
               "answer": 1,
               "explanation": "O dispatch do Eats tem duas pontas. Oferecer a corrida quando o tempo de preparo restante for próximo do tempo de deslocamento reduz a espera do entregador e a comida fria."
@@ -831,10 +831,10 @@
             {
               "question": "Por que SELECT para checar disponibilidade e depois INSERT não evita double booking?",
               "options": [
-                "Porque SELECT é lento",
-                "Porque duas transações podem checar ao mesmo tempo, ver a noite livre e inserir as duas",
-                "Porque INSERT não funciona com datas",
-                "Porque o índice de busca está desatualizado"
+                "Porque o banco não permite um INSERT na mesma tabela logo depois de um SELECT",
+                "Porque duas transações checam ao mesmo tempo, veem a noite livre e inserem as duas",
+                "Porque o INSERT de intervalos de datas só funciona com índice hash, sem B-tree",
+                "Porque o índice de busca fica desatualizado e mostra noites que já foram reservadas"
               ],
               "answer": 1,
               "explanation": "É uma condição de corrida clássica de check-then-act. A garantia precisa estar numa restrição do banco (chave única ou exclusion constraint), que rejeita a segunda escrita."
@@ -842,10 +842,10 @@
             {
               "question": "A busca mostrou um anúncio que acabou de ser reservado. Isso é um bug grave?",
               "options": [
-                "Sim, a busca deve consultar o banco transacional a cada requisição",
-                "Não. A busca é eventualmente consistente e a reserva confere a fonte da verdade; o custo é um \"indisponível\" ocasional",
-                "Sim, é preciso travar o anúncio durante a busca",
-                "Não, porque o anfitrião aceita duas reservas"
+                "Sim: a busca deve consultar o banco transacional a cada requisição recebida",
+                "Não: a busca é eventualmente consistente; a reserva confere a fonte da verdade",
+                "Sim: o anúncio deve ser travado para todos enquanto alguém o visualiza na busca",
+                "Não: o anfitrião aceita as duas reservas e cancela a que chegou por último"
               ],
               "answer": 1,
               "explanation": "Consultar o banco transacional em cada busca derruba o banco no pico. Aceita-se um atraso curto no índice e monitora-se a taxa de indisponível na reserva."
@@ -853,10 +853,10 @@
             {
               "question": "Para que serve a reserva PENDENTE com expira_em?",
               "options": [
-                "Para o anfitrião decidir depois",
-                "Para ocupar as noites durante o pagamento e liberá-las sozinha se o pagamento não confirmar",
-                "Para cobrar taxa extra",
-                "Para acelerar a busca"
+                "Para dar ao anfitrião um prazo para aceitar ou recusar o pedido do hóspede",
+                "Para segurar as noites durante o pagamento e liberá-las se ele não confirmar",
+                "Para cobrar uma taxa de retenção do hóspede enquanto o pagamento não confirma",
+                "Para acelerar a busca, evitando consultar o banco transacional a cada pedido"
               ],
               "answer": 1,
               "explanation": "O pagamento leva segundos e pode falhar. O hold impede que outro hóspede pegue as noites nesse meio-tempo e não as prende para sempre."
@@ -878,10 +878,10 @@
             {
               "question": "Por que cada ponto de localização carrega um número de sequência gerado no celular?",
               "options": [
-                "Para economizar bateria",
-                "Para descartar pontos atrasados ou duplicados que a rede móvel reentrega fora de ordem",
-                "Para calcular o preço",
-                "Porque o Kafka exige"
+                "Para economizar bateria, enviando só um ponto a cada dez recebidos",
+                "Para descartar pontos atrasados ou duplicados reentregues pela rede móvel",
+                "Para o servidor saber quantas entregas o motorista já concluiu no dia",
+                "Porque o Kafka exige um número de sequência para aceitar a mensagem no tópico"
               ],
               "answer": 1,
               "explanation": "Sem sequência, um ponto antigo que chega depois sobrescreve a posição nova e o entregador \"volta\" no mapa."
@@ -889,10 +889,10 @@
             {
               "question": "Qual é a principal otimização do fan-out de localização?",
               "options": [
-                "Enviar todas as posições para todos os clientes",
-                "Publicar só para pedidos com a tela de rastreamento aberta, usando um mapa de assinaturas",
-                "Fazer polling a cada segundo",
-                "Guardar tudo no banco relacional"
+                "Enviar cada posição a todos os clientes de uma região, filtrando no aplicativo",
+                "Publicar só a quem está com a tela de rastreamento aberta, via mapa de assinaturas",
+                "Trocar o push por polling a cada segundo, o que dispensa conexões abertas no servidor",
+                "Guardar todas as posições no banco relacional e consultar a cada atualização"
               ],
               "answer": 1,
               "explanation": "A maioria dos entregadores não tem ninguém olhando naquele instante. Fan-out seletivo corta a maior parte do tráfego de saída."
@@ -914,10 +914,10 @@
             {
               "question": "Por que a Netflix coloca servidores dentro de provedores de internet (Open Connect)?",
               "options": [
-                "Para reduzir o custo de encoding",
-                "Para servir o vídeo perto do usuário, reduzir tráfego de longa distância e melhorar a qualidade percebida",
-                "Para cumprir exigências de DRM",
-                "Para armazenar dados de recomendação"
+                "Para fazer o encoding dos vídeos perto do usuário e reduzir o custo de processamento",
+                "Para servir o vídeo perto do usuário e reduzir o tráfego de longa distância",
+                "Para cumprir as exigências de DRM, que impõem armazenar o vídeo dentro do provedor",
+                "Para armazenar os dados de recomendação perto do usuário e reduzir o tempo de ranking"
               ],
               "answer": 1,
               "explanation": "O tráfego de vídeo é enorme e sensível a latência/jitter. Ter o conteúdo dentro da rede do provedor reduz o custo de trânsito e melhora o throughput."
@@ -925,10 +925,10 @@
             {
               "question": "Qual é a função do encoding ladder?",
               "options": [
-                "Escolher o título mais popular",
-                "Oferecer múltiplas resoluções e bitrates para que o player adapte ao dispositivo e à rede",
-                "Criptografar o vídeo",
-                "Fazer o upload mais rápido"
+                "Ordenar os títulos da home de cada perfil pela popularidade em cada região",
+                "Oferecer várias resoluções e bitrates para o player adaptar ao dispositivo e à rede",
+                "Criptografar cada variante do vídeo com uma chave diferente por resolução",
+                "Acelerar o upload, dividindo o vídeo original em partes enviadas em paralelo"
               ],
               "answer": 1,
               "explanation": "O player troca de variante conforme banda e buffer. Uma escada bem desenhada evita rebuffering sem desperdiçar bits em telas pequenas."
@@ -936,10 +936,10 @@
             {
               "question": "Por que recomendações não devem bloquear o início do playback?",
               "options": [
-                "Porque recomendações são sempre erradas",
-                "Porque o playback é o caminho crítico; a fileira de recomendações pode carregar depois e falhar de forma degradada",
-                "Porque o CDN não suporta recomendações",
-                "Porque o usuário nunca olha as recomendações"
+                "Porque as recomendações dependem do vídeo escolhido, que só é conhecido após o play",
+                "Porque o play é o caminho crítico; as recomendações podem carregar depois ou degradar",
+                "Porque o CDN que entrega o vídeo não consegue servir listas de recomendação por perfil",
+                "Porque as recomendações são recalculadas a cada segundo de reprodução do vídeo"
               ],
               "answer": 1,
               "explanation": "Misturar um serviço de ML síncrono no startup aumenta p99 e acopla a disponibilidade. A home pode carregar em paralelo ou com placeholder; o play não espera."
@@ -962,9 +962,9 @@
               "question": "O que é uma posting list em um índice invertido?",
               "options": [
                 "A lista de páginas que contêm um termo, com posições e metadados",
-                "A lista de usuários que fizeram login",
-                "O cache de consultas populares",
-                "A fila de URLs a crawlear"
+                "A lista de termos que aparecem em uma página, com a frequência de cada um",
+                "O cache das consultas mais frequentes, com os resultados já ranqueados",
+                "A fila de URLs descobertas, com a prioridade de cada uma no crawl"
               ],
               "answer": 0,
               "explanation": "O índice mapeia termo para as ocorrências (documentos, posições, frequência). A interseção de posting lists é a base do retrieval."
@@ -972,10 +972,10 @@
             {
               "question": "Por que o índice é particionado por termo e não apenas por documento?",
               "options": [
-                "Porque documentos não podem ser particionados",
-                "Porque uma consulta precisa intersectar posting lists de termos específicos em paralelo e evitar varrer todos os documentos",
-                "Porque termos ocupam menos espaço",
-                "Porque o ranking exige todos os documentos em um único nó"
+                "Porque particionar por documento obriga a reindexar todo o corpus a cada página nova",
+                "Porque cada termo vai a um shard e a interseção das posting lists não varre tudo",
+                "Porque termos ocupam menos espaço que documentos e cabem em menos shards",
+                "Porque o ranking só funciona se todas as posições do termo estiverem em um único nó"
               ],
               "answer": 1,
               "explanation": "Sharding por termo (term-partitioned) direciona cada termo a um shard, permitindo interseção distribuída. Sharding por documento exigiria consultar todos os shards para cada termo."
@@ -983,10 +983,10 @@
             {
               "question": "Qual é a ordem correta em uma consulta de busca?",
               "options": [
-                "Ranking completo de todos os documentos, depois retrieval",
+                "Ranking pesado de todo o índice, depois retrieval dos melhores e montagem da página",
                 "Retrieval de candidatos, ranking leve, ranking pesado nos top-N e montagem da página",
-                "Crawl, depois resposta ao usuário",
-                "Cache, depois índice, sem ranking"
+                "Crawl das páginas relevantes, indexação sob demanda e só então a resposta ao usuário",
+                "Cache, índice e montagem da página, com o ranking feito só depois do clique do usuário"
               ],
               "answer": 1,
               "explanation": "Não dá para rankear bilhões de documentos por consulta. O pipeline recupera candidatos, aplica sinais baratos e só então modelos caros nos melhores."
@@ -1017,10 +1017,10 @@
             {
               "question": "Qual é o erro mais comum ao usar STAR?",
               "options": [
-                "Falar demais do Result e pouco da Action",
-                "Gastar a maior parte do tempo em Situation/Task e não detalhar a Action e o Result com números",
-                "Usar primeira pessoa",
-                "Escolher uma história de falha"
+                "Dar muita ênfase ao Result e quase nenhuma à Action, sem explicar o seu papel",
+                "Gastar o tempo em Situation/Task e deixar Action e Result vagos, sem números",
+                "Falar na primeira pessoa e usar 'eu' em vez de 'nós' ao descrever as ações",
+                "Escolher uma história de falha em vez de uma de sucesso, mesmo com aprendizado"
               ],
               "answer": 1,
               "explanation": "O entrevistador precisa avaliar o que você fez e o impacto. Contexto longo e ação vaga transformam a resposta em biografia da empresa."
@@ -1028,10 +1028,10 @@
             {
               "question": "Como responder 'conte sobre um conflito' sem parecer difícil de trabalhar?",
               "options": [
-                "Dizer que nunca teve conflito",
-                "Descrever o desacordo técnico, ouvir o outro lado, decidir com dados e preservar a relação",
-                "Explicar que o colega estava errado",
-                "Mudar de assunto para uma entrega bem-sucedida"
+                "Dizer que o time sempre decide por consenso, sem desacordos relevantes",
+                "Descrever o desacordo técnico, ouvir o outro lado e decidir com dados",
+                "Explicar por que a sua solução era melhor e por que o colega acabou cedendo",
+                "Escolher um conflito de anos atrás e resumi-lo em uma frase para não se expor"
               ],
               "answer": 1,
               "explanation": "A pergunta avalia maturidade, não a existência de conflito. Mostre a posição oposta de forma justa, o critério de decisão e o que você aprendeu."
@@ -1039,10 +1039,10 @@
             {
               "question": "Uma história STAR forte precisa necessariamente ter um final feliz?",
               "options": [
-                "Sim, senão você parece incompetente",
-                "Não: histórias de falha com aprendizado concreto e mudança de comportamento são sinais valiosos",
-                "Não, mas deve esconder o erro",
-                "Sim, e o entrevistador não pode saber que houve erro"
+                "Sim: sem resultado positivo, a história não mostra impacto e perde a nota",
+                "Não: falhas com aprendizado concreto e mudança de comportamento são bom sinal",
+                "Não, mas o erro deve ser descrito de forma vaga, para não pesar na avaliação",
+                "Sim, e o entrevistador só avalia o resultado final, nunca o caminho até ele"
               ],
               "answer": 1,
               "explanation": "Falha bem contada mostra autoconhecimento e melhoria. O que derruba é ausência de responsabilidade ou aprendizado genérico."
@@ -1064,10 +1064,10 @@
             {
               "question": "Na pergunta sobre uma falha que você assumiu, o que mais gera sinal positivo?",
               "options": [
-                "Escolher uma falha pequena, para não se expor",
-                "Impacto real, mitigação rápida, causa raiz e uma mudança sistêmica que impediu a repetição",
-                "Mostrar que a culpa foi de outro time",
-                "Dizer que nunca teve falhas"
+                "Escolher uma falha leve e contar com humor, para não criar desconforto",
+                "Impacto real, mitigação, causa raiz e mudança sistêmica contra a repetição",
+                "Explicar que a falha veio de um requisito mal definido pelo outro time",
+                "Dizer que a falha foi sua e listar só o que você sentiu depois dela"
               ],
               "answer": 1,
               "explanation": "A pergunta mede ownership e aprendizado. Uma falha sem impacto não gera sinal, e culpar outros gera sinal negativo."
@@ -1075,10 +1075,10 @@
             {
               "question": "Na pergunta sobre desacordo com o time, a melhor história é sempre aquela em que você venceu?",
               "options": [
-                "Sim, mostra que você estava certo",
-                "Não. Discordar com dados, se comprometer com a decisão final e ajudar a fazer dar certo é um sinal forte",
-                "Sim, senão parece fraqueza",
-                "Não importa o final"
+                "Sim: vencer prova que você estava certo e que sabe convencer os outros",
+                "Não: discordar com dados e se comprometer com a decisão final é um sinal forte",
+                "Sim: aceitar a decisão do grupo sem vencer passa a impressão de falta de iniciativa",
+                "Não: o melhor é uma história em que você cedeu logo, sem expor sua opinião"
               ],
               "answer": 1,
               "explanation": "O sinal é colaboração sob conflito. Disagree and commit, com uma revisão posterior baseada em dados, mostra maturidade."
@@ -1086,10 +1086,10 @@
             {
               "question": "Por que começar a resposta pelo resultado em vez de seguir o STAR na ordem?",
               "options": [
-                "Porque é mais curto",
-                "Porque, se o entrevistador interromper, ele já tem o impacto, e o resto vira aprofundamento",
-                "Porque o STAR está errado",
-                "Porque o entrevistador não liga para contexto"
+                "Porque a ordem do STAR é só uma sugestão e entrevistadores não avaliam estrutura",
+                "Porque, se interromperem, o entrevistador já tem o impacto e o resto vira detalhe",
+                "Porque o resultado impressiona mais e compensa uma Action fraca na história",
+                "Porque o contexto deve ser omitido, já que o entrevistador conhece a empresa"
               ],
               "answer": 1,
               "explanation": "Muita gente gasta dois minutos de contexto e nunca chega ao resultado. Resultado primeiro garante o sinal mais importante logo de início."
@@ -1111,10 +1111,10 @@
             {
               "question": "O que normalmente acontece depois das entrevistas em uma big tech?",
               "options": [
-                "O recrutador decide sozinho na hora",
+                "O recrutador consolida a impressão geral e decide o nível sozinho, sem comitê",
                 "Os entrevistadores registram evidências e um comitê calibra nível e decisão",
-                "O CEO aprova cada contratação",
-                "A oferta é enviada automaticamente pelo sistema"
+                "O CEO ou um VP aprova pessoalmente cada contratação antes da oferta",
+                "A oferta sai automaticamente se a média das notas dos entrevistadores passar do corte"
               ],
               "answer": 1,
               "explanation": "O debrief consolida evidências independentes e o hiring committee calibra contra o nível. Por isso respostas consistentes em todas as entrevistas importam mais que um desempenho isolado."
@@ -1122,10 +1122,10 @@
             {
               "question": "Qual é a melhor forma de comparar duas ofertas com equity?",
               "options": [
-                "Comparar apenas o salário-base",
-                "Somar o valor nominal de todas as ações",
-                "Projetar o valor por ano considerando preço, vesting, refresh e risco, e comparar o pacote de quatro anos",
-                "Escolher a empresa com maior valor de mercado"
+                "Comparar o salário-base e o bônus anual, ignorando o equity por ser incerto",
+                "Somar o valor nominal das ações concedidas ao preço de hoje, sem vesting",
+                "Projetar por ano o valor com preço, vesting, refresh e risco e comparar quatro anos",
+                "Escolher a oferta da empresa com maior valor de mercado, que tem equity mais seguro"
               ],
               "answer": 2,
               "explanation": "Equity tem preço de grant, vesting, refreshers e liquidez diferentes. Valor nominal não é valor presente; projete cenários e pergunte sobre política de refresh."
@@ -1133,10 +1133,10 @@
             {
               "question": "Você não tem outra oferta. Qual é a abordagem mais ética na negociação?",
               "options": [
-                "Inventar uma oferta concorrente para pressionar",
+                "Inventar uma oferta de outra empresa para pressionar o recrutador",
                 "Negociar com dados de mercado, escopo e impacto, sem alegar oferta que não existe",
-                "Aceitar a primeira proposta sem perguntar nada",
-                "Pedir o dobro para ancorar"
+                "Pressionar o recrutador com prazos falsos de outra empresa para acelerar a oferta",
+                "Esconder do recrutador o salário atual e afirmar que ele é maior do que de fato é"
               ],
               "answer": 1,
               "explanation": "Mentir sobre oferta pode ser descoberto e queima a relação. Você pode negociar com benchmark, escopo do cargo e alternativas reais (inclusive ficar onde está)."
