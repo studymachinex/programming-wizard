@@ -1183,12 +1183,12 @@
             {
               "question": "Como se comporta a espera entre os reinícios automáticos?",
               "options": [
-                "É fixa, de 1 segundo",
-                "Começa em 100 ms, dobra a cada falha seguida até 1 minuto e volta a 100 ms depois de uma execução de 10 s ou mais",
-                "É aleatória, entre 0 e 10 segundos",
-                "Dobra sem limite"
+                "Começa em 1 s, dobra a cada falha até 5 min e só zera com `docker restart`",
+                "Começa em 100 ms, dobra a cada falha até 1 min e zera após 10 s rodando",
+                "É fixa em 100 ms, e o daemon desiste depois de 10 falhas seguidas",
+                "Começa em 100 ms, dobra a cada falha sem teto e nunca volta ao início"
               ],
-              "answer": 0,
+              "answer": 1,
               "explanation": "Esse backoff impede que um processo que cai na hora consuma o nó. O reset por estabilidade zera a espera, mas não a contagem do `on-failure:N`."
             },
             {
