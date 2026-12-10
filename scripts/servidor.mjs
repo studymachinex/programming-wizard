@@ -7,6 +7,9 @@
  *
  * Conversa por arquivos em .runner/atualizacao: `controle.json` ({ pedido: "parar" | "subir", id, de }) é lido a cada
  * 500 ms e `servidor.json` ({ estado, pid, id, vigia }) responde.
+ *
+ * Pela linha de comando, o vigia também sobe o Postgres e o Redis do docker-compose.yml antes do Next e os para quando
+ * o servidor é encerrado (Ctrl+C). Ver scripts/atualizacao/containers.mjs; PW_CONTAINERS=off desliga.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -177,10 +180,26 @@ if (principal) {
     console.error('Uso: node scripts/servidor.mjs dev [argumentos do next dev]. (O "start" roda direto: next start.)');
     process.exit(1);
   }
-  const vigia = iniciarVigia({ root: raiz, comando: comandoDev(raiz, extras) });
-  const sair = () => void vigia.encerrar(130);
+  // Ctrl+C durante a subida do banco: só marca, e o vigia nem chega a subir o Next.
+  let vigia = null;
+  let saindo = false;
+  const sair = () => {
+    saindo = true;
+    if (vigia) void vigia.encerrar(130);
+  };
   process.on("SIGINT", sair);
   process.on("SIGTERM", sair);
   process.on("SIGHUP", sair);
-  process.exit(await vigia.encerrado);
+
+  // Postgres e Redis acompanham o servidor: sobem antes e param depois (scripts/atualizacao/containers.mjs).
+  const { deveCuidar, subirContainers, pararContainers } = await import("./atualizacao/containers.mjs");
+  const subiu = deveCuidar(raiz).cuidar ? await subirContainers(raiz) : false;
+
+  let codigo = 130;
+  if (!saindo) {
+    vigia = iniciarVigia({ root: raiz, comando: comandoDev(raiz, extras) });
+    codigo = await vigia.encerrado;
+  }
+  if (subiu) pararContainers(raiz);
+  process.exit(codigo);
 }

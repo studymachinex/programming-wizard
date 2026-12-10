@@ -168,6 +168,11 @@ npm run dev
 
 Abra <http://localhost:3000>.
 
+O `npm run dev` cuida do banco por você: se o Docker estiver fechado, abre o Docker Desktop ou o Rancher Desktop
+(Windows e macOS), sobe o Postgres e o Redis e só então o servidor. Ao encerrar com **Ctrl+C**, para os dois
+containers para não gastarem memória enquanto você não estuda; os dados ficam no volume. Não quer isso (por exemplo,
+porque usa o banco por fora da plataforma)? Ponha `PW_CONTAINERS="off"` no `.env`.
+
 ### Depois de um `git pull`: basta abrir a plataforma
 
 Você não precisa lembrar quais comandos rodar depois de atualizar o código. A plataforma confere sozinha o que ficou
@@ -208,6 +213,7 @@ O build executa `prisma generate` antes do `next build`.
 | `CODE_RUNNER` | não | ligado | `off` desativa a execução de código Java pela plataforma (`/api/run`) e também a atualização pela plataforma |
 | `PW_ATUALIZACAO` | não | ligada | `off` desliga a janela de atualização, a faixa de versão nova e a rota `/api/atualizacao` |
 | `PW_VERIFICAR_GITHUB` | não | ligada | `off` desliga só a checagem de versão nova no GitHub (nenhum `git fetch` é feito) |
+| `PW_CONTAINERS` | não | ligada | `off` faz o `npm run dev` não subir nem parar o Postgres/Redis do `docker-compose.yml` |
 
 ### Portas
 
